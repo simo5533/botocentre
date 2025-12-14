@@ -1,0 +1,211 @@
+/**
+ * Admin Login API Route
+ * 
+ * Handles admin authentication
+ */
+
+import { type NextRequest, NextResponse } from "next/server"
+import { prisma } from "@/lib/db"
+import bcrypt from "bcryptjs"
+import { successResponse, errorResponse } from "@/lib/api-response"
+import { stripAnsi } from "@/lib/strip-ansi"
+import { logger } from "@/lib/logger"
+import { z } from "zod"
+import { generateAdminToken } from "@/lib/admin/token"
+import { env } from "@/lib/env"
+import { ADMIN_AUTH_COOKIE } from "@/lib/admin/auth-constants"
+
+const loginSchema = z.object({
+  email: z.string().email("Email invalide"),
+  password: z.string().min(1, "Le mot de passe est requis"),
+})
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json()
+    
+    if (process.env.NODE_ENV === 'development') {
+      console.log('[admin/login api] Login attempt', { email: body.email })
+    }
+    logger.info('[admin/login] Login attempt', { email: body.email })
+    
+    const validationResult = loginSchema.safeParse(body)
+
+    if (!validationResult.success) {
+      const fields: Record<string, string[]> = {}
+      validationResult.error.errors.forEach((err) => {
+        const path = err.path.join('.')
+        if (!fields[path]) fields[path] = []
+        fields[path].push(err.message)
+      })
+      // Ensure consistent JSON format
+      return NextResponse.json(
+        { success: false, error: 'Validation échouée', code: 'VALIDATION_ERROR', fields },
+        { status: 400 }
+      )
+    }
+
+    const { email, password } = validationResult.data
+
+    // Check if Prisma Admin model exists
+    if (!prisma.admin || typeof (prisma as any).admin?.findUnique !== 'function') {
+      logger.error('[admin/login] Prisma Admin model not available - client needs regeneration')
+      return NextResponse.json(
+        { success: false, error: 'Configuration admin invalide: modèle Prisma manquant. Exécutez `npm run prisma:regen` puis `npm run prisma:migrate` pour corriger.', code: 'PRISMA_CONFIG_ERROR' },
+        { status: 500 }
+      )
+    }
+
+    // Find admin by email - using minimal select to avoid type conversion issues
+    let admin
+    try {
+      admin = await prisma.admin.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          email: true,
+          password: true,
+          firstName: true,
+          lastName: true,
+          role: true,
+          isActive: true,
+        },
+      })
+    } catch (prismaError) {
+      // Handle case where Admin model doesn't exist (Prisma client not regenerated)
+      if (prismaError instanceof Error && 
+          (prismaError.message.includes('admin') || 
+           prismaError.message.includes('Cannot read') ||
+           typeof (prisma as any).admin === 'undefined')) {
+        logger.error('[admin/login] Prisma Admin model not available - client needs regeneration', {
+          error: prismaError.message,
+        })
+        return NextResponse.json(
+          { success: false, error: 'Configuration admin invalide: modèle Prisma manquant. Exécutez `npm run prisma:regen` puis `npm run prisma:migrate` pour corriger.', code: 'PRISMA_CONFIG_ERROR' },
+          { status: 500 }
+        )
+      }
+      logger.error('[admin/login] Prisma error', {
+        error: prismaError instanceof Error ? prismaError : new Error(String(prismaError)),
+      })
+      return NextResponse.json(
+        { success: false, error: 'Erreur lors de la recherche de l\'administrateur. Vérifiez la configuration de la base de données.', code: 'PRISMA_ERROR' },
+        { status: 500 }
+      )
+    }
+
+    if (!admin) {
+      if (process.env.NODE_ENV === 'development') {
+        console.log('[admin/login api] Invalid credentials', { email })
+      }
+      return NextResponse.json(
+        { success: false, error: 'Email ou mot de passe incorrect', code: 'INVALID_CREDENTIALS' },
+        { status: 401 }
+      )
+    }
+
+    if (!admin.isActive) {
+      return NextResponse.json(
+        { success: false, error: 'Compte administrateur désactivé', code: 'ACCOUNT_DISABLED' },
+        { status: 403 }
+      )
+    }
+
+    // Authorization: Only ADMIN, STAFF, or SCOLARITE roles can login
+    const allowedRoles = ['admin', 'scolarite', 'super_admin', 'staff']
+    if (!admin.role || !allowedRoles.includes(admin.role.toLowerCase())) {
+      logger.warn('[admin/login] Unauthorized role attempt', { email, role: admin.role })
+      return NextResponse.json(
+        { success: false, error: 'Accès refusé: rôle insuffisant', code: 'INSUFFICIENT_ROLE' },
+        { status: 403 }
+      )
+    }
+
+    // Verify password
+    const isValidPassword = await bcrypt.compare(password, admin.password)
+
+    if (!isValidPassword) {
+      if (process.env.NODE_ENV === 'development') {
+        console.log('[admin/login api] Invalid password', { email })
+      }
+      return NextResponse.json(
+        { success: false, error: 'Email ou mot de passe incorrect', code: 'INVALID_CREDENTIALS' },
+        { status: 401 }
+      )
+    }
+
+    // Generate admin token
+    const accessToken = generateAdminToken({
+      adminId: admin.id,
+      email: admin.email,
+      role: admin.role,
+    })
+
+    // Return admin without password
+    const { password: _, ...adminWithoutPassword } = admin
+
+    // Create response data - ALWAYS return { success: true } on success
+    const responseData = {
+      success: true as const,
+      data: {
+        admin: {
+          id: adminWithoutPassword.id,
+          email: adminWithoutPassword.email,
+          firstName: adminWithoutPassword.firstName,
+          lastName: adminWithoutPassword.lastName,
+          role: adminWithoutPassword.role,
+        },
+      },
+      timestamp: new Date().toISOString(),
+    }
+
+    // Create NextResponse with JSON data
+    const response = NextResponse.json(responseData, { status: 200 })
+
+    // Set HTTP-only cookie on the response
+    // CRITICAL: Must set cookie BEFORE returning response
+    try {
+      response.cookies.set(ADMIN_AUTH_COOKIE, accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7, // 7 days
+      })
+
+      if (process.env.NODE_ENV === 'development') {
+        const verifyCookie = response.cookies.get(ADMIN_AUTH_COOKIE)
+        if (verifyCookie && verifyCookie.value === accessToken) {
+          console.log('[admin/login api] ✅ Cookie set successfully', { 
+            adminId: admin.id, 
+            email: admin.email,
+            cookieName: ADMIN_AUTH_COOKIE
+          })
+        }
+      }
+
+      logger.info('[admin/login] Login successful', { email: admin.email, role: admin.role })
+    } catch (cookieError) {
+      logger.error('[admin/login] Failed to set cookie', {
+        error: cookieError instanceof Error ? cookieError.message : String(cookieError),
+        adminId: admin.id
+      })
+      // Still return success - cookie might work on retry
+    }
+
+    return response
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Erreur serveur'
+    if (process.env.NODE_ENV === 'development') {
+      console.error('[admin/login api] Error', { error: errorMessage })
+    }
+    logger.error('[admin/login] Error', {
+      error: error instanceof Error ? error : new Error(String(error)),
+    })
+    return NextResponse.json(
+      { success: false, error: stripAnsi(errorMessage), code: 'SERVER_ERROR' },
+      { status: 500 }
+    )
+  }
+}
+
