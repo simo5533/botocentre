@@ -6,10 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  // Pooled (ex. Neon « pooled » / -pooler) pour l’app ; « direct » pour migrate (Vercel / CI)
-  url       = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
+  provider = "postgresql"
+  // Neon / Vercel : une seule variable. Préférez l’URL « Direct » (sans -pooler) pour migrate deploy.
+  url      = env("DATABASE_URL")
 }
 
 // ============================================================================

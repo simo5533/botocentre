@@ -24,9 +24,6 @@ if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL =
     'postgresql://postgres:postgres@127.0.0.1:5432/student_portal_test?schema=public'
 }
-if (!process.env.DIRECT_URL) {
-  process.env.DIRECT_URL = process.env.DATABASE_URL
-}
 process.env.JWT_SECRET = 'test-jwt-secret-min-32-characters-long-for-tests'
 process.env.NODE_ENV = 'test'
 
