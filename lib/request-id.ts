@@ -30,13 +30,6 @@ export function generateRequestId(): string {
 }
 
 /**
- * Get request ID from headers or generate new one
- */
-export function getRequestId(request: Request): string {
-  return request.headers.get('x-request-id') || generateRequestId()
-}
-
-/**
  * Set request ID in response headers
  */
 export function setRequestIdHeader(headers: Headers, requestId: string): void {
@@ -61,7 +54,17 @@ export function setRequestIdContext(id: string): void {
   requestIdContext = id
 }
 
-export function getRequestId(): string {
+/**
+ * Résout l’ID de requête (headers → contexte → nouveau).
+ * Nom distinct de Logger#getRequestId pour éviter les conflits avec Turbopack.
+ */
+export function resolveRequestId(request?: Request): string {
+  if (request) {
+    const headerId = request.headers.get('x-request-id')
+    if (headerId) {
+      return headerId
+    }
+  }
   return requestIdContext || generateRequestId()
 }
 

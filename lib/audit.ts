@@ -5,7 +5,7 @@
 
 import { prisma } from './db'
 import { logger } from './logger'
-import { getRequestId } from './request-id'
+import { resolveRequestId } from './request-id'
 
 export type ActorType = 'STUDENT' | 'ADMIN'
 
@@ -30,7 +30,7 @@ export interface AuditLogData {
 export async function logAuditEvent(data: AuditLogData): Promise<void> {
   try {
     // Get request ID from context if available
-    const requestId = data.requestId || getRequestId()
+    const requestId = data.requestId || resolveRequestId()
 
     // Log to structured logger first (for immediate visibility)
     logger.info('Audit Event', {

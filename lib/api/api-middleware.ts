@@ -7,7 +7,7 @@ import { type NextRequest } from "next/server"
 import { checkRateLimit, getRateLimitIdentifier } from "../rate-limit"
 import { RateLimitError } from "../errors"
 import { logger } from "../logger"
-import { getRequestId, setRequestIdHeader } from "../request-id"
+import { resolveRequestId, setRequestIdHeader } from "../request-id"
 import { setRequestId as setSentryRequestId } from "../sentry"
 
 /**
@@ -41,7 +41,7 @@ export function logRequest(
   route: string,
   metadata?: Record<string, unknown>
 ): string {
-  const requestId = getRequestId(req)
+  const requestId = resolveRequestId(req)
   const ipAddress = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown"
   const userAgent = req.headers.get("user-agent") || "unknown"
 

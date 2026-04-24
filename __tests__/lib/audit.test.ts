@@ -26,7 +26,7 @@ jest.mock('@/lib/logger', () => ({
 
 // Mock request ID
 jest.mock('@/lib/request-id', () => ({
-  getRequestId: jest.fn(() => 'test-request-id'),
+  resolveRequestId: jest.fn(() => 'test-request-id'),
   getRequestIdFromRequest: jest.fn(() => 'test-request-id'),
 }))
 
