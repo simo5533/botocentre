@@ -5,7 +5,7 @@
  */
 
 import { captureException, captureMessage, addBreadcrumb } from './sentry'
-import { generateRequestId } from './request-id'
+import { generateRequestId } from './correlation/generate-request-id'
 import { redactObject } from './logger/redaction'
 
 type LogLevel = "debug" | "info" | "warn" | "error"
