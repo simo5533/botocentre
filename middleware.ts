@@ -2,17 +2,19 @@
  * Next.js Middleware
  * 
  * Handles authentication and authorization for admin routes
+ * 
+ * IMPORTANT: Middleware runs in Edge runtime and CANNOT verify JWT signatures.
+ * We only check if the cookie exists. JWT verification happens in API routes/server components.
  */
 
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { verifyAdminToken } from './lib/admin/token'
 import { ADMIN_AUTH_COOKIE } from './lib/admin/auth-constants'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
-  // CRITICAL: ALWAYS bypass API routes first - middleware should NEVER interfere with /api/*
+  // STEP B2: Bypass ALL /api/* routes first - middleware should NEVER interfere with /api/*
   if (pathname.startsWith('/api/')) {
     return NextResponse.next()
   }
@@ -31,55 +33,42 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Get token from cookies
-  const token = request.cookies.get(ADMIN_AUTH_COOKIE)?.value
+  // STEP A: Diagnostic log
+  const hasCookie = request.cookies.has(ADMIN_AUTH_COOKIE)
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`[middleware] ${pathname} cookiePresent=${hasCookie}`)
+  }
 
-  // Admin login page - redirect to dashboard if already authenticated
+  // STEP B2: Admin login page - redirect to dashboard if cookie exists
+  // NO JWT verification here - just check cookie exists
   if (pathname === '/admin/login') {
-    if (token) {
-      try {
-        const payload = verifyAdminToken(token)
-        if (process.env.NODE_ENV === 'development') {
-          console.log('[middleware] /admin/login - authenticated, redirecting to dashboard', { adminId: payload.adminId })
-        }
-        return NextResponse.redirect(new URL('/admin/dashboard', request.url))
-      } catch (error) {
-        // Invalid token, allow access to login page
-        if (process.env.NODE_ENV === 'development') {
-          console.log('[middleware] /admin/login - invalid token, allowing login', { 
-            error: error instanceof Error ? error.message : String(error) 
-          })
-        }
+    if (hasCookie) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.log('[middleware] /admin/login - cookie exists, redirecting to dashboard')
       }
+      return NextResponse.redirect(new URL('/admin/dashboard', request.url))
+    }
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('[middleware] /admin/login - no cookie, allowing login')
     }
     return NextResponse.next()
   }
 
-  // Admin routes protection (everything under /admin except /admin/login)
-  if (!token) {
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[middleware] /admin/* - no token, redirecting to login', { pathname })
+  // STEP B2: Admin routes protection (everything under /admin except /admin/login)
+  // NO JWT verification here - just check cookie exists
+  // Security is enforced in API routes with requireAdmin()
+  if (!hasCookie) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.log(`[middleware] ${pathname} - no cookie, redirecting to login`)
     }
     return NextResponse.redirect(new URL('/admin/login', request.url))
   }
 
-  try {
-    const payload = verifyAdminToken(token)
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[middleware] /admin/* - token valid, allowing access', { pathname, adminId: payload.adminId })
-    }
-    // Token is valid, allow access
-    return NextResponse.next()
-  } catch (error) {
-    // Invalid token, redirect to login
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[middleware] /admin/* - invalid token, redirecting to login', { 
-        pathname, 
-        error: error instanceof Error ? error.message : String(error)
-      })
-    }
-    return NextResponse.redirect(new URL('/admin/login', request.url))
+  // Cookie exists, allow access
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`[middleware] ${pathname} - cookie exists, allowing access`)
   }
+  return NextResponse.next()
 }
 
 export const config = {

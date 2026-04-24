@@ -7,13 +7,15 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import bcrypt from "bcryptjs"
-import { successResponse, errorResponse } from "@/lib/api-response"
 import { stripAnsi } from "@/lib/strip-ansi"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
 import { generateAdminToken } from "@/lib/admin/token"
-import { env } from "@/lib/env"
+import { setAdminCookie } from "@/lib/admin/session"
 import { ADMIN_AUTH_COOKIE } from "@/lib/admin/auth-constants"
+import { logAuthEvent } from "@/lib/audit"
+import { getRequestMetadata } from "@/lib/api/request-helpers"
+import { recordAuthSuccess } from "@/lib/metrics/prometheus"
 
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
@@ -33,7 +35,7 @@ export async function POST(req: NextRequest) {
 
     if (!validationResult.success) {
       const fields: Record<string, string[]> = {}
-      validationResult.error.errors.forEach((err) => {
+      validationResult.error.errors.forEach((err: { path: (string | number)[]; message: string }) => {
         const path = err.path.join('.')
         if (!fields[path]) fields[path] = []
         fields[path].push(err.message)
@@ -141,6 +143,11 @@ export async function POST(req: NextRequest) {
       role: admin.role,
     })
 
+    // STEP A: Diagnostic log
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('[admin login api] status 200, token length', accessToken.length)
+    }
+
     // Return admin without password
     const { password: _, ...adminWithoutPassword } = admin
 
@@ -162,37 +169,46 @@ export async function POST(req: NextRequest) {
     // Create NextResponse with JSON data
     const response = NextResponse.json(responseData, { status: 200 })
 
-    // Set HTTP-only cookie on the response
-    // CRITICAL: Must set cookie BEFORE returning response
-    try {
-      response.cookies.set(ADMIN_AUTH_COOKIE, accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/',
-        maxAge: 60 * 60 * 24 * 7, // 7 days
-      })
+    // Set HTTP-only cookie on the response using helper
+    // CRITICAL: Must set cookie on THE SAME response object before returning
+    const cookieConfig = setAdminCookie(accessToken)
+    response.cookies.set(cookieConfig.name, cookieConfig.value, cookieConfig.options)
 
-      if (process.env.NODE_ENV === 'development') {
-        const verifyCookie = response.cookies.get(ADMIN_AUTH_COOKIE)
-        if (verifyCookie && verifyCookie.value === accessToken) {
-          console.log('[admin/login api] ✅ Cookie set successfully', { 
-            adminId: admin.id, 
-            email: admin.email,
-            cookieName: ADMIN_AUTH_COOKIE
-          })
-        }
+    if (process.env.NODE_ENV !== 'production') {
+      const verifyCookie = response.cookies.get(cookieConfig.name)
+      if (verifyCookie && verifyCookie.value === accessToken) {
+        console.log('[admin/login api] ✅ Cookie set successfully', { 
+          adminId: admin.id, 
+          email: admin.email,
+          cookieName: cookieConfig.name
+        })
+      } else {
+        console.error('[admin/login api] ❌ Cookie NOT set correctly!')
       }
-
-      logger.info('[admin/login] Login successful', { email: admin.email, role: admin.role })
-    } catch (cookieError) {
-      logger.error('[admin/login] Failed to set cookie', {
-        error: cookieError instanceof Error ? cookieError.message : String(cookieError),
-        adminId: admin.id
-      })
-      // Still return success - cookie might work on retry
     }
 
+    logger.info('[admin/login] Login successful', { email: admin.email, role: admin.role })
+
+    // Get request metadata for audit
+    const metadata = getRequestMetadata(req)
+    
+    // Record metrics
+    recordAuthSuccess('admin')
+    
+    // Log successful login (non-blocking)
+    logAuthEvent(
+      'ADMIN',
+      admin.id,
+      'LOGIN',
+      metadata.ipAddress || undefined,
+      metadata.userAgent || undefined,
+      metadata.requestId
+    ).catch((err: unknown) => {
+      logger.error('[admin/login] Error logging auth event', {
+        error: err instanceof Error ? err : new Error(String(err)),
+      })
+    })
+    
     return response
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Erreur serveur'

@@ -1,0 +1,169 @@
+{
+  "dashboard": {
+    "title": "Student Portal - Main Dashboard",
+    "tags": ["student-portal", "application"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "HTTP Request Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(http_requests_total[5m])",
+            "legendFormat": "{{method}} {{route}} {{status}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Requests/sec"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "HTTP Request Duration (P50, P95, P99)",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P50"
+          },
+          {
+            "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95"
+          },
+          {
+            "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P99"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Duration (seconds)"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "HTTP Status Codes",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "sum(rate(http_requests_total[5m])) by (status)",
+            "legendFormat": "{{status}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Requests/sec"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Authentication Metrics",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(auth_success_total[5m])",
+            "legendFormat": "Success {{type}}"
+          },
+          {
+            "expr": "rate(auth_failures_total[5m])",
+            "legendFormat": "Failure {{type}} - {{reason}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Auth events/sec"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Chat Requests",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(chat_requests_total[5m])",
+            "legendFormat": "{{mode}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Requests/sec"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "RAG Retrieval Duration",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(rag_retrieval_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95 {{status}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Duration (seconds)"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Database Query Duration",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(db_query_duration_seconds_bucket[5m])) by (model, operation)",
+            "legendFormat": "{{model}}.{{operation}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Duration (seconds)"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "Memory Usage",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "process_memory_usage_bytes",
+            "legendFormat": "{{type}}"
+          }
+        ],
+        "yaxes": [
+          {
+            "label": "Bytes",
+            "format": "bytes"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Process Uptime",
+        "type": "singlestat",
+        "targets": [
+          {
+            "expr": "process_uptime_seconds"
+          }
+        ],
+        "format": "s"
+      }
+    ],
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "refresh": "10s",
+    "schemaVersion": 16,
+    "version": 1
+  }
+}
+

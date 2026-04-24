@@ -1,0 +1,27 @@
+# Prometheus Configuration
+# 
+# This file configures Prometheus to scrape metrics from the application
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'student-portal'
+    environment: 'development'
+
+scrape_configs:
+  # Scrape the application metrics endpoint
+  - job_name: 'student-portal-app'
+    scrape_interval: 15s
+    metrics_path: '/api/metrics'
+    static_configs:
+      - targets: ['host.docker.internal:3000'] # Use host.docker.internal to access host from container
+        labels:
+          instance: 'student-portal-app'
+          env: 'development'
+
+  # Optional: Scrape Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+

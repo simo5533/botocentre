@@ -1,0 +1,629 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* Emerald Design System - Professional Dashboard Theme */
+  /* Emerald Color Scale */
+  --emerald-50: #ECFDF3;
+  --emerald-100: #D1FAE5;
+  --emerald-200: #A7F3D0;
+  --emerald-300: #6EE7B7;
+  --emerald-400: #34D399;
+  --emerald-500: #10B981;
+  --emerald-600: #059669;
+  --emerald-700: #047857;
+  --emerald-800: #065F46;
+  --emerald-900: #064E3B;
+  
+  /* Design Tokens */
+  --bg-body: linear-gradient(135deg, #F8FAFC 0%, #ECFDF3 50%, #F0FDF4 100%);
+  --bg-surface: rgba(255, 255, 255, 0.65);
+  --bg-elevated: rgba(255, 255, 255, 0.85);
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --border-subtle: rgba(16, 185, 129, 0.15);
+  --border-soft: rgba(16, 185, 129, 0.25);
+  --accent: #10B981;
+  --accent-soft: #34D399;
+  --accent-hover: #059669;
+  --text-main: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1);
+  --shadow-xl: 0 18px 45px rgba(15, 23, 42, 0.08);
+  --shadow-emerald: 0 4px 14px 0 rgba(16, 185, 129, 0.15);
+  
+  /* Legacy vars for compatibility */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card: rgba(255, 255, 255, 0.85);
+  --card-foreground: #0F172A;
+  --popover: rgba(255, 255, 255, 0.95);
+  --popover-foreground: #0F172A;
+  --primary: #10B981;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #0F172A;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+  --accent: #10B981;
+  --accent-foreground: #FFFFFF;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(16, 185, 129, 0.2);
+  --input: rgba(255, 255, 255, 0.9);
+  --ring: #10B981;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.396 0.141 25.723);
+  --destructive-foreground: oklch(0.637 0.237 25.331);
+  --border: oklch(0.269 0 0);
+  --input: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Inter", "SF Pro Display", sans-serif;
+  --font-mono: "Fira Code", monospace;
+
+  --radius: 24px;
+}
+
+@layer base {
+  * {
+    border-color: var(--border, rgba(255, 255, 255, 0.1));
+    outline-color: var(--ring, rgba(16, 185, 129, 0.5));
+  }
+
+  /* Premium Holographic Glassmorphism */
+  .holographic-glass {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 
+      0 8px 32px 0 rgba(31, 38, 135, 0.15),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+  }
+
+  .holographic-glass-dark {
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 
+      0 8px 32px 0 rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  }
+
+  /* 3D Tilt Effect */
+  .hover-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hover-3d:hover {
+    transform: perspective(1000px) rotateX(5deg) rotateY(5deg) translateZ(10px);
+  }
+
+  /* Hover Lift Effect */
+  .hover-lift {
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  }
+
+  /* Text Holographic Effect */
+  .text-holographic {
+    background: linear-gradient(
+      135deg,
+      #10B981 0%,
+      #34D399 50%,
+      #6EE7B7 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-size: 200% 200%;
+    animation: holographic-shift 3s ease infinite;
+  }
+
+  @keyframes holographic-shift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  /* Gradient Text */
+  .gradient-text {
+    background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Button Holographic */
+  .btn-holographic {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #10B981 0%, #34D399 100%);
+    box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.15);
+  }
+
+  .btn-holographic::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.3),
+      transparent
+    );
+    transition: left 0.5s;
+  }
+
+  .btn-holographic:hover::before {
+    left: 100%;
+  }
+
+  /* Bloom Effect */
+  .bloom {
+    filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.3));
+  }
+
+  /* Parallax Subtle */
+  .parallax-subtle {
+    will-change: transform;
+    transform: translateZ(0);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Optimisation: Précharger les ressources critiques */
+    font-display: swap;
+  }
+
+  body {
+    background: var(--bg-body);
+    background-attachment: fixed;
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    /* Optimisation: Réduire les reflows */
+    contain: layout style paint;
+  }
+  
+  /* Subtle emerald haze overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at top left, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(5, 150, 105, 0.02) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* OPTIMIZATION: Professional heading hierarchy */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    line-height: 1.1;
+  }
+
+  h2 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  /* Professional text styling */
+  p {
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  /* Professional link styling */
+  a {
+    transition: all 0.2s ease;
+    color: var(--accent);
+  }
+
+  a:hover {
+    color: var(--accent-hover);
+  }
+
+  /* Professional focus states for accessibility */
+  *:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+/* Holographic Glassmorphism Utilities */
+@layer utilities {
+  /* OPTIMIZATION: Reduced blur values for better performance while maintaining visual quality */
+  /* OPTIMIZATION: Professional glass effect with better contrast */
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    will-change: transform, opacity;
+    /* Optimisation: GPU acceleration */
+    transform: translateZ(0);
+  }
+  
+  /* OPTIMIZATION: Premium glass with refined borders */
+  .glass-premium {
+    background: rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1.5px solid rgba(227, 239, 38, 0.18);
+    border-radius: 20px;
+    box-shadow: 
+      0 20px 60px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.15),
+      0 0 0 1px rgba(7, 102, 83, 0.35);
+    will-change: transform, opacity;
+  }
+  
+  /* OPTIMIZATION: Professional card design with subtle gradients */
+  .glass-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.75) 100%);
+    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 20px;
+    box-shadow: 
+      0 10px 30px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 0 0 1px rgba(16, 185, 129, 0.1);
+    position: relative;
+    overflow: hidden;
+    will-change: transform, opacity;
+    /* Optimisation: GPU acceleration */
+    transform: translateZ(0);
+  }
+  
+  /* Holographic border effect */
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    padding: 1.5px;
+    background: linear-gradient(135deg, 
+      rgba(227, 239, 38, 0.4) 0%,
+      rgba(7, 102, 83, 0.4) 50%,
+      rgba(227, 239, 38, 0.4) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  
+  .glass-card:hover::before {
+    opacity: 1;
+  }
+  
+  /* Light sweep animation */
+  .glass-card::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      45deg,
+      transparent 30%,
+      rgba(227, 239, 38, 0.1) 50%,
+      transparent 70%
+    );
+    animation: light-sweep 8s infinite;
+    pointer-events: none;
+  }
+  
+  @keyframes light-sweep {
+    0% {
+      transform: translateX(-100%) translateY(-100%) rotate(45deg);
+    }
+    100% {
+      transform: translateX(100%) translateY(100%) rotate(45deg);
+    }
+  }
+  
+  /* OPTIMIZATION: Reduced shadow layers for better performance */
+  .glow-neon {
+    box-shadow: 
+      0 0 20px rgba(227, 239, 38, 0.5),
+      0 0 40px rgba(227, 239, 38, 0.3);
+    will-change: box-shadow; /* OPTIMIZATION: Hint for GPU acceleration */
+  }
+  
+  .glow-teal {
+    box-shadow: 
+      0 0 20px rgba(7, 102, 83, 0.5),
+      0 0 40px rgba(7, 102, 83, 0.3);
+  }
+  
+  .glow-holographic {
+    box-shadow: 
+      0 0 20px rgba(227, 239, 38, 0.4),
+      0 0 40px rgba(7, 102, 83, 0.3),
+      0 0 60px rgba(226, 251, 206, 0.2);
+  }
+  
+  /* 3D Card effects */
+  .card-3d {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+  
+  .hover-lift {
+    @apply transition-all duration-300;
+  }
+  
+  /* OPTIMIZATION: Professional hover lift with subtle animation */
+  .hover-lift:hover {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 
+      0 16px 32px rgba(0, 0, 0, 0.45),
+      0 0 24px rgba(227, 239, 38, 0.25),
+      0 0 48px rgba(7, 102, 83, 0.18);
+  }
+  
+  /* OPTIMIZATION: Professional holographic gradient text with better readability */
+  .text-holographic {
+    background: linear-gradient(135deg, #FFFDEE 0%, #E3EF26 40%, #E2FBCE 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 6px rgba(227, 239, 38, 0.4));
+    font-weight: 700;
+  }
+
+  /* OPTIMIZATION: Professional gradient text variant */
+  .gradient-text {
+    background: linear-gradient(135deg, #FFFDEE 0%, #E3EF26 50%, #E2FBCE 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  /* OPTIMIZATION: Professional gradient button */
+  .btn-holographic {
+    background: linear-gradient(135deg, #E3EF26 0%, #076653 100%);
+    border: 1.5px solid rgba(227, 239, 38, 0.4);
+    box-shadow: 
+      0 4px 16px rgba(227, 239, 38, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn-holographic::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s;
+  }
+  
+  .btn-holographic:hover::before {
+    left: 100%;
+  }
+  
+  /* Bloom effect for important cards */
+  .bloom {
+    position: relative;
+  }
+  
+  .bloom::before {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    background: radial-gradient(circle, rgba(227, 239, 38, 0.15) 0%, transparent 70%);
+    filter: blur(20px);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+/* 3D Holographic hover effects */
+@layer utilities {
+  .hover-3d {
+    transform-style: preserve-3d;
+    transition: transform 0.3s ease-out;
+  }
+  
+  .hover-3d:hover {
+    transform: perspective(1000px) rotateX(2deg) rotateY(2deg) translateY(-4px);
+  }
+  
+  .parallax-subtle {
+    transition: transform 0.1s ease-out;
+  }
+  
+  /* Holographic highlight effect */
+  .holographic-highlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at 0% 0%,
+      rgba(255, 255, 255, 0.35),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(227, 239, 38, 0.45),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    border-radius: inherit;
+  }
+  
+  .holographic-highlight:hover::before {
+    opacity: 1;
+  }
+  
+  /* Smooth entrance animations */
+  .fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+  
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Screen reader only class */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only:focus,
+.sr-only:active,
+.focus\:not-sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  
+  .glass-card::after {
+    animation: none;
+  }
+  
+  .hover-3d:hover {
+    transform: none;
+  }
+  
+  .holographic-highlight::before {
+    display: none;
+  }
+  
+  /* Disable parallax and 3D transforms */
+  [style*="perspective"],
+  [style*="transform-style: preserve-3d"] {
+    transform: none !important;
+    perspective: none !important;
+  }
+}
+
+/* Focus visible improvements */
+:focus-visible {
+  outline: 2px solid rgba(227, 239, 38, 0.8);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Improved contrast for accessibility */
+@media (prefers-contrast: high) {
+  .glass,
+  .glass-premium,
+  .glass-card {
+    background: rgba(255, 255, 255, 0.15);
+    border-width: 2px;
+  }
+  
+  .text-holographic {
+    color: #E3EF26;
+    -webkit-text-fill-color: #E3EF26;
+    filter: none;
+  }
+}
+
+/* Touch target improvements for mobile */
+@media (max-width: 768px) {
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

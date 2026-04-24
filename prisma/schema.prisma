@@ -1,0 +1,759 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// STUDENT MODEL
+// ============================================================================
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Hashed with bcryptjs
+  firstName String
+  lastName  String
+  filiere   String
+  annee     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // 2FA fields (optional)
+  twoFactorSecret     String?
+  twoFactorEnabled    Boolean @default(false)
+  twoFactorBackupCodes String? // JSON array of hashed backup codes
+
+  // Financial / access control
+  // "PAID" | "UNPAID"
+  financialStatus     String  @default("PAID")
+  isLoginBlocked      Boolean @default(false)
+  loginBlockedMessage String?
+
+  // Classe (groupe limité à capacity étudiants)
+  classId Int?
+  classe  Classe?   @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  // Parent (compte parent créé par l'admin, peut consulter EDT + messages classe)
+  parentId Int?
+  parent   Parent?   @relation(fields: [parentId], references: [id], onDelete: SetNull)
+
+  // Relations
+  attestations AttestationRequest[]
+  messages     ChatMessage[]
+  classMessagesSent ClassMessage[]
+  classAbsences    ClassAbsence[]
+  grades       StudentGrade[]
+  preferences  UserPreferences?
+  transportChoices       StudentTransportChoice[]
+  transportHebergementChoices StudentTransportHebergementChoice[]
+  notifications         StudentNotification[]
+  yearDecisions         StudentYearDecision[]
+  canteenReservations   CanteenReservation[]
+  canteenSubscriptions  CanteenSubscription[]
+
+  @@index([email])
+  @@index([filiere, annee])
+  @@index([createdAt])
+  @@index([classId])
+  @@index([parentId])
+  @@index([financialStatus])
+  @@index([isLoginBlocked])
+  @@map("students")
+}
+
+// Notification pour l'étudiant (bulletin, emploi du temps, etc.)
+model StudentNotification {
+  id         Int       @id @default(autoincrement())
+  studentId  Int
+  type       String    // "bulletin" | "emploi" | "message" | "autre"
+  title      String
+  message    String?
+  linkUrl    String?
+  entityType String?
+  entityId   Int?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([studentId, readAt])
+  @@index([createdAt])
+  @@map("student_notifications")
+}
+
+// Plans de transport proposés aux étudiants (gérés par l'admin, affichés sur la page Transport)
+model TransportPlan {
+  id          Int      @id @default(autoincrement())
+  name        String   // ex. "Navette Campus Nord", "Abonnement bus"
+  description String?  // Texte court
+  price       String?  // ex. "150 MAD/mois" (affichage libre)
+  zone        String?  // ex. "Casablanca", "Rabat"
+  features    String?  // Liste de points (une ligne par point, ex. "Trajet aller-retour\nHoraires adaptés")
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0) // Ordre d'affichage
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  choices StudentTransportChoice[]
+
+  @@index([active, sortOrder])
+  @@map("transport_plans")
+}
+
+// Choix de plan transport par étudiant (un par année scolaire)
+model StudentTransportChoice {
+  id         Int      @id @default(autoincrement())
+  studentId  Int
+  planId     Int
+  schoolYear String   // ex. "2024-2025"
+  createdAt  DateTime @default(now())
+
+  student Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  plan    TransportPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, schoolYear])
+  @@index([studentId])
+  @@index([planId])
+  @@map("student_transport_choices")
+}
+
+// Choix transport et hébergement (oui/non) par étudiant et année scolaire
+model StudentTransportHebergementChoice {
+  id                Int      @id @default(autoincrement())
+  studentId         Int
+  schoolYear        String   // ex. "2024-2025"
+  wantsTransport    Boolean  @default(false)
+  wantsHebergement  Boolean  @default(false)
+  address           String?  // Où l'étudiant habite (adresse pour le transport)
+  transportAccepted Boolean  @default(false) // Admin a accepté la demande transport
+  transportGroup    Int?     // Groupe de transport (1, 2, 3...) après répartition
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, schoolYear])
+  @@index([studentId])
+  @@map("student_transport_hebergement_choices")
+}
+
+// ============================================================================
+// PARENT MODEL (créé par l'admin, lien avec un ou plusieurs étudiants)
+// ============================================================================
+
+model Parent {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique  // login
+  password  String   // Hashed bcryptjs
+  firstName String?
+  lastName  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students     Student[]
+  notifications ParentNotification[]
+  associationsLed ParentAssociation[] @relation("AssociationPresident")
+  associationMemberships AssociationMember[]
+  associationEventRegistrations AssociationEventRegistration[]
+
+  @@index([email])
+  @@map("parents")
+}
+
+model ParentAssociation {
+  id             Int      @id @default(autoincrement())
+  nomAssociation String
+  description    String?
+  dateCreation   DateTime @default(now())
+  presidentId    Int
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  president Parent @relation("AssociationPresident", fields: [presidentId], references: [id], onDelete: Restrict)
+  members   AssociationMember[]
+  meetings  Meeting[]
+  events    AssociationEvent[]
+
+  @@index([presidentId])
+  @@map("parent_association")
+}
+
+model AssociationMember {
+  id            Int      @id @default(autoincrement())
+  parentId      Int
+  associationId Int
+  role          String   // "PRESIDENT" | "SECRETAIRE" | "TRESORIER" | "MEMBRE"
+  dateJoin      DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  parent      Parent            @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  association ParentAssociation @relation(fields: [associationId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, associationId])
+  @@index([associationId])
+  @@index([parentId])
+  @@map("association_members")
+}
+
+model Meeting {
+  id            Int      @id @default(autoincrement())
+  associationId Int
+  titre         String
+  date          DateTime
+  description   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  association ParentAssociation @relation(fields: [associationId], references: [id], onDelete: Cascade)
+
+  @@index([associationId, date])
+  @@map("meetings")
+}
+
+model AssociationEvent {
+  id            Int      @id @default(autoincrement())
+  associationId Int
+  nom           String
+  date          DateTime
+  description   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  association   ParentAssociation           @relation(fields: [associationId], references: [id], onDelete: Cascade)
+  registrations AssociationEventRegistration[]
+
+  @@index([associationId, date])
+  @@map("events")
+}
+
+model AssociationEventRegistration {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  parentId  Int
+  createdAt DateTime @default(now())
+
+  event  AssociationEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  parent Parent           @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, parentId])
+  @@index([parentId])
+  @@map("association_event_registrations")
+}
+
+// Notification envoyée au parent (ex. absence enregistrée)
+model ParentNotification {
+  id        Int       @id @default(autoincrement())
+  parentId  Int
+  type      String    // "absence"
+  title     String
+  message   String?
+  absenceId Int?      // ClassAbsence.id pour lien
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  parent  Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId])
+  @@index([parentId, readAt])
+  @@map("parent_notifications")
+}
+
+// ============================================================================
+// CLASSE MODEL (groupe d'étudiants, limite 30 par défaut)
+// ============================================================================
+
+model Classe {
+  id        Int      @id @default(autoincrement())
+  name      String   // ex. "3IR 1", "3IR 2" (affiché, peut être auto-généré)
+  filiere   String?  // ex. "Génie Informatique" pour regroupement
+  annee     String?  // 1ère année, 2ème année, ... 5ème année
+  capacity  Int      @default(30)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students Student[]
+  scheduleSlots ClassScheduleSlot[]
+  classMessages ClassMessage[]
+
+  @@index([name])
+  @@index([filiere])
+  @@index([annee])
+  @@map("classes")
+}
+
+// Messages envoyés par l'admin à une classe (visibles par les étudiants de la classe)
+model ClassMessage {
+  id        Int      @id @default(autoincrement())
+  classId   Int
+  senderId  Int?     // ancien: étudiant (désormais non utilisé)
+  adminId   Int?     // admin qui envoie le message
+  text      String
+  createdAt DateTime @default(now())
+
+  classe Classe @relation(fields: [classId], references: [id], onDelete: Cascade)
+  sender Student? @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  admin  Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([classId, createdAt])
+  @@index([senderId])
+  @@index([adminId])
+  @@map("class_messages")
+}
+
+// Emploi du temps : créneaux hebdomadaires par classe (jour, heure début/fin, matière, salle, professeur)
+model ClassScheduleSlot {
+  id          Int      @id @default(autoincrement())
+  classId     Int
+  dayOfWeek   Int      // 0 = Lundi, 5 = Samedi
+  startTime   String   // "08:00"
+  endTime     String   // "10:00"
+  subject     String   // "Mathématiques"
+  room        String?  // "Amphi A"
+  professorId Int?     // Professeur assurant le cours (modules définis dans Admin)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  classe    Classe @relation(fields: [classId], references: [id], onDelete: Cascade)
+  professor Admin? @relation(fields: [professorId], references: [id], onDelete: SetNull)
+  absences  ClassAbsence[]
+
+  @@index([classId])
+  @@index([classId, dayOfWeek])
+  @@index([professorId])
+  @@map("class_schedule_slots")
+}
+
+// Absence pour un créneau donné et une date donnée (un enregistrement = 1 étudiant absent à ce créneau ce jour-là)
+model ClassAbsence {
+  id                  Int      @id @default(autoincrement())
+  classScheduleSlotId Int
+  studentId           Int
+  date                String   // "YYYY-MM-DD"
+  justified            Boolean? // true = justifiée, false = non justifiée, null = non renseigné
+  createdAt           DateTime @default(now())
+
+  slot    ClassScheduleSlot @relation(fields: [classScheduleSlotId], references: [id], onDelete: Cascade)
+  student Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classScheduleSlotId, studentId, date])
+  @@index([classScheduleSlotId, date])
+  @@index([studentId])
+  @@map("class_absences")
+}
+
+// Salles de l'école (liste gérée par l'admin, utilisée dans l'emploi du temps)
+// zone = campus / site (ex. "Campus Nord", "Campus Sud") pour gérer plusieurs sites
+model Room {
+  id        Int      @id @default(autoincrement())
+  name      String   // ex. "Amphi A", "Salle 8"
+  zone      String?  // ex. "Campus Nord", "Campus Sud" (plusieurs campus)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, zone])
+  @@index([name])
+  @@index([zone])
+  @@map("rooms")
+}
+
+// ============================================================================
+// ADMIN MODEL
+// ============================================================================
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Hashed with bcryptjs
+  firstName String?
+  lastName  String?
+  role      String   // "ADMIN" | "SUPER_ADMIN" | "SCOLARITE" (secrétaire, créé en Personnel) | "STAFF" | "PROFESSEUR"
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Champs optionnels pour le personnel (secrétaire / professeur)
+  phone      String?  // Téléphone (secrétaire ou professeur)
+  department String?  // Département / filière (professeur)
+  modules    String?  // Modules enseignés, séparés par des virgules (ex. "Mathématiques, Physique")
+
+  classMessagesSent ClassMessage[]
+  scheduleSlots     ClassScheduleSlot[]
+  disponibilites    ProfessorDispo[]
+  gradesGiven       StudentGrade[]
+  notifications     AdminNotification[]
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@map("admins")
+}
+
+// Notification pour le personnel admin (absences, bulletins, emploi du temps, etc.)
+model AdminNotification {
+  id         Int       @id @default(autoincrement())
+  adminId    Int
+  type       String    // "absence" | "bulletin" | "emploi" | "attestation" | "message" | "autre"
+  title      String
+  message    String?
+  linkUrl    String?   // ex. "/admin/absences", "/admin/bulletin", "/admin/classes/3"
+  entityType String?   // "ClassAbsence" | "Classe" | "StudentGrade" | ...
+  entityId   Int?
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([adminId, readAt])
+  @@index([createdAt])
+  @@map("admin_notifications")
+}
+
+// Nombre de notes à saisir par le prof pour un module dans une classe (ex. 3 = DS1, DS2, Examen)
+model ModuleGradeConfig {
+  id          Int      @id @default(autoincrement())
+  professorId Int
+  classId     Int
+  moduleName  String
+  numGrades   Int      @default(1) // 1 à 10
+  createdAt   DateTime @default(now())
+
+  @@unique([professorId, classId, moduleName])
+  @@index([classId])
+  @@map("module_grade_config")
+}
+
+// Note attribuée par un professeur à un étudiant pour un module (semestre 1 ou 2, une des numGrades notes)
+model StudentGrade {
+  id           Int       @id @default(autoincrement())
+  studentId    Int
+  professorId  Int
+  moduleName   String
+  semester     Int       @default(1) // 1 = semestre 1, 2 = semestre 2
+  gradeIndex   Int       @default(1) // 1 à numGrades (ex. 1=DS1, 2=DS2, 3=Examen) par semestre
+  value        Float     // Note / 20
+  validatedAt  DateTime? // Une fois validé par l'admin, visible étudiant/parent
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  professor Admin   @relation(fields: [professorId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, professorId, moduleName, semester, gradeIndex])
+  @@index([professorId])
+  @@index([studentId])
+  @@index([professorId, moduleName])
+  @@index([validatedAt])
+  @@map("student_grades")
+}
+
+// Disponibilités hebdomadaires du professeur (créneaux où il peut enseigner)
+model ProfessorDispo {
+  id          Int      @id @default(autoincrement())
+  professorId Int      // Admin.id (role PROFESSEUR)
+  dayOfWeek   Int      // 0 = Lundi, 5 = Samedi
+  startTime   String   // "08:30"
+  endTime     String   // "10:30"
+  createdAt   DateTime @default(now())
+
+  professor Admin @relation(fields: [professorId], references: [id], onDelete: Cascade)
+
+  @@index([professorId])
+  @@index([professorId, dayOfWeek])
+  @@map("professor_dispos")
+}
+
+// Modules enseignés par année (1 à 5) – répartition + coefficient + heures pour génération EDT
+model ModuleParAnnee {
+  id                   Int      @id @default(autoincrement())
+  annee                String   // Classe (système marocain: ex. "1ère année primaire", "2ème année collège", "1ère Bac Sciences Mathématiques")
+  moduleName           String
+  coefficient          Int      @default(1) // Coefficient pour le calcul du bulletin (moyenne pondérée)
+  heures               Int      @default(1) // Nombre de séances par semaine (ex. 2 = lundi + mercredi)
+  dureeSeanceHeures    Int      @default(1) // Durée de chaque séance en heures (ex. 2 = 2h par séance)
+  createdAt            DateTime @default(now())
+
+  @@unique([annee, moduleName])
+  @@index([annee])
+  @@map("module_par_annee")
+}
+
+// Décision de fin d'année : passage (< 10 → redoublement, ≥ 10 → passage ; si passage vers niveau à choix, l'élève choisit)
+model StudentYearDecision {
+  id                      Int       @id @default(autoincrement())
+  studentId               Int
+  schoolYear              String    // ex. "2024-2025" (année pour laquelle la décision est prise)
+  decision                String    // "REDOUBLEMENT" | "PASSAGE"
+  average                 Float?    // moyenne générale / 20
+  targetAnnee             String?   // classe cible (pour redoublement = même annee ; pour passage = suivante ; null si en attente de choix)
+  pendingOrientationChoice Boolean  @default(false) // true si PASSAGE mais l'élève doit choisir parmi getNextClasses(annee)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, schoolYear])
+  @@index([studentId])
+  @@index([schoolYear])
+  @@map("student_year_decisions")
+}
+
+// ============================================================================
+// ATTESTATION MODEL
+// ============================================================================
+
+model AttestationRequest {
+  id          Int      @id @default(autoincrement())
+  studentId   Int
+  status      String   @default("EN_COURS") // "EN_COURS" | "TERMINEE" | "ANNULEE"
+  downloadUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("attestation_requests")
+}
+
+// ============================================================================
+// CHAT MESSAGE MODEL
+// ============================================================================
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  sender    String   // "USER" | "ASSISTANT"
+  text      String
+  createdAt DateTime @default(now())
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+  @@index([createdAt])
+  @@map("chat_messages")
+}
+
+// ============================================================================
+// KNOWLEDGE BASE (RAG) MODELS
+// ============================================================================
+
+model KnowledgeDocument {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  category  String   // "FAQ" | "PROCEDURE" | "GUIDE" | "POLICY" | etc.
+  source    String?  // URL or file path
+  metadata  String?  // Additional metadata (JSON stored as text)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  chunks KnowledgeChunk[]
+
+  @@index([category])
+  @@index([createdAt])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id         Int      @id @default(autoincrement())
+  documentId Int
+  content    String
+  chunkIndex Int      // Position of chunk in document
+  embedding  String?  // JSON-encoded vector (1536 dimensions for text-embedding-3-small)
+  metadata   String?  // Additional metadata (JSON stored as text)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([documentId, chunkIndex])
+  @@map("knowledge_chunks")
+}
+
+// ============================================================================
+// AUDIT LOG MODEL
+// ============================================================================
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorType  String   // "STUDENT" | "ADMIN"
+  actorId    Int      // Student.id or Admin.id
+  action     String   // e.g., "LOGIN", "CREATE_STUDENT", "UPDATE_ATTESTATION"
+  entityType String?  // e.g., "STUDENT", "ATTESTATION"
+  entityId   Int?     // ID of the affected entity
+  details    String?  // Additional details (JSON stored as text)
+  ipAddress  String?
+  userAgent  String?
+  requestId  String?  // Request ID for tracing
+  status     String   @default("SUCCESS") // "SUCCESS" | "ERROR"
+  error      String?  // Error message if status is ERROR
+  createdAt  DateTime @default(now())
+
+  @@index([actorType, actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([requestId])
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// USER PREFERENCES MODEL
+// ============================================================================
+
+model UserPreferences {
+  id                Int      @id @default(autoincrement())
+  studentId         Int      @unique
+  theme             String   @default("system") // "light" | "dark" | "system"
+  effectsLevel      String   @default("medium") // "off" | "low" | "medium" | "high"
+  reduceMotion      Boolean  @default(false)
+  accentColor       String?  // JSON string for color configuration
+  animatedBackground Boolean @default(true)
+  enableParticles   Boolean  @default(false)
+  enable3DTilt      Boolean  @default(true)
+  enableShimmer     Boolean  @default(true)
+  enableGlassmorphism Boolean @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("user_preferences")
+}
+
+// ============================================================================
+// CALENDAR EVENT MODEL (admin-managed academic calendar)
+// ============================================================================
+
+model CalendarEvent {
+  id          Int      @id @default(autoincrement())
+  title       String
+  date        String   // Display string e.g. "15 septembre 2024" or "20-25 janvier 2025"
+  type        String   // "event" | "exam" | "inscription" | "holiday" | "semester"
+  category    String   // "Rentrée" | "Examens" | "Inscriptions" | "Vacances" | "Semestre"
+  description String?  // Optional hint for students
+  sortOrder   Int      @default(0) // Display order (lower first)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([type])
+  @@index([sortOrder])
+  @@map("calendar_events")
+}
+
+// ============================================================================
+// APP CONFIG (localisation multi-pays : pays actif pour transport, etc.)
+// ============================================================================
+
+model AppConfig {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique // ex. "defaultCountry"
+  value     String   // ex. "MA", "FR"
+  updatedAt DateTime @updatedAt
+
+  @@map("app_config")
+}
+
+// ============================================================================
+// CANTINE / RESTAURANT (menu hebdo, réservations par jour ou par mois)
+// ============================================================================
+
+model WeeklyMenu {
+  id        Int      @id @default(autoincrement())
+  weekStart DateTime @unique // Lundi de la semaine (date seule)
+  menu      String   // JSON: { "1":"Lundi: ...", "2":"Mardi: ...", ..., "7":"Dimanche" }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("weekly_menus")
+}
+
+model CanteenSubscription {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  month     String   // "YYYY-MM"
+  createdAt DateTime @default(now())
+
+  student     Student             @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  reservations CanteenReservation[]
+
+  @@unique([studentId, month])
+  @@index([studentId])
+  @@index([month])
+  @@map("canteen_subscriptions")
+}
+
+model CanteenReservation {
+  id             Int       @id @default(autoincrement())
+  studentId      Int
+  mealDate       DateTime  // Date du repas (jour uniquement)
+  subscriptionId Int?      // Si résa dans le cadre d'un abonnement mois
+  createdAt      DateTime  @default(now())
+
+  student     Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subscription CanteenSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, mealDate])
+  @@index([studentId])
+  @@index([mealDate])
+  @@index([subscriptionId])
+  @@map("canteen_reservations")
+}
+
+// ============================================================================
+// ARCHIVES EFFECTIFS (par classe + année scolaire) — consultation historique
+// ============================================================================
+
+/// En-tête d’archive : une ligne par (année scolaire, classe) après capture.
+model ClassRosterArchive {
+  id              Int      @id @default(autoincrement())
+  schoolYear      String // ex. "2024-2025"
+  classId         Int // id de la classe au moment T (sans FK : la classe peut évoluer)
+  className       String
+  classFiliere    String?
+  classAnnee      String?
+  classCapacity   Int      @default(30)
+  /// EDT + configs notes modules pour cette classe (JSON)
+  classContextJson String?
+  archivedAt      DateTime @default(now())
+
+  snapshots ArchivedStudentSnapshot[]
+
+  @@index([schoolYear, classId])
+  @@index([schoolYear])
+  @@map("class_roster_archives")
+}
+
+/// Une ligne par élève : profil + notes + absences + transport, etc. (JSON, sans secrets).
+model ArchivedStudentSnapshot {
+  id              Int    @id @default(autoincrement())
+  rosterArchiveId Int
+  studentId       Int
+  identityEmail   String
+  snapshotJson    String
+
+  roster ClassRosterArchive @relation(fields: [rosterArchiveId], references: [id], onDelete: Cascade)
+
+  @@index([rosterArchiveId])
+  @@index([studentId])
+  @@index([identityEmail])
+  @@map("archived_student_snapshots")
+}

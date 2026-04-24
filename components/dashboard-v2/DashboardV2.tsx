@@ -1,0 +1,96 @@
+/**
+ * Dashboard V2 - Premium Layout
+ * 
+ * Main dashboard component with all sections
+ */
+
+"use client"
+
+import { memo } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { DashboardShell } from './DashboardShell'
+import { KpiCard } from './KpiCard'
+import { QuickActions } from './QuickActions'
+import { ActivityFeed } from './ActivityFeed'
+import { WidgetsPanel } from './WidgetsPanel'
+import { quickActions } from '@/lib/dashboard/mockData'
+import { useKpis, useActivities } from '@/lib/dashboard/hooks'
+import { ChatAssistant } from '@/components/ChatAssistant'
+import { AttestationsSection } from '@/components/AttestationsSection'
+
+export const DashboardV2 = memo(function DashboardV2() {
+  const searchParams = useSearchParams()
+  const section = searchParams.get('section') || 'overview'
+
+  // Load data with safe hooks
+  const { kpis, isLoading: kpisLoading } = useKpis()
+  const { activities, isLoading: activitiesLoading } = useActivities()
+  const isLoading = kpisLoading || activitiesLoading
+
+  // Render section content
+  const renderSection = () => {
+    switch (section) {
+      case 'attestations':
+        return <AttestationsSection />
+      case 'chat':
+        return (
+          <div className="max-w-4xl mx-auto">
+            <ChatAssistant />
+          </div>
+        )
+      case 'overview':
+      default:
+        return (
+          <div className="space-y-8">
+            {/* KPI Cards */}
+            <section>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
+                Vue d'ensemble
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {kpis.map((kpi, index) => (
+                  <KpiCard key={index} {...kpi} isLoading={isLoading} />
+                ))}
+              </div>
+            </section>
+
+            {/* Quick Actions */}
+            <section>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
+                Actions rapides
+              </h2>
+              <QuickActions actions={quickActions} isLoading={isLoading} />
+            </section>
+
+            {/* Activity Feed & Widgets */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-1">
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
+                  Activité récente
+                </h2>
+                <ActivityFeed activities={activities} isLoading={activitiesLoading} />
+              </div>
+              <div className="lg:col-span-2">
+                <WidgetsPanel />
+              </div>
+            </div>
+          </div>
+        )
+    }
+  }
+
+  return (
+    <DashboardShell
+      title={
+        section === 'attestations'
+          ? 'Attestations'
+          : section === 'chat'
+            ? 'Assistant IA'
+            : 'Tableau de bord'
+      }
+    >
+      {renderSection()}
+    </DashboardShell>
+  )
+})
+

@@ -7,7 +7,6 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Mail, Lock, Shield } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -16,16 +15,28 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
 export default function AdminLoginPage() {
-  const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
-  const [lastStatus, setLastStatus] = useState<number | null>(null)
 
-  // Note: Middleware handles redirecting authenticated users from /admin/login to /admin/dashboard
-  // No need for client-side check here
+  // Check if already authenticated on mount
+  useEffect(() => {
+    fetch('/api/admin/auth/me', { credentials: 'include' })
+      .then(async (res) => {
+        if (res.ok) {
+          const data = await res.json()
+          if (data.success) {
+            // Already authenticated, redirect to dashboard
+            window.location.replace('/admin/dashboard')
+          }
+        }
+      })
+      .catch(() => {
+        // Not authenticated, stay on login page
+      })
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -53,7 +64,6 @@ export default function AdminLoginPage() {
     setIsLoading(true)
     setError('')
     setSuccess(false)
-    setLastStatus(null)
 
     if (process.env.NODE_ENV === 'development') {
       console.log('[admin/login] Submit clicked', { email: emailValue })
@@ -66,8 +76,6 @@ export default function AdminLoginPage() {
         credentials: 'include',
         body: JSON.stringify({ email: emailValue, password: passwordValue }),
       })
-
-      setLastStatus(res.status)
       
       if (process.env.NODE_ENV === 'development') {
         console.log('[admin/login] Response status', res.status)
@@ -98,14 +106,13 @@ export default function AdminLoginPage() {
         console.log('[admin/login] ✅ Login success, redirecting...')
       }
       
-      // Redirect immediately - cookie is set by server response
+      // Hard redirect to ensure cookie is applied before navigation
       window.location.assign('/admin/dashboard')
     } catch (err) {
       if (process.env.NODE_ENV === 'development') {
         console.error('[admin/login] Error:', err)
       }
       setError('Erreur réseau. Réessayez.')
-      setLastStatus(null)
       setIsLoading(false)
     }
   }

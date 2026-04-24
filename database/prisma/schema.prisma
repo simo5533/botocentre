@@ -1,0 +1,196 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// STUDENT MODEL
+// ============================================================================
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Hashed with bcryptjs
+  firstName String
+  lastName  String
+  filiere   String
+  annee     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // 2FA fields (optional)
+  twoFactorSecret     String?
+  twoFactorEnabled    Boolean @default(false)
+  twoFactorBackupCodes String? // JSON array of hashed backup codes
+
+  // Relations
+  attestations AttestationRequest[]
+  messages     ChatMessage[]
+  preferences  UserPreferences?
+
+  @@index([email])
+  @@index([filiere, annee])
+  @@index([createdAt])
+  @@map("students")
+}
+
+// ============================================================================
+// ADMIN MODEL
+// ============================================================================
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String   // Hashed with bcryptjs
+  firstName String?
+  lastName  String?
+  role      String   // "ADMIN" | "SUPER_ADMIN" | "SCOLARITE" | "STAFF"
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+  @@index([isActive])
+  @@map("admins")
+}
+
+// ============================================================================
+// ATTESTATION MODEL
+// ============================================================================
+
+model AttestationRequest {
+  id          Int      @id @default(autoincrement())
+  studentId   Int
+  status      String   @default("EN_COURS") // "EN_COURS" | "TERMINEE" | "ANNULEE"
+  downloadUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@index([status, createdAt])
+  @@index([createdAt])
+  @@map("attestation_requests")
+}
+
+// ============================================================================
+// CHAT MESSAGE MODEL
+// ============================================================================
+
+model ChatMessage {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  sender    String   // "USER" | "ASSISTANT"
+  text      String
+  createdAt DateTime @default(now())
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+  @@index([createdAt])
+  @@map("chat_messages")
+}
+
+// ============================================================================
+// KNOWLEDGE BASE (RAG) MODELS
+// ============================================================================
+
+model KnowledgeDocument {
+  id        Int      @id @default(autoincrement())
+  title     String
+  content   String
+  category  String   // "FAQ" | "PROCEDURE" | "GUIDE" | "POLICY" | etc.
+  source    String?  // URL or file path
+  metadata  String?  // Additional metadata (JSON stored as text)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  chunks KnowledgeChunk[]
+
+  @@index([category])
+  @@index([createdAt])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id         Int      @id @default(autoincrement())
+  documentId Int
+  content    String
+  chunkIndex Int      // Position of chunk in document
+  embedding  String?  // JSON-encoded vector (1536 dimensions for text-embedding-3-small)
+  metadata   String?  // Additional metadata (JSON stored as text)
+  createdAt  DateTime @default(now())
+
+  // Relations
+  document KnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@index([documentId, chunkIndex])
+  @@map("knowledge_chunks")
+}
+
+// ============================================================================
+// AUDIT LOG MODEL
+// ============================================================================
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorType  String   // "STUDENT" | "ADMIN"
+  actorId    Int      // Student.id or Admin.id
+  action     String   // e.g., "LOGIN", "CREATE_STUDENT", "UPDATE_ATTESTATION"
+  entityType String?  // e.g., "STUDENT", "ATTESTATION"
+  entityId   Int?     // ID of the affected entity
+  details    String?  // Additional details (JSON stored as text)
+  ipAddress  String?
+  userAgent  String?
+  requestId  String?  // Request ID for tracing
+  status     String   @default("SUCCESS") // "SUCCESS" | "ERROR"
+  error      String?  // Error message if status is ERROR
+  createdAt  DateTime @default(now())
+
+  @@index([actorType, actorId, createdAt])
+  @@index([entityType, entityId])
+  @@index([requestId])
+  @@index([action, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ============================================================================
+// USER PREFERENCES MODEL
+// ============================================================================
+
+model UserPreferences {
+  id                Int      @id @default(autoincrement())
+  studentId         Int      @unique
+  theme             String   @default("system") // "light" | "dark" | "system"
+  effectsLevel      String   @default("medium") // "off" | "low" | "medium" | "high"
+  reduceMotion      Boolean  @default(false)
+  accentColor       String?  // JSON string for color configuration
+  animatedBackground Boolean @default(true)
+  enableParticles   Boolean  @default(false)
+  enable3DTilt      Boolean  @default(true)
+  enableShimmer     Boolean  @default(true)
+  enableGlassmorphism Boolean @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relations
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("user_preferences")
+}
+
