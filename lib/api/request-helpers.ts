@@ -5,7 +5,7 @@
  */
 
 import { type NextRequest } from 'next/server'
-import { getRequestIdFromRequest } from '../request-id'
+import { extractRequestIdFromHeaders } from '../request-id'
 
 export interface RequestMetadata {
   ipAddress: string | null
@@ -29,7 +29,7 @@ export function getRequestMetadata(req: NextRequest): RequestMetadata {
   const userAgent = req.headers.get('user-agent') || null
 
   // Get or generate request ID
-  const requestId = getRequestIdFromRequest(req)
+  const requestId = extractRequestIdFromHeaders(req)
 
   return {
     ipAddress,

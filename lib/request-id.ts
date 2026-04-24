@@ -37,9 +37,10 @@ export function setRequestIdHeader(headers: Headers, requestId: string): void {
 }
 
 /**
- * Get request ID from NextRequest or generate new one
+ * Lit x-request-id sur la requête ou en génère un nouveau.
+ * (Nom sans « getRequestId » pour éviter un bug Turbopack / symboles dupliqués.)
  */
-export function getRequestIdFromRequest(request: Request | { headers: Headers }): string {
+export function extractRequestIdFromHeaders(request: Request | { headers: Headers }): string {
   const headers = 'headers' in request ? request.headers : new Headers()
   return headers.get('x-request-id') || generateRequestId()
 }
@@ -56,7 +57,7 @@ export function setRequestIdContext(id: string): void {
 
 /**
  * Résout l’ID de requête (headers → contexte → nouveau).
- * Nom distinct de Logger#getRequestId pour éviter les conflits avec Turbopack.
+ * Nom distinct des autres helpers pour éviter les conflits avec Turbopack.
  */
 export function resolveRequestId(request?: Request): string {
   if (request) {

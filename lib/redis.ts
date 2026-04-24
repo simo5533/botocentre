@@ -1,13 +1,11 @@
 /**
  * Redis cache utility
- * Provides server-side caching for improved performance
- * Falls back gracefully if Redis is not available
+ * Chargement paresseux : ioredis n'est importé que si REDIS_HOST est défini (évite erreurs de build / connexion inutile).
  */
 
 import { logger } from './logger'
 import { env } from './env'
 
-// Type for Redis client (ioredis)
 type RedisClient = {
   get: (key: string) => Promise<string | null>
   setex: (key: string, ttl: number, value: string) => Promise<void>
@@ -19,58 +17,64 @@ type RedisClient = {
 
 let redisClient: RedisClient | null = null
 let redisAvailable = false
-
-// Try to import and initialize Redis
-try {
-  // Dynamic import to avoid errors if ioredis is not installed
-  const Redis = require('ioredis')
-  
-  redisClient = new Redis({
-    host: env.REDIS_HOST || 'localhost',
-    port: parseInt(env.REDIS_PORT || '6379', 10),
-    password: env.REDIS_PASSWORD,
-    retryStrategy: (times: number) => {
-      const delay = Math.min(times * 50, 2000)
-      return delay
-    },
-    maxRetriesPerRequest: 3,
-    lazyConnect: true,
-    enableOfflineQueue: false, // Don't queue commands if disconnected
-  })
-
-  // Test connection (async, don't block)
-  if (redisClient) {
-    redisClient.connect().then(() => {
-      redisAvailable = true
-      logger.info('Redis connected successfully')
-    }).catch((err: Error) => {
-      logger.warn('Redis connection failed, continuing without cache', { error: err.message })
-      redisAvailable = false
-      redisClient = null
-    })
-
-    redisClient.on('error', (err?: Error) => {
-      logger.warn('Redis error', { error: err?.message || 'Unknown error' })
-      redisAvailable = false
-    })
-
-    redisClient.on('close', () => {
-      redisAvailable = false
-    })
-  }
-} catch (error) {
-  // ioredis not installed or other error
-  logger.warn('Redis not available (ioredis not installed or error), continuing without cache', { 
-    error: error instanceof Error ? error.message : String(error) 
-  })
-  redisAvailable = false
-  redisClient = null
-}
+let initPromise: Promise<void> | null = null
 
 /**
- * Get cached value
+ * Initialise Redis une seule fois si REDIS_HOST est configuré.
+ * À appeler avant getCached / isRedisAvailable pour un état à jour.
  */
+export async function ensureRedisInitialized(): Promise<void> {
+  if (initPromise) {
+    await initPromise
+    return
+  }
+
+  initPromise = (async () => {
+    if (!env.REDIS_HOST) {
+      redisAvailable = false
+      redisClient = null
+      return
+    }
+
+    try {
+      const { default: Redis } = await import('ioredis')
+      const client = new Redis({
+        host: env.REDIS_HOST,
+        port: parseInt(env.REDIS_PORT || '6379', 10),
+        password: env.REDIS_PASSWORD,
+        retryStrategy: (times: number) => Math.min(times * 50, 2000),
+        maxRetriesPerRequest: 3,
+        lazyConnect: true,
+        enableOfflineQueue: false,
+      }) as unknown as RedisClient
+
+      redisClient = client
+
+      client.on('error', (err?: Error) => {
+        logger.warn('Redis error', { error: err?.message || 'Unknown error' })
+        redisAvailable = false
+      })
+      client.on('close', () => {
+        redisAvailable = false
+      })
+
+      await client.connect()
+      redisAvailable = true
+      logger.info('Redis connected successfully')
+    } catch (error) {
+      logger.warn('Redis not available, continuing without cache', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+      redisAvailable = false
+      redisClient = null
+    }
+  })()
+
+  await initPromise
+}
+
 export async function getCached<T>(key: string): Promise<T | null> {
+  await ensureRedisInitialized()
   if (!redisAvailable || !redisClient) {
     return null
   }
@@ -87,14 +91,12 @@ export async function getCached<T>(key: string): Promise<T | null> {
   }
 }
 
-/**
- * Set cached value with TTL
- */
 export async function setCached<T>(
   key: string,
   value: T,
-  ttl: number = 3600 // 1 hour default
+  ttl: number = 3600
 ): Promise<void> {
+  await ensureRedisInitialized()
   if (!redisAvailable || !redisClient) {
     return
   }
@@ -106,10 +108,8 @@ export async function setCached<T>(
   }
 }
 
-/**
- * Delete cached value
- */
 export async function deleteCached(key: string): Promise<void> {
+  await ensureRedisInitialized()
   if (!redisAvailable || !redisClient) {
     return
   }
@@ -121,11 +121,8 @@ export async function deleteCached(key: string): Promise<void> {
   }
 }
 
-/**
- * Delete multiple cached values by pattern
- * WARNING: Use with caution - SCAN is preferred for production with large key counts
- */
 export async function deleteCachedPattern(pattern: string): Promise<void> {
+  await ensureRedisInitialized()
   if (!redisAvailable || !redisClient) {
     return
   }
@@ -133,7 +130,6 @@ export async function deleteCachedPattern(pattern: string): Promise<void> {
   try {
     const keys = await redisClient.keys(pattern)
     if (keys.length > 0) {
-      // Delete in batches to avoid blocking Redis
       const batchSize = 100
       for (let i = 0; i < keys.length; i += batchSize) {
         const batch = keys.slice(i, i + batchSize)
@@ -146,10 +142,6 @@ export async function deleteCachedPattern(pattern: string): Promise<void> {
   }
 }
 
-/**
- * Check if Redis is available
- */
 export function isRedisAvailable(): boolean {
   return redisAvailable
 }
-

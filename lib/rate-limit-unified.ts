@@ -10,7 +10,7 @@
  */
 
 import { LRUCache } from 'lru-cache'
-import { isRedisAvailable, getCached, setCached } from './redis'
+import { ensureRedisInitialized, isRedisAvailable, getCached, setCached } from './redis'
 import { logger } from './logger'
 import { rateLimitConfig } from './security-config'
 import type { NextRequest } from 'next/server'
@@ -114,6 +114,8 @@ export async function checkRateLimitUnified(
   const { windowMs, max } = options
   const now = Date.now()
   const reset = Math.ceil((now + windowMs) / windowMs) * windowMs
+
+  await ensureRedisInitialized()
 
   // Try Redis first
   if (isRedisAvailable()) {

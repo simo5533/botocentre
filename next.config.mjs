@@ -29,7 +29,7 @@ const nextConfig = {
   reactStrictMode: true,
   // Server external packages (moved from experimental in Next.js 16)
   // Prisma must be externalized for proper bundling with Turbopack
-  serverExternalPackages: ['@prisma/client', 'prisma'],
+  serverExternalPackages: ['@prisma/client', 'prisma', 'ioredis'],
   
   // Experimental features for performance
   experimental: {

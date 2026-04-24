@@ -27,7 +27,7 @@ jest.mock('@/lib/logger', () => ({
 // Mock request ID
 jest.mock('@/lib/request-id', () => ({
   resolveRequestId: jest.fn(() => 'test-request-id'),
-  getRequestIdFromRequest: jest.fn(() => 'test-request-id'),
+  extractRequestIdFromHeaders: jest.fn(() => 'test-request-id'),
 }))
 
 // Import after mocks are set up

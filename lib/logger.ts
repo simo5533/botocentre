@@ -26,9 +26,9 @@ class Logger {
   }
 
   /**
-   * Get current request ID
+   * ID de corrélation courant (évite le nom getRequestId, réservé / confus pour Turbopack).
    */
-  getRequestId(): string {
+  getCorrelationId(): string {
     return this.requestId || generateRequestId()
   }
 
