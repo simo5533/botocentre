@@ -1,0 +1,432 @@
+/**
+ * Admin Shell Component
+ * 
+ * Main layout shell for admin v2 with sidebar, topbar, and command palette
+ */
+
+"use client"
+
+import { useState, useEffect } from 'react'
+import { useRouter, usePathname } from 'next/navigation'
+import Image from 'next/image'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  Users,
+  FileText,
+  BookOpen,
+  Settings as ParametresIcon,
+  LogOut,
+  Menu,
+  X,
+  Search,
+  Bell,
+  Shield,
+  ChevronRight,
+  FileSearch,
+  Calendar,
+  GraduationCap,
+  UserCog,
+  ClipboardList,
+  ClipboardCheck,
+  Library,
+  FileCheck,
+  Bus,
+  UtensilsCrossed,
+  Archive,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+// Input not used directly - CommandInput is used instead
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from '@/components/ui/command'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+
+interface AdminShellProps {
+  children: React.ReactNode
+  admin?: {
+    firstName: string
+    lastName: string
+    email: string
+    role: string
+  }
+}
+
+const navigation = [
+  { name: 'Dashboard', href: '/admin/dashboard', icon: Shield },
+  { name: 'Étudiants', href: '/admin/students', icon: Users },
+  { name: 'Classes', href: '/admin/classes', icon: GraduationCap },
+  { name: 'Archives effectifs', href: '/admin/archives', icon: Archive },
+  { name: 'Gestion des absences', href: '/admin/absences', icon: ClipboardList },
+  { name: 'Bulletin', href: '/admin/bulletin', icon: FileCheck },
+  { name: 'Décisions', href: '/admin/decisions', icon: ClipboardCheck },
+  { name: 'Personnel', href: '/admin/personnel', icon: UserCog },
+  { name: 'Modules par année', href: '/admin/modules-par-annee', icon: Library },
+  { name: 'Attestations', href: '/admin/attestations', icon: FileText },
+  { name: 'Transport', href: '/admin/transport', icon: Bus },
+  { name: 'Cantine', href: '/admin/canteen', icon: UtensilsCrossed },
+  { name: 'Association Parents', href: '/admin/association-parents', icon: Users },
+  { name: 'Calendrier', href: '/admin/calendar', icon: Calendar },
+  { name: 'Knowledge Base', href: '/admin/kb', icon: BookOpen },
+  { name: 'Audit Logs', href: '/admin/audit-logs', icon: FileSearch },
+  { name: 'Paramètres', href: '/admin/settings', icon: ParametresIcon },
+]
+
+/** Routes réservées au super admin (secrétaire SCOLARITE ne les voit pas). */
+const SUPER_ADMIN_ONLY_HREFS = ['/admin/personnel', '/admin/settings', '/admin/audit-logs']
+
+function getNavigationForRole(role: string) {
+  const r = (role ?? '').toUpperCase()
+  if (r === 'SCOLARITE') {
+    return navigation.filter((item) => !SUPER_ADMIN_ONLY_HREFS.includes(item.href))
+  }
+  return navigation
+}
+
+interface AdminNotif {
+  id: number
+  type: string
+  title: string
+  message: string | null
+  linkUrl: string | null
+  readAt: string | null
+  createdAt: string
+}
+
+export function AdminShell({ children, admin }: AdminShellProps) {
+  const router = useRouter()
+  const pathname = usePathname()
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [commandOpen, setCommandOpen] = useState(false)
+  const [notifications, setNotifications] = useState<AdminNotif[]>([])
+  const [unreadCount, setUnreadCount] = useState(0)
+  const [notifOpen, setNotifOpen] = useState(false)
+  const [notifLoading, setNotifLoading] = useState(false)
+  const [notifError, setNotifError] = useState<string | null>(null)
+
+  const fetchNotifications = async () => {
+    setNotifError(null)
+    setNotifLoading(true)
+    try {
+      const res = await fetch('/api/admin/notifications', { credentials: 'include' })
+      const data = await res.json()
+      if (res.ok && data?.success && data?.data) {
+        setNotifications(data.data.notifications ?? [])
+        setUnreadCount(data.data.unreadCount ?? 0)
+      } else {
+        setNotifError(res.status === 401 ? 'Session expirée. Reconnectez-vous.' : 'Impossible de charger les notifications.')
+      }
+    } catch {
+      setNotifError('Impossible de charger les notifications.')
+    } finally {
+      setNotifLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    fetchNotifications()
+  }, [])
+
+  const markAllNotificationsRead = async () => {
+    try {
+      await fetch('/api/admin/notifications', {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markAllRead: true }),
+      })
+      setUnreadCount(0)
+      setNotifications((prev) => prev.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })))
+    } catch {
+      // ignore
+    }
+  }
+
+  const openNotification = (n: AdminNotif) => {
+    if (n.linkUrl) router.push(n.linkUrl)
+    setNotifOpen(false)
+  }
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+K or Cmd+K for command palette
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault()
+        setCommandOpen(true)
+      }
+      // Escape to close command palette
+      if (e.key === 'Escape' && commandOpen) {
+        setCommandOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [commandOpen])
+
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/admin/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      })
+      // Hard redirect to login after logout
+      window.location.replace('/admin/login')
+    } catch (err) {
+      console.error('Logout error:', err)
+    }
+    // Always redirect to login (hard redirect for reliability)
+    window.location.assign('/admin/login')
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Sidebar */}
+      <aside
+        className={`
+          fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+          lg:translate-x-0
+        `}
+      >
+        <div className="flex flex-col h-full">
+          {/* Logo/Header */}
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-4 sm:px-4">
+            <Image
+              src="/botoschool-logo.png"
+              alt="BoToSchool"
+              width={480}
+              height={144}
+              className="h-16 w-auto max-w-[min(11.5rem,100%)] shrink-0 object-contain sm:h-[4.75rem] sm:max-w-[13rem] lg:h-32 lg:max-w-[14rem] lg:object-left"
+              priority
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              className="lg:hidden"
+              onClick={() => setSidebarOpen(false)}
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 overflow-y-auto p-4 space-y-1">
+            {getNavigationForRole(admin?.role ?? '').map((item) => {
+              const Icon = item.icon
+              const isActive = pathname === item.href
+              return (
+                <motion.button
+                  key={item.href}
+                  onClick={() => {
+                    router.push(item.href)
+                    setSidebarOpen(false)
+                  }}
+                  className={`
+                    w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                    ${
+                      isActive
+                        ? 'border border-blue-200 bg-blue-100 text-blue-900'
+                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                    }
+                  `}
+                  whileHover={{ x: 2 }}
+                  transition={{ type: 'spring', stiffness: 300 }}
+                >
+                  <Icon className="w-5 h-5" />
+                  <span>{item.name}</span>
+                  {isActive && (
+                    <motion.div
+                      className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600"
+                      layoutId="activeIndicator"
+                    />
+                  )}
+                </motion.button>
+              )
+            })}
+          </nav>
+
+          {/* Admin Info */}
+          {admin && (
+            <div className="p-4 border-t border-slate-200">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                  <Shield className="w-5 h-5 text-blue-600" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-slate-900 truncate">
+                    {admin.firstName} {admin.lastName}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate">{admin.email}</p>
+                </div>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full"
+                onClick={handleLogout}
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Déconnexion
+              </Button>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Overlay for mobile */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Main Content */}
+      <div className="lg:pl-64">
+        {/* Topbar */}
+        <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
+          <div className="flex items-center justify-between px-4 h-16">
+            <div className="flex items-center gap-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="lg:hidden"
+                onClick={() => setSidebarOpen(true)}
+              >
+                <Menu className="w-5 h-5" />
+              </Button>
+
+              {/* Breadcrumb */}
+              <nav className="hidden md:flex items-center gap-2 text-sm text-slate-600">
+                {navigation
+                  .filter((item) => pathname.startsWith(item.href))
+                  .map((item, idx, arr) => (
+                    <div key={item.href} className="flex items-center gap-2">
+                      {idx > 0 && <ChevronRight className="w-4 h-4" />}
+                      <span
+                        className={
+                          idx === arr.length - 1 ? 'text-slate-900 font-medium' : ''
+                        }
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {/* Search */}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCommandOpen(true)}
+                className="relative"
+              >
+                <Search className="w-5 h-5" />
+                <kbd className="absolute -top-1 -right-1 hidden md:flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded">
+                  <span className="text-xs">⌘</span>K
+                </kbd>
+              </Button>
+
+              {/* Notifications */}
+              <DropdownMenu open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative">
+                    <Bell className="w-5 h-5" />
+                    {unreadCount > 0 && (
+                      <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-500 rounded-full">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80 max-h-[70vh] overflow-y-auto">
+                  <div className="px-2 py-2 border-b border-slate-200 flex items-center justify-between">
+                    <span className="font-medium text-slate-900">Notifications</span>
+                    {unreadCount > 0 && (
+                      <Button variant="ghost" size="sm" className="text-xs h-7" onClick={markAllNotificationsRead}>
+                        Tout marquer lu
+                      </Button>
+                    )}
+                  </div>
+                  {notifLoading ? (
+                    <div className="px-3 py-6 text-center text-sm text-slate-500">Chargement…</div>
+                  ) : notifError ? (
+                    <div className="px-3 py-6 text-center text-sm text-amber-600">{notifError}</div>
+                  ) : notifications.length === 0 ? (
+                    <div className="px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
+                  ) : (
+                    <div className="py-1">
+                      {notifications.slice(0, 15).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => openNotification(n)}
+                          className={`w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 border-b border-slate-100 last:border-0 ${!n.readAt ? 'bg-blue-50/50' : ''}`}
+                        >
+                          <p className="font-medium text-slate-900 truncate">{n.title}</p>
+                          {n.message && <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{n.message}</p>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className="p-6">{children}</main>
+      </div>
+
+      {/* Command Palette */}
+      <CommandDialog open={commandOpen} onOpenChange={setCommandOpen}>
+        <CommandInput placeholder="Rechercher une action..." />
+        <CommandList>
+          <CommandEmpty>Aucun résultat trouvé.</CommandEmpty>
+          <CommandGroup heading="Navigation">
+            {getNavigationForRole(admin?.role ?? '').map((item) => {
+              const Icon = item.icon
+              return (
+                <CommandItem
+                  key={item.href}
+                  onSelect={() => {
+                    router.push(item.href)
+                    setCommandOpen(false)
+                  }}
+                >
+                  <Icon className="w-4 h-4 mr-2" />
+                  {item.name}
+                </CommandItem>
+              )
+            })}
+          </CommandGroup>
+          <CommandGroup heading="Actions">
+            <CommandItem onSelect={handleLogout}>
+              <LogOut className="w-4 h-4 mr-2" />
+              Déconnexion
+            </CommandItem>
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+    </div>
+  )
+}
+

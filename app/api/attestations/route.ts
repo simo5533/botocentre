@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { requireAuth } from "@/lib/auth"
 import { attestationRequestSchema, studentIdSchema } from "@/lib/validations"
 import { NotFoundError, ValidationError } from "@/lib/errors"

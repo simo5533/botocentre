@@ -92,3 +92,18 @@ export async function isAdmin(): Promise<AdminPayload | null> {
   }
 }
 
+/** Rôles qui ont accès à tout (personnel, paramètres, audit). */
+const SUPER_ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN']
+
+/**
+ * Exige un rôle super admin (SUPER_ADMIN ou ADMIN). À utiliser pour Personnel, Paramètres, Audit logs.
+ */
+export async function requireSuperAdmin(): Promise<AdminPayload> {
+  const payload = await requireAdmin()
+  const role = (payload.role ?? '').toUpperCase()
+  if (!SUPER_ADMIN_ROLES.includes(role)) {
+    throw new Error('Accès réservé à l\'administrateur.')
+  }
+  return payload
+}
+

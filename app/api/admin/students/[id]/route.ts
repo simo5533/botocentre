@@ -8,31 +8,37 @@
 
 import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
 import { logDataAccess } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
+import { NIVEAUX, ANNEES_VALIDES, getNiveauForAnnee } from "@/lib/school-levels"
 
 const updateStudentSchema = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
   email: z.string().email().optional(),
   password: z.string().min(6).optional(),
-  filiere: z.string().min(1).optional(),
-  annee: z.string().min(1).optional(),
+  filiere: z.enum(NIVEAUX).optional(),
+  annee: z.enum(ANNEES_VALIDES as [string, ...string[]]).optional(),
+  classId: z.union([z.number().int().positive(), z.string().transform((s) => parseInt(s, 10)), z.null()]).optional(),
+  financialStatus: z.enum(["PAID", "UNPAID"]).optional(),
+  isLoginBlocked: z.boolean().optional(),
+  loginBlockedMessage: z.string().max(500).optional().nullable(),
 })
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await requireAdmin()
 
-    const id = parseInt(params.id, 10)
+    const { id: idParam } = await params
+    const id = parseInt(idParam, 10)
     if (isNaN(id)) {
       return errorResponse('ID invalide', 400, 'INVALID_ID')
     }
@@ -46,8 +52,10 @@ export async function GET(
         email: true,
         filiere: true,
         annee: true,
+        classId: true,
         createdAt: true,
         updatedAt: true,
+        classe: { select: { id: true, name: true, capacity: true } },
         _count: {
           select: {
             attestations: true,
@@ -72,12 +80,13 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const admin = await requireAdmin()
 
-    const id = parseInt(params.id, 10)
+    const { id: idParam } = await params
+    const id = parseInt(idParam, 10)
     if (isNaN(id)) {
       return errorResponse('ID invalide', 400, 'INVALID_ID')
     }
@@ -100,6 +109,16 @@ export async function PATCH(
     // Check if student exists
     const existing = await prisma.student.findUnique({
       where: { id },
+      select: {
+        id: true,
+        email: true,
+        filiere: true,
+        annee: true,
+        classId: true,
+        financialStatus: true,
+        isLoginBlocked: true,
+        loginBlockedMessage: true,
+      },
     })
 
     if (!existing) {
@@ -116,10 +135,52 @@ export async function PATCH(
       }
     }
 
+    // Attribution automatique à une classe selon filière + année si classId non fourni ou null
+    const effectiveFiliere = data.filiere ?? existing.filiere
+    const effectiveAnnee = data.annee ?? existing.annee
+    let resolvedClassId: number | null = null
+    if (data.classId !== undefined) {
+      resolvedClassId = data.classId === null ? null : Number(data.classId)
+    } else if (effectiveFiliere && effectiveAnnee && existing.classId == null) {
+      const candidates = await prisma.classe.findMany({
+        where: { filiere: effectiveFiliere, annee: effectiveAnnee },
+        include: { _count: { select: { students: true } } },
+        orderBy: { name: 'asc' },
+      })
+      const withRoom = candidates.filter((c) => (c._count?.students ?? 0) < (c.capacity ?? 30))
+      if (withRoom.length > 0) resolvedClassId = withRoom[0].id
+    } else if (existing.classId != null) {
+      resolvedClassId = existing.classId
+    }
+
+    // Si classId fourni: vérifier que la classe existe et n'est pas pleine
+    if (resolvedClassId != null) {
+      const classe = await prisma.classe.findUnique({ where: { id: resolvedClassId } })
+      if (!classe) {
+        return errorResponse('Classe introuvable', 400, 'CLASS_NOT_FOUND')
+      }
+      const count = await prisma.student.count({
+        where: { classId: resolvedClassId, id: { not: id } },
+      })
+      if (count >= classe.capacity) {
+        return errorResponse(`Cette classe est complète (${classe.capacity} étudiants maximum).`, 400, 'CLASS_FULL')
+      }
+    }
+
     // Hash password if provided
-    const updateData: any = { ...data }
+    const updateData: Record<string, unknown> = { ...data }
+    const effectiveTargetAnnee = data.annee ?? existing.annee
+    const normalizedLevel = getNiveauForAnnee(effectiveTargetAnnee)
+    if (normalizedLevel) {
+      updateData.filiere = normalizedLevel
+    }
     if (data.password) {
       updateData.password = await bcrypt.hash(data.password, 10)
+    }
+    if (data.classId !== undefined) {
+      updateData.classId = resolvedClassId
+    } else if (resolvedClassId != null && existing.classId == null) {
+      updateData.classId = resolvedClassId
     }
 
     // Update student
@@ -133,12 +194,57 @@ export async function PATCH(
         email: true,
         filiere: true,
         annee: true,
+        classId: true,
+        financialStatus: true,
+        isLoginBlocked: true,
+        loginBlockedMessage: true,
         createdAt: true,
         updatedAt: true,
       },
     })
 
     logger.info('[admin/students/[id]] Student updated', { studentId: id })
+
+    // If financial/access fields changed, notify student (best-effort)
+    try {
+      const prevFinancial = (existing as any).financialStatus as string | undefined
+      const nextFinancial = (student as any).financialStatus as string | undefined
+      const prevBlocked = (existing as any).isLoginBlocked as boolean | undefined
+      const nextBlocked = (student as any).isLoginBlocked as boolean | undefined
+      const nextMsg = ((student as any).loginBlockedMessage as string | null | undefined) ?? undefined
+
+      // Financial status changed to UNPAID -> notify
+      if (data.financialStatus && prevFinancial !== nextFinancial && nextFinancial === "UNPAID") {
+        await prisma.studentNotification.create({
+          data: {
+            studentId: id,
+            type: "finance",
+            title: "Paiement requis",
+            message: "Votre situation financière est en attente. Merci de régulariser votre paiement.",
+            linkUrl: "/support",
+            entityType: "FINANCE",
+            entityId: id,
+          },
+        })
+      }
+
+      // Block toggled on -> notify with message
+      if (data.isLoginBlocked !== undefined && prevBlocked !== nextBlocked && nextBlocked === true) {
+        await prisma.studentNotification.create({
+          data: {
+            studentId: id,
+            type: "finance",
+            title: "Accès bloqué",
+            message: nextMsg || "Accès bloqué. Veuillez régulariser votre situation financière.",
+            linkUrl: "/support",
+            entityType: "ACCESS_BLOCK",
+            entityId: id,
+          },
+        })
+      }
+    } catch {
+      // Ignore notification failures (do not block admin update)
+    }
 
     // Log audit event
     const metadata = getRequestMetadata(req)
@@ -169,12 +275,13 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const admin = await requireAdmin()
 
-    const id = parseInt(params.id, 10)
+    const { id: idParam } = await params
+    const id = parseInt(idParam, 10)
     if (isNaN(id)) {
       return errorResponse('ID invalide', 400, 'INVALID_ID')
     }

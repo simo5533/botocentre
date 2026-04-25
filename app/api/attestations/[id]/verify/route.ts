@@ -13,7 +13,7 @@ import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 
 export async function GET(
-  req: NextRequest,
+  _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {

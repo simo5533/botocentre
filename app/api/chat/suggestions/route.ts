@@ -6,11 +6,11 @@ import { withErrorHandling, logRequest } from "@/lib/api/api-middleware"
 
 const SUGGESTIONS = [
   "Comment générer une attestation de scolarité ?",
-  "Quelles sont les étapes pour l'inscription en 5ème année ?",
-  "Comment justifier une absence à un examen ?",
+  "Quelles sont les étapes pour l'inscription ou la réinscription ?",
+  "Comment justifier une absence ?",
   "Comment consulter ou contester mes notes ?",
-  "Quels sont les délais pour déposer le sujet de PFE ?",
-  "Je suis enseignant, comment saisir les notes de mes étudiants ?",
+  "Où consulter le calendrier (examens, vacances) ?",
+  "Je suis enseignant, comment saisir les notes de mes classes ?",
   "Quand sont les prochaines inscriptions ?",
   "Comment obtenir un relevé de notes ?",
   "Quels documents sont nécessaires pour la réinscription ?",

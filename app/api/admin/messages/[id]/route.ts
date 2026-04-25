@@ -11,13 +11,14 @@ import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 
 export async function GET(
-  req: NextRequest,
-  { params }: { params: { id: string } }
+  _req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await requireAdmin()
 
-    const studentId = parseInt(params.id, 10)
+    const { id: idParam } = await params
+    const studentId = parseInt(idParam, 10)
     if (isNaN(studentId)) {
       return errorResponse('ID étudiant invalide', 400, 'INVALID_ID')
     }

@@ -64,11 +64,11 @@ export default function VerifyAttestationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="flex flex-col items-center justify-center space-y-4">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
               <p className="text-sm text-muted-foreground">Vérification en cours...</p>
             </div>
           </CardContent>
@@ -82,7 +82,7 @@ export default function VerifyAttestationPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 p-4">
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -93,7 +93,7 @@ export default function VerifyAttestationPage() {
         <CardContent className="space-y-4">
           {result.valid && result.attestation ? (
             <>
-              <div className="flex items-center gap-2 text-emerald-600">
+              <div className="flex items-center gap-2 text-blue-600">
                 <CheckCircle2 className="h-6 w-6" />
                 <span className="font-semibold">Attestation valide</span>
               </div>

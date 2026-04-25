@@ -1,18 +1,20 @@
 "use client"
 
 import { useState, type FormEvent, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import Image from "next/image"
-import { useAuth } from "@/context/AuthContext"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useAuth } from "@/frontend/context/AuthContext"
+import { Button } from "@/frontend/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/frontend/components/ui/card"
+import { Checkbox } from "@/frontend/components/ui/checkbox"
+import { Input } from "@/frontend/components/ui/input"
+import { Label } from "@/frontend/components/ui/label"
+
+type PortalRole = "student" | "parent" | "admin" | "prof"
 
 export default function LoginPage() {
-  const router = useRouter()
   const { login } = useAuth()
+  const [portalRole, setPortalRole] = useState<PortalRole>("student")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -20,9 +22,16 @@ export default function LoginPage() {
 
   // Prevent body scroll when modal is open
   useEffect(() => {
-    document.body.style.overflow = "hidden"
+    // Only modify body style on client side to avoid hydration mismatch
+    if (typeof window !== 'undefined') {
+      const originalOverflow = document.body.style.overflow
+      document.body.style.overflow = "hidden"
+      return () => {
+        document.body.style.overflow = originalOverflow || "unset"
+      }
+    }
     return () => {
-      document.body.style.overflow = "unset"
+      // No-op cleanup function for SSR case
     }
   }, [])
 
@@ -49,21 +58,77 @@ export default function LoginPage() {
     setError("")
 
     try {
-      const result = await login(email, password)
-      
-      if (!result.success) {
-        // Handle error from login function
-        setError(result.error || "Erreur lors de la connexion. Vérifiez vos identifiants.")
+      if (portalRole === "student") {
+        const result = await login(email, password)
+
+        if (!result.success) {
+          if (result.code === "SCOLARITE_ACCOUNT" || result.code === "ADMIN_ACCOUNT") {
+            setError(
+              "Ce compte correspond à un accès administration. Cochez « Administration » ci-dessus, puis reconnectez-vous.",
+            )
+            setIsLoading(false)
+            return
+          }
+          setError(result.error || "Erreur lors de la connexion. Vérifiez vos identifiants.")
+          setIsLoading(false)
+          return
+        }
+        window.location.assign("/dashboard")
+        return
+      }
+
+      if (portalRole === "parent") {
+        const res = await fetch("/api/parent/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ email: email.trim(), password }),
+        })
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !data?.success) {
+          setError(data?.error || "Connexion impossible")
+          setIsLoading(false)
+          return
+        }
+        const token = data?.data?.token
+        if (token && typeof window !== "undefined") sessionStorage.setItem("parent-token", token)
+        window.location.assign("/parent/dashboard")
+        return
+      }
+
+      if (portalRole === "prof") {
+        const res = await fetch("/api/prof/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ email: email.trim(), password }),
+        })
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !data?.success) {
+          setError(data?.error || "Connexion impossible")
+          setIsLoading(false)
+          return
+        }
+        window.location.assign("/prof/dashboard")
+        return
+      }
+
+      // admin
+      const res = await fetch("/api/admin/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email.trim(), password }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data?.success) {
+        const errorMsg = (data?.error || "Connexion impossible").replace(/\x1b\[[0-9;]*m/g, "")
+        setError(errorMsg)
         setIsLoading(false)
         return
       }
-      
-      // Login successful
-      await new Promise(resolve => setTimeout(resolve, 100))
-      router.push("/dashboard")
-      router.refresh()
+      window.location.assign("/admin/dashboard")
     } catch (err) {
-      // Fallback error handling (should not reach here with new structure)
       const errorMessage = err instanceof Error ? err.message : "Erreur lors de la connexion. Vérifiez vos identifiants."
       setError(errorMessage)
       setIsLoading(false)
@@ -71,75 +136,101 @@ export default function LoginPage() {
     }
   }
 
+  const roleOptions: { id: PortalRole; label: string }[] = [
+    { id: "student", label: "Étudiant" },
+    { id: "parent", label: "Parent" },
+    { id: "admin", label: "Administration" },
+    { id: "prof", label: "Professeur" },
+  ]
+
+  const emailLabel =
+    portalRole === "student"
+      ? "Email étudiant"
+      : portalRole === "parent"
+        ? "Email parent"
+        : portalRole === "prof"
+          ? "Email professeur"
+          : "Email administrateur"
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Subtle emerald background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50" />
-      
-      {/* Subtle animated shapes */}
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[#EFF6FF]" />
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-[#EFF6FF] to-slate-50/80" />
+
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          animate={{ 
-            scale: [1, 1.1, 1], 
-            opacity: [0.03, 0.06, 0.03],
+          animate={{
+            scale: [1, 1.1, 1],
+            opacity: [0.06, 0.12, 0.06],
             x: [0, 100, 0],
-            y: [0, 50, 0]
+            y: [0, 50, 0],
           }}
           transition={{ duration: 20, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-          className="absolute top-0 right-0 w-96 h-96 bg-emerald-400 rounded-full blur-3xl"
+          className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl bg-[#2563EB]/25"
         />
         <motion.div
-          animate={{ 
-            scale: [1, 1.2, 1], 
-            opacity: [0.02, 0.05, 0.02],
+          animate={{
+            scale: [1, 1.2, 1],
+            opacity: [0.04, 0.1, 0.04],
             x: [0, -80, 0],
-            y: [0, -60, 0]
+            y: [0, -60, 0],
           }}
           transition={{ duration: 25, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-300 rounded-full blur-3xl"
+          className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl bg-[#1D4ED8]/20"
         />
       </div>
 
-      {/* Main content - Professional emerald card */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-lg relative z-10"
+        className="w-full max-w-lg relative z-10 space-y-6"
       >
-        <Card className="border-emerald-200/50 shadow-lg">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05, duration: 0.45 }}
+          className="rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/90 px-5 py-5 text-center shadow-sm backdrop-blur-sm sm:px-6"
+        >
+          <p className="text-sm leading-relaxed text-slate-700 sm:text-[15px]">
+            BoToSchool centralise intelligemment la scolarité, la communication, l’emploi du temps automatisé et
+            l’ensemble des services de votre établissement sur une plateforme unique, fluide et sécurisée.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
+            Connectez-vous pour piloter les étudiants, les classes, les attestations, les absences et bien plus, en
+            toute simplicité.
+          </p>
+        </motion.div>
+
+        <Card className="border-[#2563EB]/20 shadow-lg bg-white/95 backdrop-blur-sm">
           <CardHeader className="text-center space-y-6 pb-8">
-            {/* EMSI Logo */}
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.2 }}
+              transition={{ delay: 0.15 }}
               className="flex justify-center"
             >
-              <div className="relative p-4 bg-white/60 backdrop-blur-sm rounded-2xl border border-emerald-100 shadow-md">
+              <div className="relative rounded-2xl border border-[#2563EB]/15 bg-white p-4 shadow-md">
                 <Image
-                  src="/emsi-logo.png"
-                  alt="EMSI Logo"
-                  width={180}
-                  height={60}
-                  className="h-14 w-auto object-contain"
+                  src="/botoschool-logo.png"
+                  alt="BoToSchool — Le cerveau digital de votre établissement"
+                  width={360}
+                  height={112}
+                  className="h-auto w-full max-w-[300px] object-contain sm:max-w-[340px]"
                   priority
                 />
               </div>
             </motion.div>
 
-            {/* Title */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
+              transition={{ delay: 0.25 }}
               className="space-y-2"
             >
-              <CardTitle className="text-3xl font-bold text-slate-900">
-                Assistant Scolarité
-              </CardTitle>
+              <CardTitle className="text-2xl font-bold text-slate-900 sm:text-3xl">Connexion</CardTitle>
               <CardDescription className="text-base text-slate-600">
-                Connexion au portail étudiant EMSI
+                Choisissez votre type de compte, puis identifiez-vous.
               </CardDescription>
             </motion.div>
           </CardHeader>
@@ -160,6 +251,34 @@ export default function LoginPage() {
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.35 }}
+                className="space-y-3 rounded-lg border border-[#2563EB]/15 bg-[#EFF6FF] p-4"
+              >
+                <p className="text-sm font-semibold text-slate-700">Type de compte</p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="group" aria-label="Type de compte">
+                  {roleOptions.map(({ id, label }) => (
+                    <label
+                      key={id}
+                      className="flex cursor-pointer items-center gap-3 rounded-md border border-transparent bg-white/90 px-3 py-2 shadow-sm transition hover:border-[#2563EB]/30 has-[[data-state=checked]]:border-[#2563EB] has-[[data-state=checked]]:bg-[#DBEAFE]"
+                    >
+                      <Checkbox
+                        checked={portalRole === id}
+                        onCheckedChange={(c) => {
+                          if (c === true) setPortalRole(id)
+                        }}
+                        disabled={isLoading}
+                        aria-label={label}
+                        className="border-[#2563EB]/35 data-[state=checked]:border-[#2563EB] data-[state=checked]:bg-[#2563EB] data-[state=checked]:text-white focus-visible:ring-[#2563EB]/40"
+                      />
+                      <span className="text-sm font-medium text-slate-800">{label}</span>
+                    </label>
+                  ))}
+                </div>
+              </motion.div>
+
               {/* Email field */}
               <motion.div 
                 initial={{ opacity: 0, x: -20 }} 
@@ -168,7 +287,7 @@ export default function LoginPage() {
                 className="space-y-2"
               >
                 <Label htmlFor="email" className="text-sm font-semibold text-slate-700">
-                  Email étudiant
+                  {emailLabel}
                 </Label>
                 <Input
                   type="email"
@@ -177,7 +296,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="vous@ecole.ma"
                   disabled={isLoading}
-                  className="h-11 bg-white border-emerald-200 focus:border-emerald-400 focus:ring-emerald-400"
+                  className="h-11 border-[#2563EB]/25 bg-white focus:border-[#2563EB] focus:ring-[#2563EB]/30"
                 />
               </motion.div>
 
@@ -198,7 +317,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   disabled={isLoading}
-                  className="h-11 bg-white border-emerald-200 focus:border-emerald-400 focus:ring-emerald-400"
+                  className="h-11 border-[#2563EB]/25 bg-white focus:border-[#2563EB] focus:ring-[#2563EB]/30"
                 />
               </motion.div>
 
@@ -211,7 +330,7 @@ export default function LoginPage() {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full h-11 text-base font-semibold"
+                  className="h-11 w-full bg-[#2563EB] text-base font-semibold text-white shadow-md hover:bg-[#1D4ED8] hover:shadow-lg focus-visible:ring-[#2563EB]"
                   variant="default"
                 >
                   {isLoading ? (
@@ -233,9 +352,7 @@ export default function LoginPage() {
               transition={{ delay: 0.7 }}
               className="pt-4 text-center"
             >
-              <p className="text-xs text-slate-500">
-                Portail sécurisé - École Marocaine des Sciences de l'Ingénieur
-              </p>
+              <p className="text-xs text-slate-500">Portail sécurisé — BoToSchool</p>
             </motion.div>
           </CardContent>
         </Card>

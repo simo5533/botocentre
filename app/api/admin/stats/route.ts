@@ -6,11 +6,11 @@
 
 import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     await requireAdmin()
 

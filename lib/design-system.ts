@@ -9,19 +9,19 @@
  * Design Tokens - Couleurs
  */
 export const colors = {
-  // Emerald Scale (Primary)
+  /** BoToSchool — échelle bleue (Tailwind blue) */
   emerald: {
-    50: '#ECFDF3',
-    100: '#D1FAE5',
-    200: '#A7F3D0',
-    300: '#6EE7B7',
-    400: '#34D399',
-    500: '#10B981',
-    600: '#059669',
-    700: '#047857',
-    800: '#065F46',
-    900: '#064E3B',
-    950: '#022C22',
+    50: '#EFF6FF',
+    100: '#DBEAFE',
+    200: '#BFDBFE',
+    300: '#93C5FD',
+    400: '#60A5FA',
+    500: '#3B82F6',
+    600: '#2563EB',
+    700: '#1D4ED8',
+    800: '#1E40AF',
+    900: '#1E3A8A',
+    950: '#172554',
   },
   // Slate Scale (Neutral)
   slate: {
@@ -120,8 +120,8 @@ export const shadows = {
   xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
   '2xl': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
   inner: 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
-  emerald: '0 4px 14px 0 rgba(16, 185, 129, 0.15)',
-  glow: '0 0 20px rgba(16, 185, 129, 0.3)',
+  emerald: '0 4px 14px 0 rgba(37, 99, 235, 0.18)',
+  glow: '0 0 20px rgba(37, 99, 235, 0.28)',
 } as const
 
 /**
@@ -184,16 +184,16 @@ export const utilityClasses = {
   containerFluid: 'mx-auto px-4 sm:px-6 lg:px-8',
   
   // Cards
-  card: 'bg-white rounded-xl shadow-md border border-emerald-100/50 p-6',
+  card: 'bg-white rounded-xl shadow-md border border-blue-100/50 p-6',
   cardHover: 'transition-all duration-300 hover:shadow-lg hover:-translate-y-1',
   
   // Buttons
-  buttonPrimary: 'bg-emerald-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-emerald-600 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2',
+  buttonPrimary: 'bg-blue-600 text-white font-semibold px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2',
   buttonSecondary: 'bg-slate-100 text-slate-900 font-semibold px-6 py-3 rounded-lg hover:bg-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2',
   buttonGhost: 'text-slate-700 font-semibold px-6 py-3 rounded-lg hover:bg-slate-100 transition-colors focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2',
   
   // Inputs
-  input: 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-500 transition-colors',
+  input: 'w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-600 transition-colors',
   inputError: 'border-red-500 focus:ring-red-400',
   
   // Text

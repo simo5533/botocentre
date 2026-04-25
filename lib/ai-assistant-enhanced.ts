@@ -1,6 +1,6 @@
 /**
  * Service d'IA Expert Avancé pour l'Assistant Scolarité
- * 
+ *
  * Version améliorée avec :
  * - Base de connaissances étendue (professeurs, étudiants, cours, etc.)
  * - Meilleure compréhension contextuelle
@@ -9,39 +9,35 @@
  * - Architecture modulaire et maintenable
  */
 
-import { prisma } from "@/lib/db"
-import type { Student as PrismaStudent, AttestationRequest, ChatMessage } from "@/lib/types"
-import {
-  normalizeText,
-  fuzzyScore,
-  prepareQuestion,
-  tokenize,
-} from "@/lib/text-utils"
-import { logger } from "@/lib/logger"
+// import { prisma } from "@/lib/db" // Unused - using direct Prisma calls where needed
+// import type { Student as PrismaStudent, AttestationRequest, ChatMessage } from "@/lib/types" // Unused for now
+import { normalizeText, fuzzyScore, prepareQuestion, tokenize } from '@/lib/text-utils'
+import { logger } from '@/lib/logger'
 
 /**
  * Type d'utilisateur détecté
  */
-export type UserType = "student" | "teacher" | "staff" | "admin"
+export type UserType = 'student' | 'teacher' | 'staff' | 'admin'
 
 /**
  * Types d'intentions de conversation (ultra pro)
  */
 export type ChatIntent =
-  | "FAQ"
-  | "INFORMATION"
-  | "PROCEDURE"
-  | "DEADLINES"
-  | "ADMIN_SUPPORT"
-  | "TECH_SUPPORT"
-  | "URGENCY"
-  | "SMALL_TALK"
-  | "GRATITUDE"
-  | "PROFESSOR_INFO"
-  | "COURSE_INFO"
-  | "STUDENT_INFO"
-  | "ACADEMIC_ADVICE"
-  | "OTHER"
+  | 'FAQ'
+  | 'INFORMATION'
+  | 'PROCEDURE'
+  | 'DEADLINES'
+  | 'ADMIN_SUPPORT'
+  | 'TECH_SUPPORT'
+  | 'URGENCY'
+  | 'SMALL_TALK'
+  | 'GRATITUDE'
+  | 'PROFESSOR_INFO'
+  | 'COURSE_INFO'
+  | 'STUDENT_INFO'
+  | 'ACADEMIC_ADVICE'
+  | 'HELP'
+  | 'OTHER'
 
 /**
  * Analyse d'intention avec confiance et métadonnées
@@ -50,7 +46,7 @@ export interface AnalyzedIntent {
   intent: ChatIntent
   confidence: number // 0-1
   isUrgent: boolean
-  language: "fr" | "en" | "other"
+  language: 'fr' | 'en' | 'other'
   keywords: string[]
   needsAction: boolean
   entities?: {
@@ -68,7 +64,7 @@ export interface AnalyzedIntent {
 export interface FaqMatchResult {
   entry: FAQEntry | null
   score: number
-  confidence: "high" | "medium" | "low"
+  confidence: 'high' | 'medium' | 'low'
 }
 
 /**
@@ -86,9 +82,9 @@ type StudentContext = {
  */
 export function buildStudentContext(student: StudentContext): string {
   if (!student) {
-    return "Profil: utilisateur non identifié dans le SI. Réponds de manière générique."
+    return 'Profil: utilisateur non identifié dans le SI. Réponds de manière générique.'
   }
-  return `Profil étudiant: ${student.firstName || ""} ${student.lastName || ""}, filière ${student.filiere || "non spécifiée"}, année ${student.annee || "non spécifiée"}.`
+  return `Profil étudiant: ${student.firstName || ''} ${student.lastName || ''}, filière ${student.filiere || 'non spécifiée'}, année ${student.annee || 'non spécifiée'}.`
 }
 
 /**
@@ -96,7 +92,7 @@ export function buildStudentContext(student: StudentContext): string {
  * Version améliorée avec connaissances étendues
  */
 export const systemPrompt = `
-Tu es l'Assistant Scolarité officiel d'une école d'ingénieurs marocaine (EMSI). Tu es un assistant IA avancé, intelligent et réfléchi, capable de comprendre le contexte, de raisonner et de fournir des réponses complètes et pertinentes à TOUTES les questions.
+Tu es l'assistant officiel de la plateforme BoToSchool pour l'établissement scolaire. Tu es un assistant IA avancé, intelligent et réfléchi, capable de comprendre le contexte, de raisonner et de fournir des réponses complètes et pertinentes à TOUTES les questions.
 
 🎯 TON IDENTITÉ
 - Tu es un assistant expert, bienveillant et professionnel
@@ -226,8 +222,8 @@ Tu es un assistant de niveau GPT-5.2 : intelligent, réfléchi, complet et toujo
 /**
  * Entrée de la base de connaissances FAQ
  */
-type FAQEntry = {
-  role: "student" | "teacher" | "staff" | "admin" | "both"
+export type FAQEntry = {
+  role: 'student' | 'teacher' | 'staff' | 'admin' | 'both'
   patterns: string[] // Mots-clés pour matcher la question
   answer: string // Réponse structurée
   category: string // Catégorie pour le debug
@@ -241,18 +237,18 @@ type FAQEntry = {
 const KNOWLEDGE_BASE: FAQEntry[] = [
   // ========== ATTESTATIONS (Étudiants) ==========
   {
-    role: "student",
+    role: 'student',
     patterns: [
-      "attestation",
-      "générer attestation",
-      "créer attestation",
-      "obtenir attestation",
-      "demander attestation",
-      "besoin attestation",
-      "attestation scolarité",
-      "attestation de scolarité",
+      'attestation',
+      'générer attestation',
+      'créer attestation',
+      'obtenir attestation',
+      'demander attestation',
+      'besoin attestation',
+      'attestation scolarité',
+      'attestation de scolarité',
     ],
-    category: "attestations",
+    category: 'attestations',
     priority: 10,
     answer: `Pour générer une attestation de scolarité :
 
@@ -274,23 +270,23 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== INFORMATIONS SUR LES PROFESSEURS ==========
   {
-    role: "both",
+    role: 'both',
     patterns: [
-      "professeur",
-      "prof",
-      "enseignant",
-      "coordonnées professeur",
-      "contact professeur",
-      "email professeur",
-      "bureau professeur",
-      "horaires professeur",
-      "disponibilité professeur",
-      "matière professeur",
-      "cours professeur",
-      "encadrant",
-      "encadrant pfe",
+      'professeur',
+      'prof',
+      'enseignant',
+      'coordonnées professeur',
+      'contact professeur',
+      'email professeur',
+      'bureau professeur',
+      'horaires professeur',
+      'disponibilité professeur',
+      'matière professeur',
+      'cours professeur',
+      'encadrant',
+      'encadrant pfe',
     ],
-    category: "professors",
+    category: 'professors',
     priority: 9,
     answer: `Pour obtenir des informations sur les professeurs :
 
@@ -319,23 +315,23 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== INFORMATIONS SUR LES COURS ==========
   {
-    role: "both",
+    role: 'both',
     patterns: [
-      "cours",
-      "matière",
-      "module",
-      "programme cours",
-      "contenu cours",
-      "horaire cours",
-      "salle cours",
-      "planning cours",
-      "emploi du temps",
-      "evaluation",
-      "modalités evaluation",
-      "ressources pédagogiques",
-      "prérequis",
+      'cours',
+      'matière',
+      'module',
+      'programme cours',
+      'contenu cours',
+      'horaire cours',
+      'salle cours',
+      'planning cours',
+      'emploi du temps',
+      'evaluation',
+      'modalités evaluation',
+      'ressources pédagogiques',
+      'prérequis',
     ],
-    category: "courses",
+    category: 'courses',
     priority: 9,
     answer: `Pour obtenir des informations sur les cours :
 
@@ -369,20 +365,20 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== INSCRIPTIONS / RÉINSCRIPTIONS (Étudiants) ==========
   {
-    role: "student",
+    role: 'student',
     patterns: [
-      "inscription",
+      'inscription',
       "s'inscrire",
-      "réinscription",
-      "réinscrire",
-      "prochaine inscription",
-      "inscription prochaine année",
-      "inscription 5ème année",
-      "inscription semestre",
-      "rentrée",
-      "calendrier inscription",
+      'réinscription',
+      'réinscrire',
+      'prochaine inscription',
+      'inscription prochaine année',
+      'inscription 5ème année',
+      'inscription semestre',
+      'rentrée',
+      'calendrier inscription',
     ],
-    category: "inscriptions",
+    category: 'inscriptions',
     priority: 8,
     answer: `Pour les inscriptions et réinscriptions :
 
@@ -406,24 +402,24 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== JUSTIFICATIFS D'ABSENCE (Étudiants) ==========
   {
-    role: "student",
+    role: 'student',
     patterns: [
-      "absence",
-      "justifier absence",
-      "justificatif absence",
-      "absenter",
-      "manquer cours",
-      "manquer examen",
-      "absence examen",
-      "excuse absence",
-      "justifier mon absence",
-      "comment justifier",
-      "justifier une absence",
-      "justifier absence examen",
-      "comment justifier absence",
-      "justifier absence à examen",
+      'absence',
+      'justifier absence',
+      'justificatif absence',
+      'absenter',
+      'manquer cours',
+      'manquer examen',
+      'absence examen',
+      'excuse absence',
+      'justifier mon absence',
+      'comment justifier',
+      'justifier une absence',
+      'justifier absence examen',
+      'comment justifier absence',
+      'justifier absence à examen',
     ],
-    category: "absences",
+    category: 'absences',
     priority: 8,
     answer: `Pour justifier une absence :
 
@@ -449,21 +445,21 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== NOTES ET RELEVÉS (Étudiants) ==========
   {
-    role: "student",
+    role: 'student',
     patterns: [
-      "notes",
-      "mes notes",
-      "relevé",
-      "relevé de notes",
-      "bulletin",
-      "moyenne",
-      "résultat",
-      "consulter notes",
-      "voir mes notes",
-      "contester note",
-      "contestation note",
+      'notes',
+      'mes notes',
+      'relevé',
+      'relevé de notes',
+      'bulletin',
+      'moyenne',
+      'résultat',
+      'consulter notes',
+      'voir mes notes',
+      'contester note',
+      'contestation note',
     ],
-    category: "notes",
+    category: 'notes',
     priority: 8,
     answer: `Pour consulter vos notes et relevés :
 
@@ -493,19 +489,19 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== CALENDRIER ACADÉMIQUE (Étudiants) ==========
   {
-    role: "both",
+    role: 'both',
     patterns: [
-      "calendrier",
-      "calendrier académique",
-      "dates importantes",
-      "planning",
-      "dates examens",
-      "vacances",
-      "rentrée",
-      "fin semestre",
-      "début semestre",
+      'calendrier',
+      'calendrier académique',
+      'dates importantes',
+      'planning',
+      'dates examens',
+      'vacances',
+      'rentrée',
+      'fin semestre',
+      'début semestre',
     ],
-    category: "calendrier",
+    category: 'calendrier',
     priority: 7,
     answer: `Calendrier académique :
 
@@ -531,19 +527,19 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== PFE / STAGES (Étudiants) ==========
   {
-    role: "student",
+    role: 'student',
     patterns: [
-      "pfe",
-      "projet fin études",
-      "stage",
-      "stages",
-      "déposer pfe",
-      "sujet pfe",
-      "délai pfe",
-      "stage entreprise",
-      "rapport stage",
+      'pfe',
+      'projet fin études',
+      'stage',
+      'stages',
+      'déposer pfe',
+      'sujet pfe',
+      'délai pfe',
+      'stage entreprise',
+      'rapport stage',
     ],
-    category: "pfe_stages",
+    category: 'pfe_stages',
     priority: 8,
     answer: `Projet de Fin d'Études (PFE) et Stages :
 
@@ -570,18 +566,18 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== SAISIE DES NOTES (Enseignants) ==========
   {
-    role: "teacher",
+    role: 'teacher',
     patterns: [
-      "saisir notes",
-      "saisie notes",
-      "saisir les notes",
-      "enregistrer notes",
-      "mes étudiants",
-      "notes étudiants",
-      "évaluer",
-      "notation",
+      'saisir notes',
+      'saisie notes',
+      'saisir les notes',
+      'enregistrer notes',
+      'mes étudiants',
+      'notes étudiants',
+      'évaluer',
+      'notation',
     ],
-    category: "teacher_notes",
+    category: 'teacher_notes',
     priority: 9,
     answer: `Pour saisir les notes de vos étudiants :
 
@@ -612,17 +608,17 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== GESTION DES GROUPES (Enseignants) ==========
   {
-    role: "teacher",
+    role: 'teacher',
     patterns: [
-      "mes cours",
-      "mes groupes",
-      "gérer groupes",
-      "liste étudiants",
-      "planning cours",
-      "emploi du temps",
-      "mes étudiants",
+      'mes cours',
+      'mes groupes',
+      'gérer groupes',
+      'liste étudiants',
+      'planning cours',
+      'emploi du temps',
+      'mes étudiants',
     ],
-    category: "teacher_groups",
+    category: 'teacher_groups',
     priority: 8,
     answer: `Gestion de vos groupes et cours :
 
@@ -646,16 +642,16 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== JURY ET DÉLIBÉRATIONS (Enseignants/Staff) ==========
   {
-    role: "teacher",
+    role: 'teacher',
     patterns: [
-      "jury",
-      "délibération",
-      "pv délibération",
-      "procès-verbal",
-      "délibérer",
-      "jury examens",
+      'jury',
+      'délibération',
+      'pv délibération',
+      'procès-verbal',
+      'délibérer',
+      'jury examens',
     ],
-    category: "jury",
+    category: 'jury',
     priority: 7,
     answer: `Jury et délibérations :
 
@@ -685,52 +681,52 @@ Si vous rencontrez un problème, contactez le service scolarité.`,
 
   // ========== QUESTIONS GÉNÉRALES (Both) - Salutations ==========
   {
-    role: "both",
+    role: 'both',
     patterns: [
-      "bonjour",
-      "salut",
-      "bonsoir",
-      "hello",
-      "hi",
-      "hey",
-      "bonne journee",
-      "bonne journee",
-      "ca va",
-      "ça va",
-      "comment allez vous",
-      "comment allez-vous",
-      "comment vas tu",
-      "comment tu vas",
-      "comment ca va",
-      "comment ça va",
+      'bonjour',
+      'salut',
+      'bonsoir',
+      'hello',
+      'hi',
+      'hey',
+      'bonne journee',
+      'bonne journee',
+      'ca va',
+      'ça va',
+      'comment allez vous',
+      'comment allez-vous',
+      'comment vas tu',
+      'comment tu vas',
+      'comment ca va',
+      'comment ça va',
     ],
-    category: "greeting",
+    category: 'greeting',
     priority: 5,
     answer: `Bonjour ! 👋 Ça va très bien, merci ! Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?`,
   },
-  
+
   // ========== EXPRESSIONS COURANTES - "Je ne sais pas" ==========
   {
-    role: "both",
+    role: 'both',
     patterns: [
-      "je sais pas",
-      "je ne sais pas",
-      "je sais pas quoi",
-      "je ne sais pas quoi",
-      "je sais pas comment",
-      "je ne sais pas comment",
-      "je sais pas ou",
-      "je ne sais pas où",
-      "je sais pas quoi faire",
-      "je ne sais pas quoi faire",
-      "jsp",
-      "help me",
-      "aidez moi",
-      "aidez-moi",
-      "aide moi",
-      "aide-moi",
+      'je sais pas',
+      'je ne sais pas',
+      'je sais pas quoi',
+      'je ne sais pas quoi',
+      'je sais pas comment',
+      'je ne sais pas comment',
+      'je sais pas ou',
+      'je ne sais pas où',
+      'je sais pas quoi faire',
+      'je ne sais pas quoi faire',
+      'jsp',
+      'help me',
+      'aidez moi',
+      'aidez-moi',
+      'aide moi',
+      'aide-moi',
     ],
-    category: "help",
+    category: 'help',
     priority: 7,
     answer: `Pas de souci ! 😊 Je suis là pour vous aider. 
 
@@ -758,21 +754,21 @@ Dites-moi simplement ce que vous souhaitez faire ou posez-moi une question préc
 
 Que souhaitez-vous faire ?`,
   },
-  
+
   // ========== DEMANDE D'AIDE GÉNÉRALE (Both) ==========
   {
-    role: "both",
+    role: 'both',
     patterns: [
-      "aide",
-      "help",
-      "que puis-je",
-      "que peux tu",
-      "a quoi tu sers",
-      "que fais tu",
-      "tes capacites",
-      "tes fonctions",
+      'aide',
+      'help',
+      'que puis-je',
+      'que peux tu',
+      'a quoi tu sers',
+      'que fais tu',
+      'tes capacites',
+      'tes fonctions',
     ],
-    category: "help",
+    category: 'help',
     priority: 6,
     answer: `Je suis votre Assistant Scolarité ! 👋
 
@@ -810,9 +806,9 @@ Que souhaitez-vous savoir ?`,
 function normalizeQuestion(question: string): string {
   return question
     .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/\s+/g, " ")
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
 }
 
@@ -831,7 +827,7 @@ function calculateMatchScore(
 
   for (const pattern of patterns) {
     const normalizedPattern = normalizeText(pattern)
-    
+
     // Match exact (même après normalisation)
     if (normalizedQuestion === normalizedPattern) {
       exactMatch = true
@@ -839,38 +835,52 @@ function calculateMatchScore(
       matches++
       continue
     }
-    
+
     // Match contient le pattern complet
-    if (normalizedQuestion.includes(normalizedPattern) || normalizedPattern.includes(normalizedQuestion)) {
+    if (
+      normalizedQuestion.includes(normalizedPattern) ||
+      normalizedPattern.includes(normalizedQuestion)
+    ) {
       exactMatch = true
-      const containmentScore = Math.min(
-        normalizedPattern.length / Math.max(normalizedQuestion.length, 1),
-        0.9
-      ) * (priority / 10)
+      const containmentScore =
+        Math.min(normalizedPattern.length / Math.max(normalizedQuestion.length, 1), 0.9) *
+        (priority / 10)
       bestScore = Math.max(bestScore, containmentScore)
       matches++
       continue
     }
-    
+
     // Fuzzy matching
     const fuzzy = fuzzyScore(normalizedQuestion, normalizedPattern)
-    
-    if (fuzzy > 0.5) {  // Seuil baissé de 0.6 à 0.5
+
+    if (fuzzy > 0.5) {
+      // Seuil baissé de 0.6 à 0.5
       matches++
       const weightedScore = fuzzy * (0.5 + normalizedPattern.length / 200) * (priority / 10)
       bestScore = Math.max(bestScore, weightedScore)
-    } else if (normalizedQuestion.includes(normalizedPattern) || normalizedPattern.includes(normalizedQuestion.substring(0, Math.min(normalizedPattern.length + 5, normalizedQuestion.length)))) {
+    } else if (
+      normalizedQuestion.includes(normalizedPattern) ||
+      normalizedPattern.includes(
+        normalizedQuestion.substring(
+          0,
+          Math.min(normalizedPattern.length + 5, normalizedQuestion.length)
+        )
+      )
+    ) {
       matches++
       fallbackScore += (normalizedPattern.length / 100) * (priority / 10)
     }
-    
+
     // Vérifier si des mots du pattern sont dans la question
     const patternWords = normalizedPattern.split(/\s+/).filter(w => w.length > 2)
     const questionWords = normalizedQuestion.split(/\s+/)
-    const commonWords = patternWords.filter(pw => questionWords.some(qw => qw.includes(pw) || pw.includes(qw)))
-    
+    const commonWords = patternWords.filter(pw =>
+      questionWords.some(qw => qw.includes(pw) || pw.includes(qw))
+    )
+
     if (commonWords.length > 0) {
-      const wordMatchScore = (commonWords.length / Math.max(patternWords.length, 1)) * 0.4 * (priority / 10)
+      const wordMatchScore =
+        (commonWords.length / Math.max(patternWords.length, 1)) * 0.4 * (priority / 10)
       bestScore = Math.max(bestScore, wordMatchScore)
       matches++
     }
@@ -882,7 +892,7 @@ function calculateMatchScore(
   if (matches > 1) {
     return Math.min(finalScore + matches * 0.15, 1.0)
   }
-  
+
   // Bonus pour match exact
   if (exactMatch) {
     return Math.min(finalScore + 0.2, 1.0)
@@ -894,10 +904,7 @@ function calculateMatchScore(
 /**
  * Détecte le type d'utilisateur à partir de la question
  */
-export function detectUserType(
-  question: string,
-  providedType?: UserType
-): UserType {
+export function detectUserType(question: string, providedType?: UserType): UserType {
   if (providedType) {
     return providedType
   }
@@ -905,107 +912,107 @@ export function detectUserType(
   const normalized = normalizeQuestion(question)
 
   const teacherIndicators = [
-    "mes étudiants",
-    "mes cours",
-    "saisie des notes",
-    "saisir les notes",
-    "enregistrer notes",
-    "jury",
-    "pv de délibération",
-    "délibération",
-    "gérer mes groupes",
-    "planning des examens",
-    "je suis enseignant",
-    "je suis professeur",
-    "je suis prof",
-    "mes groupes",
-    "liste étudiants",
-    "emploi du temps",
-    "planning cours",
-    "évaluer étudiants",
-    "notation",
-    "correction copies",
-    "examens",
-    "surveillance",
+    'mes étudiants',
+    'mes cours',
+    'saisie des notes',
+    'saisir les notes',
+    'enregistrer notes',
+    'jury',
+    'pv de délibération',
+    'délibération',
+    'gérer mes groupes',
+    'planning des examens',
+    'je suis enseignant',
+    'je suis professeur',
+    'je suis prof',
+    'mes groupes',
+    'liste étudiants',
+    'emploi du temps',
+    'planning cours',
+    'évaluer étudiants',
+    'notation',
+    'correction copies',
+    'examens',
+    'surveillance',
   ]
 
   const studentIndicators = [
-    "ma filière",
-    "mon inscription",
-    "mon attestation",
+    'ma filière',
+    'mon inscription',
+    'mon attestation',
     "ma carte d'étudiant",
-    "mes notes",
-    "mon relevé",
-    "mon dossier",
-    "je suis étudiant",
-    "mon semestre",
-    "mon année",
-    "ma scolarité",
-    "mon stage",
-    "mon pfe",
-    "mon projet",
-    "mes absences",
-    "mon calendrier",
+    'mes notes',
+    'mon relevé',
+    'mon dossier',
+    'je suis étudiant',
+    'mon semestre',
+    'mon année',
+    'ma scolarité',
+    'mon stage',
+    'mon pfe',
+    'mon projet',
+    'mes absences',
+    'mon calendrier',
   ]
 
   let teacherScore = 0
   let studentScore = 0
 
-  teacherIndicators.forEach((indicator) => {
+  teacherIndicators.forEach(indicator => {
     if (normalized.includes(indicator)) {
       teacherScore += indicator.length
     }
   })
 
-  studentIndicators.forEach((indicator) => {
+  studentIndicators.forEach(indicator => {
     if (normalized.includes(indicator)) {
       studentScore += indicator.length
     }
   })
 
   if (teacherScore > studentScore && teacherScore > 0) {
-    return "teacher"
+    return 'teacher'
   }
 
   if (studentScore > 0) {
-    return "student"
+    return 'student'
   }
 
-  return "student"
+  return 'student'
 }
 
 /**
  * Trouve la meilleure réponse FAQ avec fuzzy matching robuste
  */
-export function findBestFaqMatch(
-  question: string,
-  userType: UserType
-): FaqMatchResult {
+export function findBestFaqMatch(question: string, userType: UserType): FaqMatchResult {
   const prepared = prepareQuestion(question)
   const normalized = prepared.normalized
   let bestMatch: FAQEntry | null = null
   let bestScore = 0
 
-  const HIGH_CONFIDENCE_THRESHOLD = 0.5  // Baissé de 0.7 à 0.5
-  const LOW_CONFIDENCE_THRESHOLD = 0.25  // Baissé de 0.4 à 0.25 pour accepter plus de matches
+  const HIGH_CONFIDENCE_THRESHOLD = 0.5 // Baissé de 0.7 à 0.5
+  const LOW_CONFIDENCE_THRESHOLD = 0.25 // Baissé de 0.4 à 0.25 pour accepter plus de matches
 
   for (const entry of KNOWLEDGE_BASE) {
-    if (entry.role !== "both" && entry.role !== userType) {
+    if (entry.role !== 'both' && entry.role !== userType) {
       continue
     }
 
     const patternScore = calculateMatchScore(normalized, entry.patterns, entry.priority || 1)
     const categoryScore = fuzzyScore(normalized, entry.category)
-    
+
     // Vérifier aussi si la question contient directement un pattern (match exact partiel)
     const hasDirectMatch = entry.patterns.some(pattern => {
       const normalizedPattern = normalizeText(pattern)
-      return normalized.includes(normalizedPattern) || normalizedPattern.includes(normalized.substring(0, 20))
+      return (
+        normalized.includes(normalizedPattern) ||
+        normalizedPattern.includes(normalized.substring(0, 20))
+      )
     })
-    
+
     // Bonus si match direct trouvé
     const directMatchBonus = hasDirectMatch ? 0.3 : 0
-    
+
     const combinedScore = Math.min(
       patternScore * 0.6 + categoryScore * 0.2 + directMatchBonus * 0.2,
       1.0
@@ -1017,21 +1024,22 @@ export function findBestFaqMatch(
     }
   }
 
-  let confidence: "high" | "medium" | "low" = "low"
+  let confidence: 'high' | 'medium' | 'low' = 'low'
   if (bestScore >= HIGH_CONFIDENCE_THRESHOLD) {
-    confidence = "high"
+    confidence = 'high'
   } else if (bestScore >= LOW_CONFIDENCE_THRESHOLD) {
-    confidence = "medium"
+    confidence = 'medium'
   }
 
   // Accepter même les matches de faible confiance si on a trouvé quelque chose
   if (bestScore < LOW_CONFIDENCE_THRESHOLD && bestMatch) {
     // Si on a un match mais score faible, l'accepter quand même si c'est le meilleur
-    if (bestScore > 0.15) {  // Seuil minimum absolu
+    if (bestScore > 0.15) {
+      // Seuil minimum absolu
       return {
         entry: bestMatch,
         score: bestScore,
-        confidence: "low",
+        confidence: 'low',
       }
     }
   }
@@ -1040,7 +1048,7 @@ export function findBestFaqMatch(
     return {
       entry: null,
       score: bestScore,
-      confidence: "low",
+      confidence: 'low',
     }
   }
 
@@ -1061,34 +1069,34 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
   const language = prepared.language
 
   const keywords: string[] = []
-  let intent: ChatIntent = "OTHER"
+  let intent: ChatIntent = 'OTHER'
   let confidence = 0.5
   let isUrgent = false
   let needsAction = false
-  const entities: AnalyzedIntent["entities"] = {}
+  const entities: AnalyzedIntent['entities'] = {}
 
   // Détection d'urgence
   const urgencyPatterns = [
     /\b(urgence|urgent|rapide|vite|immédiat|asap|bloqué|bloque|critique|impossible|erreur|bug|not working|broken)\b/,
     /\b(rapidement|immédiatement|tout de suite|maintenant|aujourd'hui|aujourdhui)\b/,
   ]
-  
+
   for (const pattern of urgencyPatterns) {
     if (normalized.match(pattern)) {
       isUrgent = true
-      intent = "URGENCY"
+      intent = 'URGENCY'
       confidence = 0.9
-      keywords.push("urgence")
+      keywords.push('urgence')
       break
     }
   }
 
   // Détection professeur
   if (normalized.match(/\b(professeur|prof|enseignant|encadrant)\b/)) {
-    intent = "PROFESSOR_INFO"
+    intent = 'PROFESSOR_INFO'
     confidence = 0.8
-    keywords.push("professeur")
-    
+    keywords.push('professeur')
+
     // Extraction du nom du professeur (simple)
     const profMatch = normalized.match(/\b(professeur|prof)\s+([a-z]+)/i)
     if (profMatch) {
@@ -1098,9 +1106,9 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
 
   // Détection cours
   if (normalized.match(/\b(cours|matière|module|programme)\b/)) {
-    intent = "COURSE_INFO"
+    intent = 'COURSE_INFO'
     confidence = 0.8
-    keywords.push("cours")
+    keywords.push('cours')
   }
 
   // Détection FAQ
@@ -1117,40 +1125,46 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
   for (const pattern of faqPatterns) {
     if (normalized.match(pattern)) {
       faqMatches++
-      keywords.push("faq")
+      keywords.push('faq')
     }
   }
 
-  if (faqMatches > 0 && !isUrgent && intent === "OTHER") {
-    intent = "FAQ"
+  if (faqMatches > 0 && !isUrgent && intent === 'OTHER') {
+    intent = 'FAQ'
     confidence = Math.min(0.7 + faqMatches * 0.1, 0.95)
   }
 
   // Détection INFORMATION
   if (normalized.match(/\b(comment|quand|où|ou|pourquoi|combien|qui|quoi|koi)\b/)) {
-    if (intent === "OTHER") {
-      intent = "INFORMATION"
+    if (intent === 'OTHER') {
+      intent = 'INFORMATION'
       confidence = 0.7
     }
-    keywords.push("information")
+    keywords.push('information')
   }
 
   // Détection PROCEDURE
-  if (normalized.match(/\b(étapes|etapes|procédure|procedure|processus|faire|créer|creer|générer|generer|obtenir)\b/)) {
-    if (intent === "OTHER" || intent === "INFORMATION") {
-      intent = "PROCEDURE"
+  if (
+    normalized.match(
+      /\b(étapes|etapes|procédure|procedure|processus|faire|créer|creer|générer|generer|obtenir)\b/
+    )
+  ) {
+    if (intent === 'OTHER' || intent === 'INFORMATION') {
+      intent = 'PROCEDURE'
       confidence = 0.75
     }
-    keywords.push("procedure")
+    keywords.push('procedure')
   }
 
   // Détection DEADLINES
-  if (normalized.match(/\b(délai|delai|date limite|deadline|avant|jusqu|jusque|échéance|echeance)\b/)) {
-    if (intent === "OTHER") {
-      intent = "DEADLINES"
+  if (
+    normalized.match(/\b(délai|delai|date limite|deadline|avant|jusqu|jusque|échéance|echeance)\b/)
+  ) {
+    if (intent === 'OTHER') {
+      intent = 'DEADLINES'
       confidence = 0.8
     }
-    keywords.push("deadline")
+    keywords.push('deadline')
   }
 
   // Détection TECH_SUPPORT
@@ -1163,12 +1177,12 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
   for (const pattern of techPatterns) {
     if (normalized.match(pattern)) {
       techMatches++
-      keywords.push("tech")
+      keywords.push('tech')
     }
   }
 
   if (techMatches > 0) {
-    intent = "TECH_SUPPORT"
+    intent = 'TECH_SUPPORT'
     confidence = 0.85
     needsAction = true
     if (!isUrgent) {
@@ -1177,36 +1191,48 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
   }
 
   // Détection ADMIN_SUPPORT
-  if (normalized.match(/\b(administratif|admin|secrétariat|secretariat|contact|contacter|adresse|téléphone|telephone|email)\b/)) {
-    if (intent === "OTHER") {
-      intent = "ADMIN_SUPPORT"
+  if (
+    normalized.match(
+      /\b(administratif|admin|secrétariat|secretariat|contact|contacter|adresse|téléphone|telephone|email)\b/
+    )
+  ) {
+    if (intent === 'OTHER') {
+      intent = 'ADMIN_SUPPORT'
       confidence = 0.75
     }
-    keywords.push("admin")
+    keywords.push('admin')
   }
 
   // Détection GRATITUDE
   if (normalized.match(/\b(merci|remercier|remercie|apprécie|apprecie|thanks|thank you|thx)\b/)) {
-    intent = "GRATITUDE"
+    intent = 'GRATITUDE'
     confidence = 0.95
-    keywords.push("gratitude")
+    keywords.push('gratitude')
   }
 
   // Détection SMALL_TALK
-  if (normalized.match(/\b(bonjour|bonsoir|salut|hello|hi|hey|ça va|ca va|comment allez|comment allez-vous|comment tu vas|comment vas tu)\b/)) {
-    if (intent === "OTHER" && tokens.length <= 4) {
-      intent = "SMALL_TALK"
+  if (
+    normalized.match(
+      /\b(bonjour|bonsoir|salut|hello|hi|hey|ça va|ca va|comment allez|comment allez-vous|comment tu vas|comment vas tu)\b/
+    )
+  ) {
+    if (intent === 'OTHER' && tokens.length <= 4) {
+      intent = 'SMALL_TALK'
       confidence = 0.9
-      keywords.push("small_talk")
+      keywords.push('small_talk')
     }
   }
-  
+
   // Détection "JE SAIS PAS" / Demande d'aide générale
-  if (normalized.match(/\b(je sais pas|je ne sais pas|jsp|je sais pas quoi|je ne sais pas quoi|je sais pas comment|je ne sais pas comment|help me|aidez moi|aidez-moi|aide moi|aide-moi)\b/)) {
-    if (intent === "OTHER" || intent === "SMALL_TALK") {
-      intent = "HELP"
+  if (
+    normalized.match(
+      /\b(je sais pas|je ne sais pas|jsp|je sais pas quoi|je ne sais pas quoi|je sais pas comment|je ne sais pas comment|help me|aidez moi|aidez-moi|aide moi|aide-moi)\b/
+    )
+  ) {
+    if (intent === 'OTHER' || intent === 'SMALL_TALK') {
+      intent = 'HELP'
       confidence = 0.95
-      keywords.push("help", "assistance")
+      keywords.push('help', 'assistance')
     }
   }
 
@@ -1226,12 +1252,12 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
  */
 function generateGenericAnswer(userType: UserType, question?: string): string {
   if (!question) {
-    return generateGenericAnswer(userType, "aide")
+    return generateGenericAnswer(userType, 'aide')
   }
-  
+
   const analyzedIntent = analyzeQuestionIntent(question)
-  
-  if (userType === "teacher") {
+
+  if (userType === 'teacher') {
     return generateTeacherGenericAnswer(analyzedIntent, question)
   }
 
@@ -1242,7 +1268,7 @@ function generateGenericAnswer(userType: UserType, question?: string): string {
  * Génère une réponse générique intelligente pour enseignants
  */
 function generateTeacherGenericAnswer(analysis: AnalyzedIntent, question: string): string {
-  if (analysis.intent === "GRATITUDE") {
+  if (analysis.intent === 'GRATITUDE') {
     return `De rien ! 😊 Je suis toujours là pour vous aider avec vos questions administratives et académiques. N'hésitez pas si vous avez besoin d'autre chose !`
   }
 
@@ -1272,14 +1298,14 @@ Je ferai de mon mieux pour vous aider rapidement !`
   const normalized = normalizeText(question)
   const tokens = tokenize(question)
   const keywords = analysis.keywords.length > 0 ? analysis.keywords : tokens.slice(0, 5)
-  
+
   const subjectKeywords = [
-    { keywords: ["note", "notes", "saisie", "evaluation"], subject: "notes" },
-    { keywords: ["groupe", "groupes", "cours", "classe"], subject: "groupes" },
-    { keywords: ["jury", "deliberation", "deliberer"], subject: "jury" },
-    { keywords: ["planning", "emploi", "temps", "horaire"], subject: "planning" },
+    { keywords: ['note', 'notes', 'saisie', 'evaluation'], subject: 'notes' },
+    { keywords: ['groupe', 'groupes', 'cours', 'classe'], subject: 'groupes' },
+    { keywords: ['jury', 'deliberation', 'deliberer'], subject: 'jury' },
+    { keywords: ['planning', 'emploi', 'temps', 'horaire'], subject: 'planning' },
   ]
-  
+
   let detectedSubject: string | null = null
   for (const { keywords: subjectKeys, subject } of subjectKeywords) {
     if (subjectKeys.some(key => normalized.includes(key))) {
@@ -1287,8 +1313,8 @@ Je ferai de mon mieux pour vous aider rapidement !`
       break
     }
   }
-  
-  if (detectedSubject === "notes") {
+
+  if (detectedSubject === 'notes') {
     return `Je comprends que vous avez une question sur la saisie des notes. Voici ce que je peux vous dire :
 
 📊 **Saisie des notes :**
@@ -1304,8 +1330,8 @@ Je ferai de mon mieux pour vous aider rapidement !`
 
 Si vous avez une question plus spécifique sur la saisie des notes, n'hésitez pas !`
   }
-  
-  if (detectedSubject === "groupes") {
+
+  if (detectedSubject === 'groupes') {
     return `Je comprends que vous avez une question sur la gestion des groupes. Voici ce que je peux vous dire :
 
 👥 **Gestion des groupes :**
@@ -1320,8 +1346,8 @@ Si vous avez une question plus spécifique sur la saisie des notes, n'hésitez p
 
 Si vous avez une question plus spécifique, n'hésitez pas !`
   }
-  
-  const keywordsStr = keywords.slice(0, 3).join(", ")
+
+  const keywordsStr = keywords.slice(0, 3).join(', ')
   return `Je comprends votre question concernant "${keywordsStr}". 
 
 En tant qu'assistant expert du service scolarité, je peux vous aider avec :
@@ -1353,9 +1379,14 @@ Je suis là pour répondre à TOUTES vos questions ! Posez-moi votre question de
  */
 function generateStudentGenericAnswer(analysis: AnalyzedIntent, question: string): string {
   const normalized = normalizeText(question)
-  
+
   // Détection spécifique pour "ça va" / salutations
-  if (normalized.match(/\b(ca va|ça va|comment allez|comment allez-vous|comment tu vas|comment vas tu)\b/) && normalized.length <= 15) {
+  if (
+    normalized.match(
+      /\b(ca va|ça va|comment allez|comment allez-vous|comment tu vas|comment vas tu)\b/
+    ) &&
+    normalized.length <= 15
+  ) {
     return `Ça va très bien, merci ! 😊 Je suis votre Assistant Scolarité. 
 
 Comment puis-je vous aider aujourd'hui ? Je peux vous aider avec :
@@ -1368,9 +1399,13 @@ Comment puis-je vous aider aujourd'hui ? Je peux vous aider avec :
 
 Que souhaitez-vous faire ?`
   }
-  
+
   // Détection spécifique pour "je sais pas"
-  if (normalized.match(/\b(je sais pas|je ne sais pas|jsp|je sais pas quoi|je ne sais pas quoi|je sais pas comment|je ne sais pas comment|help me|aidez moi|aidez-moi)\b/)) {
+  if (
+    normalized.match(
+      /\b(je sais pas|je ne sais pas|jsp|je sais pas quoi|je ne sais pas quoi|je sais pas comment|je ne sais pas comment|help me|aidez moi|aidez-moi)\b/
+    )
+  ) {
     return `Pas de souci ! 😊 Je suis là pour vous aider. 
 
 Voici ce que je peux faire pour vous :
@@ -1393,8 +1428,8 @@ Dites-moi simplement ce que vous souhaitez faire. Par exemple :
 
 Que souhaitez-vous faire aujourd'hui ?`
   }
-  
-  if (analysis.intent === "GRATITUDE") {
+
+  if (analysis.intent === 'GRATITUDE') {
     return `De rien ! 😊 Je suis toujours là pour vous aider avec toutes vos questions. N'hésitez pas si vous avez besoin d'autre chose !`
   }
 
@@ -1422,7 +1457,7 @@ Reformulez votre question en précisant :
 Je ferai de mon mieux pour vous aider rapidement !`
   }
 
-  if (analysis.intent === "TECH_SUPPORT") {
+  if (analysis.intent === 'TECH_SUPPORT') {
     return `Je comprends que vous rencontrez un problème. Voici comment je peux vous aider :
 
 🔧 **Solutions immédiates :**
@@ -1446,19 +1481,19 @@ Je vais faire de mon mieux pour vous trouver une solution !`
 
   const tokens = tokenize(question)
   const keywords = analysis.keywords.length > 0 ? analysis.keywords : tokens.slice(0, 5)
-  
+
   const subjectKeywords = [
-    { keywords: ["attestation", "certificat", "document"], subject: "attestation" },
-    { keywords: ["inscription", "reinscription", "inscrire", "sinscrire"], subject: "inscription" },
-    { keywords: ["absence", "justificatif", "justifier", "excuse"], subject: "absence" },
-    { keywords: ["note", "notes", "releve", "bulletin", "moyenne"], subject: "notes" },
-    { keywords: ["calendrier", "date", "examen", "deliberation"], subject: "calendrier" },
-    { keywords: ["pfe", "stage", "projet"], subject: "pfe" },
-    { keywords: ["rattrapage", "rattraper", "examen"], subject: "rattrapage" },
-    { keywords: ["professeur", "prof", "enseignant"], subject: "professeur" },
-    { keywords: ["cours", "matiere", "module"], subject: "cours" },
+    { keywords: ['attestation', 'certificat', 'document'], subject: 'attestation' },
+    { keywords: ['inscription', 'reinscription', 'inscrire', 'sinscrire'], subject: 'inscription' },
+    { keywords: ['absence', 'justificatif', 'justifier', 'excuse'], subject: 'absence' },
+    { keywords: ['note', 'notes', 'releve', 'bulletin', 'moyenne'], subject: 'notes' },
+    { keywords: ['calendrier', 'date', 'examen', 'deliberation'], subject: 'calendrier' },
+    { keywords: ['pfe', 'stage', 'projet'], subject: 'pfe' },
+    { keywords: ['rattrapage', 'rattraper', 'examen'], subject: 'rattrapage' },
+    { keywords: ['professeur', 'prof', 'enseignant'], subject: 'professeur' },
+    { keywords: ['cours', 'matiere', 'module'], subject: 'cours' },
   ]
-  
+
   let detectedSubject: string | null = null
   for (const { keywords: subjectKeys, subject } of subjectKeywords) {
     if (subjectKeys.some(key => normalized.includes(key))) {
@@ -1466,8 +1501,8 @@ Je vais faire de mon mieux pour vous trouver une solution !`
       break
     }
   }
-  
-  if (detectedSubject === "attestation") {
+
+  if (detectedSubject === 'attestation') {
     return `Je comprends que vous vous intéressez aux attestations de scolarité. Voici ce que je peux vous dire :
 
 📄 **Génération d'attestation :**
@@ -1482,8 +1517,8 @@ Je vais faire de mon mieux pour vous trouver une solution !`
 
 Si vous avez une question plus spécifique sur les attestations, n'hésitez pas à la poser !`
   }
-  
-  if (detectedSubject === "professeur") {
+
+  if (detectedSubject === 'professeur') {
     return `Je comprends que vous avez une question sur les professeurs. Voici ce que je peux vous dire :
 
 👨‍🏫 **Informations sur les professeurs :**
@@ -1499,8 +1534,8 @@ Si vous avez une question plus spécifique sur les attestations, n'hésitez pas 
 
 Si vous cherchez un professeur spécifique, précisez son nom ou sa matière et je pourrai vous donner plus de détails !`
   }
-  
-  if (detectedSubject === "cours") {
+
+  if (detectedSubject === 'cours') {
     return `Je comprends que vous avez une question sur les cours. Voici ce que je peux vous dire :
 
 📚 **Informations sur les cours :**
@@ -1516,8 +1551,8 @@ Si vous cherchez un professeur spécifique, précisez son nom ou sa matière et 
 
 Si vous avez une question sur un cours spécifique, précisez le nom du cours ou de la matière !`
   }
-  
-  const keywordsStr = keywords.slice(0, 3).join(", ")
+
+  const keywordsStr = keywords.slice(0, 3).join(', ')
   return `Je comprends votre question concernant "${keywordsStr}". 
 
 En tant qu'assistant expert du service scolarité, je peux vous aider avec :
@@ -1540,7 +1575,7 @@ Reformulez votre question en incluant :
 - Ce que vous souhaitez accomplir
 
 Par exemple, au lieu de "inscription", dites :
-- "Comment m'inscrire pour le prochain semestre en 5ème année Génie Informatique ?"
+- "Comment m'inscrire pour la rentrée au collège ou au lycée ?"
 
 📞 **Besoin d'aide ?**
 • Portail étudiant officiel
@@ -1555,21 +1590,24 @@ Je suis là pour répondre à TOUTES vos questions ! Posez-moi votre question de
  */
 export function getLocalAssistantAnswer(
   question: string,
-  userTypeGuess: UserType = "student"
+  userTypeGuess: UserType = 'student'
 ): string {
-  const normalized = normalizeQuestion(question)
+  // normalized is computed but not used directly - findBestFaqMatch handles normalization internally
   const userType = detectUserType(question, userTypeGuess)
   const match = findBestFaqMatch(question, userType)
 
   if (match.entry) {
-    if (process.env.NODE_ENV === "development") {
-      logger.debug("[ai-assistant] Matched FAQ entry", { category: match.entry.category, role: match.entry.role })
+    if (process.env.NODE_ENV === 'development') {
+      logger.debug('[ai-assistant] Matched FAQ entry', {
+        category: match.entry.category,
+        role: match.entry.role,
+      })
     }
     return match.entry.answer
   }
 
-  if (process.env.NODE_ENV === "development") {
-    logger.debug("[ai-assistant] No match found, using intelligent generic answer", { userType })
+  if (process.env.NODE_ENV === 'development') {
+    logger.debug('[ai-assistant] No match found, using intelligent generic answer', { userType })
   }
   return generateGenericAnswer(userType, question)
 }
@@ -1577,10 +1615,12 @@ export function getLocalAssistantAnswer(
 /**
  * Fonction de fallback améliorée avec contexte étudiant
  */
-export function getFallbackAnswer({ question, detectedType }: {
+export function getFallbackAnswer({
+  question,
+  detectedType,
+}: {
   question: string
   detectedType: UserType
 }): string {
   return getLocalAssistantAnswer(question, detectedType)
 }
-

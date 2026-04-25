@@ -1,6 +1,6 @@
 /**
  * Sentry Utilities
- * 
+ *
  * Helper functions for Sentry integration
  */
 
@@ -112,17 +112,20 @@ export function clearUser() {
 
 /**
  * Start transaction for performance monitoring
+ * Note: In Sentry v10+, transactions are handled automatically.
+ * This function is kept for compatibility but does nothing.
+ * @deprecated Transactions are now handled automatically by Sentry
  */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function startTransaction(
-  name: string,
-  op: string = 'custom',
-  data?: Record<string, any>
+  _name: string,
+  _op: string = 'custom',
+  _data?: Record<string, any>
 ) {
-  return Sentry.startTransaction({
-    name,
-    op,
-    data,
-  })
+  // Sentry v10+ handles transactions automatically
+  // This function is kept for compatibility but no longer needed
+  // Use Sentry.startSpan() if manual transaction control is needed
+  return null
 }
 
 /**
@@ -132,4 +135,3 @@ export function setRequestId(requestId: string) {
   Sentry.setTag('request_id', requestId)
   Sentry.setContext('request', { id: requestId })
 }
-

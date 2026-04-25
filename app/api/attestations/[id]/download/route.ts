@@ -35,13 +35,13 @@ export async function GET(
       select: {
         id: true,
         studentId: true,
+        status: true,
         createdAt: true,
         downloadUrl: true,
         student: {
           select: {
             firstName: true,
             lastName: true,
-            // Only fetch name fields needed for PDF
           },
         },
       },
@@ -54,6 +54,13 @@ export async function GET(
     // SECURITY: Ensure user can only download their own attestations
     if (attestation.studentId !== authenticatedStudentId) {
       throw new AuthorizationError("Vous ne pouvez télécharger que vos propres attestations")
+    }
+
+    // Téléchargement autorisé uniquement si l'attestation est validée (TERMINEE)
+    if (attestation.status !== "TERMINEE") {
+      throw new ValidationError(
+        "Cette attestation n'est pas encore validée. Elle sera disponible après validation par l'administration."
+      )
     }
 
     // Check if PDF already exists
@@ -79,9 +86,11 @@ export async function GET(
 
     // Log data access
     await logDataAccess(
+      'STUDENT',
       authenticatedStudentId,
-      'ATTESTATIONS',
+      'ATTESTATION_REQUEST',
       'DOWNLOAD',
+      attestationId,
       { attestationId },
       req.headers.get('x-forwarded-for') || undefined,
       req.headers.get('user-agent') || undefined

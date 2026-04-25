@@ -64,7 +64,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
     return {
       adminId: admin.id,
       email: admin.email,
-      role: admin.role,
+      role: String(admin.role ?? "").trim().toUpperCase(),
     }
   } catch (error) {
     logger.error('[admin/session] Error getting session', {

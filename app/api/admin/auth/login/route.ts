@@ -5,14 +5,14 @@
  */
 
 import { type NextRequest, NextResponse } from "next/server"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import bcrypt from "bcryptjs"
 import { stripAnsi } from "@/lib/strip-ansi"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
 import { generateAdminToken } from "@/lib/admin/token"
 import { setAdminCookie } from "@/lib/admin/session"
-import { ADMIN_AUTH_COOKIE } from "@/lib/admin/auth-constants"
+// import { ADMIN_AUTH_COOKIE } from "@/lib/admin/auth-constants" // Unused - using setAdminCookie instead
 import { logAuthEvent } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
 import { recordAuthSuccess } from "@/lib/metrics/prometheus"
@@ -113,7 +113,13 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Authorization: Only ADMIN, STAFF, or SCOLARITE roles can login
+    // Professors must use /prof/login (they get a limited dashboard, not admin panel)
+    if (admin.role && admin.role.toUpperCase() === 'PROFESSEUR') {
+      return NextResponse.json(
+        { success: false, error: 'Connexion réservée à l\'espace professeur. Utilisez la page Connexion professeur.', code: 'USE_PROF_LOGIN' },
+        { status: 403 }
+      )
+    }
     const allowedRoles = ['admin', 'scolarite', 'super_admin', 'staff']
     if (!admin.role || !allowedRoles.includes(admin.role.toLowerCase())) {
       logger.warn('[admin/login] Unauthorized role attempt', { email, role: admin.role })
@@ -148,10 +154,10 @@ export async function POST(req: NextRequest) {
       console.log('[admin login api] status 200, token length', accessToken.length)
     }
 
-    // Return admin without password
+    // Return admin without password ; rôle normalisé en majuscules pour la redirection (SCOLARITE → classes)
     const { password: _, ...adminWithoutPassword } = admin
+    const roleNormalized = String(admin.role ?? "").trim().toUpperCase()
 
-    // Create response data - ALWAYS return { success: true } on success
     const responseData = {
       success: true as const,
       data: {
@@ -160,7 +166,7 @@ export async function POST(req: NextRequest) {
           email: adminWithoutPassword.email,
           firstName: adminWithoutPassword.firstName,
           lastName: adminWithoutPassword.lastName,
-          role: adminWithoutPassword.role,
+          role: roleNormalized,
         },
       },
       timestamp: new Date().toISOString(),

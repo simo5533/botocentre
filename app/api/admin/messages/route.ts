@@ -6,7 +6,7 @@
 
 import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
@@ -24,12 +24,13 @@ export async function GET(req: NextRequest) {
     await requireAdmin()
 
     const { searchParams } = req.nextUrl
+    const get = (key: string) => searchParams.get(key) ?? undefined
     const query = listQuerySchema.parse({
-      page: searchParams.get('page'),
-      pageSize: searchParams.get('pageSize'),
-      studentId: searchParams.get('studentId'),
-      sort: searchParams.get('sort'),
-      order: searchParams.get('order'),
+      page: get('page'),
+      pageSize: get('pageSize'),
+      studentId: get('studentId'),
+      sort: get('sort'),
+      order: get('order'),
     })
 
     const page = Math.max(1, query.page)

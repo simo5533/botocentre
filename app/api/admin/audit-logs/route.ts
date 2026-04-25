@@ -7,8 +7,8 @@
  */
 
 import { type NextRequest } from "next/server"
-import { requireAdmin } from "@/lib/admin-auth"
-import { prisma } from "@/lib/db"
+import { requireSuperAdmin } from "@/lib/admin-auth"
+import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
@@ -24,28 +24,35 @@ const listQuerySchema = z.object({
   status: z.enum(['SUCCESS', 'ERROR']).optional(),
   startDate: z.string().optional().transform((val: string | undefined) => (val ? new Date(val) : undefined)),
   endDate: z.string().optional().transform((val: string | undefined) => (val ? new Date(val) : undefined)),
+  /** Filtre par semestre (1 ou 2) ; utilisé avec rentree pour calculer la plage de dates */
+  semester: z.enum(['1', '2']).optional(),
+  /** Date de rentrée scolaire (YYYY-MM-DD) ; utilisée avec semester pour délimiter S1/S2 */
+  rentree: z.string().optional(),
   sort: z.string().optional(),
   order: z.enum(['asc', 'desc']).optional().default('desc'),
 })
 
 export async function GET(req: NextRequest) {
   try {
-    await requireAdmin()
+    await requireSuperAdmin()
 
     const { searchParams } = req.nextUrl
+    const get = (key: string) => searchParams.get(key) ?? undefined
     const query = listQuerySchema.parse({
-      page: searchParams.get('page'),
-      pageSize: searchParams.get('pageSize'),
-      actorType: searchParams.get('actorType') as any,
-      actorId: searchParams.get('actorId'),
-      action: searchParams.get('action'),
-      entityType: searchParams.get('entityType'),
-      entityId: searchParams.get('entityId'),
-      status: searchParams.get('status') as any,
-      startDate: searchParams.get('startDate'),
-      endDate: searchParams.get('endDate'),
-      sort: searchParams.get('sort'),
-      order: searchParams.get('order'),
+      page: get('page'),
+      pageSize: get('pageSize'),
+      actorType: get('actorType'),
+      actorId: get('actorId'),
+      action: get('action'),
+      entityType: get('entityType'),
+      entityId: get('entityId'),
+      status: get('status'),
+      startDate: get('startDate'),
+      endDate: get('endDate'),
+      semester: get('semester'),
+      rentree: get('rentree'),
+      sort: get('sort'),
+      order: get('order'),
     })
 
     const page = Math.max(1, query.page)
@@ -60,8 +67,8 @@ export async function GET(req: NextRequest) {
     if (query.actorId) {
       where.actorId = query.actorId
     }
-    if (query.action) {
-      where.action = { contains: query.action, mode: 'insensitive' }
+    if (query.action?.trim()) {
+      where.action = { contains: query.action.trim() }
     }
     if (query.entityType) {
       where.entityType = query.entityType
@@ -72,7 +79,24 @@ export async function GET(req: NextRequest) {
     if (query.status) {
       where.status = query.status
     }
-    if (query.startDate || query.endDate) {
+    // Plage par semestre (rentrée) : S1 = rentrée → 31/01, S2 = 01/02 → 31/08
+    if (query.semester && query.rentree?.trim()) {
+      const rentreeDate = new Date(query.rentree.trim())
+      if (!Number.isNaN(rentreeDate.getTime())) {
+        const year = rentreeDate.getFullYear()
+        if (query.semester === '1') {
+          where.createdAt = {
+            gte: new Date(year, rentreeDate.getMonth(), rentreeDate.getDate()),
+            lte: new Date(year + 1, 0, 31, 23, 59, 59, 999),
+          }
+        } else {
+          where.createdAt = {
+            gte: new Date(year + 1, 1, 1),
+            lte: new Date(year + 1, 7, 31, 23, 59, 59, 999),
+          }
+        }
+      }
+    } else if (query.startDate || query.endDate) {
       where.createdAt = {}
       if (query.startDate) {
         where.createdAt.gte = query.startDate

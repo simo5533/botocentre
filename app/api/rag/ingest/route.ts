@@ -1,13 +1,13 @@
 /**
  * RAG Ingestion API
- * 
+ *
  * Endpoint to ingest documents into the knowledge base
  * Protected: Admin only (can be enhanced with role-based access)
  */
 
 import { type NextRequest } from 'next/server'
 import { requireAuth } from '@/lib/auth'
-import { ingestDocument, ingestDocuments } from '@/lib/rag/ingestion'
+import { ingestDocument, ingestDocuments } from '@/ai/rag/ingestion'
 import { successResponse, errorResponse } from '@/lib/api-response'
 import { logger } from '@/lib/logger'
 import { z } from 'zod'
@@ -30,13 +30,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json()
 
     // Validate input
-    const validationResult = z
-      .union([documentSchema, documentsSchema])
-      .safeParse(body)
+    const validationResult = z.union([documentSchema, documentsSchema]).safeParse(body)
 
     if (!validationResult.success) {
       const fields: Record<string, string[]> = {}
-      validationResult.error.errors.forEach((err) => {
+      validationResult.error.errors.forEach(err => {
         const path = err.path.join('.')
         if (!fields[path]) fields[path] = []
         fields[path].push(err.message)
@@ -47,16 +45,35 @@ export async function POST(req: NextRequest) {
     const data = validationResult.data
     const isArray = Array.isArray(data)
 
-    // Ingest document(s)
+    // Ingest document(s) - Type assertion needed because Zod infers optional fields
+    // but validation ensures required fields are present
     const results = isArray
-      ? await ingestDocuments(data)
-      : [await ingestDocument(data)]
+      ? await ingestDocuments(
+          data as Array<{
+            title: string
+            content: string
+            category: string
+            source?: string
+            metadata?: Record<string, any>
+          }>
+        )
+      : [
+          await ingestDocument(
+            data as {
+              title: string
+              content: string
+              category: string
+              source?: string
+              metadata?: Record<string, any>
+            }
+          ),
+        ]
 
-    const successCount = results.filter((r) => r.success).length
+    const successCount = results.filter(r => r.success).length
     const totalCount = results.length
 
     if (successCount === 0) {
-      return errorResponse('Échec de l\'ingestion', 500, 'INGESTION_FAILED')
+      return errorResponse("Échec de l'ingestion", 500, 'INGESTION_FAILED')
     }
 
     logger.info(`[RAG] Ingested ${successCount}/${totalCount} document(s)`)
@@ -72,4 +89,3 @@ export async function POST(req: NextRequest) {
     return errorResponse('Erreur serveur', 500)
   }
 }
-

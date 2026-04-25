@@ -19,8 +19,8 @@ import {
   Clock,
   ChevronRight
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { KPICard } from '@/components/admin-v2/KPICard'
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import { KPICard } from '@/frontend/components/admin-v2/KPICard'
 
 interface AdminStats {
   totalStudents: number
@@ -83,7 +83,7 @@ export default function AdminDashboardPage() {
           title="Étudiants"
           value={stats.totalStudents}
           icon={Users}
-          iconColor="text-emerald-600"
+          iconColor="text-blue-600"
           description="Total inscrits"
         />
         <KPICard
@@ -123,7 +123,7 @@ export default function AdminDashboardPage() {
           <Card className="cursor-pointer hover:shadow-lg transition-shadow border-slate-200/50 bg-white/80 backdrop-blur-sm" onClick={() => router.push('/admin/students')}>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-emerald-600" />
+                <Users className="w-5 h-5 text-blue-600" />
                 Gérer les étudiants
               </CardTitle>
             </CardHeader>
@@ -205,7 +205,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
                   <div
-                    className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+                    className="bg-blue-500 h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${stats.totalAttestations > 0 ? (stats.completedAttestations / stats.totalAttestations) * 100 : 0}%`,
                     }}
@@ -229,15 +229,15 @@ export default function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-lg bg-emerald-50 border border-emerald-100">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-100">
                 <div className="flex items-center gap-3">
-                  <Users className="w-5 h-5 text-emerald-600" />
+                  <Users className="w-5 h-5 text-blue-600" />
                   <div>
-                    <p className="text-sm font-medium text-emerald-900">Étudiants</p>
-                    <p className="text-xs text-emerald-700">Comptes actifs</p>
+                    <p className="text-sm font-medium text-blue-900">Étudiants</p>
+                    <p className="text-xs text-blue-700">Comptes actifs</p>
                   </div>
                 </div>
-                <span className="text-2xl font-bold text-emerald-600">{stats.totalStudents}</span>
+                <span className="text-2xl font-bold text-blue-600">{stats.totalStudents}</span>
               </div>
               <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50 border border-amber-100">
                 <div className="flex items-center gap-3">
@@ -272,7 +272,7 @@ export default function AdminDashboardPage() {
         <CardContent>
           <div className="space-y-4">
             <div className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer" onClick={() => router.push('/admin/students')}>
-              <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+              <div className="w-2 h-2 rounded-full bg-blue-500"></div>
               <div className="flex-1">
                 <p className="text-sm font-medium text-slate-900">
                   {stats.totalStudents} étudiant{stats.totalStudents > 1 ? 's' : ''} inscrit{stats.totalStudents > 1 ? 's' : ''}

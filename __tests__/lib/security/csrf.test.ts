@@ -7,7 +7,7 @@ import {
   generateCSRFToken,
   getCSRFTokenFromHeader,
   getCSRFTokenFromBody,
-} from '@/lib/security/csrf'
+} from '../../../lib/security/csrf'
 
 describe('CSRF Protection', () => {
   describe('generateCSRFToken', () => {
@@ -73,4 +73,3 @@ describe('CSRF Protection', () => {
     })
   })
 })
-

@@ -11,13 +11,12 @@
  */
 
 import { useState, useEffect } from 'react'
-import { useAuth } from '@/context/AuthContext'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Switch } from '@/components/ui/switch'
-import { Button } from '@/components/ui/button'
-import { HolographicCard } from '@/components/effects/HolographicCard'
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import { Label } from '@/frontend/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/frontend/components/ui/select'
+import { Switch } from '@/frontend/components/ui/switch'
+import { Button } from '@/frontend/components/ui/button'
+import { HolographicCard } from '@/frontend/components/effects/HolographicCard'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
@@ -34,7 +33,7 @@ type Preferences = {
 }
 
 export default function AppearanceSettingsPage() {
-  const { student } = useAuth()
+  // Student not used in this component
   const [preferences, setPreferences] = useState<Preferences | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -94,7 +93,7 @@ export default function AppearanceSettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     )
   }
@@ -106,7 +105,7 @@ export default function AppearanceSettingsPage() {
   return (
     <div className="container mx-auto py-8 px-4 max-w-4xl">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+        <h1 className="portal-title-invert mb-2">
           Apparence
         </h1>
         <p className="text-slate-600 dark:text-slate-400">

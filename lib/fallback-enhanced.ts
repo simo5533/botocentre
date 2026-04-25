@@ -1,6 +1,6 @@
 /**
  * Enhanced Fallback System
- * 
+ *
  * Hybrid scoring with multiple confidence thresholds
  * Better ambiguity detection and clarifying questions
  */
@@ -41,7 +41,8 @@ export function calculateHybridScore(
 ): HybridMatchResult['methods'] {
   const normalized = normalizeText(question)
   const questionTokens = tokenize(normalized)
-  const entryText = `${entry.question} ${entry.answer}`.toLowerCase()
+  // FAQEntry doesn't have a 'question' field, use patterns instead
+  const entryText = `${entry.patterns.join(' ')} ${entry.answer}`.toLowerCase()
 
   // 1. Exact match score
   let exactScore = 0
@@ -63,8 +64,8 @@ export function calculateHybridScore(
   // 3. Keyword match score
   let keywordScore = 0
   const entryKeywords = tokenize(entryText)
-  const commonKeywords = questionTokens.filter((token) =>
-    entryKeywords.some((ek) => ek === token || ek.includes(token) || token.includes(ek))
+  const commonKeywords = questionTokens.filter(token =>
+    entryKeywords.some(ek => ek === token || ek.includes(token) || token.includes(ek))
   )
   keywordScore = commonKeywords.length / Math.max(questionTokens.length, entryKeywords.length)
 
@@ -81,9 +82,7 @@ export function calculateHybridScore(
 
     const categoryKey = entry.category.toLowerCase()
     if (categoryKeywords[categoryKey]) {
-      const hasCategoryKeyword = categoryKeywords[categoryKey].some((kw) =>
-        normalized.includes(kw)
-      )
+      const hasCategoryKeyword = categoryKeywords[categoryKey].some(kw => normalized.includes(kw))
       if (hasCategoryKeyword) {
         semanticScore = 0.6
       }
@@ -112,7 +111,7 @@ function calculateSimilarity(str1: string, str2: string): number {
   const tokens2 = tokenize(str2)
 
   // Jaccard similarity
-  const intersection = tokens1.filter((t) => tokens2.includes(t)).length
+  const intersection = tokens1.filter(t => tokens2.includes(t)).length
   const union = new Set([...tokens1, ...tokens2]).size
   const jaccard = union > 0 ? intersection / union : 0
 
@@ -129,16 +128,14 @@ function calculateSimilarity(str1: string, str2: string): number {
   const charSimilarity = matches / maxLen
 
   // Combine both
-  return (jaccard * 0.6 + charSimilarity * 0.4)
+  return jaccard * 0.6 + charSimilarity * 0.4
 }
 
 /**
  * Calculate ambiguity score
  * Higher = more ambiguous (multiple good matches)
  */
-function calculateAmbiguity(
-  topMatches: Array<{ entry: FAQEntry; score: number }>
-): number {
+function calculateAmbiguity(topMatches: Array<{ entry: FAQEntry; score: number }>): number {
   if (topMatches.length <= 1) return 0
 
   const topScore = topMatches[0]?.score || 0
@@ -165,7 +162,7 @@ function generateClarifyingQuestion(
 
   const categories = topMatches
     .slice(0, 3)
-    .map((m) => m.entry.category)
+    .map(m => m.entry.category)
     .filter((c, i, arr) => arr.indexOf(c) === i) // Unique
 
   if (categories.length >= 2) {
@@ -174,7 +171,7 @@ function generateClarifyingQuestion(
 
   const keywords = topMatches
     .slice(0, 2)
-    .flatMap((m) => m.entry.patterns.slice(0, 2))
+    .flatMap(m => m.entry.patterns.slice(0, 2))
     .filter((p, i, arr) => arr.indexOf(p) === i) // Unique
 
   if (keywords.length >= 2) {
@@ -195,9 +192,7 @@ export function findBestFaqMatchHybrid(
   const normalized = normalizeText(question)
 
   // Filter entries by user type
-  const relevantEntries = entries.filter(
-    (entry) => entry.role === userType || entry.role === 'both'
-  )
+  const relevantEntries = entries.filter(entry => entry.role === userType || entry.role === 'both')
 
   if (relevantEntries.length === 0) {
     return {
@@ -210,7 +205,7 @@ export function findBestFaqMatchHybrid(
   }
 
   // Calculate scores for all entries
-  const scoredEntries = relevantEntries.map((entry) => {
+  const scoredEntries = relevantEntries.map(entry => {
     const methods = calculateHybridScore(question, entry)
 
     // Weighted combination
@@ -285,13 +280,13 @@ export function deduplicateAndDiversify(
   const diversified: Array<{ entry: FAQEntry; score: number }> = []
 
   for (const result of results) {
-    const key = `${result.entry.category}-${result.entry.question}`
+    const key = `${result.entry.category}-${result.entry.patterns[0] || 'unknown'}`
     if (!seen.has(key)) {
       seen.add(key)
       diversified.push(result)
 
       // Also mark similar entries as seen
-      result.entry.patterns.forEach((pattern) => {
+      result.entry.patterns.forEach(pattern => {
         seen.add(`${result.entry.category}-${pattern}`)
       })
 
@@ -301,4 +296,3 @@ export function deduplicateAndDiversify(
 
   return diversified
 }
-

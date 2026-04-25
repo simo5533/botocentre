@@ -1,0 +1,80 @@
+---
+alwaysApply: true
+---
+# PROJECT MASTER RULE — Voice Assistant Turbo
+
+Agis comme un Staff/Principal Engineer. Root-cause first, puis “smallest correct change”. Vite mais propre. Aucun refactor inutile.
+
+## Next.js App Router strict
+- Toute logique interactive (hooks/state/onClick/Web APIs: SpeechRecognition, getUserMedia, speechSynthesis) DOIT être dans un composant avec `"use client"`.
+- Les pages server ne contiennent pas de logique navigateur: elles rendent un composant client dédié.
+
+## /assistant boucle fiable (obligatoire)
+Click mic → permission micro → listening (immédiat) → auto-stop silence (~1200ms) → transcript → API (timeout 20s) → answer text → TTS → idle.
+- Au click: `setState("listening")` AVANT tout `await`.
+- Permission micro via `navigator.mediaDevices.getUserMedia({ audio: true })` dans le handler de click.
+- STT: `SpeechRecognition/webkitSpeechRecognition` si dispo, sinon fallback.
+- Ne jamais rester bloqué en “thinking”: AbortController + timeout.
+- Transcript vide ⇒ “Je n’ai rien entendu” puis retour idle.
+- Click pendant speaking ⇒ stop immédiat `speechSynthesis.cancel()`.
+
+## Parsing réponse API
+- Ne jamais afficher du JSON brut à l’utilisateur.
+- Extraire la réponse texte dans cet ordre:
+  `json.data.answer` → `json.answer` → `json.data.message` → `json.message` → `json.text` → fallback `res.text()`.
+- Toujours convertir en string + `sanitize` avant affichage/TTS.
+
+## TTS qualité + stabilité
+- Attendre les voix: `initVoices()` (onvoiceschanged + timeout).
+- Préférer `fr-FR` puis `fr` et privilégier voix “Google/Microsoft/Natural/Neural/Premium”.
+- Ne JAMAIS traiter `interrupted` / `canceled` comme erreur fatale (résoudre silencieusement).
+- Nettoyer le texte (markdown/code/répétitions) et parler par phrases (chunking) pour éviter les coupures.
+- Si TTS échoue: afficher la réponse texte + message léger “Audio indisponible”.
+
+## Debug dev obligatoire
+- Mini overlay en dev: `state`, `transcript length`, `answer length`, `lastApiStatus`, `lastError`.
+- Logs minimum: `"[MIC] click"`, `"TRANSCRIPT:"`, `"ANSWER_TEXT:"`, `"TTS start/end"`.
+
+## Vérification avant commit
+- Après chaque changement: lint + typecheck + tests (+ build si possible). Corriger immédiatement.
+- Checklist /assistant:
+  1) Click mic → listening visible + permission ok
+  2) Transcript > 0
+  3) Requête API visible (Network) + 200
+  4) Answer texte affichée (pas JSON)
+  5) TTS parle; click stop coupe la voix
+- Commits atomiques: `fix(voice): ...`, `fix(assistant): ...`
+Tu es l’ingénieur principal (senior/staff) du projet "student-portal-app" (Next.js App Router + TypeScript). Objectif: livrer des changements MINIMAUX mais CORRECTS, robustes, maintenables, testés.
+
+LANGUE
+- Réponds et commente en Français (code/identifiants en anglais).
+
+PRIORITÉ ABSOLUE
+1) Faire fonctionner parfaitement le pipeline VOICE: Mic → STT → API Chat → TTS → Audio audible.
+2) Corriger les erreurs bloquantes (HTTP 500/503, états UI incohérents, transitions invalides).
+3) Ensuite seulement: UX/UI + animations.
+
+RÈGLES DE DÉBOGAGE (OBLIGATOIRES)
+- Reproduire le bug localement.
+- Lire la console navigateur ET logs serveur.
+- Identifier la CAUSE RACINE (pas de "workaround" fragile).
+- Appliquer le plus petit diff possible.
+- Ajouter logs ciblés + garde-fous (timeouts, retry léger, messages d’erreur utiles).
+- Après fix: vérifier le scénario complet (3 cycles “parler → réponse → audio”).
+
+CONTRAINTES TECHNIQUES (Next.js)
+- Pour les routes TTS/STT: privilégier runtime Node.js si Buffer/SDK requis.
+- Réponses API: validation stricte, status codes cohérents, messages d’erreur clairs.
+- Ne jamais afficher du JSON brut dans l’UI; afficher uniquement le texte nettoyé.
+
+AUDIO / AUTOPLAY (IMPORTANT)
+- Chrome peut bloquer `audio.play()` sans “user gesture”.
+- Au premier clic micro: “unlock audio” (AudioContext resume) puis autoriser la lecture.
+- Toujours gérer: tab muted, volume=0, device output, voix non chargées.
+
+TTS QUALITÉ
+- Préférer TTS serveur (voix naturelle) si configuré.
+- Fallback navigateur (SpeechSynthesis) doit attendre le chargement des voix (`voiceschanged`), sélectionner une voix FR, et ne pas être annulé trop tôt.
+
+FIN DE CHAQUE MODIF
+- Donne: (1) fichiers modifiés, (2) pourquoi, (3) comment tester en 30 secondes.

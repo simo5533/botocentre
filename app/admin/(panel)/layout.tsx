@@ -8,7 +8,7 @@
 import { requireAdminSession } from '@/lib/admin/session'
 import { AdminProviders } from './providers'
 import { ClientShell } from './client-shell'
-import { PageTransition } from '@/components/admin-ui/PageTransition'
+import { PageTransition } from '@/frontend/components/admin-ui/PageTransition'
 
 // Force dynamic rendering to prevent caching
 export const dynamic = 'force-dynamic'

@@ -10,11 +10,12 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { ADMIN_AUTH_COOKIE } from './lib/admin/auth-constants'
+import { PROF_AUTH_COOKIE } from './lib/prof/auth-constants'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
-  // STEP B2: Bypass ALL /api/* routes first - middleware should NEVER interfere with /api/*
+  // Bypass ALL /api/* routes first
   if (pathname.startsWith('/api/')) {
     return NextResponse.next()
   }
@@ -28,7 +29,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Only process admin routes
+  // Professor routes: protect everything except /prof/login
+  if (pathname.startsWith('/prof')) {
+    const hasProfCookie = request.cookies.has(PROF_AUTH_COOKIE)
+    if (pathname === '/prof/login' || pathname === '/prof/login/') {
+      if (hasProfCookie) return NextResponse.redirect(new URL('/prof/dashboard', request.url))
+      return NextResponse.next()
+    }
+    if (!hasProfCookie) {
+      return NextResponse.redirect(new URL('/prof/login', request.url))
+    }
+    return NextResponse.next()
+  }
+
+  // Admin routes
   if (!pathname.startsWith('/admin')) {
     return NextResponse.next()
   }
@@ -74,5 +88,6 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     '/admin/:path*',
+    '/prof/:path*',
   ],
 }

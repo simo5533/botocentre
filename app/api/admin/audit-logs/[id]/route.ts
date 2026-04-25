@@ -14,12 +14,13 @@ import { logger } from "@/lib/logger"
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await requireAdmin()
 
-    const id = parseInt(params.id, 10)
+    const { id: idParam } = await params
+    const id = parseInt(idParam, 10)
     if (isNaN(id)) {
       return errorResponse('ID invalide', 400, 'INVALID_ID')
     }

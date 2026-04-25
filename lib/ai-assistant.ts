@@ -86,7 +86,7 @@ export function buildStudentContext(student: StudentContext): string {
  * comme un assistant IA de niveau avancé, capable de raisonner et d'adapter ses réponses.
  */
 export const systemPrompt = `
-Tu es l'Assistant Scolarité officiel d'une école d'ingénieurs marocaine (EMSI). Tu es un assistant IA avancé, intelligent et réfléchi, capable de comprendre le contexte, de raisonner et de fournir des réponses complètes et pertinentes à TOUTES les questions.
+Tu es l'Assistant Scolarité officiel d'un établissement scolaire (primaire, collège, lycée). Tu es un assistant IA avancé, intelligent et réfléchi, capable de comprendre le contexte, de raisonner et de fournir des réponses complètes et pertinentes à TOUTES les questions.
 
 🎯 TON IDENTITÉ
 - Tu es un assistant expert, bienveillant et professionnel
@@ -158,7 +158,7 @@ STRUCTURE DE RÉPONSE :
 QUALITÉ DES RÉPONSES :
 - Réponds TOUJOURS, même si tu n'es pas 100% sûr
 - Utilise ton raisonnement pour déduire des réponses logiques
-- Base-toi sur les pratiques standard des écoles d'ingénieurs marocaines
+- Base-toi sur les pratiques standard des établissements scolaires (primaire, collège, lycée)
 - Si incertain, propose plusieurs scénarios possibles
 - Termine par une recommandation claire
 
@@ -1271,7 +1271,7 @@ Reformulez votre question en incluant :
 - Ce que vous souhaitez accomplir
 
 Par exemple, au lieu de "inscription", dites :
-- "Comment m'inscrire pour le prochain semestre en 5ème année Génie Informatique ?"
+- "Comment m'inscrire pour la rentrée au collège ou au lycée ?"
 
 📞 **Besoin d'aide ?**
 • Portail étudiant officiel

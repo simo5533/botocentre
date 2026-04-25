@@ -6,37 +6,24 @@
 
 "use client"
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Search,
   Filter,
   Eye,
-  Calendar,
-  User,
-  Shield,
-  AlertCircle,
-  CheckCircle,
+  X,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/frontend/components/ui/button'
+import { Input } from '@/frontend/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Badge } from '@/components/ui/badge'
+} from '@/frontend/components/ui/select'
+import { Badge } from '@/frontend/components/ui/badge'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
 
@@ -57,47 +44,82 @@ interface AuditLog {
 }
 
 export default function AdminAuditLogsPage() {
-  const router = useRouter()
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null)
+  const auditDialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const d = auditDialogRef.current
+    if (!d) return
+    if (selectedLog) {
+      const id = requestAnimationFrame(() => d.showModal())
+      return () => cancelAnimationFrame(id)
+    }
+    d.close()
+  }, [selectedLog])
 
   // Filters
   const [actorTypeFilter, setActorTypeFilter] = useState<string>('all')
   const [actionFilter, setActionFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [entityTypeFilter, setEntityTypeFilter] = useState('')
-
-  useEffect(() => {
-    fetchLogs()
-  }, [page, actorTypeFilter, actionFilter, statusFilter, entityTypeFilter])
+  const [semesterFilter, setSemesterFilter] = useState<string>('all')
+  const [rentreeDate, setRentreeDate] = useState('')
+  const [listError, setListError] = useState<string | null>(null)
 
   const fetchLogs = async () => {
-    setIsLoading(true)
     const params = new URLSearchParams({
       page: page.toString(),
       pageSize: '20',
-      ...(actorTypeFilter !== 'all' && { actorType: actorTypeFilter }),
-      ...(actionFilter && { action: actionFilter }),
-      ...(statusFilter !== 'all' && { status: statusFilter }),
-      ...(entityTypeFilter && { entityType: entityTypeFilter }),
+      ...(actorTypeFilter && actorTypeFilter !== 'all' && { actorType: actorTypeFilter }),
+      ...(actionFilter && actionFilter.trim() && { action: actionFilter.trim() }),
+      ...(statusFilter && statusFilter !== 'all' && { status: statusFilter }),
+      ...(entityTypeFilter && entityTypeFilter.trim() && { entityType: entityTypeFilter.trim() }),
+      ...(semesterFilter !== 'all' && rentreeDate && { semester: semesterFilter, rentree: rentreeDate }),
     })
 
-    const res = await fetch(`/api/admin/audit-logs?${params}`, {
-      credentials: 'include',
-    })
+    try {
+      const res = await fetch(`/api/admin/audit-logs?${params}`, {
+        credentials: 'include',
+      })
 
-    if (res.ok) {
+      if (!res.ok) {
+        let msg = 'Impossible de charger les logs d\'audit.'
+        try {
+          const data = await res.json()
+          if (data?.error) msg = data.error
+        } catch {
+          msg = res.status === 401 ? 'Session expirée. Reconnectez-vous.' : msg
+        }
+        setListError(msg)
+        setLogs([])
+        return
+      }
+
+      setListError(null)
       const data = await res.json()
       if (data.success) {
-        setLogs(data.data.items)
-        setTotalPages(data.data.pagination.totalPages)
+        setLogs(data.data.items ?? [])
+        setTotalPages(data.data.pagination?.totalPages ?? 1)
       }
+    } catch {
+      setListError('Erreur réseau. Vérifiez votre connexion.')
+      setLogs([])
     }
-    setIsLoading(false)
   }
+
+  useEffect(() => {
+    let cancelled = false
+    setListError(null)
+    setIsLoading(true)
+    fetchLogs()
+      .then(() => { if (!cancelled) setIsLoading(false) })
+      .catch(() => { if (!cancelled) setIsLoading(false) })
+    return () => { cancelled = true }
+  }, [page, actorTypeFilter, actionFilter, statusFilter, entityTypeFilter, semesterFilter, rentreeDate])
 
   const getStatusBadge = (status: string) => {
     if (status === 'SUCCESS') {
@@ -118,7 +140,7 @@ export default function AdminAuditLogsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Logs d'Audit</h1>
+          <h1 className="portal-title">Logs d'Audit</h1>
           <p className="text-muted-foreground mt-1">
             Historique des actions pour sécurité et conformité
           </p>
@@ -137,7 +159,7 @@ export default function AdminAuditLogsPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>
               <label className="text-sm font-medium mb-2 block">Type d'acteur</label>
-              <Select value={actorTypeFilter} onValueChange={setActorTypeFilter}>
+              <Select value={actorTypeFilter || 'all'} onValueChange={setActorTypeFilter}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -160,7 +182,7 @@ export default function AdminAuditLogsPage() {
 
             <div>
               <label className="text-sm font-medium mb-2 block">Statut</label>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -180,7 +202,36 @@ export default function AdminAuditLogsPage() {
                 onChange={(e) => setEntityTypeFilter(e.target.value)}
               />
             </div>
+
+            <div>
+              <label className="text-sm font-medium mb-2 block">Semestre</label>
+              <Select value={semesterFilter || 'all'} onValueChange={setSemesterFilter}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous</SelectItem>
+                  <SelectItem value="1">Semestre 1</SelectItem>
+                  <SelectItem value="2">Semestre 2</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-2 block">Date de rentrée</label>
+              <Input
+                type="date"
+                value={rentreeDate}
+                onChange={(e) => setRentreeDate(e.target.value)}
+                title="Utilisée avec le semestre pour filtrer (ex. 2024-09-01)"
+              />
+            </div>
           </div>
+          {(semesterFilter !== 'all' && !rentreeDate) && (
+            <p className="text-sm text-amber-600 mt-2">
+              Indiquez la date de rentrée pour filtrer par semestre (ex. 1er septembre).
+            </p>
+          )}
         </CardContent>
       </Card>
 
@@ -190,6 +241,11 @@ export default function AdminAuditLogsPage() {
           <CardTitle>Logs d'Audit</CardTitle>
         </CardHeader>
         <CardContent>
+          {listError && (
+            <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+              {listError}
+            </div>
+          )}
           {isLoading ? (
             <div className="text-center py-8 text-muted-foreground">Chargement...</div>
           ) : logs.length === 0 ? (
@@ -270,13 +326,22 @@ export default function AdminAuditLogsPage() {
       </Card>
 
       {/* Detail Dialog */}
-      <Dialog open={!!selectedLog} onOpenChange={() => setSelectedLog(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Détails du Log d'Audit</DialogTitle>
-            <DialogDescription>Informations complètes de l'action</DialogDescription>
-          </DialogHeader>
-          {selectedLog && (
+      <style dangerouslySetInnerHTML={{ __html: ".audit-dialog::backdrop { background: rgba(0,0,0,0.5); } .audit-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
+      <dialog
+        ref={auditDialogRef}
+        onClose={() => setSelectedLog(null)}
+        className="audit-dialog w-[min(32rem,calc(100vw-2rem))] max-h-[80vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Détails du Log d'Audit</h2>
+            <p className="text-sm text-slate-500 mt-0.5">Informations complètes de l'action</p>
+          </div>
+          <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={() => setSelectedLog(null)} aria-label="Fermer">
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
+        {selectedLog && (
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -357,8 +422,7 @@ export default function AdminAuditLogsPage() {
               )}
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+      </dialog>
     </div>
   )
 }

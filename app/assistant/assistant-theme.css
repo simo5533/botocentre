@@ -1,0 +1,204 @@
+/**
+ * Assistant Theme - Dark Premium Purple/Neon
+ * 
+ * Isolated theme for /assistant route only
+ * Does not affect other routes
+ */
+
+:root {
+  /* Thème assistant (palette BoToSchool / bleu) */
+  --asst-bg-base: #0f172a;
+  --asst-bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+  --asst-bg-surface: rgba(15, 23, 42, 0.6);
+  --asst-bg-elevated: rgba(30, 41, 59, 0.8);
+  
+  /* Professional Green Palette - Elegant & Luxurious */
+  --asst-green-900: #276221; /* Darkest - deep forest */
+  --asst-green-800: #3b8132; /* Dark - rich green */
+  --asst-green-700: #46923c; /* Medium-dark */
+  --asst-green-600: #52a447; /* Vibrant true green */
+  --asst-green-500: #5bb450; /* Primary - fresh green */
+  --asst-green-400: #72bf6a; /* Light - bright */
+  --asst-green-300: #8bca84; /* Pale - soft */
+  --asst-green-200: #acd8a7; /* Very light - minty */
+  --asst-green-100: #cce7c9; /* Lightest - pale */
+  
+  /* Semantic Colors */
+  --asst-accent-primary: #5bb450; /* Primary accent */
+  --asst-accent-light: #72bf6a; /* Light accent */
+  --asst-accent-dark: #46923c; /* Dark accent */
+  --asst-accent-vibrant: #52a447; /* Vibrant accent */
+  --asst-accent-soft: #8bca84; /* Soft accent */
+  --asst-accent-pale: #acd8a7; /* Pale accent */
+  
+  /* Professional Glows - Elegant & Subtle */
+  --asst-glow-primary: 0 0 20px rgba(91, 180, 80, 0.4), 0 0 40px rgba(91, 180, 80, 0.2);
+  --asst-glow-light: 0 0 20px rgba(114, 191, 106, 0.4), 0 0 40px rgba(114, 191, 106, 0.2);
+  --asst-glow-orb-listening: 0 0 60px rgba(114, 191, 106, 0.6), 0 0 120px rgba(91, 180, 80, 0.3);
+  --asst-glow-orb-thinking: 0 0 40px rgba(70, 146, 60, 0.5), 0 0 80px rgba(59, 129, 50, 0.2);
+  --asst-glow-orb-speaking: 0 0 50px rgba(114, 191, 106, 0.6), 0 0 100px rgba(91, 180, 80, 0.3);
+  
+  /* Glass Surfaces */
+  --asst-glass-bg: rgba(15, 23, 42, 0.4);
+  --asst-glass-border: rgba(91, 180, 80, 0.2);
+  --asst-glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  
+  /* Text Colors */
+  --asst-text-primary: #f8fafc;
+  --asst-text-secondary: #cbd5e1;
+  --asst-text-muted: #94a3b8;
+  --asst-text-accent: #72bf6a;
+  
+  /* Borders - Professional Green */
+  --asst-border-subtle: rgba(91, 180, 80, 0.15);
+  --asst-border-soft: rgba(91, 180, 80, 0.3);
+  --asst-border-glow: rgba(91, 180, 80, 0.5);
+  
+  /* Orb States - Professional Green Gradients */
+  --asst-orb-idle: linear-gradient(135deg, #5bb450 0%, #46923c 50%, #3b8132 100%);
+  --asst-orb-listening: linear-gradient(135deg, #72bf6a 0%, #5bb450 50%, #46923c 100%);
+  --asst-orb-thinking: linear-gradient(135deg, #46923c 0%, #3b8132 50%, #276221 100%);
+  --asst-orb-speaking: linear-gradient(135deg, #72bf6a 0%, #5bb450 50%, #72bf6a 100%);
+  --asst-orb-error: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+  --asst-orb-offline: linear-gradient(135deg, #64748b 0%, #475569 50%, #334155 100%);
+  
+  /* Waveform - Professional Green */
+  --asst-waveform-active: #72bf6a;
+  --asst-waveform-idle: rgba(114, 191, 106, 0.3);
+  --asst-waveform-peak: #5bb450;
+  
+  /* Shadows */
+  --asst-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --asst-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --asst-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --asst-shadow-xl: 0 16px 64px rgba(0, 0, 0, 0.6);
+  
+  /* Motion */
+  --asst-duration-fast: 150ms;
+  --asst-duration-normal: 300ms;
+  --asst-duration-slow: 500ms;
+  --asst-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  
+  /* Status Colors - Professional Green Theme */
+  --asst-status-success: #72bf6a;
+  --asst-status-warning: #f59e0b;
+  --asst-status-error: #ef4444;
+  --asst-status-info: #8bca84;
+  --asst-status-active: #5bb450;
+}
+
+/* Assistant Theme Wrapper - Applied only to /assistant route */
+.assistant-theme {
+  background: var(--asst-bg-gradient);
+  color: var(--asst-text-primary);
+  min-height: 100vh;
+  position: relative;
+}
+
+.assistant-theme::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(91, 180, 80, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(114, 191, 106, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.assistant-theme::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.3) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Glass Card */
+.assistant-glass {
+  background: var(--asst-glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--asst-glass-border);
+  box-shadow: var(--asst-glass-shadow);
+  border-radius: 16px;
+}
+
+.assistant-glass-elevated {
+  background: var(--asst-bg-elevated);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--asst-border-soft);
+  box-shadow: var(--asst-shadow-lg);
+  border-radius: 20px;
+}
+
+/* Professional Glow Effects */
+.assistant-glow-primary {
+  box-shadow: var(--asst-glow-primary);
+}
+
+.assistant-glow-light {
+  box-shadow: var(--asst-glow-light);
+}
+
+.assistant-glow-orb-listening {
+  box-shadow: var(--asst-glow-orb-listening);
+}
+
+.assistant-glow-orb-thinking {
+  box-shadow: var(--asst-glow-orb-thinking);
+}
+
+.assistant-glow-orb-speaking {
+  box-shadow: var(--asst-glow-orb-speaking);
+}
+
+/* Text Styles */
+.assistant-text-primary {
+  color: var(--asst-text-primary);
+}
+
+.assistant-text-secondary {
+  color: var(--asst-text-secondary);
+}
+
+.assistant-text-muted {
+  color: var(--asst-text-muted);
+}
+
+.assistant-text-accent {
+  color: var(--asst-text-accent);
+}
+
+/* Buttons - Professional Green */
+.assistant-btn-primary {
+  background: linear-gradient(135deg, var(--asst-accent-primary) 0%, var(--asst-accent-dark) 100%);
+  color: var(--asst-text-primary);
+  border: 1px solid var(--asst-border-glow);
+  box-shadow: var(--asst-glow-primary);
+  transition: all var(--asst-duration-normal) var(--asst-ease-spring);
+}
+
+.assistant-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--asst-glow-primary), 0 8px 24px rgba(91, 180, 80, 0.4);
+}
+
+.assistant-btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .assistant-theme *,
+  .assistant-theme *::before,
+  .assistant-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

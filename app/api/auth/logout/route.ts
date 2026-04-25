@@ -27,7 +27,7 @@ async function logoutHandler(req: NextRequest) {
 
   // Log logout event if we have a student ID
   if (studentId) {
-    await logAuthEvent(studentId, 'LOGOUT', ipAddress, userAgent)
+    await logAuthEvent('STUDENT', studentId, 'LOGOUT', ipAddress, userAgent)
   }
 
   // Clear HTTP-only cookie (always attempt, even if auth failed)

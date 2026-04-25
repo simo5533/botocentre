@@ -1,44 +1,59 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Sidebar } from "@/components/sidebar"
-import { ProtectedRoute } from "@/components/protected-route"
-import { Navbar } from "@/components/navbar"
-import { HeroCard } from "@/components/hero-card"
-import { StatsRow } from "@/components/stats-row"
-import { AttestationPanel } from "@/components/attestation-panel"
-import { ChatAssistant } from "@/components/ChatAssistant"
+import { Sidebar } from "@/frontend/components/sidebar"
+import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
+import { Navbar } from "@/frontend/components/navbar"
+import { HeroCard, StatsRow, AttestationPanel, OrientationCard } from "@/frontend/components/dashboard"
+import { ChatAssistant } from "@/frontend/components/chat-core"
 import { isChatProUIEnabled } from "@/lib/chat-pro/featureFlags"
-import { ChatProShell } from "@/components/chat-pro/ChatProShell"
+import { ChatProShell } from "@/frontend/components/chat-pro/ChatProShell"
 import { motion, AnimatePresence } from "framer-motion"
 import dynamic from "next/dynamic"
 import type { DashboardSection } from "@/lib/types"
 import { isDashboardV2Enabled } from "@/lib/featureFlags"
-import { DashboardV2 } from "@/components/dashboard-v2/DashboardV2"
+import { DashboardV2 } from "@/frontend/components/dashboard-v2/DashboardV2"
 
 // Lazy load heavy sections for code splitting
 const AttestationsSectionLazy = dynamic(
-  () => import("@/components/AttestationsSection").then((mod) => ({ default: mod.AttestationsSection })),
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.AttestationsSection })),
   { ssr: false }
 )
 
 const DocumentsSectionLazy = dynamic(
-  () => import("@/components/DocumentsSection").then((mod) => ({ default: mod.DocumentsSection })),
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.DocumentsSection })),
   { ssr: false }
 )
 
 const InscriptionsSectionLazy = dynamic(
-  () => import("@/components/InscriptionsSection").then((mod) => ({ default: mod.InscriptionsSection })),
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.InscriptionsSection })),
   { ssr: false }
 )
 
 const CalendarSectionLazy = dynamic(
-  () => import("@/components/CalendarSection").then((mod) => ({ default: mod.CalendarSection })),
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.CalendarSection })),
+  { ssr: false }
+)
+
+const ClassMessagesSectionLazy = dynamic(
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.ClassMessagesSection })),
   { ssr: false }
 )
 
 const SupportSectionLazy = dynamic(
-  () => import("@/components/SupportSection").then((mod) => ({ default: mod.SupportSection })),
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.SupportSection })),
+  { ssr: false }
+)
+const AbsencesSectionLazy = dynamic(
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.AbsencesSection })),
+  { ssr: false }
+)
+const GradesSectionLazy = dynamic(
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.GradesSection })),
+  { ssr: false }
+)
+const CanteenSectionLazy = dynamic(
+  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.CanteenSection })),
   { ssr: false }
 )
 
@@ -76,7 +91,7 @@ export default function DashboardPage() {
   // Original dashboard (V1)
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50">
+      <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
         {/* Left Sidebar */}
         <Sidebar activeSection={activeSection} onChangeSection={handleChangeSection} />
 
@@ -124,7 +139,7 @@ export default function DashboardPage() {
                     {/* Center: Main Content (8 columns) */}
                     <div className="lg:col-span-8 space-y-6">
                       {isChatProUIEnabled() ? (
-                        <div className="h-[600px] rounded-xl overflow-hidden border border-emerald-500/20 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl">
+                        <div className="h-[600px] rounded-xl overflow-hidden border border-blue-500/20 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl">
                           <ChatProShell />
                         </div>
                       ) : (
@@ -138,6 +153,7 @@ export default function DashboardPage() {
 
                     {/* Right: Summary Panel (4 columns) */}
                     <div className="lg:col-span-4 space-y-6">
+                      <OrientationCard />
                       <AttestationPanel />
                     </div>
                   </motion.div>
@@ -152,6 +168,30 @@ export default function DashboardPage() {
                     transition={{ duration: 0.3 }}
                   >
                     <AttestationsSectionLazy />
+                  </motion.div>
+                )}
+
+                {activeSection === "absences" && (
+                  <motion.div
+                    key="absences"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <AbsencesSectionLazy />
+                  </motion.div>
+                )}
+
+                {activeSection === "notes" && (
+                  <motion.div
+                    key="notes"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <GradesSectionLazy />
                   </motion.div>
                 )}
 
@@ -191,6 +231,18 @@ export default function DashboardPage() {
                   </motion.div>
                 )}
 
+                {activeSection === "class" && (
+                  <motion.div
+                    key="class"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <ClassMessagesSectionLazy />
+                  </motion.div>
+                )}
+
                 {activeSection === "support" && (
                   <motion.div
                     key="support"
@@ -200,6 +252,18 @@ export default function DashboardPage() {
                     transition={{ duration: 0.3 }}
                   >
                     <SupportSectionLazy onOpenChat={handleOpenFullscreen} />
+                  </motion.div>
+                )}
+
+                {activeSection === "canteen" && (
+                  <motion.div
+                    key="canteen"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <CanteenSectionLazy />
                   </motion.div>
                 )}
               </AnimatePresence>

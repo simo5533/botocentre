@@ -48,7 +48,7 @@ export function isSpeechSynthesisSupported(): boolean {
 /**
  * Obtient l'API de reconnaissance vocale du navigateur
  */
-function getSpeechRecognition(): typeof SpeechRecognition | typeof webkitSpeechRecognition | null {
+function getSpeechRecognition(): any {
   if (typeof window === "undefined") return null
   
   const SpeechRecognition = 
@@ -61,7 +61,7 @@ function getSpeechRecognition(): typeof SpeechRecognition | typeof webkitSpeechR
 /**
  * Crée une instance de reconnaissance vocale
  */
-export function createSpeechRecognition(): SpeechRecognition | webkitSpeechRecognition | null {
+export function createSpeechRecognition(): any {
   const SpeechRecognitionClass = getSpeechRecognition()
   if (!SpeechRecognitionClass) return null
   
@@ -101,7 +101,7 @@ export function listenToSpeech(
     let finalTranscript = ""
     let maxConfidence = 0
     
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
+    recognition.onresult = (event: any) => {
       let interimTranscript = ""
       
       for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -128,7 +128,7 @@ export function listenToSpeech(
       }
     }
     
-    recognition.onerror = (event: SpeechRecognitionErrorEvent) => {
+    recognition.onerror = (event: any) => {
       let errorMessage = "Erreur lors de la reconnaissance vocale"
       
       switch (event.error) {

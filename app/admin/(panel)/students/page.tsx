@@ -6,8 +6,9 @@
 
 "use client"
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import { NIVEAUX, TOUTES_ANNEES, ANNEE_PAR_NIVEAU, type Niveau } from '@/lib/school-levels'
+// import { useRouter } from 'next/navigation' // Unused for now
 import { motion } from 'framer-motion'
 import {
   Search,
@@ -15,25 +16,40 @@ import {
   Edit,
   Trash2,
   X,
+  Users,
+  Loader2,
+  UserPlus,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/frontend/components/ui/button'
+import { Input } from '@/frontend/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
+} from '@/frontend/components/ui/select'
+import { Label } from '@/frontend/components/ui/label'
+
+interface Classe {
+  id: number
+  name: string
+  capacity: number
+  studentCount: number
+  filiere?: string | null
+  annee?: string | null
+}
+
+/** Groupes valides pour l’UI : seulement filière = cycle officiel (exclut les anciens libellés type « Génie … »). */
+function isSchoolCycleClasse(c: Classe): boolean {
+  return Boolean(c.filiere && (NIVEAUX as readonly string[]).includes(c.filiere))
+}
+
+function formatClasseOptionLabel(c: Classe): string {
+  const cycle = [c.filiere, c.annee].filter(Boolean).join(' · ')
+  return cycle ? `${cycle} — ${c.name} (${c.studentCount ?? 0}/${c.capacity})` : `${c.name} (${c.studentCount ?? 0}/${c.capacity})`
+}
 
 interface Student {
   id: number
@@ -42,12 +58,19 @@ interface Student {
   email: string
   filiere: string
   annee: string
+  classId: number | null
+  financialStatus?: 'PAID' | 'UNPAID'
+  isLoginBlocked?: boolean
+  loginBlockedMessage?: string | null
   createdAt: string
   updatedAt: string
+  classe?: { id: number; name: string; capacity: number } | null
+  absenceCount?: number
+  absenceUnjustifiedCount?: number
 }
 
 export default function AdminStudentsPage() {
-  const router = useRouter()
+  // const router = useRouter() // Unused for now
   const [students, setStudents] = useState<Student[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -57,32 +80,103 @@ export default function AdminStudentsPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [editingStudent, setEditingStudent] = useState<Student | null>(null)
+  const [listError, setListError] = useState<string | null>(null)
+  const [classes, setClasses] = useState<Classe[]>([])
+  const [classFilter, setClassFilter] = useState('all')
+  const [generateDialogOpen, setGenerateDialogOpen] = useState(false)
+  const [generateClassId, setGenerateClassId] = useState('')
+  const [generateCount, setGenerateCount] = useState(10)
+  const [generateLoading, setGenerateLoading] = useState(false)
+  const [generateMessage, setGenerateMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
+  const [autoAssignLoading, setAutoAssignLoading] = useState(false)
+  const [autoAssignMessage, setAutoAssignMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
 
-  useEffect(() => {
-    // Fetch students (auth is handled by middleware and layout)
-    fetchStudents()
-    setIsLoading(false)
-  }, [page, search, filiereFilter, anneeFilter])
+  const classesSchoolCycle = useMemo(() => classes.filter(isSchoolCycleClasse), [classes])
 
-  const fetchStudents = async () => {
-    const params = new URLSearchParams({
-      page: page.toString(),
-      pageSize: '20',
-      ...(search && { q: search }),
-    })
+  /** Formulaire élève : groupes du cycle uniquement ; si l’élève en édition est dans une ancienne classe, on l’ajoute pour ne pas casser l’affectation. */
+  const classesForStudentForm = useMemo(() => {
+    const base = classes.filter(isSchoolCycleClasse)
+    const sid = editingStudent?.classId
+    if (sid == null) return base
+    const current = classes.find((c) => c.id === sid)
+    if (current && !isSchoolCycleClasse(current) && !base.some((c) => c.id === current.id)) {
+      return [...base, current]
+    }
+    return base
+  }, [classes, editingStudent?.classId])
 
-    const res = await fetch(`/api/admin/students?${params}`, {
-      credentials: 'include',
-    })
-
-    if (res.ok) {
-      const data = await res.json()
-      if (data.success) {
-        setStudents(data.data.items)
-        setTotalPages(data.data.pagination.totalPages)
+  const fetchClasses = async () => {
+    try {
+      const res = await fetch('/api/admin/classes', { credentials: 'include' })
+      if (res.ok) {
+        const data = await res.json()
+        if (data.success) setClasses(data.data ?? [])
       }
+    } catch {
+      setClasses([])
     }
   }
+
+  const fetchStudents = async (pageOverride?: number) => {
+    const pageToUse = pageOverride ?? page
+    const params = new URLSearchParams({
+      page: pageToUse.toString(),
+      pageSize: '20',
+      ...(search && { q: search }),
+      ...(filiereFilter && filiereFilter !== 'all' && { filiere: filiereFilter }),
+      ...(anneeFilter && anneeFilter !== 'all' && { annee: anneeFilter }),
+      ...(classFilter && classFilter !== 'all' && { classId: classFilter }),
+    })
+
+    try {
+      const res = await fetch(`/api/admin/students?${params}`, {
+        credentials: 'include',
+      })
+
+      if (!res.ok) {
+        let msg = 'Impossible de charger la liste des étudiants.'
+        try {
+          const data = await res.json()
+          if (data?.error) msg = data.error
+        } catch {
+          msg = res.status === 401 ? 'Session expirée. Reconnectez-vous.' : msg
+        }
+        setListError(msg)
+        setStudents([])
+        return
+      }
+
+      setListError(null)
+      const data = await res.json()
+      if (data.success) {
+        setStudents(data.data.items ?? [])
+        setTotalPages(data.data.pagination?.totalPages ?? 1)
+        if (pageOverride !== undefined) setPage(pageOverride)
+      }
+    } catch {
+      setListError('Erreur réseau. Vérifiez votre connexion.')
+      setStudents([])
+    }
+  }
+
+  useEffect(() => {
+    fetchClasses()
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    setListError(null)
+    setIsLoading(true)
+    fetchStudents()
+      .then(() => { if (!cancelled) setIsLoading(false) })
+      .catch(() => {
+        if (!cancelled) {
+          setIsLoading(false)
+          setListError('Erreur lors du chargement.')
+        }
+      })
+    return () => { cancelled = true }
+  }, [page, search, filiereFilter, anneeFilter, classFilter])
 
   const handleDelete = async (id: number) => {
     if (!confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
@@ -99,26 +193,185 @@ export default function AdminStudentsPage() {
     }
   }
 
+  const updateFinancial = async (studentId: number, patch: Partial<Pick<Student, 'financialStatus' | 'isLoginBlocked' | 'loginBlockedMessage'>>) => {
+    const res = await fetch(`/api/admin/students/${studentId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(patch),
+    })
+    if (res.ok) {
+      fetchStudents()
+    } else {
+      let msg = 'Impossible de mettre à jour l’état financier.'
+      try {
+        const data = await res.json()
+        if (data?.error) msg = data.error
+      } catch {
+        // ignore
+      }
+      alert(msg)
+    }
+  }
+
   const content = (
     <>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Gestion des Étudiants</h1>
+          <h1 className="portal-title">Gestion des Étudiants</h1>
           <p className="text-sm text-slate-600 mt-1">
             Gérez les comptes étudiants et leurs informations
           </p>
         </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Nouvel étudiant
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            disabled={autoAssignLoading}
+            onClick={async () => {
+              setAutoAssignMessage(null)
+              setAutoAssignLoading(true)
+              try {
+                const res = await fetch('/api/admin/students/auto-assign', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({}),
+                })
+                const data = await res.json()
+                if (data.success) {
+                  setAutoAssignMessage({ type: 'success', text: data.data?.message ?? `${data.data?.assigned ?? 0} assigné(s).` })
+                  fetchClasses()
+                  fetchStudents(1)
+                  setTimeout(() => setAutoAssignMessage(null), 5000)
+                } else {
+                  setAutoAssignMessage({ type: 'error', text: data.error ?? 'Erreur' })
+                }
+              } catch {
+                setAutoAssignMessage({ type: 'error', text: 'Erreur réseau' })
+              } finally {
+                setAutoAssignLoading(false)
+              }
+            }}
+          >
+            {autoAssignLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <UserPlus className="w-4 h-4 mr-2" />}
+            Remplir les classes (étudiants inscrits)
+          </Button>
+          <Button variant="outline" onClick={() => setGenerateDialogOpen(true)}>
+            <Users className="w-4 h-4 mr-2" />
+            Générer des étudiants
+          </Button>
+          <Button onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Nouvel étudiant
+          </Button>
+        </div>
       </div>
+      {autoAssignMessage && (
+        <p className={`text-sm mb-4 ${autoAssignMessage.type === 'error' ? 'text-red-600' : 'text-blue-600'}`}>
+          {autoAssignMessage.text}
+        </p>
+      )}
+
+      {/* Dialog Générer des étudiants */}
+      {generateDialogOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
+              <Users className="w-5 h-5" />
+              Générer des étudiants automatiquement
+            </h3>
+            <p className="text-sm text-slate-600 mb-4">
+              Crée des comptes étudiants avec email <code className="text-xs bg-slate-100 px-1 rounded">etudiant.xxx@test.local</code> et mot de passe <code className="text-xs bg-slate-100 px-1 rounded">password123</code>, assignés à la classe choisie.
+            </p>
+            <div className="space-y-4">
+              <div>
+                <Label>Classe</Label>
+                <select
+                  value={generateClassId}
+                  onChange={(e) => setGenerateClassId(e.target.value)}
+                  className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm mt-1"
+                >
+                  <option value="">Choisir une classe</option>
+                  {classesSchoolCycle
+                    .filter((c) => (c.studentCount ?? 0) < (c.capacity ?? 30))
+                    .map((c) => (
+                    <option key={c.id} value={String(c.id)}>
+                      {formatClasseOptionLabel(c)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <Label>Nombre d&apos;étudiants à créer (1–100)</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={generateCount}
+                  onChange={(e) => setGenerateCount(Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1)))}
+                  className="mt-1"
+                />
+                {generateClassId && (() => {
+                  const c = classes.find((x) => String(x.id) === generateClassId)
+                  const cap = c?.capacity ?? 30
+                  const current = c?.studentCount ?? 0
+                  const maxNew = Math.max(0, cap - current)
+                  return maxNew < 100 && (
+                    <p className="text-xs text-slate-500 mt-1">Places restantes dans cette classe : {maxNew}</p>
+                  )
+                })()}
+              </div>
+              {generateMessage && (
+                <p className={`text-sm ${generateMessage.type === 'error' ? 'text-red-600' : 'text-blue-600'}`}>
+                  {generateMessage.text}
+                </p>
+              )}
+            </div>
+            <div className="flex justify-end gap-2 mt-6">
+              <Button variant="outline" onClick={() => { setGenerateDialogOpen(false); setGenerateMessage(null) }}>
+                Annuler
+              </Button>
+              <Button
+                disabled={!generateClassId || generateLoading}
+                onClick={async () => {
+                  setGenerateMessage(null)
+                  setGenerateLoading(true)
+                  try {
+                    const res = await fetch('/api/admin/students/generate', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      credentials: 'include',
+                      body: JSON.stringify({ classId: Number(generateClassId), count: generateCount }),
+                    })
+                    const data = await res.json()
+                    if (data.success) {
+                      setGenerateMessage({ type: 'success', text: data.data?.message ?? `${data.data?.created ?? 0} étudiant(s) créé(s).` })
+                      fetchClasses()
+                      fetchStudents(1)
+                      setTimeout(() => { setGenerateDialogOpen(false); setGenerateMessage(null) }, 2500)
+                    } else {
+                      setGenerateMessage({ type: 'error', text: data.error ?? 'Erreur' })
+                    }
+                  } catch {
+                    setGenerateMessage({ type: 'error', text: 'Erreur réseau' })
+                  } finally {
+                    setGenerateLoading(false)
+                  }
+                }}
+              >
+                {generateLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                {generateLoading ? 'Génération…' : 'Générer'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Filters */}
       <Card className="mb-6">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
@@ -131,40 +384,58 @@ export default function AdminStudentsPage() {
                 className="pl-10"
               />
             </div>
-            <Select value={filiereFilter} onValueChange={(v) => {
+            <Select value={filiereFilter || 'all'} onValueChange={(v) => {
               setFiliereFilter(v)
+              setAnneeFilter('all')
               setPage(1)
             }}>
               <SelectTrigger>
-                <SelectValue placeholder="Filière" />
+                <SelectValue placeholder="Niveau" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les filières</SelectItem>
-                <SelectItem value="Génie Logiciel">Génie Logiciel</SelectItem>
-                <SelectItem value="Génie Informatique">Génie Informatique</SelectItem>
-                <SelectItem value="Génie Industriel">Génie Industriel</SelectItem>
+                <SelectItem value="all">Tous les niveaux</SelectItem>
+                {NIVEAUX.map((n) => (
+                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                ))}
               </SelectContent>
             </Select>
-            <Select value={anneeFilter} onValueChange={(v) => {
+            <Select value={anneeFilter || 'all'} onValueChange={(v) => {
               setAnneeFilter(v)
               setPage(1)
             }}>
               <SelectTrigger>
-                <SelectValue placeholder="Année" />
+                <SelectValue placeholder={filiereFilter && filiereFilter !== 'all' ? 'Classe (du niveau)' : 'Classe'} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Toutes les années</SelectItem>
-                <SelectItem value="1ère année">1ère année</SelectItem>
-                <SelectItem value="2ème année">2ème année</SelectItem>
-                <SelectItem value="3ème année">3ème année</SelectItem>
+                <SelectItem value="all">Toutes les classes</SelectItem>
+                {(filiereFilter && filiereFilter !== 'all' ? ANNEE_PAR_NIVEAU[filiereFilter as Niveau] : TOUTES_ANNEES).map((a) => (
+                  <SelectItem key={a} value={a}>{a}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={classFilter || 'all'} onValueChange={(v) => {
+              setClassFilter(v)
+              setPage(1)
+            }}>
+              <SelectTrigger>
+                <SelectValue placeholder="Classe" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les classes</SelectItem>
+                {classesSchoolCycle.map((c) => (
+                  <SelectItem key={c.id} value={String(c.id)}>
+                    {formatClasseOptionLabel(c)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
             <Button
               variant="outline"
               onClick={() => {
                 setSearch('')
-                setFiliereFilter('')
-                setAnneeFilter('')
+                setFiliereFilter('all')
+                setAnneeFilter('all')
+                setClassFilter('all')
                 setPage(1)
               }}
             >
@@ -181,11 +452,16 @@ export default function AdminStudentsPage() {
           <CardTitle>Liste des étudiants</CardTitle>
         </CardHeader>
         <CardContent>
+          {listError && (
+            <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+              {listError}
+            </div>
+          )}
           {isLoading ? (
             <div className="text-center py-8 text-slate-500">Chargement...</div>
           ) : students.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
-              Aucun étudiant trouvé
+              {listError ? null : 'Aucun étudiant trouvé'}
             </div>
           ) : (
             <>
@@ -195,9 +471,12 @@ export default function AdminStudentsPage() {
                     <tr className="border-b border-slate-200">
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Nom</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Email</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Filière</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Année</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Statistiques</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Niveau</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Classe</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Classe</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Paiement</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Absences</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Inscrit le</th>
                       <th className="text-right p-3 text-sm font-medium text-slate-700">Actions</th>
                     </tr>
                   </thead>
@@ -217,11 +496,83 @@ export default function AdminStudentsPage() {
                         <td className="p-3 text-sm text-slate-600">{student.email}</td>
                         <td className="p-3 text-sm text-slate-600">{student.filiere}</td>
                         <td className="p-3 text-sm text-slate-600">{student.annee}</td>
+                        <td className="p-3 text-sm text-slate-600">{student.classe?.name ?? '—'}</td>
+                        <td className="p-3 text-sm">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                                (student.financialStatus ?? 'PAID') === 'PAID'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                              }`}
+                            >
+                              {(student.financialStatus ?? 'PAID') === 'PAID' ? 'Payé' : 'Impayé'}
+                            </span>
+                            {(student.isLoginBlocked ?? false) && (
+                              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200">
+                                Bloqué
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="p-3 text-sm">
+                          {(student.absenceCount ?? 0) === 0 ? (
+                            <span className="text-slate-500">0</span>
+                          ) : (
+                            <span>
+                              <span className="text-slate-700">{student.absenceCount}</span>
+                              {(student.absenceUnjustifiedCount ?? 0) > 0 && (
+                                <span className="text-red-600 ml-1">
+                                  ({student.absenceUnjustifiedCount} non just.)
+                                </span>
+                              )}
+                            </span>
+                          )}
+                        </td>
                         <td className="p-3 text-sm text-slate-500">
                           {new Date(student.createdAt).toLocaleDateString('fr-FR')}
                         </td>
                         <td className="p-3">
                           <div className="flex items-center justify-end gap-2">
+                            {(student.financialStatus ?? 'PAID') === 'PAID' ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateFinancial(student.id, { financialStatus: 'UNPAID' })}
+                              >
+                                Marquer impayé
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateFinancial(student.id, { financialStatus: 'PAID', isLoginBlocked: false, loginBlockedMessage: null })}
+                              >
+                                Marquer payé
+                              </Button>
+                            )}
+                            {(student.isLoginBlocked ?? false) ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => updateFinancial(student.id, { isLoginBlocked: false, loginBlockedMessage: null })}
+                              >
+                                Autoriser
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  const defaultMsg = "Vous devez régler votre état financier pour accéder au portail."
+                                  const msg = window.prompt("Message de blocage (visible à la connexion)", defaultMsg)
+                                  if (msg === null) return
+                                  updateFinancial(student.id, { isLoginBlocked: true, loginBlockedMessage: msg.trim() || defaultMsg })
+                                }}
+                              >
+                                Bloquer
+                              </Button>
+                            )}
                             <Button
                               variant="ghost"
                               size="icon"
@@ -283,10 +634,18 @@ export default function AdminStudentsPage() {
           setEditingStudent(null)
         }}
         student={editingStudent}
-        onSuccess={() => {
+        classes={classesForStudentForm}
+        onRefreshClasses={fetchClasses}
+        onSuccess={(isCreate) => {
           setIsCreateDialogOpen(false)
           setEditingStudent(null)
-          fetchStudents()
+          fetchClasses()
+          if (isCreate) {
+            setPage(1)
+            fetchStudents(1)
+          } else {
+            fetchStudents()
+          }
         }}
       />
     </>
@@ -307,12 +666,16 @@ function StudentDialog({
   open,
   onClose,
   student,
+  classes,
+  onRefreshClasses,
   onSuccess,
 }: {
   open: boolean
   onClose: () => void
   student: Student | null
-  onSuccess: () => void
+  classes: Classe[]
+  onRefreshClasses: () => void
+  onSuccess: (isCreate?: boolean) => void
 }) {
   const [formData, setFormData] = useState({
     firstName: '',
@@ -321,19 +684,48 @@ function StudentDialog({
     password: '',
     filiere: '',
     annee: '',
+    classId: '' as string,
+    parentEmail: '',
+    parentPassword: '',
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  const classesForGroupSelect = useMemo(() => {
+    if (formData.filiere && formData.annee) {
+      const m = classes.filter((c) => c.filiere === formData.filiere && c.annee === formData.annee)
+      if (m.length > 0) return m
+    }
+    return classes
+  }, [classes, formData.filiere, formData.annee])
+
+  useEffect(() => {
+    const d = dialogRef.current
+    if (!d) return
+    if (open) {
+      const id = requestAnimationFrame(() => d.showModal())
+      return () => cancelAnimationFrame(id)
+    }
+    d.close()
+  }, [open])
 
   useEffect(() => {
     if (student) {
+      const filiereOk = NIVEAUX.includes(student.filiere as Niveau) ? student.filiere : ''
+      const anneeOk =
+        filiereOk && ANNEE_PAR_NIVEAU[filiereOk as Niveau]?.includes(student.annee) ? student.annee : ''
       setFormData({
         firstName: student.firstName,
         lastName: student.lastName,
         email: student.email,
         password: '',
-        filiere: student.filiere,
-        annee: student.annee,
+        filiere: filiereOk,
+        annee: anneeOk,
+        classId: student.classId != null ? String(student.classId) : '',
+        parentEmail: '',
+        parentPassword: '',
       })
     } else {
       setFormData({
@@ -343,15 +735,39 @@ function StudentDialog({
         password: '',
         filiere: '',
         annee: '',
+        classId: '',
+        parentEmail: '',
+        parentPassword: '',
       })
     }
     setError('')
+    setFieldErrors({})
   }, [student, open])
+
+  // Remplissage automatique de la classe selon filière + année (première classe avec place)
+  useEffect(() => {
+    if (!formData.filiere || !formData.annee || classes.length === 0) return
+    if (formData.classId) {
+      const current = classes.find((c) => String(c.id) === formData.classId)
+      if (current?.filiere === formData.filiere && current?.annee === formData.annee) return
+    }
+    const match = classes.find(
+      (c) =>
+        c.filiere === formData.filiere &&
+        c.annee === formData.annee &&
+        (c.studentCount ?? 0) < (c.capacity ?? 30)
+    )
+    setFormData((prev) => ({
+      ...prev,
+      classId: match ? String(match.id) : '',
+    }))
+  }, [formData.filiere, formData.annee, formData.classId, classes])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
     setError('')
+    setFieldErrors({})
 
     try {
       const url = student
@@ -359,9 +775,16 @@ function StudentDialog({
         : '/api/admin/students'
       const method = student ? 'PATCH' : 'POST'
 
-      const body: any = { ...formData }
-      if (!body.password) {
+      const body: Record<string, unknown> = { ...formData }
+      // Ne pas envoyer de mot de passe vide en modification (optionnel)
+      if (student && !formData.password) {
         delete body.password
+      }
+      body.classId = formData.classId ? parseInt(formData.classId, 10) : null
+      // En création : toujours envoyer les champs parent (chaînes vides si non remplis)
+      if (!student) {
+        body.parentEmail = (formData.parentEmail ?? '').trim()
+        body.parentPassword = formData.parentPassword ?? ''
       }
 
       const res = await fetch(url, {
@@ -371,13 +794,25 @@ function StudentDialog({
         body: JSON.stringify(body),
       })
 
-      const data = await res.json()
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Erreur lors de la sauvegarde')
+      let data: { success?: boolean; error?: string; fields?: Record<string, string[]> }
+      try {
+        data = await res.json()
+      } catch {
+        setError('Réponse invalide du serveur. Vérifiez que l\'application et la base de données fonctionnent.')
+        return
+      } finally {
+        setIsSubmitting(false)
       }
 
-      onSuccess()
+      if (!res.ok) {
+        setError(data.error || 'Erreur lors de la sauvegarde')
+        if (data.fields && typeof data.fields === 'object') {
+          setFieldErrors(data.fields)
+        }
+        return
+      }
+
+      onSuccess(!student)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inconnue')
     } finally {
@@ -386,23 +821,40 @@ function StudentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {student ? 'Modifier l\'étudiant' : 'Nouvel étudiant'}
-          </DialogTitle>
-          <DialogDescription>
-            {student
-              ? 'Modifiez les informations de l\'étudiant'
-              : 'Remplissez le formulaire pour créer un nouvel étudiant'}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: ".student-dialog::backdrop { background: rgba(0,0,0,0.5); } .student-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
+      <dialog
+        ref={dialogRef}
+        onClose={onClose}
+        className="student-dialog w-[min(32rem,calc(100vw-2rem))] max-h-[85vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              {student ? 'Modifier l\'étudiant' : 'Nouvel étudiant'}
+            </h2>
+            <p className="text-sm text-slate-500 mt-0.5">
+              {student ? 'Modifiez les informations' : 'Remplissez le formulaire pour créer un nouvel étudiant'}
+            </p>
+          </div>
+          <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={onClose} aria-label="Fermer">
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-              {error}
+            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm space-y-1">
+              <p>{error}</p>
+              {Object.keys(fieldErrors).length > 0 && (
+                <ul className="list-disc list-inside mt-2">
+                  {Object.entries(fieldErrors).flatMap(([field, messages]) =>
+                    messages.map((msg) => (
+                      <li key={`${field}-${msg}`}>{msg}</li>
+                    ))
+                  )}
+                </ul>
+              )}
             </div>
           )}
 
@@ -462,28 +914,93 @@ function StudentDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="filiere">Filière</Label>
-              <Input
-                id="filiere"
-                value={formData.filiere}
-                onChange={(e) =>
-                  setFormData({ ...formData, filiere: e.target.value })
-                }
+              <Label>Niveau (cycle)</Label>
+              <select
+                value={formData.filiere || '_placeholder'}
+                onChange={(e) => {
+                  const f = e.target.value === '_placeholder' ? '' : e.target.value
+                  const nextAnnee = f && formData.annee && ANNEE_PAR_NIVEAU[f as Niveau]?.includes(formData.annee) ? formData.annee : ''
+                  setFormData({ ...formData, filiere: f, annee: nextAnnee })
+                }}
                 required
-              />
+                className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
+              >
+                <option value="_placeholder">Choisir un niveau</option>
+                {NIVEAUX.map((n) => (
+                  <option key={n} value={n}>{n}</option>
+                ))}
+              </select>
             </div>
             <div>
-              <Label htmlFor="annee">Année</Label>
-              <Input
-                id="annee"
-                value={formData.annee}
+              <Label>Classe (année / option du lycée)</Label>
+              <select
+                value={formData.annee || '_placeholder'}
                 onChange={(e) =>
-                  setFormData({ ...formData, annee: e.target.value })
+                  setFormData({ ...formData, annee: e.target.value === '_placeholder' ? '' : e.target.value })
                 }
                 required
-              />
+                disabled={!formData.filiere}
+                className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 disabled:opacity-60"
+              >
+                <option value="_placeholder">{formData.filiere ? 'Choisir une classe' : 'Choisir un niveau d\'abord'}</option>
+                {(formData.filiere ? ANNEE_PAR_NIVEAU[formData.filiere as Niveau] : []).map((a) => (
+                  <option key={a} value={a}>{a}</option>
+                ))}
+              </select>
             </div>
           </div>
+          <p className="text-xs text-slate-500 -mt-2">
+            Uniquement Primaire, Collège et Lycée (baccalauréat marocain). Pas d’anciennes filières type « génie ».
+          </p>
+
+          <div>
+            <Label>Groupe de classe (optionnel)</Label>
+            <p className="text-xs text-slate-500 mb-1.5">
+              Affectation à un groupe existant (page Classes). Seuls les groupes rattachés à un cycle officiel apparaissent.
+            </p>
+            <select
+              value={formData.classId || '_none'}
+              onChange={(e) =>
+                setFormData({ ...formData, classId: e.target.value === '_none' ? '' : e.target.value })
+              }
+              className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
+            >
+              <option value="_none">Aucun groupe (niveau + classe seuls, sans regroupement)</option>
+              {classesForGroupSelect.map((c) => (
+                <option key={c.id} value={String(c.id)}>
+                  {formatClasseOptionLabel(c)}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {!student && (
+            <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
+              <p className="text-sm font-medium text-slate-700">Compte parent (optionnel)</p>
+              <p className="text-xs text-slate-500">Créez un accès parent pour consulter l&apos;emploi du temps et les messages de la classe.</p>
+              <div>
+                <Label htmlFor="parentEmail">Email du parent (login)</Label>
+                <Input
+                  id="parentEmail"
+                  type="email"
+                  value={formData.parentEmail}
+                  onChange={(e) => setFormData({ ...formData, parentEmail: e.target.value })}
+                  placeholder="parent@exemple.com"
+                />
+              </div>
+              <div>
+                <Label htmlFor="parentPassword">Mot de passe parent (min. 6 caractères)</Label>
+                <Input
+                  id="parentPassword"
+                  type="password"
+                  value={formData.parentPassword}
+                  onChange={(e) => setFormData({ ...formData, parentPassword: e.target.value })}
+                  placeholder="••••••••"
+                  minLength={6}
+                />
+              </div>
+            </div>
+          )}
 
           <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>
@@ -494,8 +1011,8 @@ function StudentDialog({
             </Button>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </dialog>
+    </>
   )
 }
 

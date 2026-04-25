@@ -55,9 +55,11 @@ export async function DELETE(
 
     // Log data access
     await logDataAccess(
+      'STUDENT',
       authenticatedStudentId,
-      'ATTESTATIONS',
+      'ATTESTATION_REQUEST',
       'DELETE',
+      attestationId,
       { attestationId },
       req.headers.get('x-forwarded-for') || undefined,
       req.headers.get('user-agent') || undefined

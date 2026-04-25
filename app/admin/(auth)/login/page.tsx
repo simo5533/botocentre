@@ -8,11 +8,12 @@
 
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import Image from "next/image"
 import { Mail, Lock, Shield } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Button } from '@/frontend/components/ui/button'
+import { Input } from '@/frontend/components/ui/input'
+import { Label } from '@/frontend/components/ui/label'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/frontend/components/ui/card'
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('')
@@ -21,21 +22,44 @@ export default function AdminLoginPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
 
-  // Check if already authenticated on mount
+  // Check if already authenticated on mount and on pathname changes
   useEffect(() => {
-    fetch('/api/admin/auth/me', { credentials: 'include' })
-      .then(async (res) => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch('/api/admin/auth/me', {
+          credentials: 'include',
+          cache: 'no-store', // Always check fresh session
+        })
+        
         if (res.ok) {
           const data = await res.json()
-          if (data.success) {
-            // Already authenticated, redirect to dashboard
-            window.location.replace('/admin/dashboard')
+          if (data.success && data.data?.admin) {
+            window.location.assign('/admin/dashboard')
           }
         }
-      })
-      .catch(() => {
+      } catch (err) {
         // Not authenticated, stay on login page
-      })
+        if (process.env.NODE_ENV === 'development') {
+          console.log('[admin/login] Not authenticated:', err)
+        }
+      }
+    }
+
+    checkAuth()
+    
+    // Also check auth when pathname changes (e.g., after navigation)
+    const handlePathChange = () => {
+      if (typeof window !== 'undefined' && window.location.pathname === '/admin/login') {
+        checkAuth()
+      }
+    }
+    
+    // Listen for popstate (back/forward navigation)
+    window.addEventListener('popstate', handlePathChange)
+    
+    return () => {
+      window.removeEventListener('popstate', handlePathChange)
+    }
   }, [])
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -98,15 +122,24 @@ export default function AdminLoginPage() {
         return
       }
 
-      // Success - show success message briefly then redirect
       setSuccess(true)
       setError('')
-      
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[admin/login] ✅ Login success, redirecting...')
+      try {
+        const verifyRes = await fetch('/api/admin/auth/me', {
+          method: 'GET',
+          credentials: 'include',
+          cache: 'no-store',
+        })
+        if (verifyRes.ok) {
+          const verifyData = await verifyRes.json()
+          if (verifyData.success && verifyData.data?.admin) {
+            window.location.assign('/admin/dashboard')
+            return
+          }
+        }
+      } catch {
+        // ignore
       }
-      
-      // Hard redirect to ensure cookie is applied before navigation
       window.location.assign('/admin/dashboard')
     } catch (err) {
       if (process.env.NODE_ENV === 'development') {
@@ -118,25 +151,49 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-emerald-50/30 to-slate-50 pointer-events-none" />
-      
+    <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-10 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[#EFF6FF] pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-br from-white via-[#EFF6FF] to-slate-50/80 pointer-events-none" />
+
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+        className="relative z-10 w-full max-w-md rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/90 px-4 py-4 text-center text-sm leading-relaxed text-slate-700 shadow-sm backdrop-blur-sm sm:px-5"
+      >
+        <p>
+          BoToSchool centralise intelligemment la scolarité, la communication, l’emploi du temps automatisé et l’ensemble
+          des services de votre établissement sur une plateforme unique, fluide et sécurisée.
+        </p>
+        <p className="mt-3">
+          Connectez-vous pour piloter les étudiants, les classes, les attestations, les absences et bien plus, en toute
+          simplicité.
+        </p>
+      </motion.div>
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="relative z-10 w-full max-w-md"
       >
-        <Card className="border-emerald-200 shadow-xl">
-          <CardHeader className="text-center space-y-2">
-            <div className="mx-auto w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mb-4">
-              <Shield className="w-8 h-8 text-emerald-600" />
+        <Card className="border-[#2563EB]/20 bg-white/95 shadow-xl backdrop-blur-sm">
+          <CardHeader className="space-y-4 text-center">
+            <div className="mx-auto flex justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-3 shadow-sm">
+              <Image
+                src="/botoschool-logo.png"
+                alt="BoToSchool"
+                width={320}
+                height={102}
+                className="h-auto w-full max-w-[272px] object-contain"
+                priority
+              />
             </div>
-            <CardTitle className="text-2xl font-bold">Administration</CardTitle>
-            <CardDescription>
-              Connexion au panneau d'administration
-            </CardDescription>
+            <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#DBEAFE]">
+              <Shield className="h-7 w-7 text-[#2563EB]" aria-hidden />
+            </div>
+            <CardTitle className="text-2xl font-bold text-slate-900">Administration</CardTitle>
+            <CardDescription>Connexion au panneau d&apos;administration BoToSchool</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -144,7 +201,7 @@ export default function AdminLoginPage() {
                 <motion.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-700 text-sm"
+                  className="rounded-lg border border-[#2563EB]/20 bg-[#DBEAFE] p-3 text-sm text-slate-800"
                 >
                   <p className="font-medium mb-1">Connexion réussie</p>
                   <p>Redirection en cours...</p>
@@ -168,7 +225,7 @@ export default function AdminLoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2563EB]" />
                   <Input
                     id="email"
                     name="email"
@@ -176,7 +233,7 @@ export default function AdminLoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="scolarite@ecole.ma"
-                    className="pl-10"
+                    className="border-[#2563EB]/25 pl-10 focus-visible:border-[#2563EB] focus-visible:ring-[#2563EB]/30"
                     required
                     autoComplete="email"
                   />
@@ -186,7 +243,7 @@ export default function AdminLoginPage() {
               <div className="space-y-2">
                 <Label htmlFor="password">Mot de passe</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                  <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#2563EB]" />
                   <Input
                     id="password"
                     name="password"
@@ -194,7 +251,7 @@ export default function AdminLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="pl-10"
+                    className="border-[#2563EB]/25 pl-10 focus-visible:border-[#2563EB] focus-visible:ring-[#2563EB]/30"
                     required
                     autoComplete="current-password"
                   />
@@ -203,7 +260,7 @@ export default function AdminLoginPage() {
 
               <Button
                 type="submit"
-                className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-[#2563EB] text-white shadow-md hover:bg-[#1D4ED8] hover:shadow-lg focus-visible:ring-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50"
                 size="lg"
                 disabled={isLoading || success}
               >
@@ -218,7 +275,6 @@ export default function AdminLoginPage() {
                   'Se connecter'
                 )}
               </Button>
-              
             </form>
           </CardContent>
         </Card>

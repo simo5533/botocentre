@@ -7,7 +7,7 @@
 
 import { prisma } from './db'
 import { logger } from './logger'
-import { NotFoundError } from './errors'
+// import { NotFoundError } from './errors' // Unused for now
 
 export interface ToolDefinition {
   name: string
@@ -212,7 +212,7 @@ export const createAttestationRequestTool: ToolDefinition = {
 export async function executeCreateAttestationRequest(
   studentId: number,
   requestingStudentId: number,
-  type: string = 'scolarite'
+  _type: string = 'scolarite'
 ): Promise<ToolResult> {
   try {
     // Security: Only allow students to create their own attestations
@@ -313,7 +313,7 @@ export async function executeSearchFAQ(
       success: true,
       data: {
         found: true,
-        question: matchResult.entry.question,
+        question: query, // Use the original query as the question
         answer: matchResult.entry.answer,
         category: matchResult.entry.category,
         confidence: matchResult.confidence,

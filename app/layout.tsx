@@ -1,11 +1,11 @@
 import type React from "react"
 import type { Metadata } from "next"
 import "./globals.css"
-import { AuthProvider } from "@/context/AuthContext"
+import { AuthProvider } from "@/frontend/context/AuthContext"
 import { ReactQueryProvider } from "@/lib/react-query"
-import { ErrorBoundary } from "@/components/ErrorBoundary"
-import { EffectsProvider } from "@/components/effects/EffectsProvider"
-import { PageTransition } from "@/components/effects/PageTransition"
+import { ErrorBoundary } from "@/frontend/components/ErrorBoundary"
+import { EffectsProvider } from "@/frontend/components/effects/EffectsProvider"
+import { PageTransition } from "@/frontend/components/effects/PageTransition"
 
 // Analytics is optional - only import if available
 let Analytics: any = null
@@ -17,27 +17,41 @@ try {
 }
 
 export const metadata: Metadata = {
-  title: "Assistant Scolarité - EMSI",
-  description: "Portail étudiant Assistant Scolarité - École Marocaine des Sciences de l'Ingénieur",
+  title: "BoToSchool — Portail scolaire",
+  description:
+    "BoToSchool centralise la scolarité, la communication et les services de votre établissement sur une plateforme fluide et sécurisée.",
   generator: "v0.app",
   icons: {
     icon: [
       {
-        url: "/emsi-logo.png",
+        url: "/botoschool-logo.png",
         type: "image/png",
+        sizes: "32x32",
       },
       {
-        url: "/emsi-logo.jpg",
-        type: "image/jpeg",
+        url: "/botoschool-logo.png",
+        type: "image/png",
+        sizes: "16x16",
+      },
+      {
+        url: "/favicon.ico",
+        sizes: "any",
       },
     ],
-    apple: "/emsi-logo.png",
-    shortcut: "/emsi-logo.png",
+    apple: [
+      {
+        url: "/botoschool-logo.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+    shortcut: "/favicon.ico",
   },
   openGraph: {
-    title: "Assistant Scolarité - EMSI",
-    description: "Portail étudiant Assistant Scolarité - École Marocaine des Sciences de l'Ingénieur",
-    images: ["/emsi-logo.png"],
+    title: "BoToSchool — Portail scolaire",
+    description:
+      "Plateforme scolaire unique : étudiants, classes, attestations, absences et services de l'établissement.",
+    images: ["/botoschool-logo.png"],
   },
 }
 
@@ -50,13 +64,13 @@ export default function RootLayout({
     <html lang="fr">
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-        <meta name="theme-color" content="#06231D" />
+        <meta name="theme-color" content="#2563EB" />
       </head>
       <body className={`font-sans antialiased relative`}>
         {/* Skip to main content link for accessibility */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-emerald-500 focus:text-white focus:rounded-lg focus:font-semibold focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2 focus:font-semibold focus:text-white focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
         >
           Aller au contenu principal
         </a>
@@ -76,3 +90,4 @@ export default function RootLayout({
     </html>
   )
 }
+

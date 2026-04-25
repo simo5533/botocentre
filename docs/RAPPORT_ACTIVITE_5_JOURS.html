@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rapport d'activité – 5 jours – Student Portal App</title>
+  <style>
+    body { font-family: 'Calibri', 'Segoe UI', sans-serif; margin: 2cm; line-height: 1.4; color: #222; }
+    h1 { font-size: 18pt; color: #1a1a1a; border-bottom: 2px solid #2563eb; padding-bottom: 6px; margin-top: 24px; }
+    h2 { font-size: 14pt; color: #1e40af; margin-top: 20px; }
+    h3 { font-size: 12pt; color: #334155; margin-top: 14px; }
+    p { margin: 8px 0; text-align: justify; }
+    ul, ol { margin: 8px 0; padding-left: 24px; }
+    li { margin: 4px 0; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 11pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 12px; text-align: left; }
+    th { background: #f1f5f9; font-weight: bold; }
+    .meta { font-size: 11pt; color: #64748b; margin-bottom: 20px; }
+    .intro { margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+  <h1>Rapport d'activité – Student Portal App</h1>
+  <p class="meta"><strong>Travail réalisé sur les 5 derniers jours</strong></p>
+  <p class="meta">Projet : Student Portal App (portail étudiant et administration)<br />
+  Période : 5 jours<br />
+  Date du rapport : 23 février 2025</p>
+
+  <hr />
+
+  <h2>1. Introduction</h2>
+  <p class="intro">
+    Ce rapport résume les évolutions et corrections apportées au portail étudiant et à l'interface d'administration sur la période concernée. 
+    Les thèmes principaux sont : <strong>espace parent</strong>, <strong>classes</strong>, <strong>salles</strong>, <strong>calendrier / créneaux</strong> 
+    et <strong>affichage des dialogues</strong> (notamment le formulaire « Ajouter un créneau »).
+  </p>
+
+  <h2>2. Espace parent et connexion</h2>
+
+  <h3>2.1 Création du compte parent</h3>
+  <ul>
+    <li><strong>Problème :</strong> Le compte parent n'était pas créé en base lors de la création d'un étudiant, ce qui bloquait le login parent.</li>
+    <li><strong>Solution :</strong> Création du parent en base dans une <strong>transaction</strong> lors de la création de l'étudiant, afin de garantir la cohérence des données.</li>
+  </ul>
+
+  <h3>2.2 Connexion parent</h3>
+  <ul>
+    <li><strong>Authentification :</strong> Gestion du token par cookie, envoi en body et en header (Bearer en secours).</li>
+    <li><strong>Stockage côté client :</strong> Token stocké en <code>sessionStorage</code> et envoyé en header pour les appels API.</li>
+    <li><strong>Navigation :</strong> Liens « Espace parent » et « Retour connexion étudiant » depuis la page de connexion pour basculer entre les deux espaces.</li>
+    <li><strong>Dashboard parent :</strong> Correction de l'état d'affichage (<code>parent.parent</code> et <code>parent.students</code>) pour afficher correctement les données du parent et la liste des étudiants liés.</li>
+  </ul>
+
+  <h2>3. Gestion des classes</h2>
+
+  <h3>3.1 Création d'une classe</h3>
+  <ul>
+    <li><strong>Champs du formulaire :</strong> Filière (obligatoire), <strong>Année</strong> (1ère à 5ème, optionnel), <strong>Nombre de places</strong> (capacité).</li>
+    <li><strong>Nom de classe :</strong> Génération automatique (ex. Génie Logiciel 1, 2, …).</li>
+  </ul>
+
+  <h3>3.2 Filtre par année</h3>
+  <ul>
+    <li><strong>Barre de filtre</strong> sur la liste des classes : « Toutes » + un bouton par année (1ère à 5ème).</li>
+    <li><strong>API :</strong> GET avec paramètre optionnel <code>?annee=</code> ; POST avec champ <code>annee</code> ; réponse incluant le champ <code>annee</code> pour chaque classe.</li>
+    <li><strong>Affichage :</strong> La liste des classes affiche l'année lorsqu'elle est renseignée.</li>
+  </ul>
+
+  <h2>4. Salles de l'école</h2>
+
+  <h3>4.1 Modèle et base de données</h3>
+  <ul>
+    <li><strong>Modèle Room :</strong> Ajout du champ <strong>zone</strong> (optionnel) pour gérer plusieurs campus.</li>
+    <li><strong>Contrainte d'unicité :</strong> <code>(name, zone)</code> pour éviter les doublons sur un même site.</li>
+    <li><strong>Migration :</strong> <code>20260225130000_rooms_add_zone</code>.</li>
+  </ul>
+
+  <h3>4.2 Interface</h3>
+  <ul>
+    <li><strong>Bouton dédié :</strong> « Ajouter une salle » sur la page Classes (section Salles), en plus du choix de salle dans le formulaire de créneau.</li>
+    <li><strong>Formulaire :</strong> Champs « Zone / Campus » et « Nom de la salle ».</li>
+    <li><strong>Liste :</strong> Affichage « nom · zone » pour chaque salle.</li>
+    <li><strong>API :</strong> GET avec filtre optionnel <code>zone</code> ; POST avec <code>name</code> et <code>zone</code> ; unicité <code>name_zone</code>.</li>
+  </ul>
+
+  <h3>4.3 Utilisation dans le calendrier</h3>
+  <ul>
+    <li>Dans le formulaire de créneau, le choix de la salle se fait via un select affichant « nom · zone ».</li>
+    <li>Les salles sont chargées depuis l'API <code>/api/admin/rooms</code>.</li>
+  </ul>
+
+  <h2>5. Calendrier et créneaux</h2>
+
+  <h3>5.1 Formulaire de créneau</h3>
+  <ul>
+    <li><strong>Champs :</strong> Classe, Jour, Heure de début, Heure de fin, Matière, Salle.</li>
+    <li><strong>Sélection de la classe :</strong> Liste des classes disponibles dans un champ dédié du formulaire.</li>
+  </ul>
+
+  <h3>5.2 Conflits de salles</h3>
+  <ul>
+    <li><strong>Règle :</strong> Une salle utilisée à un créneau ne peut pas être utilisée par une autre classe au même moment.</li>
+    <li><strong>API :</strong> GET pour récupérer les conflits ; vérification côté serveur au POST lors de l'enregistrement d'un créneau.</li>
+    <li><strong>Interface :</strong> Affichage des « Salles non disponibles à ce créneau » dans le formulaire.</li>
+  </ul>
+
+  <h2>6. Affichage du dialogue « Ajouter un créneau »</h2>
+
+  <h3>6.1 Problème rencontré</h3>
+  <p>
+    Le dialogue (modal) du formulaire « Ajouter un créneau » ne s'affichait pas correctement : formulaire en haut de page ou non visible, besoin de scroller, ou dialogue masqué par le layout (z-index, transform, overflow).
+  </p>
+
+  <h3>6.2 Solutions mises en place</h3>
+  <ol>
+    <li><strong>Portail et z-index (composant Dialog UI) :</strong> Rendu du portail dans <code>document.body</code>, z-index élevés, position centrée en style inline.</li>
+    <li><strong>Bloquer le scroll de la page :</strong> Lorsqu'un dialogue est ouvert, <code>document.body.style.overflow = "hidden"</code>.</li>
+    <li><strong>Structure de la page Classes :</strong> Les trois dialogues sont rendus en dehors du conteneur principal (fragment React).</li>
+    <li><strong>Dialogue natif <code>&lt;dialog&gt;</code> :</strong> Remplacement du Dialog Radix par l'élément HTML <strong><code>&lt;dialog&gt;</code></strong> avec <strong><code>showModal()</code></strong> pour utiliser la top layer du navigateur (toujours visible).</li>
+    <li><strong>Select dans le dialogue :</strong> Les listes Radix ouvraient leur menu en dehors du dialogue ; remplacement par des <strong><code>&lt;select&gt;</code> HTML natifs</strong> (Classe, Jour, Début, Fin, Salle) pour que les listes s'ouvrent correctement dans le dialogue.</li>
+  </ol>
+
+  <h3>6.3 Fichiers concernés</h3>
+  <ul>
+    <li><strong>Page :</strong> <code>app/admin/(panel)/classes/page.tsx</code> — états des dialogues, verrouillage du scroll, dialogue natif, formulaire avec selects natifs.</li>
+    <li><strong>Composant Dialog :</strong> <code>frontend/components/ui/dialog.tsx</code> — portail sur body, z-index, position.</li>
+  </ul>
+
+  <h2>7. Synthèse technique</h2>
+  <table>
+    <tr>
+      <th>Domaine</th>
+      <th>Fichiers / zones modifiés</th>
+    </tr>
+    <tr><td>Parent</td><td>API création étudiant, login parent, dashboard parent</td></tr>
+    <tr><td>Classes</td><td><code>app/admin/(panel)/classes/page.tsx</code>, API <code>/api/admin/classes</code></td></tr>
+    <tr><td>Salles</td><td>Prisma Room, migration, API <code>/api/admin/rooms</code>, page Classes</td></tr>
+    <tr><td>Conflits créneaux</td><td>API schedule/conflicts, vérification POST</td></tr>
+    <tr><td>Dialogue créneau</td><td><code>dialog.tsx</code>, <code>classes/page.tsx</code> (dialog natif + selects)</td></tr>
+  </table>
+
+  <h2>8. Conclusion</h2>
+  <p>
+    Sur la période des 5 jours, les points suivants ont été livrés ou corrigés : espace parent (compte, login, dashboard, navigation) ; classes (création avec filière, année, capacité ; filtre par année ; intégration dans le formulaire créneau) ; salles (modèle avec zone, bouton et formulaire dédiés, liste et utilisation dans les créneaux) ; calendrier (choix de classe, conflits de salles) ; dialogue « Ajouter un créneau » (affichage fiable avec dialogue natif et selects natifs, scroll bloqué, structure de page ajustée).
+  </p>
+
+</body>
+</html>

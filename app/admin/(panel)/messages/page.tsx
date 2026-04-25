@@ -7,7 +7,7 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+// import { useRouter } from 'next/navigation' // Unused for now
 import { motion } from 'framer-motion'
 import {
   MessageSquare,
@@ -15,20 +15,19 @@ import {
   Bot,
   Search,
   Calendar,
-  Filter,
   X,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/frontend/components/ui/button'
+import { Input } from '@/frontend/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
+} from '@/frontend/components/ui/select'
+import { Badge } from '@/frontend/components/ui/badge'
 
 interface Message {
   id: number
@@ -49,7 +48,7 @@ interface ConversationStats {
 }
 
 export default function AdminMessagesPage() {
-  const router = useRouter()
+  // const router = useRouter() // Unused for now
   const [messages, setMessages] = useState<Message[]>([])
   const [stats, setStats] = useState<ConversationStats>({
     totalConversations: 0,
@@ -61,33 +60,40 @@ export default function AdminMessagesPage() {
   const [studentFilter, setStudentFilter] = useState('')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-
-  useEffect(() => {
-    // Fetch messages (auth is handled by middleware and layout)
-    fetchMessages()
-    setIsLoading(false)
-  }, [page, search, senderFilter, studentFilter])
+  const [listError, setListError] = useState<string | null>(null)
 
   const fetchMessages = async () => {
     const params = new URLSearchParams({
       page: page.toString(),
       pageSize: '50',
-      ...(studentFilter && { studentId: studentFilter }),
+      ...(studentFilter && studentFilter.trim() && { studentId: studentFilter.trim() }),
     })
 
-    const res = await fetch(`/api/admin/messages?${params}`, {
-      credentials: 'include',
-    })
+    try {
+      const res = await fetch(`/api/admin/messages?${params}`, {
+        credentials: 'include',
+      })
 
-    if (res.ok) {
+      if (!res.ok) {
+        let msg = 'Impossible de charger les messages.'
+        try {
+          const data = await res.json()
+          if (data?.error) msg = data.error
+        } catch {
+          msg = res.status === 401 ? 'Session expirée. Reconnectez-vous.' : msg
+        }
+        setListError(msg)
+        setMessages([])
+        return
+      }
+
+      setListError(null)
       const data = await res.json()
       if (data.success) {
-        // New API returns conversations grouped by student
-        const conversations = data.data.items || []
-        // Flatten for display
+        const conversations = data.data.items ?? []
         const allMessages: Message[] = []
-        conversations.forEach((conv: any) => {
-          conv.messages.forEach((msg: any) => {
+        conversations.forEach((conv: { student: Message['student']; messages: Array<{ id: number; sender: string; text: string; createdAt: string }> }) => {
+          conv.messages.forEach((msg) => {
             allMessages.push({
               ...msg,
               student: conv.student,
@@ -101,17 +107,30 @@ export default function AdminMessagesPage() {
             ? Math.round(allMessages.length / conversations.length)
             : 0,
         })
-        setTotalPages(data.data.pagination.totalPages)
+        setTotalPages(data.data.pagination?.totalPages ?? 1)
       }
+    } catch {
+      setListError('Erreur réseau. Vérifiez votre connexion.')
+      setMessages([])
     }
   }
+
+  useEffect(() => {
+    let cancelled = false
+    setListError(null)
+    setIsLoading(true)
+    fetchMessages()
+      .then(() => { if (!cancelled) setIsLoading(false) })
+      .catch(() => { if (!cancelled) setIsLoading(false) })
+    return () => { cancelled = true }
+  }, [page, search, senderFilter, studentFilter])
 
   const content = (
     <>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Gestion des Messages</h1>
+          <h1 className="portal-title">Gestion des Messages</h1>
           <p className="text-sm text-slate-600 mt-1">
             Consultez les conversations avec l'assistant IA
           </p>
@@ -160,7 +179,7 @@ export default function AdminMessagesPage() {
                 className="pl-10"
               />
             </div>
-            <Select value={senderFilter} onValueChange={(v) => {
+            <Select value={senderFilter || 'all'} onValueChange={(v) => {
               setSenderFilter(v)
               setPage(1)
             }}>
@@ -186,7 +205,7 @@ export default function AdminMessagesPage() {
               variant="outline"
               onClick={() => {
                 setSearch('')
-                setSenderFilter('')
+                setSenderFilter('all')
                 setStudentFilter('')
                 setPage(1)
               }}
@@ -204,6 +223,11 @@ export default function AdminMessagesPage() {
           <CardTitle>Messages</CardTitle>
         </CardHeader>
         <CardContent>
+          {listError && (
+            <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+              {listError}
+            </div>
+          )}
           {isLoading ? (
             <div className="text-center py-8 text-slate-500">Chargement...</div>
           ) : messages.length === 0 ? (
@@ -224,7 +248,7 @@ export default function AdminMessagesPage() {
                       <div className={`
                         w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0
                         ${message.sender === 'USER' 
-                          ? 'bg-emerald-100 text-emerald-600' 
+                          ? 'bg-blue-100 text-blue-600' 
                           : 'bg-blue-100 text-blue-600'
                         }
                       `}>
@@ -239,7 +263,7 @@ export default function AdminMessagesPage() {
                           <Badge
                             className={
                               message.sender === 'USER'
-                                ? 'bg-emerald-100 text-emerald-700'
+                                ? 'bg-blue-100 text-blue-700'
                                 : 'bg-blue-100 text-blue-700'
                             }
                           >

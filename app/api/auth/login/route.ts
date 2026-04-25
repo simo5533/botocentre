@@ -3,7 +3,7 @@
 
 import { type NextRequest } from "next/server"
 import bcrypt from "bcryptjs"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import type { Student } from "@/lib/types"
 import { loginSchema } from "@/lib/validations"
 import { generateToken, setAuthCookie, setRefreshTokenCookie } from "@/lib/auth"
@@ -14,29 +14,12 @@ import { logAuthEvent, logSecurityEvent } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
 import { recordAuthFailure, recordAuthSuccess } from "@/lib/metrics/prometheus"
 import { logger } from "@/lib/logger"
-import { rateLimitMiddleware, createRateLimitHeaders, recordFailedRequest } from "@/lib/rate-limit-unified"
+import { recordFailedRequest } from "@/lib/rate-limit-unified"
 import { env } from "@/lib/env"
 import { stripAnsiFromError } from "@/lib/strip-ansi"
 
 export async function POST(req: NextRequest) {
   try {
-    // Rate limiting for login endpoint (strict: 5 attempts per 15 minutes)
-    const rateLimitResult = await rateLimitMiddleware(req, undefined, {
-      windowMs: 15 * 60 * 1000, // 15 minutes
-      max: 5, // 5 attempts
-    })
-    
-    if (!rateLimitResult.allowed) {
-      const headers = createRateLimitHeaders(rateLimitResult)
-      return errorResponse(
-        'Trop de tentatives de connexion. Veuillez réessayer dans 15 minutes.',
-        429,
-        'RATE_LIMIT_EXCEEDED',
-        undefined,
-        headers
-      )
-    }
-
     const body = await req.json()
 
     // Validate input with Zod
@@ -63,6 +46,34 @@ export async function POST(req: NextRequest) {
 
     // IP address and user agent are retrieved via getRequestMetadata() later
 
+    // Check if email belongs to an admin (before checking student)
+    // This helps users understand they need to use the admin login page
+    try {
+      const admin = await prisma.admin.findUnique({
+        where: { email },
+        select: { id: true, email: true, isActive: true, role: true },
+      })
+      
+      if (admin) {
+        const roleNorm = String(admin.role ?? '').trim().toUpperCase()
+        const isSecretary = roleNorm === 'SCOLARITE'
+        return errorResponse(
+          'Cet email appartient à un compte administrateur ou secrétariat. Utilisez la page de connexion admin.',
+          403,
+          isSecretary ? 'SCOLARITE_ACCOUNT' : 'ADMIN_ACCOUNT',
+          undefined
+        )
+      }
+    } catch (prismaError) {
+      // If Admin model doesn't exist or Prisma error, continue with student lookup
+      // This prevents breaking the student login if admin model is not available
+      if (process.env.NODE_ENV === 'development') {
+        logger.debug('[auth/login] Could not check admin table', {
+          error: prismaError instanceof Error ? prismaError.message : String(prismaError),
+        })
+      }
+    }
+
     // Find student by email
     // IMMEDIATE FIX: Select only fields required for authentication to avoid conversion errors
     // Excluding createdAt/updatedAt which may have invalid date values
@@ -76,10 +87,11 @@ export async function POST(req: NextRequest) {
         lastName: true,
         filiere: true,
         annee: true,
-        // Excluding createdAt/updatedAt - may have invalid date values causing conversion errors
-        twoFactorEnabled: true,
-        twoFactorSecret: true,
-        twoFactorBackupCodes: true,
+        financialStatus: true,
+        isLoginBlocked: true,
+        loginBlockedMessage: true,
+        createdAt: true,
+        updatedAt: true,
       },
     })
 
@@ -127,6 +139,26 @@ export async function POST(req: NextRequest) {
       throw new AuthenticationError('Identifiants invalides')
     }
 
+    // Enforce financial hold / admin block AFTER password verification (avoid user enumeration)
+    if ((student.isLoginBlocked || student.financialStatus === 'UNPAID') && student.financialStatus === 'UNPAID') {
+      const metadata = getRequestMetadata(req)
+      recordAuthFailure('student', 'financial_hold')
+      logSecurityEvent(
+        'STUDENT',
+        student.id,
+        'LOGIN_BLOCKED',
+        { reason: 'FINANCIAL_HOLD' },
+        metadata.ipAddress || undefined,
+        metadata.userAgent || undefined,
+        metadata.requestId
+      ).catch(() => {})
+      return errorResponse(
+        student.loginBlockedMessage || "Accès refusé: vous devez régler votre état financier.",
+        403,
+        'FINANCIAL_HOLD'
+      )
+    }
+
     // Generate access token (short-lived)
     const accessToken = generateToken(student.id, student.email, 'access', '7d')
     
@@ -134,13 +166,8 @@ export async function POST(req: NextRequest) {
     const refreshToken = generateToken(student.id, student.email, 'refresh', '30d')
 
     // Return student without password
-    // Add createdAt/updatedAt with current timestamp since we excluded them from select
     const { password: _, ...studentWithoutPassword } = student
-    const studentResponse: Student = {
-      ...studentWithoutPassword,
-      createdAt: new Date(), // Use current date since we excluded it from select to avoid conversion errors
-      updatedAt: new Date(),
-    } as Student
+    const studentResponse: Student = studentWithoutPassword as Student
 
     // Create response first
     const response = successResponse({

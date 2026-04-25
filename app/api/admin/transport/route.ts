@@ -1,0 +1,183 @@
+/**
+ * Admin Transport – liste des demandes et répartition en groupes par adresse
+ * GET: liste des étudiants ayant choisi transport (année en cours)
+ * POST: accepter et grouper par adresse (même adresse = même groupe de transport)
+ */
+
+import { type NextRequest } from "next/server"
+import { requireAdmin } from "@/lib/admin-auth"
+import { prisma } from "@/database/db"
+import { successResponse, errorResponse } from "@/lib/api-response"
+import { logger } from "@/lib/logger"
+import { notifyStudents, notifyParentsOfStudents } from "@/lib/notifications/student-parent-notifications"
+import { getCurrentSchoolYear } from "@/lib/school-year"
+
+export async function GET(_req: NextRequest) {
+  try {
+    await requireAdmin()
+    const schoolYear = await getCurrentSchoolYear(prisma)
+
+    const choices = await prisma.studentTransportHebergementChoice.findMany({
+      where: { schoolYear, wantsTransport: true },
+      orderBy: [{ transportAccepted: "asc" }, { transportGroup: "asc" }, { createdAt: "asc" }, { id: "asc" }],
+      include: {
+        student: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            filiere: true,
+            annee: true,
+          },
+        },
+      },
+    })
+
+    const list = choices.map((c) => ({
+      id: c.id,
+      studentId: c.studentId,
+      firstName: c.student.firstName,
+      lastName: c.student.lastName,
+      email: c.student.email,
+      filiere: c.student.filiere,
+      annee: c.student.annee,
+      address: c.address ?? "",
+      transportAccepted: c.transportAccepted,
+      transportGroup: c.transportGroup,
+      createdAt: c.createdAt,
+    }))
+
+    return successResponse({
+      schoolYear,
+      list,
+      total: list.length,
+      acceptedCount: list.filter((x) => x.transportAccepted).length,
+    })
+  } catch (e) {
+    logger.error("[admin/transport] GET Error", { error: e })
+    return errorResponse("Erreur lors du chargement", 500)
+  }
+}
+
+/** Normalise l'adresse pour regrouper (trim + minuscules). */
+function normalizeAddress(addr: string | null): string {
+  const s = (addr ?? "").trim()
+  return s.toLowerCase()
+}
+
+export async function POST(_req: NextRequest) {
+  try {
+    await requireAdmin()
+    const schoolYear = await getCurrentSchoolYear(prisma)
+
+    const choices = await prisma.studentTransportHebergementChoice.findMany({
+      where: { schoolYear, wantsTransport: true },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      select: { id: true, address: true },
+    })
+
+    // Adresses distinctes (normalisées), ordre stable : sans adresse en dernier
+    const normalizedToDisplay = new Map<string, string>()
+    const normalizedOrder: string[] = []
+    for (const c of choices) {
+      const raw = (c.address ?? "").trim()
+      const norm = raw ? normalizeAddress(c.address) : ""
+      const display = raw || "Sans ville"
+      if (!normalizedToDisplay.has(norm || "\0")) {
+        normalizedToDisplay.set(norm || "\0", display)
+        normalizedOrder.push(norm || "\0")
+      }
+    }
+    // Trier : adresses remplies par ordre alphabétique, "Sans adresse" à la fin
+    normalizedOrder.sort((a, b) => {
+      if (a === "\0") return 1
+      if (b === "\0") return -1
+      return a.localeCompare(b)
+    })
+
+    const normalizedToGroup = new Map<string, number>()
+    let groupNum = 1
+    for (const key of normalizedOrder) {
+      normalizedToGroup.set(key, groupNum++)
+    }
+
+    for (const c of choices) {
+      const raw = (c.address ?? "").trim()
+      const key = raw ? normalizeAddress(c.address) : "\0"
+      const group = normalizedToGroup.get(key) ?? 1
+      await prisma.studentTransportHebergementChoice.update({
+        where: { id: c.id },
+        data: { transportAccepted: true, transportGroup: group },
+      })
+    }
+
+    const updated = await prisma.studentTransportHebergementChoice.findMany({
+      where: { schoolYear, wantsTransport: true, transportAccepted: true },
+      orderBy: [{ transportGroup: "asc" }, { id: "asc" }],
+      include: {
+        student: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
+    })
+
+    type ChoiceWithStudent = (typeof updated)[number]
+    const byGroup = updated.reduce<Record<number, ChoiceWithStudent[]>>((acc, c) => {
+      const g = c.transportGroup ?? 0
+      if (!acc[g]) acc[g] = []
+      acc[g].push(c)
+      return acc
+    }, {})
+
+    const studentIds = updated.map((c) => c.studentId)
+    if (studentIds.length > 0) {
+      await notifyStudents(studentIds, {
+        type: "autre",
+        title: "Transport accepté",
+        message: "Votre demande de transport a été acceptée. Vous avez été affecté à un groupe.",
+        linkUrl: "/dashboard/transport",
+        entityType: "StudentTransportHebergementChoice",
+        entityId: null,
+      }).catch((err) => logger.error("[admin/transport] notifyStudents", { error: err }))
+      await notifyParentsOfStudents(studentIds, {
+        type: "transport",
+        title: "Transport accepté",
+        message: "La demande de transport de votre enfant a été acceptée.",
+      }).catch((err) => logger.error("[admin/transport] notifyParents", { error: err }))
+    }
+
+    const groupKeys = Object.keys(byGroup).map(Number).sort((a, b) => a - b)
+    const byGroupList = groupKeys.map((g) => {
+      const rows = byGroup[g]
+      const firstAddress = rows[0]?.address?.trim() || "Sans ville"
+      return {
+        group: g,
+        address: firstAddress,
+        count: rows.length,
+        students: rows.map((x) => ({
+          id: x.studentId,
+          firstName: x.student.firstName,
+          lastName: x.student.lastName,
+          email: x.student.email,
+          address: x.address ?? "",
+        })),
+      }
+    })
+
+    return successResponse({
+      schoolYear,
+      totalAccepted: updated.length,
+      groupCount: byGroupList.length,
+      byGroup: byGroupList,
+    })
+  } catch (e) {
+    logger.error("[admin/transport] POST Error", { error: e })
+    return errorResponse("Erreur lors de la répartition", 500)
+  }
+}

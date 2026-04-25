@@ -9,9 +9,11 @@ import { env } from './env'
 import { AuthenticationError } from './errors'
 
 // Get JWT_SECRET from validated env, with secure fallback for development only
-const JWT_SECRET = env.JWT_SECRET || (env.NODE_ENV === 'development' 
-  ? 'default-secret-change-in-production-min-32-chars-dev-only' 
-  : null)
+const JWT_SECRET: string | null =
+  env.JWT_SECRET ||
+  (env.NODE_ENV === 'development'
+    ? 'default-secret-change-in-production-min-32-chars-dev-only'
+    : null)
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
   if (env.NODE_ENV === 'production') {
@@ -51,15 +53,14 @@ export function generateToken(
   const defaultExpiry = type === 'refresh' ? '30d' : '7d'
   const expiry = expiresIn || defaultExpiry
 
-  const payload = userType === 'admin' 
-    ? { adminId: userId, email, type, userType }
-    : { studentId: userId, email, type, userType }
+  const payload =
+    userType === 'admin'
+      ? { adminId: userId, email, type, userType }
+      : { studentId: userId, email, type, userType }
 
-  return jwt.sign(
-    payload,
-    JWT_SECRET,
-    { expiresIn: expiry }
-  )
+  // Type assertion needed because JWT_SECRET is checked above
+  // Using same pattern as lib/admin/token.ts
+  return jwt.sign(payload, JWT_SECRET as string, { expiresIn: expiry } as any)
 }
 
 /**
@@ -148,6 +149,9 @@ export async function getCurrentStudentId(): Promise<number> {
   }
 
   const payload = verifyToken(token)
+  if (!payload.studentId) {
+    throw new AuthenticationError('Token invalide - ID étudiant manquant')
+  }
   return payload.studentId
 }
 
@@ -162,4 +166,3 @@ export async function requireAuth(): Promise<JWTPayload> {
 
   return verifyToken(token)
 }
-

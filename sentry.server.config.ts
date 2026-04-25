@@ -1,6 +1,6 @@
 /**
  * Sentry Server Configuration
- * 
+ *
  * Error tracking and performance monitoring for server-side
  */
 
@@ -25,7 +25,7 @@ Sentry.init({
         delete event.request.headers['cookie']
         delete event.request.headers['x-csrf-token']
       }
-      
+
       // Remove sensitive query params
       if (event.request.query_string) {
         const params = new URLSearchParams(event.request.query_string)
@@ -42,9 +42,14 @@ Sentry.init({
     }
 
     // Filter sensitive context
-    if (event.contexts) {
-      delete event.contexts['request']?.cookies
-      delete event.contexts['request']?.headers?.authorization
+    if (event.contexts && event.contexts['request']) {
+      const requestContext = event.contexts['request'] as { cookies?: any; headers?: any }
+      if (requestContext.headers && 'authorization' in requestContext.headers) {
+        delete requestContext.headers.authorization
+      }
+      if ('cookies' in requestContext) {
+        delete requestContext.cookies
+      }
     }
 
     return event
@@ -74,4 +79,3 @@ Sentry.init({
     // Add integrations as needed
   ],
 })
-

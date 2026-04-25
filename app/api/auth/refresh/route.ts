@@ -7,7 +7,7 @@ import { AuthenticationError } from "@/lib/errors"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 
-export async function POST(req: NextRequest) {
+export async function POST(_req: NextRequest) {
   try {
     // Get refresh token from HTTP-only cookie
     const refreshToken = await getRefreshToken()
@@ -32,7 +32,11 @@ export async function POST(req: NextRequest) {
     }
 
     // Generate new access token
-    const newAccessToken = generateToken(payload.studentId, payload.email, 'access', '7d')
+    const userId = payload.studentId || payload.adminId
+    if (!userId) {
+      throw new AuthenticationError('Token invalide - ID utilisateur manquant')
+    }
+    const newAccessToken = generateToken(userId, payload.email, 'access', '7d', payload.userType || 'student')
     
     // Set new access token in HTTP-only cookie
     await setAuthCookie(newAccessToken)

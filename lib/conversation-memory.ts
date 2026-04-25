@@ -1,6 +1,6 @@
 /**
  * Conversation Memory System
- * 
+ *
  * Manages conversation history with compression and summarization
  * to maintain context while staying within token limits
  */
@@ -55,7 +55,8 @@ export async function getConversationContext(
   try {
     // Try to get summary from cache
     const summaryCacheKey = `conversation:summary:${studentId}`
-    let summary: ConversationSummary | undefined = await getCached<ConversationSummary>(summaryCacheKey)
+    let summary: ConversationSummary | undefined =
+      (await getCached<ConversationSummary>(summaryCacheKey)) ?? undefined
 
     // Get recent messages
     const recentMessages = await prisma.chatMessage.findMany({
@@ -71,14 +72,12 @@ export async function getConversationContext(
     })
 
     // Reverse to get chronological order
-    const messages: ConversationMessage[] = recentMessages
-      .reverse()
-      .map((msg) => ({
-        id: msg.id,
-        sender: msg.sender as 'USER' | 'ASSISTANT',
-        text: msg.text,
-        createdAt: msg.createdAt,
-      }))
+    const messages: ConversationMessage[] = recentMessages.reverse().map(msg => ({
+      id: msg.id,
+      sender: msg.sender as 'USER' | 'ASSISTANT',
+      text: msg.text,
+      createdAt: msg.createdAt,
+    }))
 
     // Get total message count
     const totalMessages = await prisma.chatMessage.count({
@@ -88,7 +87,7 @@ export async function getConversationContext(
     // Check if summarization is needed
     if (totalMessages > SUMMARIZATION_THRESHOLD && !summary) {
       // Generate summary in background (don't block)
-      generateConversationSummary(studentId).catch((error) => {
+      generateConversationSummary(studentId).catch(error => {
         logger.error('[Conversation Memory] Failed to generate summary', error)
       })
     }
@@ -111,9 +110,7 @@ export async function getConversationContext(
  * Generate a summary of old conversation messages
  * This compresses the conversation history to stay within token limits
  */
-export async function generateConversationSummary(
-  studentId: number
-): Promise<ConversationSummary> {
+export async function generateConversationSummary(studentId: number): Promise<ConversationSummary> {
   try {
     // Get messages that are not in the recent window
     const oldMessages = await prisma.chatMessage.findMany({
@@ -138,7 +135,7 @@ export async function generateConversationSummary(
 
     // Group messages by topic/intent (simple heuristic)
     const topics = extractTopics(oldMessages)
-    
+
     // Generate summary text
     const summary = createSummaryText(oldMessages, topics)
 
@@ -181,10 +178,10 @@ function extractTopics(messages: Array<{ sender: string; text: string }>): strin
 
   const topicCounts: Record<string, number> = {}
 
-  messages.forEach((msg) => {
+  messages.forEach(msg => {
     const text = msg.text.toLowerCase()
     Object.entries(topicKeywords).forEach(([topic, keywords]) => {
-      keywords.forEach((keyword) => {
+      keywords.forEach(keyword => {
         if (text.includes(keyword)) {
           topicCounts[topic] = (topicCounts[topic] || 0) + 1
         }
@@ -216,8 +213,8 @@ function createSummaryText(
   const dateRange = `${firstDate.toLocaleDateString('fr-FR')} - ${lastDate.toLocaleDateString('fr-FR')}`
 
   // Count message types
-  const userMessages = messages.filter((m) => m.sender === 'USER').length
-  const assistantMessages = messages.filter((m) => m.sender === 'ASSISTANT').length
+  const userMessages = messages.filter(m => m.sender === 'USER').length
+  const assistantMessages = messages.filter(m => m.sender === 'ASSISTANT').length
 
   // Build summary
   const parts: string[] = [
@@ -242,19 +239,17 @@ function createSummaryText(
 /**
  * Extract key information from messages (simple extraction)
  */
-function extractKeyInformation(
-  messages: Array<{ sender: string; text: string }>
-): string[] {
+function extractKeyInformation(messages: Array<{ sender: string; text: string }>): string[] {
   const keyInfo: string[] = []
 
   // Look for specific patterns
-  messages.forEach((msg) => {
+  messages.forEach(msg => {
     const text = msg.text.toLowerCase()
 
     // Extract filière mentions
     if (text.includes('filière') || text.includes('filiere')) {
       const match = msg.text.match(/filière\s+([^,\.\?]+)/i)
-      if (match && !keyInfo.some((k) => k.includes('filière'))) {
+      if (match && !keyInfo.some(k => k.includes('filière'))) {
         keyInfo.push(`Filière: ${match[1].trim()}`)
       }
     }
@@ -262,7 +257,7 @@ function extractKeyInformation(
     // Extract année mentions
     if (text.includes('année') || text.includes('annee')) {
       const match = msg.text.match(/année\s+([^,\.\?]+)/i)
-      if (match && !keyInfo.some((k) => k.includes('année'))) {
+      if (match && !keyInfo.some(k => k.includes('année'))) {
         keyInfo.push(`Année: ${match[1].trim()}`)
       }
     }
@@ -291,7 +286,7 @@ export function compressConversationForContext(
   // Add recent messages
   if (context.recentMessages.length > 0) {
     parts.push('=== MESSAGES RÉCENTS ===')
-    context.recentMessages.forEach((msg) => {
+    context.recentMessages.forEach(msg => {
       const role = msg.sender === 'USER' ? 'Utilisateur' : 'Assistant'
       parts.push(`${role}: ${msg.text}`)
     })
@@ -305,12 +300,12 @@ export function compressConversationForContext(
   if (estimatedTokens > maxTokens) {
     // Truncate if too long (keep summary, truncate recent messages)
     const summaryPart = context.summary?.summary || ''
-    const availableTokens = maxTokens - (summaryPart.length / 4)
+    const availableTokens = maxTokens - summaryPart.length / 4
     const maxRecentChars = availableTokens * 4
 
     const truncated = context.recentMessages
       .slice(-Math.floor(maxRecentChars / 100)) // Rough estimate
-      .map((msg) => {
+      .map(msg => {
         const role = msg.sender === 'USER' ? 'Utilisateur' : 'Assistant'
         return `${role}: ${msg.text}`
       })
@@ -330,4 +325,3 @@ export async function clearConversationSummary(studentId: number): Promise<void>
   // Note: Redis delete would be here, but we'll let it expire naturally
   logger.info(`[Conversation Memory] Summary cleared for student ${studentId}`)
 }
-

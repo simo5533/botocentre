@@ -1,11 +1,12 @@
 import { type NextRequest } from "next/server"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { requireAuth } from "@/lib/auth"
 import { attestationRequestSchema } from "@/lib/validations"
 import { NotFoundError, ValidationError, AuthorizationError } from "@/lib/errors"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logDataAccess } from "@/lib/audit"
 import { logger } from "@/lib/logger"
+import { notifyAllAdmins } from "@/lib/notifications/admin-notifications"
 
 // TODO: PHASE 3 - Connect to Python FastAPI backend for PDF generation
 // This endpoint should:
@@ -49,13 +50,12 @@ export async function POST(req: NextRequest) {
     // OPTIMIZATION: requireAuth() a déjà vérifié que l'étudiant existe via JWT
     // Pas besoin de re-vérifier ici (évite une requête DB inutile)
 
-    // Create attestation request
-    // Note: In Phase 3, this would call a Python FastAPI backend to generate the actual PDF
+    // Create attestation request — statut EN_COURS jusqu'à validation par l'admin
     const newAttestation = await prisma.attestationRequest.create({
       data: {
         studentId,
-        status: "TERMINEE", // Use uppercase for consistency
-        downloadUrl: `/attestations/attestation-${Date.now()}.pdf`,
+        status: "EN_COURS",
+        downloadUrl: null,
       },
       select: {
         id: true,
@@ -68,20 +68,31 @@ export async function POST(req: NextRequest) {
 
     // Log data access
     await logDataAccess(
+      'STUDENT',
       studentId,
-      'ATTESTATIONS',
+      'ATTESTATION_REQUEST',
       'CREATE',
+      newAttestation.id,
       { attestationId: newAttestation.id, endpoint: 'generate' },
       req.headers.get('x-forwarded-for') || undefined,
       req.headers.get('user-agent') || undefined
     )
+
+    await notifyAllAdmins({
+      type: "attestation",
+      title: "Nouvelle demande d'attestation",
+      message: `Demande #${newAttestation.id} créée.`,
+      linkUrl: "/admin/attestations",
+      entityType: "AttestationRequest",
+      entityId: newAttestation.id,
+    })
 
     return successResponse({
       attestation: {
         ...newAttestation,
         createdAt: newAttestation.createdAt.toISOString(),
       },
-      downloadUrl: newAttestation.downloadUrl,
+      message: "Demande d'attestation enregistrée. Elle sera disponible après validation par l'administration.",
     })
   } catch (error) {
     if (error instanceof NotFoundError || error instanceof ValidationError || error instanceof AuthorizationError) {

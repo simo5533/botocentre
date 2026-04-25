@@ -7,7 +7,6 @@
 "use client"
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
   FileText,
@@ -16,16 +15,16 @@ import {
   XCircle,
   Download,
 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/frontend/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
+} from '@/frontend/components/ui/select'
+import { Badge } from '@/frontend/components/ui/badge'
 
 interface Attestation {
   id: number
@@ -44,19 +43,13 @@ interface Attestation {
 }
 
 export default function AdminAttestationsPage() {
-  const router = useRouter()
   const [attestations, setAttestations] = useState<Attestation[]>([])
   const [stats, setStats] = useState<Record<string, number>>({})
   const [isLoading, setIsLoading] = useState(true)
-  const [statusFilter, setStatusFilter] = useState('all')
+  const [statusFilter, setStatusFilter] = useState<string>('EN_COURS')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-
-  useEffect(() => {
-    // Fetch attestations (auth is handled by middleware and layout)
-    fetchAttestations()
-    setIsLoading(false)
-  }, [page, statusFilter])
+  const [listError, setListError] = useState<string | null>(null)
 
   const fetchAttestations = async () => {
     const params = new URLSearchParams({
@@ -65,25 +58,51 @@ export default function AdminAttestationsPage() {
       ...(statusFilter && statusFilter !== 'all' && { status: statusFilter }),
     })
 
-    const res = await fetch(`/api/admin/attestations?${params}`, {
-      credentials: 'include',
-    })
+    try {
+      const res = await fetch(`/api/admin/attestations?${params}`, {
+        credentials: 'include',
+      })
 
-    if (res.ok) {
+      if (!res.ok) {
+        let msg = 'Impossible de charger les attestations.'
+        try {
+          const data = await res.json()
+          if (data?.error) msg = data.error
+        } catch {
+          msg = res.status === 401 ? 'Session expirée. Reconnectez-vous.' : msg
+        }
+        setListError(msg)
+        setAttestations([])
+        return
+      }
+
+      setListError(null)
       const data = await res.json()
       if (data.success) {
-        setAttestations(data.data.items)
-        // Calculate stats from items
-        const stats = {
-          EN_COURS: data.data.items.filter((a: Attestation) => a.status === 'EN_COURS').length,
-          TERMINEE: data.data.items.filter((a: Attestation) => a.status === 'TERMINEE').length,
-          ANNULEE: data.data.items.filter((a: Attestation) => a.status === 'ANNULEE').length,
-        }
-        setStats(stats)
-        setTotalPages(data.data.pagination.totalPages)
+        const items = data.data.items ?? []
+        setAttestations(items)
+        setStats(data.data.counts ?? {
+          EN_COURS: items.filter((a: Attestation) => a.status === 'EN_COURS').length,
+          TERMINEE: items.filter((a: Attestation) => a.status === 'TERMINEE').length,
+          ANNULEE: items.filter((a: Attestation) => a.status === 'ANNULEE').length,
+        })
+        setTotalPages(data.data.pagination?.totalPages ?? 1)
       }
+    } catch {
+      setListError('Erreur réseau. Vérifiez votre connexion.')
+      setAttestations([])
     }
   }
+
+  useEffect(() => {
+    let cancelled = false
+    setListError(null)
+    setIsLoading(true)
+    fetchAttestations()
+      .then(() => { if (!cancelled) setIsLoading(false) })
+      .catch(() => { if (!cancelled) setIsLoading(false) })
+    return () => { cancelled = true }
+  }, [page, statusFilter])
 
   const handleStatusUpdate = async (id: number, status: string) => {
     const res = await fetch(`/api/admin/attestations/${id}`, {
@@ -101,7 +120,7 @@ export default function AdminAttestationsPage() {
   const getStatusBadge = (status: string) => {
     const variants: Record<string, any> = {
       EN_COURS: { label: 'En cours', className: 'bg-amber-100 text-amber-700' },
-      TERMINEE: { label: 'Terminée', className: 'bg-emerald-100 text-emerald-700' },
+      TERMINEE: { label: 'Terminée', className: 'bg-blue-100 text-blue-700' },
       ANNULEE: { label: 'Annulée', className: 'bg-red-100 text-red-700' },
     }
     const variant = variants[status] || { label: status, className: 'bg-slate-100 text-slate-700' }
@@ -113,7 +132,7 @@ export default function AdminAttestationsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Gestion des Attestations</h1>
+          <h1 className="portal-title">Gestion des Attestations</h1>
           <p className="text-sm text-slate-600 mt-1">
             Traitez et gérez les demandes d'attestations
           </p>
@@ -151,9 +170,9 @@ export default function AdminAttestationsPage() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Terminées</p>
-                <p className="text-2xl font-bold text-emerald-600">{stats.TERMINEE || 0}</p>
+                <p className="text-2xl font-bold text-blue-600">{stats.TERMINEE || 0}</p>
               </div>
-              <CheckCircle className="w-8 h-8 text-emerald-400" />
+              <CheckCircle className="w-8 h-8 text-blue-400" />
             </div>
           </CardContent>
         </Card>
@@ -174,7 +193,7 @@ export default function AdminAttestationsPage() {
       <Card className="mb-6">
         <CardContent className="p-4">
           <div className="flex gap-4">
-            <Select value={statusFilter} onValueChange={(v) => {
+            <Select value={statusFilter || 'all'} onValueChange={(v) => {
               setStatusFilter(v)
               setPage(1)
             }}>
@@ -191,7 +210,7 @@ export default function AdminAttestationsPage() {
             <Button
               variant="outline"
               onClick={() => {
-                setStatusFilter('')
+                setStatusFilter('all')
                 setPage(1)
               }}
             >
@@ -207,6 +226,11 @@ export default function AdminAttestationsPage() {
           <CardTitle>Queue des attestations</CardTitle>
         </CardHeader>
         <CardContent>
+          {listError && (
+            <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+              {listError}
+            </div>
+          )}
           {isLoading ? (
             <div className="text-center py-8 text-slate-500">Chargement...</div>
           ) : attestations.length === 0 ? (
@@ -261,11 +285,14 @@ export default function AdminAttestationsPage() {
                             </Button>
                           </>
                         )}
-                        {attestation.status === 'TERMINEE' && attestation.downloadUrl && (
+                        {attestation.status === 'TERMINEE' && (
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => window.open(attestation.downloadUrl, '_blank')}
+                            onClick={() => {
+                              const url = `/api/admin/attestations/${attestation.id}/download`
+                              window.open(url, '_blank')
+                            }}
                           >
                             <Download className="w-4 h-4 mr-2" />
                             Télécharger

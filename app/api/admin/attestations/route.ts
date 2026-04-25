@@ -6,7 +6,7 @@
 
 import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
@@ -24,12 +24,13 @@ export async function GET(req: NextRequest) {
     await requireAdmin()
 
     const { searchParams } = req.nextUrl
+    const get = (key: string) => searchParams.get(key) ?? undefined
     const query = listQuerySchema.parse({
-      page: searchParams.get('page'),
-      pageSize: searchParams.get('pageSize'),
-      status: searchParams.get('status') as any,
-      sort: searchParams.get('sort'),
-      order: searchParams.get('order'),
+      page: get('page'),
+      pageSize: get('pageSize'),
+      status: get('status'),
+      sort: get('sort'),
+      order: get('order'),
     })
 
     const page = Math.max(1, query.page)
@@ -53,8 +54,8 @@ export async function GET(req: NextRequest) {
       orderBy.createdAt = 'desc'
     }
 
-    // Get total count and items
-    const [total, items] = await Promise.all([
+    // Get total count, items, and counts by status (for stats)
+    const [total, items, statusCounts] = await Promise.all([
       prisma.attestationRequest.count({ where }),
       prisma.attestationRequest.findMany({
         where,
@@ -79,10 +80,22 @@ export async function GET(req: NextRequest) {
           },
         },
       }),
+      prisma.attestationRequest.groupBy({
+        by: ['status'],
+        _count: { status: true },
+      }),
     ])
+
+    const counts = { EN_COURS: 0, TERMINEE: 0, ANNULEE: 0 }
+    for (const row of statusCounts) {
+      if (row.status in counts) {
+        counts[row.status as keyof typeof counts] = row._count.status
+      }
+    }
 
     return successResponse({
       items,
+      counts,
       pagination: {
         page,
         pageSize,

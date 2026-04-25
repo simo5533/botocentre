@@ -32,4 +32,8 @@ export type DashboardSection =
   | "documents"
   | "inscriptions"
   | "calendar"
+  | "class"
   | "support"
+  | "absences"
+  | "notes"
+  | "canteen"

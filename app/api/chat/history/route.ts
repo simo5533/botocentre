@@ -1,6 +1,6 @@
 // GET /api/chat/history - Récupère l'historique de conversation pour un étudiant avec pagination
 import { type NextRequest } from "next/server"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { requireAuth } from "@/lib/auth"
 import { NotFoundError, ValidationError } from "@/lib/errors"
 import { successResponse, errorResponse } from "@/lib/api-response"

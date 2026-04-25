@@ -6,41 +6,32 @@
 
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
-  BookOpen,
   Plus,
   Edit,
   Trash2,
   Search,
-  Filter,
   X,
   FileText,
 } from 'lucide-react'
-import { AdminShell } from '@/components/admin-v2/AdminShell'
+import { AdminShell } from '@/frontend/components/admin-v2/AdminShell'
 import { isAdminV2Enabled } from '@/lib/featureFlags'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/frontend/components/ui/button'
+import { Input } from '@/frontend/components/ui/input'
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
+} from '@/frontend/components/ui/select'
+import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import { Label } from '@/frontend/components/ui/label'
+import { Textarea } from '@/frontend/components/ui/textarea'
+import { Badge } from '@/frontend/components/ui/badge'
 
 interface KnowledgeDocument {
   id: number
@@ -113,7 +104,7 @@ export default function AdminKBPage() {
     }
   }
 
-  const handleDelete = async (id: number) => {
+    const handleDelete = async (_id: number) => {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
       return
     }
@@ -128,7 +119,7 @@ export default function AdminKBPage() {
       faq: { label: 'FAQ', className: 'bg-blue-100 text-blue-700' },
       procedure: { label: 'Procédure', className: 'bg-purple-100 text-purple-700' },
       regulation: { label: 'Réglementation', className: 'bg-amber-100 text-amber-700' },
-      guide: { label: 'Guide', className: 'bg-emerald-100 text-emerald-700' },
+      guide: { label: 'Guide', className: 'bg-blue-100 text-blue-700' },
     }
     const variant = variants[category] || { label: category, className: 'bg-slate-100 text-slate-700' }
     return <Badge className={variant.className}>{variant.label}</Badge>
@@ -139,7 +130,7 @@ export default function AdminKBPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Knowledge Base</h1>
+          <h1 className="portal-title">Knowledge Base</h1>
           <p className="text-sm text-slate-600 mt-1">
             Gérez les documents FAQ et la base de connaissances
           </p>
@@ -359,6 +350,17 @@ function KBDocumentDialog({
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const d = dialogRef.current
+    if (!d) return
+    if (open) {
+      const id = requestAnimationFrame(() => d.showModal())
+      return () => cancelAnimationFrame(id)
+    }
+    d.close()
+  }, [open])
 
   useEffect(() => {
     if (document) {
@@ -417,18 +419,26 @@ function KBDocumentDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>
-            {document ? 'Modifier le document' : 'Nouveau document'}
-          </DialogTitle>
-          <DialogDescription>
-            {document
-              ? 'Modifiez les informations du document'
-              : 'Remplissez le formulaire pour créer un nouveau document'}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <style dangerouslySetInnerHTML={{ __html: ".kb-dialog::backdrop { background: rgba(0,0,0,0.5); } .kb-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
+      <dialog
+        ref={dialogRef}
+        onClose={onClose}
+        className="kb-dialog w-[min(48rem,calc(100vw-2rem))] max-h-[90vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              {document ? 'Modifier le document' : 'Nouveau document'}
+            </h2>
+            <p className="text-sm text-slate-500 mt-0.5">
+              {document ? 'Modifiez les informations du document' : 'Remplissez le formulaire pour créer un nouveau document'}
+            </p>
+          </div>
+          <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={onClose} aria-label="Fermer">
+            <X className="w-4 h-4" />
+          </Button>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
@@ -451,22 +461,19 @@ function KBDocumentDialog({
 
           <div>
             <Label htmlFor="category">Catégorie</Label>
-            <Select
+            <select
+              id="category"
               value={formData.category}
-              onValueChange={(v: any) =>
-                setFormData({ ...formData, category: v })
+              onChange={(e) =>
+                setFormData({ ...formData, category: e.target.value as 'faq' | 'procedure' | 'regulation' | 'guide' })
               }
+              className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
             >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="faq">FAQ</SelectItem>
-                <SelectItem value="procedure">Procédure</SelectItem>
-                <SelectItem value="regulation">Réglementation</SelectItem>
-                <SelectItem value="guide">Guide</SelectItem>
-              </SelectContent>
-            </Select>
+              <option value="faq">FAQ</option>
+              <option value="procedure">Procédure</option>
+              <option value="regulation">Réglementation</option>
+              <option value="guide">Guide</option>
+            </select>
           </div>
 
           <div>
@@ -505,8 +512,8 @@ function KBDocumentDialog({
             </Button>
           </div>
         </form>
-      </DialogContent>
-    </Dialog>
+      </dialog>
+    </>
   )
 }
 

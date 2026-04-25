@@ -3,7 +3,7 @@
 // POST: Update user preferences
 
 import { type NextRequest } from "next/server"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { requireAuth } from "@/lib/auth"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { ValidationError } from "@/lib/errors"
@@ -22,37 +22,76 @@ const preferencesSchema = z.object({
   enableGlassmorphism: z.boolean().optional(),
 })
 
-export async function GET(req: NextRequest) {
+/**
+ * ROOT CAUSE: 500 error was caused by:
+ * - Missing studentId (admin users)
+ * - Missing userPreferences table or DB connection issues
+ * - Unhandled Prisma errors
+ * 
+ * FIX: Always return default preferences on any error
+ * - Never crash the assistant page
+ * - Return 200 with defaults if DB fails
+ */
+export async function GET(_req: NextRequest) {
+  // Default preferences to return on any error
+  const defaultPreferences = {
+    theme: 'system' as const,
+    effectsLevel: 'medium' as const,
+    reduceMotion: false,
+    accentColor: null,
+    animatedBackground: true,
+    enableParticles: false,
+    enable3DTilt: true,
+    enableShimmer: true,
+    enableGlassmorphism: true,
+  }
+
   try {
     const payload = await requireAuth()
     const studentId = payload.studentId
 
-    // Get or create preferences
-    let preferences = await prisma.userPreferences.findUnique({
-      where: { studentId },
-    })
-
-    // Create default preferences if not exists
-    if (!preferences) {
-      preferences = await prisma.userPreferences.create({
-        data: {
-          studentId,
-          theme: 'system',
-          effectsLevel: 'medium',
-          reduceMotion: false,
-          animatedBackground: true,
-          enableParticles: false,
-          enable3DTilt: true,
-          enableShimmer: true,
-          enableGlassmorphism: true,
-        },
-      })
+    // If no studentId (e.g., admin user), return defaults
+    if (!studentId) {
+      logger.warn("[preferences] No studentId, returning defaults")
+      return successResponse({ preferences: defaultPreferences })
     }
 
-    return successResponse({ preferences })
+    try {
+      // Get or create preferences
+      let preferences = await prisma.userPreferences.findUnique({
+        where: { studentId: studentId as number }, // Type assertion: we know studentId is number here
+      })
+
+      // Create default preferences if not exists
+      if (!preferences) {
+        try {
+          preferences = await prisma.userPreferences.create({
+            data: {
+              studentId: studentId as number, // Type assertion: we know studentId is number here
+              ...defaultPreferences,
+            },
+          })
+        } catch (createError) {
+          // If create fails (table missing, constraint, etc.), return defaults
+          logger.warn("[preferences] Failed to create preferences, returning defaults", {
+            error: String(createError),
+          })
+          return successResponse({ preferences: defaultPreferences })
+        }
+      }
+
+      return successResponse({ preferences })
+    } catch (dbError) {
+      // Any DB error (table missing, connection, etc.) -> return defaults
+      logger.error("[preferences] DB error, returning defaults", { error: String(dbError) })
+      return successResponse({ preferences: defaultPreferences })
+    }
   } catch (error) {
-    logger.error("[preferences] ERROR fetching", error)
-    return errorResponse("Erreur serveur", 500)
+    // Auth error or any other error -> return defaults (don't break the page)
+    logger.error("[preferences] ERROR fetching, returning defaults", {
+      error: error instanceof Error ? error.message : String(error),
+    })
+    return successResponse({ preferences: defaultPreferences })
   }
 }
 
@@ -60,6 +99,11 @@ export async function POST(req: NextRequest) {
   try {
     const payload = await requireAuth()
     const studentId = payload.studentId
+
+    // If no studentId (e.g., admin user), return error
+    if (!studentId) {
+      return errorResponse("Préférences disponibles uniquement pour les étudiants", 403, "FORBIDDEN")
+    }
 
     const body = await req.json()
 

@@ -7,7 +7,7 @@
 
 import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { stripAnsi } from "@/lib/strip-ansi"
 import { logger } from "@/lib/logger"

@@ -1,9 +1,10 @@
-import { prisma } from "@/lib/db"
+import { prisma } from "@/database/db"
 import type { Student } from "@/lib/types"
 import { requireAuth } from "@/lib/auth"
 import { NotFoundError, AuthenticationError } from "@/lib/errors"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { getCached, setCached } from "@/lib/redis"
+import { getCurrentSchoolYear } from "@/lib/school-year"
 import { logger } from "@/lib/logger"
 
 /**
@@ -18,10 +19,11 @@ export async function GET() {
     
     // Check cache first
     const cacheKey = `student:${payload.studentId}`
-    const cached = await getCached<{ student: Student }>(cacheKey)
-    
+    const cached = await getCached<{ student: Student; currentSchoolYear: string }>(cacheKey)
+    const currentSchoolYear = await getCurrentSchoolYear(prisma)
+
     if (cached) {
-      return successResponse(cached)
+      return successResponse({ student: cached.student, currentSchoolYear })
     }
 
     // Fetch student from database
@@ -34,6 +36,8 @@ export async function GET() {
         email: true,
         filiere: true,
         annee: true,
+        classId: true,
+        classe: { select: { id: true, name: true } },
         // Password is excluded from select for security
       },
     })
@@ -42,9 +46,7 @@ export async function GET() {
       throw new NotFoundError('Étudiant')
     }
 
-    const response = { student }
-    
-    // Cache for 10 minutes (student data rarely changes)
+    const response = { student, currentSchoolYear }
     await setCached(cacheKey, response, 600)
 
     return successResponse(response)
