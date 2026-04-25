@@ -3,6 +3,7 @@
  * GET: ?classId= → PDF avec une page par étudiant (notes, moyennes, moyenne générale)
  */
 
+import { Buffer } from "node:buffer"
 import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
 import { prisma } from "@/database/db"
@@ -69,8 +70,8 @@ export async function GET(req: NextRequest) {
 
     const pdfBytes = await generateClassBulletinPDF(classe.name, studentsData)
     const filename = `bulletin-semestre${semester}-${classe.name.replace(/\s+/g, "-")}-${Date.now()}.pdf`
-    // Corps binaire seul (évite conflit TS Uint8Array<ArrayBufferLike> vs BlobPart sur new Blob)
-    return new Response(pdfBytes, {
+    // Buffer.from: compatible TS (Uint8Array<ArrayBufferLike> vs BlobPart)
+    return new Response(Buffer.from(pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",

@@ -3,6 +3,7 @@
  * GET: retourne un PDF des notes validées avec moyennes
  */
 
+import { Buffer } from "node:buffer"
 import { type NextRequest } from "next/server"
 import { requireAuth } from "@/lib/auth"
 import { prisma } from "@/database/db"
@@ -56,7 +57,7 @@ export async function GET(_req: NextRequest) {
     })
 
     const filename = `bulletin-${student.firstName}-${student.lastName}-${Date.now()}.pdf`.replace(/\s+/g, "-")
-    return new Response(new Blob([pdfBytes], { type: "application/pdf" }), {
+    return new Response(Buffer.from(pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
