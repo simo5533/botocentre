@@ -184,24 +184,8 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-lg relative z-10 space-y-6"
+        className="w-full max-w-lg relative z-10"
       >
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05, duration: 0.45 }}
-          className="rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/90 px-5 py-5 text-center shadow-sm backdrop-blur-sm sm:px-6"
-        >
-          <p className="text-sm leading-relaxed text-slate-700 sm:text-[15px]">
-            BoToSchool centralise intelligemment la scolarité, la communication, l’emploi du temps automatisé et
-            l’ensemble des services de votre établissement sur une plateforme unique, fluide et sécurisée.
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
-            Connectez-vous pour piloter les étudiants, les classes, les attestations, les absences et bien plus, en
-            toute simplicité.
-          </p>
-        </motion.div>
-
         <Card className="border-[#2563EB]/20 shadow-lg bg-white/95 backdrop-blur-sm">
           <CardHeader className="text-center space-y-6 pb-8">
             <motion.div
@@ -230,12 +214,28 @@ export default function LoginPage() {
             >
               <CardTitle className="text-2xl font-bold text-slate-900 sm:text-3xl">Connexion</CardTitle>
               <CardDescription className="text-base text-slate-600">
-                Choisissez votre type de compte, puis identifiez-vous.
+                Accédez à votre espace en quelques secondes.
               </CardDescription>
             </motion.div>
           </CardHeader>
 
           <CardContent className="space-y-6">
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.12, duration: 0.4 }}
+              className="rounded-xl border border-[#2563EB]/12 bg-[#EFF6FF]/80 px-4 py-3 text-left shadow-sm sm:px-5"
+            >
+              <p className="text-sm leading-relaxed text-slate-700 sm:text-[15px]">
+                BoToSchool centralise intelligemment la scolarité, la communication, l’emploi du temps automatisé et
+                l’ensemble des services de votre établissement sur une plateforme unique, fluide et sécurisée.
+              </p>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
+                Connectez-vous pour piloter les étudiants, les classes, les attestations, les absences et bien plus, en
+                toute simplicité.
+              </p>
+            </motion.div>
+
             {/* Error message */}
             {error && (
               <motion.div
