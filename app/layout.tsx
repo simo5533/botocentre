@@ -67,7 +67,21 @@ export default function RootLayout({
         <link rel="preload" as="image" href="/portal-theme-bg.svg" />
       </head>
       <body className="font-sans antialiased min-h-dvh">
-        <div className="portal-backdrop" aria-hidden />
+        <div
+          className="pointer-events-none fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden"
+          aria-hidden
+        >
+          <img
+            src="/portal-theme-bg.svg"
+            alt=""
+            width={1920}
+            height={1080}
+            className="h-full w-full min-h-[100dvh] object-cover object-center"
+            decoding="async"
+            fetchPriority="high"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-sky-50/45 to-sky-100/35" />
+        </div>
         <div className="relative z-10 min-h-dvh">
           {/* Skip to main content link for accessibility */}
           <a

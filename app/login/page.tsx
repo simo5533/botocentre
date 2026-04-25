@@ -153,9 +153,8 @@ export default function LoginPage() {
           : "Email administrateur"
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[#EFF6FF]" />
-      <div className="absolute inset-0 bg-gradient-to-br from-white via-[#EFF6FF] to-slate-50/80" />
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10 relative overflow-hidden bg-transparent">
+      <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-sky-50/25 to-sky-100/20" />
 
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div

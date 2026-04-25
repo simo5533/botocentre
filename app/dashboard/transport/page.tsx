@@ -117,7 +117,7 @@ export default function TransportPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
+      <div className="min-h-screen bg-gradient-to-br from-white/30 via-sky-50/20 to-slate-50/15 dark:from-slate-950/90 dark:via-blue-950/40 dark:to-slate-950/90">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
           <motion.div
             initial={{ opacity: 0, y: -10 }}

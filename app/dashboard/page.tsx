@@ -91,7 +91,7 @@ export default function DashboardPage() {
   // Original dashboard (V1)
   return (
     <ProtectedRoute>
-      <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
+      <div className="min-h-screen flex bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15">
         {/* Left Sidebar */}
         <Sidebar activeSection={activeSection} onChangeSection={handleChangeSection} />
 
@@ -126,7 +126,7 @@ export default function DashboardPage() {
               )}
 
               {/* Main Content Grid - 3 Column Layout */}
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="sync" initial={false}>
                 {activeSection === "overview" && (
                   <motion.div
                     key="overview"
