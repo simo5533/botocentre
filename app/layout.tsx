@@ -5,6 +5,7 @@ import { AuthProvider } from "@/frontend/context/AuthContext"
 import { ReactQueryProvider } from "@/lib/react-query"
 import { ErrorBoundary } from "@/frontend/components/ErrorBoundary"
 import { EffectsProvider } from "@/frontend/components/effects/EffectsProvider"
+import { PortalThemeBackground } from "./PortalThemeBackground"
 
 // Analytics is optional - only import if available
 let Analytics: any = null
@@ -64,26 +65,9 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
         <meta name="theme-color" content="#2563EB" />
-        {/* Fond global : fichier dans /public/ — remplacer l’attribut src du <img> si tu ajoutes portal-theme-bg.jpg ou .webp */}
-        <link rel="preload" as="image" href="/portal-theme-bg.svg?v=2" />
       </head>
-      <body className="font-sans antialiased min-h-dvh bg-[#dbeafe]">
-        {/* Fond: image (public) + voile (cache-bust si tu changes le fichier sur le serveur) */}
-        <div
-          className="pointer-events-none fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden"
-          aria-hidden
-        >
-          <img
-            src="/portal-theme-bg.svg?v=2"
-            alt=""
-            width={1920}
-            height={1080}
-            className="h-full w-full min-h-[100dvh] object-cover object-center"
-            decoding="async"
-            fetchPriority="high"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-sky-50/20 to-indigo-100/15" />
-        </div>
+      <body className="font-sans antialiased min-h-dvh bg-[#bfdbfe]">
+        <PortalThemeBackground />
         <div className="relative z-10 min-h-dvh">
           {/* Skip to main content link for accessibility */}
           <a
