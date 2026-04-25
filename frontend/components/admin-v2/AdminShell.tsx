@@ -199,20 +199,22 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         `}
       >
         <div className="flex flex-col h-full">
-          {/* Logo/Header */}
-          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-3 py-4 sm:px-4">
-            <Image
-              src="/botoschool-logo.png"
-              alt="BoToSchool"
-              width={200}
-              height={60}
-              className="h-9 w-auto max-w-[9.5rem] shrink-0 object-contain object-left sm:h-10 sm:max-w-[10.5rem]"
-              priority
-            />
+          {/* Logo — même hauteur que le header principal (h-16) pour une bande blanche continue */}
+          <div className="flex h-16 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 sm:px-4">
+            <div className="min-w-0 flex-1 flex items-center">
+              <Image
+                src="/botoschool-logo.png"
+                alt="BoToSchool"
+                width={320}
+                height={96}
+                className="h-11 w-auto max-w-[min(15rem,100%)] object-contain object-left sm:h-12 sm:max-w-[15.5rem]"
+                priority
+              />
+            </div>
             <Button
               variant="ghost"
               size="icon"
-              className="lg:hidden"
+              className="shrink-0 lg:hidden"
               onClick={() => setSidebarOpen(false)}
             >
               <X className="w-5 h-5" />
