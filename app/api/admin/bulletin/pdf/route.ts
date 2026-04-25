@@ -9,6 +9,7 @@ import { prisma } from "@/database/db"
 import { errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { generateClassBulletinPDF, type BulletinPDFData } from "@/lib/pdf-generator"
+import { pdfUint8ToBody } from "@/lib/pdf-response"
 
 export async function GET(req: NextRequest) {
   try {
@@ -69,12 +70,7 @@ export async function GET(req: NextRequest) {
 
     const pdfBytes = await generateClassBulletinPDF(classe.name, studentsData)
     const filename = `bulletin-semestre${semester}-${classe.name.replace(/\s+/g, "-")}-${Date.now()}.pdf`
-    // Copie explicite en ArrayBuffer (évite TS Uint8Array<ArrayBufferLike> vs BlobPart/BodyInit)
-    const ab = pdfBytes.buffer.slice(
-      pdfBytes.byteOffset,
-      pdfBytes.byteOffset + pdfBytes.byteLength
-    )
-    return new Response(ab, {
+    return new Response(pdfUint8ToBody(pdfBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
