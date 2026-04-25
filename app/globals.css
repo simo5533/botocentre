@@ -141,9 +141,9 @@
 
 @layer base {
   /**
-   * Fond visuel du portail (plume / thème clair).
-   * Fichier attendu : public/portal-theme-bg.jpg (ou .webp — mettre à jour l’URL ci-dessous si besoin).
-   * Dégradé gauche → droite pour garder le texte lisible sur la partie claire.
+   * Fond visuel du portail (dégradé + image).
+   * Fichier versionné : public/portal-theme-bg.svg (vectoriel, léger).
+   * Remplacer par portal-theme-bg.jpg / .webp si tu ajoutes une photo (même chemin, autre extension : mettre l’URL ici).
    */
   .portal-backdrop {
     position: fixed;
@@ -156,19 +156,20 @@
         105deg,
         rgba(255, 255, 255, 0.92) 0%,
         rgba(255, 255, 255, 0.55) 35%,
-        rgba(239, 246, 255, 0.3) 58%,
-        transparent 82%
+        rgba(239, 246, 255, 0.35) 58%,
+        rgba(255, 255, 255, 0.08) 100%
       ),
-      url("/portal-theme-bg.jpg");
-    background-size: cover;
-    background-position: right center;
+      url("/portal-theme-bg.svg");
+    background-size: cover, cover;
+    background-position: left top, right center;
     background-repeat: no-repeat;
-    background-attachment: fixed;
+    /* scroll évite des bugs iOS/Chrome (contenu “figé” lors des changements de route) */
+    background-attachment: scroll, scroll;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .portal-backdrop {
-      background-attachment: scroll;
+      background-attachment: scroll, scroll;
     }
   }
 

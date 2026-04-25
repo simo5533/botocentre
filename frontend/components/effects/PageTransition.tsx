@@ -51,7 +51,7 @@ export function PageTransition({ children }: PageTransitionProps) {
   }
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence initial={false} mode="sync">
       <motion.div
         key={pathname}
         variants={transitionVariants}
@@ -59,7 +59,7 @@ export function PageTransition({ children }: PageTransitionProps) {
         animate="animate"
         exit="exit"
         transition={{
-          duration: 0.3,
+          duration: 0.22,
           ease: [0.4, 0, 0.2, 1],
         }}
       >
