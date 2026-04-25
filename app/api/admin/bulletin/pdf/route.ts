@@ -69,7 +69,8 @@ export async function GET(req: NextRequest) {
 
     const pdfBytes = await generateClassBulletinPDF(classe.name, studentsData)
     const filename = `bulletin-semestre${semester}-${classe.name.replace(/\s+/g, "-")}-${Date.now()}.pdf`
-    return new Response(new Blob([pdfBytes], { type: "application/pdf" }), {
+    // Corps binaire seul (évite conflit TS Uint8Array<ArrayBufferLike> vs BlobPart sur new Blob)
+    return new Response(pdfBytes, {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
