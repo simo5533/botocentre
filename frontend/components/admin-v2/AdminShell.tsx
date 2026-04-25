@@ -190,7 +190,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50/75 backdrop-blur-[2px]">
+    <div className="min-h-dvh bg-slate-50/25 backdrop-blur-[1px]">
       {/* Sidebar */}
       <aside
         className={`

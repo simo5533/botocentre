@@ -65,16 +65,16 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
         <meta name="theme-color" content="#2563EB" />
         {/* Fond global : fichier dans /public/ — remplacer l’attribut src du <img> si tu ajoutes portal-theme-bg.jpg ou .webp */}
-        <link rel="preload" as="image" href="/portal-theme-bg.svg" />
+        <link rel="preload" as="image" href="/portal-theme-bg.svg?v=2" />
       </head>
-      <body className="font-sans antialiased min-h-dvh">
-        {/* Calque 1: image plein écran · Calque 2: voile léger pour lire le texte par-dessus */}
+      <body className="font-sans antialiased min-h-dvh bg-[#dbeafe]">
+        {/* Fond: image (public) + voile (cache-bust si tu changes le fichier sur le serveur) */}
         <div
           className="pointer-events-none fixed inset-0 z-0 h-[100dvh] w-full overflow-hidden"
           aria-hidden
         >
           <img
-            src="/portal-theme-bg.svg"
+            src="/portal-theme-bg.svg?v=2"
             alt=""
             width={1920}
             height={1080}
@@ -82,7 +82,7 @@ export default function RootLayout({
             decoding="async"
             fetchPriority="high"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-white/50 via-sky-100/30 to-indigo-100/25" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-sky-50/20 to-indigo-100/15" />
         </div>
         <div className="relative z-10 min-h-dvh">
           {/* Skip to main content link for accessibility */}
