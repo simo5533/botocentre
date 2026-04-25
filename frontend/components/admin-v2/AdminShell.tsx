@@ -189,7 +189,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50/75 backdrop-blur-[2px]">
       {/* Sidebar */}
       <aside
         className={`
@@ -204,9 +204,9 @@ export function AdminShell({ children, admin }: AdminShellProps) {
             <Image
               src="/botoschool-logo.png"
               alt="BoToSchool"
-              width={480}
-              height={144}
-              className="h-16 w-auto max-w-[min(11.5rem,100%)] shrink-0 object-contain sm:h-[4.75rem] sm:max-w-[13rem] lg:h-32 lg:max-w-[14rem] lg:object-left"
+              width={200}
+              height={60}
+              className="h-9 w-auto max-w-[9.5rem] shrink-0 object-contain object-left sm:h-10 sm:max-w-[10.5rem]"
               priority
             />
             <Button
