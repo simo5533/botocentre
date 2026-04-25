@@ -34,10 +34,10 @@ export async function GET(req: NextRequest) {
     const { searchParams } = req.nextUrl
     const roleFilter = searchParams.get("role") ?? undefined
 
-    const where: { role: string } | { role: { in: readonly string[] } } =
+    const where =
       roleFilter && (roleFilter === "SCOLARITE" || roleFilter === "PROFESSEUR")
         ? { role: roleFilter }
-        : { role: { in: [...ROLES_PERSONNEL] } }
+        : { role: { in: [...ROLES_PERSONNEL] as string[] } }
 
     const list = await prisma.admin.findMany({
       where,

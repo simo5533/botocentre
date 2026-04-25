@@ -47,8 +47,16 @@ export async function POST(req: NextRequest) {
       const msg = parsed.error.errors.map((e) => e.message).join("; ")
       return errorResponse(msg, 400)
     }
+    const d = parsed.data
     const event = await prisma.calendarEvent.create({
-      data: parsed.data,
+      data: {
+        title: d.title,
+        date: d.date,
+        type: d.type,
+        category: d.category,
+        description: d.description,
+        sortOrder: d.sortOrder,
+      },
     })
     return successResponse(event, 201)
   } catch (error) {
