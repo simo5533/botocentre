@@ -8,6 +8,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
+import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -227,32 +228,27 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               const Icon = item.icon
               const isActive = pathname === item.href
               return (
-                <motion.button
+                <Link
                   key={item.href}
-                  onClick={() => {
-                    router.push(item.href)
-                    setSidebarOpen(false)
-                  }}
+                  href={item.href}
+                  prefetch
+                  onClick={() => setSidebarOpen(false)}
                   className={`
-                    w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                    group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
+                    transition-colors transition-transform duration-200 hover:translate-x-0.5
                     ${
                       isActive
                         ? 'border border-blue-200 bg-blue-100 text-blue-900'
                         : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                     }
                   `}
-                  whileHover={{ x: 2 }}
-                  transition={{ type: 'spring', stiffness: 300 }}
                 >
                   <Icon className="w-5 h-5" />
                   <span>{item.name}</span>
                   {isActive && (
-                    <motion.div
-                      className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600"
-                      layoutId="activeIndicator"
-                    />
+                    <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" aria-hidden />
                   )}
-                </motion.button>
+                </Link>
               )
             })}
           </nav>
@@ -394,8 +390,10 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="p-6">{children}</main>
+        {/* key=pathname : force le remontage du segment page (évite un contenu “figé” sans F5) */}
+        <main className="p-6" key={pathname} id="admin-panel-main">
+          {children}
+        </main>
       </div>
 
       {/* Command Palette */}
