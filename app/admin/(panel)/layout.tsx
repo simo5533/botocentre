@@ -8,7 +8,6 @@
 import { requireAdminSession } from '@/lib/admin/session'
 import { AdminProviders } from './providers'
 import { ClientShell } from './client-shell'
-import { PageTransition } from '@/frontend/components/admin-ui/PageTransition'
 
 // Force dynamic rendering to prevent caching
 export const dynamic = 'force-dynamic'
@@ -25,7 +24,7 @@ export default async function AdminPanelLayout({
   return (
     <AdminProviders>
       <ClientShell session={session}>
-        <PageTransition>{children}</PageTransition>
+        {children}
       </ClientShell>
     </AdminProviders>
   )

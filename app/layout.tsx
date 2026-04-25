@@ -5,7 +5,6 @@ import { AuthProvider } from "@/frontend/context/AuthContext"
 import { ReactQueryProvider } from "@/lib/react-query"
 import { ErrorBoundary } from "@/frontend/components/ErrorBoundary"
 import { EffectsProvider } from "@/frontend/components/effects/EffectsProvider"
-import { PageTransition } from "@/frontend/components/effects/PageTransition"
 
 // Analytics is optional - only import if available
 let Analytics: any = null
@@ -65,6 +64,7 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
         <meta name="theme-color" content="#2563EB" />
+        <link rel="preload" as="image" href="/portal-theme-bg.svg" />
       </head>
       <body className="font-sans antialiased min-h-dvh">
         <div className="portal-backdrop" aria-hidden />
@@ -80,7 +80,7 @@ export default function RootLayout({
             <ReactQueryProvider>
               <AuthProvider>
                 <EffectsProvider>
-                  <PageTransition>{children}</PageTransition>
+                  {children}
                 </EffectsProvider>
               </AuthProvider>
             </ReactQueryProvider>
