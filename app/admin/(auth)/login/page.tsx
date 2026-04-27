@@ -179,14 +179,15 @@ export default function AdminLoginPage() {
       >
         <Card className="border-[#2563EB]/20 bg-white/95 shadow-xl backdrop-blur-sm">
           <CardHeader className="space-y-4 text-center">
-            <div className="mx-auto flex max-w-[200px] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-2 shadow-sm sm:max-w-[220px]">
+            <div className="mx-auto flex w-full max-w-[min(100%,22rem)] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-3 shadow-sm">
               <Image
                 src="/botoschool-logo.png"
                 alt="BoToSchool"
-                width={220}
-                height={70}
-                className="h-auto w-full object-contain"
+                width={440}
+                height={132}
+                className="h-auto w-full max-h-24 object-contain sm:max-h-28"
                 priority
+                sizes="(max-width: 640px) 90vw, 22rem"
               />
             </div>
             <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#DBEAFE]">
