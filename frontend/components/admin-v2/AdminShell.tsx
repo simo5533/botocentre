@@ -200,17 +200,17 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         `}
       >
         <div className="flex flex-col h-full">
-          {/* Logo — h-20 aligné sur la topbar : logo le plus grand possible sans déborder */}
-          <div className="flex h-20 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-2 sm:px-3">
-            <div className="min-w-0 flex-1 flex h-full items-center justify-center overflow-hidden sm:justify-start py-0.5">
+          {/* Logo — bandeau h-32 : logo ~7rem, aligné sur la topbar */}
+          <div className="flex h-32 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-2 sm:px-3">
+            <div className="min-w-0 flex-1 flex h-full items-center justify-center overflow-hidden sm:justify-start py-1">
               <Image
                 src="/botoschool-logo.png"
                 alt="BoToSchool"
-                width={640}
-                height={192}
-                className="h-[4.5rem] w-auto max-w-full object-contain object-center sm:object-left sm:h-[4.75rem]"
+                width={960}
+                height={288}
+                className="h-[6.5rem] w-auto max-w-full object-contain object-center sm:h-[7rem] sm:object-left"
                 priority
-                sizes="(max-width: 1023px) calc(100vw - 5rem), 15.5rem"
+                sizes="(max-width: 1023px) calc(100vw - 5rem), 16rem"
               />
             </div>
             <Button
@@ -299,7 +299,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="flex items-center justify-between px-4 h-20">
+          <div className="flex items-center justify-between px-4 h-32">
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
