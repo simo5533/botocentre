@@ -201,15 +201,16 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       >
         <div className="flex flex-col h-full">
           {/* Logo — même hauteur que le header principal (h-16) pour une bande blanche continue */}
-          <div className="flex h-16 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-3 sm:px-4">
-            <div className="min-w-0 flex-1 flex items-center">
+          <div className="flex h-16 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-2 sm:px-3">
+            <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-1">
               <Image
                 src="/botoschool-logo.png"
                 alt="BoToSchool"
-                width={320}
-                height={96}
-                className="h-11 w-auto max-w-[min(15rem,100%)] object-contain object-left sm:h-12 sm:max-w-[15.5rem]"
+                width={480}
+                height={144}
+                className="max-h-[58px] w-auto max-w-full object-contain object-left"
                 priority
+                sizes="(max-width: 1023px) calc(100vw - 5rem), 14rem"
               />
             </div>
             <Button
