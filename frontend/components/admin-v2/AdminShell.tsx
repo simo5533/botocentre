@@ -201,15 +201,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       >
         <div className="flex flex-col h-full">
           <div className="flex h-16 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-1.5 sm:px-2">
-            <div className="min-w-0 flex-1 flex h-full max-h-16 items-center overflow-hidden py-1">
+            <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-0.5">
               <Image
                 src="/botoschool-logo.png"
                 alt="BoToSchool"
-                width={560}
-                height={168}
-                className="h-auto max-h-10 w-full max-w-full object-contain object-left sm:max-h-[2.75rem]"
+                width={720}
+                height={216}
+                className="h-auto max-h-[3.25rem] w-full max-w-full object-contain object-left drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:max-h-[3.5rem]"
                 priority
-                sizes="(max-width: 1023px) calc(100vw - 4rem), 15.5rem"
+                sizes="(max-width: 1023px) calc(100vw - 4rem), 16rem"
               />
             </div>
             <Button
