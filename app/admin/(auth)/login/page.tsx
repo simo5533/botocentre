@@ -175,20 +175,19 @@ export default function AdminLoginPage() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="relative z-10 w-full max-w-2xl"
+        className="relative z-10 w-full max-w-md"
       >
         <Card className="border-[#2563EB]/20 bg-white/95 shadow-xl backdrop-blur-sm">
           <CardHeader className="space-y-4 text-center">
-            <div className="mx-auto flex w-full max-w-[min(100%,42rem)] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-6 shadow-sm">
+            <div className="mx-auto flex w-full max-w-[220px] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-3 shadow-sm sm:max-w-[260px]">
               <Image
                 src="/botoschool-logo.png"
                 alt="BoToSchool"
-                width={1200}
-                height={360}
-                className="h-auto w-full max-h-60 object-contain sm:max-h-72"
+                width={260}
+                height={80}
+                className="h-auto w-full object-contain"
                 priority
-                sizes="(max-width: 640px) 96vw, 42rem"
-                unoptimized
+                sizes="(max-width: 640px) 80vw, 260px"
               />
             </div>
             <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#DBEAFE]">

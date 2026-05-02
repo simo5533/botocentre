@@ -194,24 +194,22 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Sidebar */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 w-80 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out
+          fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0
         `}
       >
         <div className="flex flex-col h-full">
-          {/* Logo — bandeau h-48, sidebar w-80 : logo le plus grand possible */}
-          <div className="flex h-48 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-2 sm:px-3">
-            <div className="min-w-0 flex-1 flex h-full items-center justify-center overflow-hidden sm:justify-start py-2">
+          <div className="flex h-16 w-full shrink-0 items-center justify-between gap-2 border-b border-slate-200 px-2 sm:px-3">
+            <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-1">
               <Image
                 src="/botoschool-logo.png"
                 alt="BoToSchool"
-                width={1600}
-                height={480}
-                className="h-[9.5rem] w-auto max-w-full object-contain object-center sm:h-[11rem] sm:object-left"
+                width={360}
+                height={108}
+                className="h-10 w-auto max-w-full object-contain object-left sm:h-11"
                 priority
-                sizes="(max-width: 1023px) 90vw, 320px"
-                unoptimized
+                sizes="(max-width: 1023px) calc(100vw - 5rem), 14rem"
               />
             </div>
             <Button
@@ -297,10 +295,10 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="lg:pl-80">
+      <div className="lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="flex items-center justify-between px-4 h-48">
+          <div className="flex items-center justify-between px-4 h-16">
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
