@@ -93,7 +93,7 @@ export default function SecretaireLoginPage() {
           <CardHeader className="space-y-4 text-center">
             <div className="mx-auto flex justify-center rounded-2xl border border-blue-100 bg-white p-3 shadow-sm">
               <Image
-                src="/botoschool-logo-wide.png?v=1"
+                src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
                 width={248}
                 height={82}
@@ -177,4 +177,5 @@ export default function SecretaireLoginPage() {
     </div>
   )
 }
+
 

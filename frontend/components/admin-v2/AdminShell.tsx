@@ -203,7 +203,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           <div className="flex h-16 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-1.5 sm:px-2">
             <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-0.5">
               <Image
-                src="/botoschool-logo-wide.png?v=1"
+                src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
                 width={720}
                 height={216}
@@ -429,5 +429,6 @@ export function AdminShell({ children, admin }: AdminShellProps) {
     </div>
   )
 }
+
 
 

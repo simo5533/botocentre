@@ -59,7 +59,7 @@ export default function ParentLoginPage() {
         <CardHeader className="space-y-3 pb-2">
           <div className="flex justify-center">
             <Image
-              src="/botoschool-logo-wide.png?v=1"
+              src="/botoschool-logo-wide-v1.png"
               alt="BoToSchool"
               width={248}
               height={82}
@@ -132,4 +132,5 @@ export default function ParentLoginPage() {
     </div>
   )
 }
+
 

@@ -181,7 +181,7 @@ export default function AdminLoginPage() {
           <CardHeader className="space-y-4 text-center">
             <div className="mx-auto flex w-full max-w-[220px] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-3 shadow-sm sm:max-w-[260px]">
               <Image
-                src="/botoschool-logo-wide.png?v=1"
+                src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
                 width={260}
                 height={80}
@@ -283,5 +283,6 @@ export default function AdminLoginPage() {
     </div>
   )
 }
+
 
 

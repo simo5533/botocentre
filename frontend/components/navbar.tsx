@@ -35,7 +35,7 @@ export function Navbar() {
         >
           <div className="relative p-1.5 bg-white/80 rounded-lg border border-blue-100 shadow-sm">
             <Image
-              src="/botoschool-logo-wide.png?v=1"
+              src="/botoschool-logo-wide-v1.png"
               alt="BoToSchool"
               width={220}
               height={70}
@@ -123,4 +123,5 @@ export function Navbar() {
     </motion.nav>
   )
 }
+
 

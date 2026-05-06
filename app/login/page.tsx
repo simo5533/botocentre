@@ -195,7 +195,7 @@ export default function LoginPage() {
             >
               <div className="relative rounded-2xl border border-[#2563EB]/15 bg-white p-4 shadow-md">
                 <Image
-                  src="/botoschool-logo-wide.png?v=1"
+                  src="/botoschool-logo-wide-v1.png"
                   alt="BoToSchool — Le cerveau digital de votre établissement"
                   width={360}
                   height={112}
@@ -359,4 +359,5 @@ export default function LoginPage() {
     </div>
   )
 }
+
 
