@@ -207,9 +207,9 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                 alt="BoToSchool"
                 width={960}
                 height={288}
-                className="h-full w-full scale-[1.32] object-contain object-left drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)] origin-left"
+                className="h-full w-auto min-w-[155%] max-w-none -translate-x-[2%] object-contain object-left drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
                 priority
-                sizes="(max-width: 1023px) calc(100vw - 3rem), 16rem"
+                sizes="(max-width: 1023px) calc(100vw - 2.2rem), 16rem"
               />
             </div>
             <Button
