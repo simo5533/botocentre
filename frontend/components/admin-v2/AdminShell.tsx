@@ -200,16 +200,16 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         `}
       >
         <div className="flex flex-col h-full">
-          <div className="flex h-16 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-1.5 sm:px-2">
+          <div className="flex h-20 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-1.5 sm:px-2">
             <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-0.5">
               <Image
                 src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
-                width={720}
-                height={216}
-                className="h-auto max-h-[3.25rem] w-full max-w-full object-contain object-left drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:max-h-[3.5rem]"
+                width={960}
+                height={288}
+                className="h-auto max-h-[4.35rem] w-full max-w-full object-contain object-left drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)] sm:max-h-[4.6rem]"
                 priority
-                sizes="(max-width: 1023px) calc(100vw - 4rem), 16rem"
+                sizes="(max-width: 1023px) calc(100vw - 3.5rem), 16rem"
               />
             </div>
             <Button
@@ -298,7 +298,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="flex items-center justify-between px-4 h-16">
+          <div className="flex items-center justify-between px-4 h-20">
             <div className="flex items-center gap-4">
               <Button
                 variant="ghost"
