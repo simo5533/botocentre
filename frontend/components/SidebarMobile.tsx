@@ -76,7 +76,7 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative shrink-0 rounded-xl border border-blue-100 bg-white p-1.5 shadow-sm">
                     <Image
-                      src="/botoschool-logo.png"
+                      src="/botoschool-logo-wide.png?v=1"
                       alt="BoToSchool"
                       width={192}
                       height={58}
@@ -159,3 +159,4 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
     </>
   )
 }
+

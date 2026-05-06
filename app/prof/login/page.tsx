@@ -55,7 +55,7 @@ export default function ProfLoginPage() {
         <CardHeader className="space-y-3 pb-2">
           <div className="flex justify-center">
             <Image
-              src="/botoschool-logo.png"
+              src="/botoschool-logo-wide.png?v=1"
               alt="BoToSchool"
               width={248}
               height={82}
@@ -128,3 +128,4 @@ export default function ProfLoginPage() {
     </div>
   )
 }
+

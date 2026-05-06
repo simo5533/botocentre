@@ -63,7 +63,7 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
         <div className="flex items-center gap-3">
           <div className="relative p-2 bg-white/80 rounded-xl border border-blue-100 shadow-sm">
             <Image
-              src="/botoschool-logo.png"
+              src="/botoschool-logo-wide.png?v=1"
               alt="BoToSchool"
               width={220}
               height={70}
@@ -162,3 +162,4 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
     </motion.aside>
   )
 }
+
