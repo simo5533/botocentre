@@ -152,11 +152,11 @@ export function CanteenSection() {
               <div className="flex flex-wrap gap-6">
                 <div>
                   <p className="text-sm text-slate-600">Au repas (par jour)</p>
-                  <p className="text-xl font-bold text-slate-900">{tariffs.priceDay.toFixed(2)} €</p>
+                  <p className="text-xl font-bold text-slate-900">{tariffs.priceDay.toFixed(2)} DH</p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-600">Abonnement mois</p>
-                  <p className="text-xl font-bold text-slate-900">{tariffs.priceMonth.toFixed(2)} €</p>
+                  <p className="text-xl font-bold text-slate-900">{tariffs.priceMonth.toFixed(2)} DH</p>
                 </div>
               </div>
             </CardContent>

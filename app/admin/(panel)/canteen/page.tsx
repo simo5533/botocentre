@@ -199,7 +199,7 @@ export default function AdminCanteenPage() {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div className="space-y-2">
-              <Label>Prix / jour (€)</Label>
+              <Label>Prix / jour (DH)</Label>
               <Input
                 type="number"
                 min={0}
@@ -210,7 +210,7 @@ export default function AdminCanteenPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Prix / mois (€)</Label>
+              <Label>Prix / mois (DH)</Label>
               <Input
                 type="number"
                 min={0}
