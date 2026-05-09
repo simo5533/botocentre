@@ -19,12 +19,22 @@ export async function GET(_req: NextRequest) {
 
     const schoolYear = await getCurrentSchoolYear(prisma)
 
-    const myChoice = await prisma.studentTransportHebergementChoice.findUnique({
-      where: { studentId_schoolYear: { studentId, schoolYear } },
-    })
+    const [myChoice, studentRow] = await Promise.all([
+      prisma.studentTransportHebergementChoice.findUnique({
+        where: { studentId_schoolYear: { studentId, schoolYear } },
+      }),
+      prisma.student.findUnique({
+        where: { id: studentId },
+        select: { address: true },
+      }),
+    ])
+
+    const dossierAddress = (studentRow?.address ?? "").trim()
 
     return successResponse({
       schoolYear,
+      /** Adresse du dossier (admin / inscription) — utilisée pour préremplir le transport si besoin */
+      dossierAddress,
       myChoice: myChoice
         ? {
             wantsTransport: myChoice.wantsTransport,
@@ -50,9 +60,17 @@ export async function PUT(req: NextRequest) {
     const wantsTransport = typeof body.wantsTransport === "boolean" ? body.wantsTransport : false
     const wantsHebergement = typeof body.wantsHebergement === "boolean" ? body.wantsHebergement : false
     const rawAddress = typeof body.address === "string" ? body.address.trim().slice(0, 500) : ""
-    const address = rawAddress.length > 0 ? rawAddress : null
 
     const schoolYear = await getCurrentSchoolYear(prisma)
+
+    const studentRow = await prisma.student.findUnique({
+      where: { id: studentId },
+      select: { address: true },
+    })
+    const dossier = (studentRow?.address ?? "").trim().slice(0, 500)
+    /** Saisie transport ; si vide et transport demandé, reprise de l’adresse dossier (inscription / admin). */
+    const address: string | null =
+      rawAddress.length > 0 ? rawAddress : wantsTransport && dossier.length > 0 ? dossier : null
 
     const updated = await prisma.studentTransportHebergementChoice.upsert({
       where: { studentId_schoolYear: { studentId, schoolYear } },

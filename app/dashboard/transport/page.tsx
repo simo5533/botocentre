@@ -21,6 +21,24 @@ const PRIX_TRANSPORT = "300 DH"
 
 type Localization = { countryCode: string; countryName: string; cities: string[] } | null
 
+/** Ville déjà enregistrée pour le transport, sinon correspondance ville dans l’adresse dossier, sinon texte dossier. */
+function resolveTransportAddressFromDossier(
+  choiceAddress: string,
+  dossierAddress: string,
+  cities: string[],
+): string {
+  const c = choiceAddress.trim()
+  if (c) return c
+  const d = dossierAddress.trim()
+  if (!d) return ""
+  const lower = d.toLowerCase()
+  for (const city of cities) {
+    const ct = city.trim()
+    if (ct && lower.includes(ct.toLowerCase())) return city
+  }
+  return d
+}
+
 type MyChoice = {
   wantsTransport: boolean
   wantsHebergement: boolean
@@ -38,33 +56,48 @@ export default function TransportPage() {
   const [wantsTransport, setWantsTransport] = useState(false)
   const [wantsHebergement, setWantsHebergement] = useState(false)
   const [address, setAddress] = useState("")
+  const [dossierAddress, setDossierAddress] = useState("")
   const [localization, setLocalization] = useState<Localization>(null)
 
-  const fetchLocalization = async () => {
-    try {
-      const res = await fetch("/api/config/localization", { credentials: "include" })
-      const json = await res.json()
-      if (json.success && json.data) {
-        setLocalization(json.data)
-      }
-    } catch {
-      setLocalization(null)
-    }
-  }
-
-  const fetchData = async () => {
+  const loadAll = async () => {
     setLoading(true)
     try {
-      const res = await fetch("/api/student/transport", { credentials: "include" })
-      const json = await res.json()
-      if (json.success && json.data) {
-        setMyChoice(json.data.myChoice ?? null)
-        setSchoolYear(json.data.schoolYear ?? "")
-        if (json.data.myChoice) {
-          setWantsTransport(json.data.myChoice.wantsTransport)
-          setWantsHebergement(json.data.myChoice.wantsHebergement)
-          setAddress(json.data.myChoice.address ?? "")
+      const [locRes, trRes] = await Promise.all([
+        fetch("/api/config/localization", { credentials: "include" }),
+        fetch("/api/student/transport", { credentials: "include" }),
+      ])
+      const locJson = locRes.ok ? await locRes.json() : null
+      const trJson = trRes.ok ? await trRes.json() : null
+
+      const cities: string[] =
+        locJson?.success && locJson.data?.cities && Array.isArray(locJson.data.cities)
+          ? locJson.data.cities
+          : []
+      if (locJson?.success && locJson.data) {
+        setLocalization(locJson.data)
+      } else {
+        setLocalization(null)
+      }
+
+      if (trJson?.success && trJson.data) {
+        const d = trJson.data
+        const doss = String(d.dossierAddress ?? "").trim()
+        setDossierAddress(doss)
+        setSchoolYear(d.schoolYear ?? "")
+        setMyChoice(d.myChoice ?? null)
+        if (d.myChoice) {
+          setWantsTransport(d.myChoice.wantsTransport)
+          setWantsHebergement(d.myChoice.wantsHebergement)
+        } else {
+          setWantsTransport(false)
+          setWantsHebergement(false)
         }
+        const resolved = resolveTransportAddressFromDossier(
+          d.myChoice?.address ?? "",
+          doss,
+          cities,
+        )
+        setAddress(resolved)
       }
     } catch {
       setMessage({ type: "error", text: "Impossible de charger vos choix." })
@@ -74,10 +107,7 @@ export default function TransportPage() {
   }
 
   useEffect(() => {
-    fetchLocalization()
-  }, [])
-  useEffect(() => {
-    fetchData()
+    loadAll()
   }, [])
 
   const saveChoice = async () => {
@@ -97,6 +127,9 @@ export default function TransportPage() {
       const json = await res.json()
       if (res.ok && json.success) {
         setMyChoice(json.data?.myChoice ?? null)
+        if (json.data?.myChoice?.address != null) {
+          setAddress(json.data.myChoice.address)
+        }
         setMessage({ type: "success", text: "Vos choix ont bien été enregistrés." })
       } else {
         setMessage({ type: "error", text: json?.error ?? "Erreur lors de l'enregistrement." })
@@ -215,8 +248,24 @@ export default function TransportPage() {
                           {ville}
                         </SelectItem>
                       ))}
+                      {address &&
+                        !(localization?.cities ?? []).some((v) => v === address) && (
+                          <SelectItem value={address}>
+                            {dossierAddress && address.trim() === dossierAddress.trim()
+                              ? "Adresse dossier : "
+                              : "Précision : "}
+                            {address.length > 56 ? `${address.slice(0, 56)}…` : address}
+                          </SelectItem>
+                        )}
                     </SelectContent>
                   </Select>
+                  {dossierAddress ? (
+                    <p className="text-xs text-slate-600 dark:text-slate-400 rounded-md border border-slate-200 dark:border-slate-600 bg-slate-50/80 dark:bg-slate-800/50 px-3 py-2">
+                      Adresse enregistrée sur votre dossier (inscription / scolarité) :{" "}
+                      <span className="font-medium text-slate-800 dark:text-slate-200">{dossierAddress}</span>
+                      . Elle est proposée ici pour le transport si vous ne choisissez pas une autre ville.
+                    </p>
+                  ) : null}
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Les élèves de la même ville sont regroupés dans un même transport.
                   </p>

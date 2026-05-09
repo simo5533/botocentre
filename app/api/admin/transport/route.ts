@@ -29,24 +29,32 @@ export async function GET(_req: NextRequest) {
             email: true,
             filiere: true,
             annee: true,
+            address: true,
           },
         },
       },
     })
 
-    const list = choices.map((c) => ({
-      id: c.id,
-      studentId: c.studentId,
-      firstName: c.student.firstName,
-      lastName: c.student.lastName,
-      email: c.student.email,
-      filiere: c.student.filiere,
-      annee: c.student.annee,
-      address: c.address ?? "",
-      transportAccepted: c.transportAccepted,
-      transportGroup: c.transportGroup,
-      createdAt: c.createdAt,
-    }))
+    const list = choices.map((c) => {
+      const choiceAddr = (c.address ?? "").trim()
+      const dossierAddr = (c.student.address ?? "").trim()
+      const effective = choiceAddr || dossierAddr
+      return {
+        id: c.id,
+        studentId: c.studentId,
+        firstName: c.student.firstName,
+        lastName: c.student.lastName,
+        email: c.student.email,
+        filiere: c.student.filiere,
+        annee: c.student.annee,
+        addressChoice: choiceAddr,
+        addressDossier: dossierAddr,
+        address: effective,
+        transportAccepted: c.transportAccepted,
+        transportGroup: c.transportGroup,
+        createdAt: c.createdAt,
+      }
+    })
 
     return successResponse({
       schoolYear,
@@ -74,15 +82,19 @@ export async function POST(_req: NextRequest) {
     const choices = await prisma.studentTransportHebergementChoice.findMany({
       where: { schoolYear, wantsTransport: true },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      select: { id: true, address: true },
+      select: {
+        id: true,
+        address: true,
+        student: { select: { address: true } },
+      },
     })
 
     // Adresses distinctes (normalisées), ordre stable : sans adresse en dernier
     const normalizedToDisplay = new Map<string, string>()
     const normalizedOrder: string[] = []
     for (const c of choices) {
-      const raw = (c.address ?? "").trim()
-      const norm = raw ? normalizeAddress(c.address) : ""
+      const raw = (c.address ?? "").trim() || (c.student.address ?? "").trim()
+      const norm = raw ? normalizeAddress(raw) : ""
       const display = raw || "Sans ville"
       if (!normalizedToDisplay.has(norm || "\0")) {
         normalizedToDisplay.set(norm || "\0", display)
@@ -103,12 +115,19 @@ export async function POST(_req: NextRequest) {
     }
 
     for (const c of choices) {
-      const raw = (c.address ?? "").trim()
-      const key = raw ? normalizeAddress(c.address) : "\0"
+      const raw = (c.address ?? "").trim() || (c.student.address ?? "").trim()
+      const key = raw ? normalizeAddress(raw) : "\0"
       const group = normalizedToGroup.get(key) ?? 1
+      const fillFromDossier = !(c.address ?? "").trim() && (c.student.address ?? "").trim()
       await prisma.studentTransportHebergementChoice.update({
         where: { id: c.id },
-        data: { transportAccepted: true, transportGroup: group },
+        data: {
+          transportAccepted: true,
+          transportGroup: group,
+          ...(fillFromDossier
+            ? { address: (c.student.address ?? "").trim().slice(0, 500) }
+            : {}),
+        },
       })
     }
 
