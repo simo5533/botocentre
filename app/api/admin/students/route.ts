@@ -21,12 +21,24 @@ const createStudentSchema = z.object({
   lastName: z.string().min(1, "Le nom est requis"),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  fatherName: z.string().max(200).nullish(),
+  phone: z.string().max(80).nullish(),
+  address: z.string().max(2000).nullish(),
+  dateOfBirth: z.string().max(32).nullish(),
   filiere: z.enum(NIVEAUX).optional(),
   annee: z.enum(ANNEES_VALIDES as [string, ...string[]], { message: "La classe est invalide" }),
   classId: z.union([z.number().int().positive(), z.string().transform((s) => parseInt(s, 10))]).optional().nullable(),
   parentEmail: z.string().optional(),
   parentPassword: z.string().optional(),
 })
+
+function parseDateOfBirthInput(value: string | null | undefined): Date | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null || String(value).trim() === "") return null
+  const d = new Date(String(value).trim())
+  if (Number.isNaN(d.getTime())) return undefined
+  return d
+}
 
 const listQuerySchema = z.object({
   page: z.string().optional().transform((val: string | undefined) => (val ? parseInt(val, 10) : 1)),
@@ -70,6 +82,9 @@ export async function GET(req: NextRequest) {
         { email: { contains: term } },
         { firstName: { contains: term } },
         { lastName: { contains: term } },
+        { fatherName: { contains: term } },
+        { phone: { contains: term } },
+        { address: { contains: term } },
       ]
     }
     if (query.filiere?.trim()) {
@@ -115,6 +130,10 @@ export async function GET(req: NextRequest) {
           firstName: true,
           lastName: true,
           email: true,
+          fatherName: true,
+          phone: true,
+          address: true,
+          dateOfBirth: true,
           filiere: true,
           annee: true,
           classId: true,
@@ -196,7 +215,26 @@ export async function POST(req: NextRequest) {
       return errorResponse('Validation échouée', 400, 'VALIDATION_ERROR', fields)
     }
 
-    let { firstName, lastName, email, password, filiere, annee, classId, parentEmail, parentPassword } = validationResult.data
+    let {
+      firstName,
+      lastName,
+      email,
+      password,
+      filiere,
+      annee,
+      classId,
+      parentEmail,
+      parentPassword,
+      fatherName,
+      phone,
+      address,
+      dateOfBirth,
+    } = validationResult.data
+
+    const birthParsed = parseDateOfBirthInput(dateOfBirth ?? undefined)
+    if (dateOfBirth != null && String(dateOfBirth).trim() !== "" && birthParsed === undefined) {
+      return errorResponse("Date de naissance invalide", 400, "INVALID_DATE")
+    }
     filiere = getNiveauForAnnee(annee) ?? filiere ?? "Primaire"
 
     // Attribution automatique à une classe selon filière + année si classId non fourni
@@ -266,6 +304,10 @@ export async function POST(req: NextRequest) {
           password: hashedPassword,
           filiere,
           annee,
+          fatherName: fatherName?.trim() ? fatherName.trim() : null,
+          phone: phone?.trim() ? phone.trim() : null,
+          address: address?.trim() ? address.trim() : null,
+          dateOfBirth: birthParsed ?? null,
           ...(classId != null && { classId }),
           ...(parentId != null && { parentId }),
         },
@@ -274,6 +316,10 @@ export async function POST(req: NextRequest) {
           firstName: true,
           lastName: true,
           email: true,
+          fatherName: true,
+          phone: true,
+          address: true,
+          dateOfBirth: true,
           filiere: true,
           annee: true,
           classId: true,

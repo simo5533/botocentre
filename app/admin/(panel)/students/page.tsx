@@ -56,6 +56,10 @@ interface Student {
   firstName: string
   lastName: string
   email: string
+  fatherName?: string | null
+  phone?: string | null
+  address?: string | null
+  dateOfBirth?: string | null
   filiere: string
   annee: string
   classId: number | null
@@ -64,9 +68,39 @@ interface Student {
   loginBlockedMessage?: string | null
   createdAt: string
   updatedAt: string
-  classe?: { id: number; name: string; capacity: number } | null
+  classe?: { id: number; name: string; capacity: number; filiere?: string | null; annee?: string | null } | null
   absenceCount?: number
   absenceUnjustifiedCount?: number
+  twoFactorEnabled?: boolean
+  parentId?: number | null
+  parent?: {
+    id: number
+    email: string
+    firstName: string | null
+    lastName: string | null
+  } | null
+  _count?: {
+    attestations: number
+    messages: number
+    classAbsences: number
+  }
+}
+
+function formatDateFr(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return '—'
+  return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+}
+
+function dateInputValue(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
 }
 
 export default function AdminStudentsPage() {
@@ -90,6 +124,9 @@ export default function AdminStudentsPage() {
   const [generateMessage, setGenerateMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
   const [autoAssignLoading, setAutoAssignLoading] = useState(false)
   const [autoAssignMessage, setAutoAssignMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
+  const [detailStudent, setDetailStudent] = useState<Student | null>(null)
+  const [detailLoading, setDetailLoading] = useState(false)
+  const [detailError, setDetailError] = useState<string | null>(null)
 
   const classesSchoolCycle = useMemo(() => classes.filter(isSchoolCycleClasse), [classes])
 
@@ -212,6 +249,41 @@ export default function AdminStudentsPage() {
       }
       alert(msg)
     }
+  }
+
+  const openStudentDetail = async (id: number) => {
+    setDetailStudent(null)
+    setDetailError(null)
+    setDetailLoading(true)
+    try {
+      const res = await fetch(`/api/admin/students/${id}`, { credentials: 'include' })
+      let data: { success?: boolean; error?: string; data?: { student: Student } }
+      try {
+        data = await res.json()
+      } catch {
+        setDetailError('Réponse invalide du serveur.')
+        return
+      }
+      if (!res.ok) {
+        setDetailError(data.error || 'Impossible de charger la fiche.')
+        return
+      }
+      if (data.success && data.data?.student) {
+        setDetailStudent(data.data.student)
+      } else {
+        setDetailError('Données invalides.')
+      }
+    } catch {
+      setDetailError('Erreur réseau.')
+    } finally {
+      setDetailLoading(false)
+    }
+  }
+
+  const closeStudentDetail = () => {
+    setDetailStudent(null)
+    setDetailError(null)
+    setDetailLoading(false)
   }
 
   const content = (
@@ -472,8 +544,8 @@ export default function AdminStudentsPage() {
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Nom</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Email</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Niveau</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Classe</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Classe</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Année</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Groupe</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Paiement</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Absences</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Inscrit le</th>
@@ -484,9 +556,18 @@ export default function AdminStudentsPage() {
                     {students.map((student) => (
                       <motion.tr
                         key={student.id}
-                        className="border-b border-slate-100 hover:bg-slate-50"
+                        role="button"
+                        tabIndex={0}
+                        className="border-b border-slate-100 hover:bg-slate-50 cursor-pointer"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
+                        onClick={() => openStudentDetail(student.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            openStudentDetail(student.id)
+                          }
+                        }}
                       >
                         <td className="p-3">
                           <div className="font-medium text-slate-900">
@@ -532,7 +613,7 @@ export default function AdminStudentsPage() {
                         <td className="p-3 text-sm text-slate-500">
                           {new Date(student.createdAt).toLocaleDateString('fr-FR')}
                         </td>
-                        <td className="p-3">
+                        <td className="p-3" onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center justify-end gap-2">
                             {(student.financialStatus ?? 'PAID') === 'PAID' ? (
                               <Button
@@ -626,6 +707,148 @@ export default function AdminStudentsPage() {
         </CardContent>
       </Card>
 
+      {/* Fiche étudiant (clic sur une ligne) */}
+      {(detailLoading || detailError || detailStudent) && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+          onClick={closeStudentDetail}
+          role="presentation"
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="absolute right-3 top-3"
+              onClick={closeStudentDetail}
+              aria-label="Fermer"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+            <h3 className="text-lg font-semibold text-slate-900 pr-10 mb-1">Fiche étudiant</h3>
+            <p className="text-xs text-slate-500 mb-4">Informations du dossier et du compte</p>
+            {detailLoading && (
+              <div className="flex items-center gap-2 text-slate-600 py-8 justify-center">
+                <Loader2 className="w-5 h-5 animate-spin" />
+                Chargement…
+              </div>
+            )}
+            {!detailLoading && detailError && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">{detailError}</div>
+            )}
+            {!detailLoading && detailStudent && (
+              <div className="space-y-4 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Identité</p>
+                    <p className="text-slate-900 font-medium">
+                      {detailStudent.firstName} {detailStudent.lastName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Email</p>
+                    <p className="text-slate-800 break-all">{detailStudent.email}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Nom du père</p>
+                    <p className="text-slate-800">{detailStudent.fatherName?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Date de naissance</p>
+                    <p className="text-slate-800">{formatDateFr(detailStudent.dateOfBirth)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Téléphone</p>
+                    <p className="text-slate-800">{detailStudent.phone?.trim() || '—'}</p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Adresse</p>
+                    <p className="text-slate-800 whitespace-pre-wrap">{detailStudent.address?.trim() || '—'}</p>
+                  </div>
+                </div>
+                <div className="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Niveau / Année</p>
+                    <p className="text-slate-800">
+                      {detailStudent.filiere} · {detailStudent.annee}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Groupe classe</p>
+                    <p className="text-slate-800">{detailStudent.classe?.name ?? '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Paiement</p>
+                    <p className="text-slate-800">
+                      {(detailStudent.financialStatus ?? 'PAID') === 'PAID' ? 'Payé' : 'Impayé'}
+                      {(detailStudent.isLoginBlocked ?? false) ? ' · accès bloqué' : ''}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Absences</p>
+                    <p className="text-slate-800">
+                      {detailStudent._count?.classAbsences ?? 0} au total
+                      {(detailStudent.absenceUnjustifiedCount ?? 0) > 0 && (
+                        <span className="text-red-600">
+                          {' '}
+                          ({detailStudent.absenceUnjustifiedCount} non justifiée(s))
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">2FA</p>
+                    <p className="text-slate-800">{detailStudent.twoFactorEnabled ? 'Activée' : 'Non activée'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Inscrit le</p>
+                    <p className="text-slate-800">{formatDateFr(detailStudent.createdAt)}</p>
+                  </div>
+                </div>
+                {detailStudent.loginBlockedMessage?.trim() && (
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 text-xs">
+                    <span className="font-medium">Message de blocage : </span>
+                    {detailStudent.loginBlockedMessage}
+                  </div>
+                )}
+                <div className="border-t border-slate-200 pt-3">
+                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Compte parent</p>
+                  {detailStudent.parent ? (
+                    <p className="text-slate-800">
+                      {detailStudent.parent.email}
+                      {(detailStudent.parent.firstName || detailStudent.parent.lastName) &&
+                        ` · ${[detailStudent.parent.firstName, detailStudent.parent.lastName].filter(Boolean).join(' ')}`}
+                    </p>
+                  ) : (
+                    <p className="text-slate-500">Aucun parent lié</p>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      const fromList = students.find((s) => s.id === detailStudent.id)
+                      setEditingStudent({ ...(fromList ?? detailStudent), ...detailStudent })
+                      closeStudentDetail()
+                    }}
+                  >
+                    <Edit className="w-4 h-4 mr-2" />
+                    Modifier la fiche
+                  </Button>
+                  <Button type="button" variant="outline" onClick={closeStudentDetail}>
+                    Fermer
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Create/Edit Dialog */}
       <StudentDialog
         open={isCreateDialogOpen || editingStudent !== null}
@@ -682,6 +905,10 @@ function StudentDialog({
     lastName: '',
     email: '',
     password: '',
+    fatherName: '',
+    phone: '',
+    address: '',
+    dateOfBirth: '',
     filiere: '',
     annee: '',
     classId: '' as string,
@@ -721,6 +948,10 @@ function StudentDialog({
         lastName: student.lastName,
         email: student.email,
         password: '',
+        fatherName: student.fatherName ?? '',
+        phone: student.phone ?? '',
+        address: student.address ?? '',
+        dateOfBirth: dateInputValue(student.dateOfBirth),
         filiere: filiereOk,
         annee: anneeOk,
         classId: student.classId != null ? String(student.classId) : '',
@@ -733,6 +964,10 @@ function StudentDialog({
         lastName: '',
         email: '',
         password: '',
+        fatherName: '',
+        phone: '',
+        address: '',
+        dateOfBirth: '',
         filiere: '',
         annee: '',
         classId: '',
@@ -780,6 +1015,10 @@ function StudentDialog({
       if (student && !formData.password) {
         delete body.password
       }
+      body.fatherName = formData.fatherName.trim() || null
+      body.phone = formData.phone.trim() || null
+      body.address = formData.address.trim() || null
+      body.dateOfBirth = formData.dateOfBirth.trim() ? formData.dateOfBirth.trim() : null
       body.classId = formData.classId ? parseInt(formData.classId, 10) : null
       // En création : toujours envoyer les champs parent (chaînes vides si non remplis)
       if (!student) {
@@ -894,6 +1133,46 @@ function StudentDialog({
               }
               required
             />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="fatherName">Nom du père</Label>
+              <Input
+                id="fatherName"
+                value={formData.fatherName}
+                onChange={(e) => setFormData({ ...formData, fatherName: e.target.value })}
+                placeholder="Optionnel"
+              />
+            </div>
+            <div>
+              <Label htmlFor="dateOfBirth">Date de naissance</Label>
+              <Input
+                id="dateOfBirth"
+                type="date"
+                value={formData.dateOfBirth}
+                onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label htmlFor="phone">Téléphone</Label>
+              <Input
+                id="phone"
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                placeholder="+212…"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="address">Adresse</Label>
+              <Input
+                id="address"
+                value={formData.address}
+                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                placeholder="Ville, quartier…"
+              />
+            </div>
           </div>
 
           <div>

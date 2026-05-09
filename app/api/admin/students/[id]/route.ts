@@ -22,6 +22,10 @@ const updateStudentSchema = z.object({
   lastName: z.string().min(1).optional(),
   email: z.string().email().optional(),
   password: z.string().min(6).optional(),
+  fatherName: z.union([z.string().max(200), z.null()]).optional(),
+  phone: z.union([z.string().max(80), z.null()]).optional(),
+  address: z.union([z.string().max(2000), z.null()]).optional(),
+  dateOfBirth: z.union([z.string().max(32), z.null()]).optional(),
   filiere: z.enum(NIVEAUX).optional(),
   annee: z.enum(ANNEES_VALIDES as [string, ...string[]]).optional(),
   classId: z.union([z.number().int().positive(), z.string().transform((s) => parseInt(s, 10)), z.null()]).optional(),
@@ -29,6 +33,16 @@ const updateStudentSchema = z.object({
   isLoginBlocked: z.boolean().optional(),
   loginBlockedMessage: z.string().max(500).optional().nullable(),
 })
+
+function parseDateOfBirthPatch(value: string | null | undefined): Date | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  const s = value.trim()
+  if (s === "") return null
+  const d = new Date(s)
+  if (Number.isNaN(d.getTime())) return undefined
+  return d
+}
 
 export async function GET(
   _req: NextRequest,
@@ -50,16 +64,29 @@ export async function GET(
         firstName: true,
         lastName: true,
         email: true,
+        fatherName: true,
+        phone: true,
+        address: true,
+        dateOfBirth: true,
         filiere: true,
         annee: true,
         classId: true,
+        financialStatus: true,
+        isLoginBlocked: true,
+        loginBlockedMessage: true,
+        twoFactorEnabled: true,
+        parentId: true,
         createdAt: true,
         updatedAt: true,
-        classe: { select: { id: true, name: true, capacity: true } },
+        classe: { select: { id: true, name: true, capacity: true, filiere: true, annee: true } },
+        parent: {
+          select: { id: true, email: true, firstName: true, lastName: true },
+        },
         _count: {
           select: {
             attestations: true,
             messages: true,
+            classAbsences: true,
           },
         },
       },
@@ -69,7 +96,16 @@ export async function GET(
       return errorResponse('Étudiant non trouvé', 404, 'STUDENT_NOT_FOUND')
     }
 
-    return successResponse({ student })
+    const absenceUnjustified = await prisma.classAbsence.count({
+      where: { studentId: id, justified: false },
+    })
+
+    return successResponse({
+      student: {
+        ...student,
+        absenceUnjustifiedCount: absenceUnjustified,
+      },
+    })
   } catch (error) {
     logger.error('[admin/students/[id]] GET Error', {
       error: error instanceof Error ? error : new Error(String(error)),
@@ -105,6 +141,21 @@ export async function PATCH(
     }
 
     const data = validationResult.data
+
+    if (data.dateOfBirth !== undefined) {
+      const parsed = parseDateOfBirthPatch(
+        data.dateOfBirth === null ? null : String(data.dateOfBirth)
+      )
+      if (data.dateOfBirth !== null && String(data.dateOfBirth).trim() !== "" && parsed === undefined) {
+        return errorResponse("Date de naissance invalide", 400, "INVALID_DATE")
+      }
+    }
+
+    const trimOrNull = (v: string | null | undefined): string | null => {
+      if (v === undefined || v === null) return null
+      const t = v.trim()
+      return t === "" ? null : t
+    }
 
     // Check if student exists
     const existing = await prisma.student.findUnique({
@@ -169,6 +220,20 @@ export async function PATCH(
 
     // Hash password if provided
     const updateData: Record<string, unknown> = { ...data }
+    if (data.fatherName !== undefined) {
+      updateData.fatherName = trimOrNull(data.fatherName as string | null)
+    }
+    if (data.phone !== undefined) {
+      updateData.phone = trimOrNull(data.phone as string | null)
+    }
+    if (data.address !== undefined) {
+      updateData.address = trimOrNull(data.address as string | null)
+    }
+    if (data.dateOfBirth !== undefined) {
+      updateData.dateOfBirth = parseDateOfBirthPatch(
+        data.dateOfBirth === null ? null : String(data.dateOfBirth)
+      )
+    }
     const effectiveTargetAnnee = data.annee ?? existing.annee
     const normalizedLevel = getNiveauForAnnee(effectiveTargetAnnee)
     if (normalizedLevel) {
@@ -192,6 +257,10 @@ export async function PATCH(
         firstName: true,
         lastName: true,
         email: true,
+        fatherName: true,
+        phone: true,
+        address: true,
+        dateOfBirth: true,
         filiere: true,
         annee: true,
         classId: true,

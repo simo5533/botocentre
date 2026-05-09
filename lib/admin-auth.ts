@@ -6,9 +6,11 @@
 
 import { cookies } from 'next/headers'
 import { verifyAdminToken } from './admin/token'
-import { prisma } from './db'
+import { prisma } from '@/database/db'
 import { logger } from './logger'
 import { ADMIN_AUTH_COOKIE } from './admin/auth-constants'
+import { PRISMA_ADMIN_SETUP_MESSAGE } from '@/lib/admin-prisma-setup-message'
+import { interpretAdminLoginPrismaError } from '@/lib/prisma-admin-login-errors'
 
 export interface AdminPayload {
   adminId: number
@@ -32,12 +34,6 @@ export async function requireAdmin(): Promise<AdminPayload> {
     // Verify token using admin-specific verification
     const payload = verifyAdminToken(token)
 
-    // Check if Prisma Admin model exists
-    if (!prisma.admin || typeof (prisma as any).admin?.findUnique !== 'function') {
-      logger.error('[admin-auth] Prisma Admin model not available - client needs regeneration')
-      throw new Error('Configuration admin invalide: modèle Prisma manquant. Exécutez `npm run prisma:regen`.')
-    }
-
     // Verify admin exists and is active - using minimal select
     let admin
     try {
@@ -51,17 +47,12 @@ export async function requireAdmin(): Promise<AdminPayload> {
         },
       })
     } catch (prismaError) {
-      // Handle case where Admin model doesn't exist (Prisma client not regenerated)
-      if (prismaError instanceof Error && 
-          (prismaError.message.includes('admin') || 
-           prismaError.message.includes('Cannot read') ||
-           typeof (prisma as any).admin === 'undefined')) {
-        logger.error('[admin-auth] Prisma Admin model not available - client needs regeneration', {
-          error: prismaError.message,
-        })
-        throw new Error('Configuration admin invalide: modèle Prisma manquant. Exécutez `npm run prisma:regen`.')
-      }
-      throw prismaError
+      const mapped = interpretAdminLoginPrismaError(prismaError)
+      logger.error('[admin-auth] prisma.admin.findUnique failed', {
+        code: mapped.code,
+        raw: prismaError instanceof Error ? prismaError.message : String(prismaError),
+      })
+      throw new Error(mapped.error)
     }
 
     if (!admin || !admin.isActive) {
@@ -77,6 +68,38 @@ export async function requireAdmin(): Promise<AdminPayload> {
     logger.error('[admin-auth] Authentication failed', {
       error: error instanceof Error ? error : new Error(String(error)),
     })
+    if (error instanceof Error) {
+      const m = error.message
+      const tokenMasked =
+        m === 'Token expiré' ||
+        m === 'Token invalide' ||
+        m === 'Token is not an admin token' ||
+        m === 'Erreur de vérification du token'
+      if (tokenMasked) {
+        throw new Error('Authentification admin requise')
+      }
+      if (m.includes('JWT_SECRET') && process.env.NODE_ENV === 'production') {
+        throw new Error('Authentification admin requise')
+      }
+      if (
+        m === PRISMA_ADMIN_SETUP_MESSAGE ||
+        m.startsWith('Configuration admin invalide') ||
+        m === 'Non authentifié' ||
+        m.includes('Administrateur non trouvé') ||
+        m.startsWith('Connexion à la base') ||
+        m.startsWith('DATABASE_URL dans') ||
+        m.startsWith('Authentification refusée par PostgreSQL') ||
+        m.startsWith("La base de données indiquée") ||
+        m.startsWith('Le serveur de base de données') ||
+        m.startsWith('La connexion à la base') ||
+        m.startsWith('La table des administrateurs') ||
+        m.startsWith('Une table attendue est absente') ||
+        m.startsWith('Erreur base de données') ||
+        m.startsWith("Erreur lors de la recherche de l'administrateur")
+      ) {
+        throw error
+      }
+    }
     throw new Error('Authentification admin requise')
   }
 }

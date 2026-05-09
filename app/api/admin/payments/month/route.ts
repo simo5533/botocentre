@@ -1,0 +1,246 @@
+/**
+ * Paiements mensuels (financement) — saisie manuelle par élève, conservée en historique.
+ * GET: liste des élèves + dernier montant enregistré pour le mois choisi
+ * POST: enregistre de nouvelles lignes (une par saisie, historique complet)
+ */
+
+import { type NextRequest } from "next/server"
+import { Prisma } from "@prisma/client"
+import { requireAdmin } from "@/lib/admin-auth"
+import { prisma } from "@/database/db"
+import { successResponse, errorResponse } from "@/lib/api-response"
+import { logger } from "@/lib/logger"
+import { z } from "zod"
+
+const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
+
+const listQuerySchema = z.object({
+  yearMonth: z.string().regex(YEAR_MONTH, "Mois invalide (attendu : AAAA-MM)"),
+  page: z.coerce.number().int().min(1).optional().default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).optional().default(25),
+  q: z.string().optional(),
+})
+
+const postBodySchema = z.object({
+  yearMonth: z.string().regex(YEAR_MONTH, "Mois invalide"),
+  entries: z
+    .array(
+      z.object({
+        studentId: z.number().int().positive(),
+        amount: z.number().finite().min(0).max(999_999.99),
+        note: z.string().max(500).nullish(),
+      })
+    )
+    .min(1, "Au moins une ligne est requise"),
+})
+
+export async function GET(req: NextRequest) {
+  try {
+    await requireAdmin()
+
+    const { searchParams } = req.nextUrl
+    const parsed = listQuerySchema.safeParse({
+      yearMonth: searchParams.get("yearMonth") ?? "",
+      page: searchParams.get("page") ?? undefined,
+      pageSize: searchParams.get("pageSize") ?? undefined,
+      q: searchParams.get("q") ?? undefined,
+    })
+
+    if (!parsed.success) {
+      const first = parsed.error.errors[0]?.message ?? "Paramètres invalides"
+      return errorResponse(first, 400, "VALIDATION_ERROR")
+    }
+
+    const { yearMonth, page, pageSize, q } = parsed.data
+    const skip = (page - 1) * pageSize
+
+    const where: Prisma.StudentWhereInput = {}
+    if (q?.trim()) {
+      const term = q.trim()
+      where.OR = [
+        { email: { contains: term } },
+        { firstName: { contains: term } },
+        { lastName: { contains: term } },
+      ]
+    }
+
+    const [total, students] = await Promise.all([
+      prisma.student.count({ where }),
+      prisma.student.findMany({
+        where,
+        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        skip,
+        take: pageSize,
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          filiere: true,
+          annee: true,
+          classe: { select: { id: true, name: true } },
+        },
+      }),
+    ])
+
+    const ids = students.map((s) => s.id)
+    const latestByStudent = new Map<
+      number,
+      { amount: string; createdAt: string; note: string | null; entryCount: number }
+    >()
+
+    if (ids.length > 0) {
+      const [allForMonth, counts] = await Promise.all([
+        prisma.studentMonthlyPaymentEntry.findMany({
+          where: { yearMonth, studentId: { in: ids } },
+          orderBy: { createdAt: "desc" },
+          select: {
+            studentId: true,
+            amount: true,
+            createdAt: true,
+            note: true,
+          },
+        }),
+        prisma.studentMonthlyPaymentEntry.groupBy({
+          by: ["studentId"],
+          where: { yearMonth, studentId: { in: ids } },
+          _count: { id: true },
+        }),
+      ])
+
+      const countMap = new Map(counts.map((c) => [c.studentId, c._count.id]))
+      for (const row of allForMonth) {
+        if (latestByStudent.has(row.studentId)) continue
+        latestByStudent.set(row.studentId, {
+          amount: row.amount.toString(),
+          createdAt: row.createdAt.toISOString(),
+          note: row.note,
+          entryCount: countMap.get(row.studentId) ?? 0,
+        })
+      }
+      for (const sid of ids) {
+        if (!latestByStudent.has(sid)) {
+          latestByStudent.set(sid, {
+            amount: "",
+            createdAt: "",
+            note: null,
+            entryCount: countMap.get(sid) ?? 0,
+          })
+        }
+      }
+    }
+
+    const items = students.map((s) => {
+      const latest = latestByStudent.get(s.id)
+      return {
+        ...s,
+        latestPayment: latest
+          ? {
+              amount: latest.amount,
+              createdAt: latest.createdAt || null,
+              note: latest.note,
+              entryCount: latest.entryCount,
+            }
+          : { amount: "", createdAt: null, note: null, entryCount: 0 },
+      }
+    })
+
+    return successResponse({
+      items,
+      pagination: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      },
+      yearMonth,
+    })
+  } catch (error) {
+    logger.error("[admin/payments/month] GET", {
+      error: error instanceof Error ? error : new Error(String(error)),
+    })
+    return errorResponse("Erreur lors du chargement des paiements", 500)
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const admin = await requireAdmin()
+
+    const body = await req.json()
+    const parsed = postBodySchema.safeParse(body)
+    if (!parsed.success) {
+      const fields: Record<string, string[]> = {}
+      for (const err of parsed.error.errors) {
+        const path = err.path.join(".")
+        if (!fields[path]) fields[path] = []
+        fields[path].push(err.message)
+      }
+      return errorResponse("Validation échouée", 400, "VALIDATION_ERROR", fields)
+    }
+
+    const { yearMonth, entries } = parsed.data
+
+    const studentIds = [...new Set(entries.map((e) => e.studentId))]
+    const existing = await prisma.student.findMany({
+      where: { id: { in: studentIds } },
+      select: { id: true },
+    })
+    const validIds = new Set(existing.map((s) => s.id))
+    const unknown = studentIds.filter((id) => !validIds.has(id))
+    if (unknown.length > 0) {
+      return errorResponse(`Élève(s) introuvable(s) : ${unknown.join(", ")}`, 400, "STUDENT_NOT_FOUND")
+    }
+
+    const created = await prisma.$transaction(
+      entries.map((e) =>
+        prisma.studentMonthlyPaymentEntry.create({
+          data: {
+            studentId: e.studentId,
+            yearMonth,
+            amount: new Prisma.Decimal(e.amount.toFixed(2)),
+            note: e.note?.trim() ? e.note.trim() : null,
+            adminId: admin.adminId,
+          },
+          select: {
+            id: true,
+            studentId: true,
+            yearMonth: true,
+            amount: true,
+            note: true,
+            createdAt: true,
+          },
+        })
+      )
+    )
+
+    logger.info("[admin/payments/month] POST", {
+      yearMonth,
+      count: created.length,
+      adminId: admin.adminId,
+    })
+
+    return successResponse(
+      {
+        created: created.map((c) => ({
+          ...c,
+          amount: c.amount.toString(),
+          createdAt: c.createdAt.toISOString(),
+        })),
+      },
+      201
+    )
+  } catch (error) {
+    logger.error("[admin/payments/month] POST", {
+      error: error instanceof Error ? error : new Error(String(error)),
+    })
+    const msg = error instanceof Error ? error.message : String(error)
+    if (msg.includes("student_monthly_payment") || msg.includes("Unknown arg")) {
+      return errorResponse(
+        "Migrations requises : exécutez `npx prisma migrate deploy` (table paiements mensuels).",
+        503
+      )
+    }
+    return errorResponse("Erreur lors de l’enregistrement des paiements", 500)
+  }
+}

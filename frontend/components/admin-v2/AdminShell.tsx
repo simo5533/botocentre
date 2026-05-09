@@ -34,6 +34,7 @@ import {
   Bus,
   UtensilsCrossed,
   Archive,
+  Banknote,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 // Input not used directly - CommandInput is used instead
@@ -64,6 +65,7 @@ interface AdminShellProps {
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: Shield },
   { name: 'Étudiants', href: '/admin/students', icon: Users },
+  { name: 'Paiements', href: '/admin/payments', icon: Banknote },
   { name: 'Classes', href: '/admin/classes', icon: GraduationCap },
   { name: 'Archives effectifs', href: '/admin/archives', icon: Archive },
   { name: 'Gestion des absences', href: '/admin/absences', icon: ClipboardList },

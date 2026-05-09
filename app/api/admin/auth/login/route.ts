@@ -16,6 +16,7 @@ import { setAdminCookie } from "@/lib/admin/session"
 import { logAuthEvent } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
 import { recordAuthSuccess } from "@/lib/metrics/prometheus"
+import { interpretAdminLoginPrismaError } from "@/lib/prisma-admin-login-errors"
 
 const loginSchema = z.object({
   email: z.string().email("Email invalide"),
@@ -49,15 +50,6 @@ export async function POST(req: NextRequest) {
 
     const { email, password } = validationResult.data
 
-    // Check if Prisma Admin model exists
-    if (!prisma.admin || typeof (prisma as any).admin?.findUnique !== 'function') {
-      logger.error('[admin/login] Prisma Admin model not available - client needs regeneration')
-      return NextResponse.json(
-        { success: false, error: 'Configuration admin invalide: modèle Prisma manquant. Exécutez `npm run prisma:regen` puis `npm run prisma:migrate` pour corriger.', code: 'PRISMA_CONFIG_ERROR' },
-        { status: 500 }
-      )
-    }
-
     // Find admin by email - using minimal select to avoid type conversion issues
     let admin
     try {
@@ -74,25 +66,20 @@ export async function POST(req: NextRequest) {
         },
       })
     } catch (prismaError) {
-      // Handle case where Admin model doesn't exist (Prisma client not regenerated)
-      if (prismaError instanceof Error && 
-          (prismaError.message.includes('admin') || 
-           prismaError.message.includes('Cannot read') ||
-           typeof (prisma as any).admin === 'undefined')) {
-        logger.error('[admin/login] Prisma Admin model not available - client needs regeneration', {
-          error: prismaError.message,
-        })
-        return NextResponse.json(
-          { success: false, error: 'Configuration admin invalide: modèle Prisma manquant. Exécutez `npm run prisma:regen` puis `npm run prisma:migrate` pour corriger.', code: 'PRISMA_CONFIG_ERROR' },
-          { status: 500 }
-        )
-      }
-      logger.error('[admin/login] Prisma error', {
-        error: prismaError instanceof Error ? prismaError : new Error(String(prismaError)),
+      const mapped = interpretAdminLoginPrismaError(prismaError)
+      logger.error("[admin/login] Prisma error (admin lookup)", {
+        code: mapped.code,
+        raw: prismaError instanceof Error ? prismaError.message : String(prismaError),
       })
+      const status =
+        mapped.code === "INVALID_DATABASE_URL"
+          ? 400
+          : mapped.code === "PRISMA_CONFIG_ERROR" || mapped.code === "MIGRATION_REQUIRED" || mapped.code === "P2021"
+            ? 503
+            : 500
       return NextResponse.json(
-        { success: false, error: 'Erreur lors de la recherche de l\'administrateur. Vérifiez la configuration de la base de données.', code: 'PRISMA_ERROR' },
-        { status: 500 }
+        { success: false, error: mapped.error, code: mapped.code },
+        { status }
       )
     }
 

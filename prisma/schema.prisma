@@ -21,6 +21,11 @@ model Student {
   password  String   // Hashed with bcryptjs
   firstName String
   lastName  String
+  /// Nom du père (dossier administratif)
+  fatherName String?
+  phone      String?
+  address    String?
+  dateOfBirth DateTime?
   filiere   String
   annee     String
   createdAt DateTime @default(now())
@@ -58,6 +63,8 @@ model Student {
   yearDecisions         StudentYearDecision[]
   canteenReservations   CanteenReservation[]
   canteenSubscriptions  CanteenSubscription[]
+  /// Saisies mensuelles de paiement (chaque enregistrement = une ligne d’historique)
+  monthlyPaymentEntries StudentMonthlyPaymentEntry[]
 
   @@index([email])
   @@index([filiere, annee])
@@ -67,6 +74,24 @@ model Student {
   @@index([financialStatus])
   @@index([isLoginBlocked])
   @@map("students")
+}
+
+/// Paiement / financement saisi pour un mois donné (YYYY-MM). Chaque sauvegarde crée une ligne — historique complet.
+model StudentMonthlyPaymentEntry {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  yearMonth String   // ex. "2026-05"
+  amount    Decimal  @db.Decimal(12, 2) // montant en MAD
+  note      String?
+  adminId   Int?
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  admin   Admin?  @relation("AdminMonthlyPayments", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, yearMonth])
+  @@index([yearMonth, createdAt])
+  @@map("student_monthly_payment_entries")
 }
 
 // Notification pour l'étudiant (bulletin, emploi du temps, etc.)
@@ -391,6 +416,7 @@ model Admin {
   disponibilites    ProfessorDispo[]
   gradesGiven       StudentGrade[]
   notifications     AdminNotification[]
+  monthlyPaymentsRecorded StudentMonthlyPaymentEntry[] @relation("AdminMonthlyPayments")
 
   @@index([email])
   @@index([role])
