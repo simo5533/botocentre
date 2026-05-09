@@ -15,6 +15,10 @@ import bcrypt from "bcryptjs"
 import { logDataAccess } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
 import { NIVEAUX, ANNEES_VALIDES, getNiveauForAnnee } from "@/lib/school-levels"
+import {
+  PRISMA_MIGRATE_DEPLOY_HINT,
+  prismaErrorIndicatesPendingMigration,
+} from "@/lib/prisma-migrate-hint"
 
 const createStudentSchema = z.object({
   firstName: z.string().min(1, "Le prénom est requis"),
@@ -190,11 +194,13 @@ export async function GET(req: NextRequest) {
   } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error))
     logger.error('[admin/students] GET Error', { error: err })
-    const message =
-      process.env.NODE_ENV === 'development'
-        ? `Erreur lors de la récupération des étudiants: ${err.message}`
-        : 'Erreur lors de la récupération des étudiants'
-    return errorResponse(message, 500)
+    const pending = prismaErrorIndicatesPendingMigration(error)
+    const message = pending
+      ? `La base de données n’a pas les colonnes ou tables attendues pour la liste des étudiants.${PRISMA_MIGRATE_DEPLOY_HINT}`
+      : process.env.NODE_ENV === "development"
+        ? `Erreur lors de la récupération des étudiants : ${err.message}`
+        : "Erreur lors de la récupération des étudiants"
+    return errorResponse(message, pending ? 503 : 500, pending ? "MIGRATION_REQUIRED" : undefined)
   }
 }
 

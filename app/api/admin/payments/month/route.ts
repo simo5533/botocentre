@@ -11,6 +11,10 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
+import {
+  PRISMA_MIGRATE_DEPLOY_HINT,
+  prismaErrorIndicatesPendingMigration,
+} from "@/lib/prisma-migrate-hint"
 
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -156,10 +160,15 @@ export async function GET(req: NextRequest) {
       yearMonth,
     })
   } catch (error) {
-    logger.error("[admin/payments/month] GET", {
-      error: error instanceof Error ? error : new Error(String(error)),
-    })
-    return errorResponse("Erreur lors du chargement des paiements", 500)
+    const err = error instanceof Error ? error : new Error(String(error))
+    logger.error("[admin/payments/month] GET", { error: err })
+    const pending = prismaErrorIndicatesPendingMigration(error)
+    const message = pending
+      ? `La table des paiements mensuels est absente ou incomplète.${PRISMA_MIGRATE_DEPLOY_HINT}`
+      : process.env.NODE_ENV === "development"
+        ? `Erreur lors du chargement des paiements : ${err.message}`
+        : "Erreur lors du chargement des paiements"
+    return errorResponse(message, pending ? 503 : 500, pending ? "MIGRATION_REQUIRED" : undefined)
   }
 }
 
@@ -234,13 +243,19 @@ export async function POST(req: NextRequest) {
     logger.error("[admin/payments/month] POST", {
       error: error instanceof Error ? error : new Error(String(error)),
     })
-    const msg = error instanceof Error ? error.message : String(error)
-    if (msg.includes("student_monthly_payment") || msg.includes("Unknown arg")) {
+    const err = error instanceof Error ? error : new Error(String(error))
+    if (prismaErrorIndicatesPendingMigration(error)) {
       return errorResponse(
-        "Migrations requises : exécutez `npx prisma migrate deploy` (table paiements mensuels).",
-        503
+        `Impossible d’enregistrer les paiements : schéma base incomplet.${PRISMA_MIGRATE_DEPLOY_HINT}`,
+        503,
+        "MIGRATION_REQUIRED"
       )
     }
-    return errorResponse("Erreur lors de l’enregistrement des paiements", 500)
+    return errorResponse(
+      process.env.NODE_ENV === "development"
+        ? `Erreur lors de l’enregistrement des paiements : ${err.message}`
+        : "Erreur lors de l’enregistrement des paiements",
+      500
+    )
   }
 }

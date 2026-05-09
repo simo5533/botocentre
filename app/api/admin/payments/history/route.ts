@@ -8,6 +8,10 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
+import {
+  PRISMA_MIGRATE_DEPLOY_HINT,
+  prismaErrorIndicatesPendingMigration,
+} from "@/lib/prisma-migrate-hint"
 
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -67,9 +71,14 @@ export async function GET(req: NextRequest) {
 
     return successResponse({ items })
   } catch (error) {
-    logger.error("[admin/payments/history] GET", {
-      error: error instanceof Error ? error : new Error(String(error)),
-    })
-    return errorResponse("Erreur lors du chargement de l’historique", 500)
+    const err = error instanceof Error ? error : new Error(String(error))
+    logger.error("[admin/payments/history] GET", { error: err })
+    const pending = prismaErrorIndicatesPendingMigration(error)
+    const message = pending
+      ? `Historique des paiements indisponible : table ou colonnes manquantes.${PRISMA_MIGRATE_DEPLOY_HINT}`
+      : process.env.NODE_ENV === "development"
+        ? `Erreur lors du chargement de l’historique : ${err.message}`
+        : "Erreur lors du chargement de l’historique"
+    return errorResponse(message, pending ? 503 : 500, pending ? "MIGRATION_REQUIRED" : undefined)
   }
 }
