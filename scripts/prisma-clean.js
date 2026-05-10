@@ -4,6 +4,7 @@
 const fs = require("fs")
 const path = require("path")
 const { spawnSync } = require("child_process")
+const { ensureDatabaseDirectUrl } = require("./prisma-env-fallback.cjs")
 
 const root = path.join(__dirname, "..")
 const prismaCache = path.join(root, "node_modules", ".prisma")
@@ -21,7 +22,7 @@ const res = spawnSync("npx prisma generate", {
   stdio: "inherit",
   cwd: root,
   shell: true,
-  env: process.env,
+  env: ensureDatabaseDirectUrl(process.env),
 })
 
 if (res.status !== 0) {

@@ -77,7 +77,11 @@ export async function setupTestDatabase(): Promise<void> {
     
     // Run migrations if needed (for CI/CD)
     if (process.env.CI) {
-      execSync('npx prisma migrate deploy', { stdio: 'inherit' })
+      const env = { ...process.env }
+      if (!(env.DATABASE_DIRECT_URL || '').trim() && (env.DATABASE_URL || '').trim()) {
+        env.DATABASE_DIRECT_URL = env.DATABASE_URL
+      }
+      execSync('npx prisma migrate deploy', { stdio: 'inherit', env })
     }
   } catch (error) {
     console.error('Failed to setup test database:', error)
