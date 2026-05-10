@@ -46,6 +46,7 @@ jobs:
         run: npm test -- --coverage --ci
         env:
           DATABASE_URL: "file:./test.db"
+          DATABASE_DIRECT_URL: "file:./test.db"
           NODE_ENV: "test"
 
       - name: Verify test coverage thresholds
@@ -56,6 +57,7 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: "file:./build.db"
+          DATABASE_DIRECT_URL: "file:./build.db"
           NODE_ENV: "production"
 
   deploy-staging:
@@ -85,11 +87,13 @@ jobs:
           npx prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          DATABASE_DIRECT_URL: ${{ secrets.STAGING_DATABASE_DIRECT_URL || secrets.STAGING_DATABASE_URL }}
 
       - name: Build application
         run: npm run build
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          DATABASE_DIRECT_URL: ${{ secrets.STAGING_DATABASE_DIRECT_URL || secrets.STAGING_DATABASE_URL }}
           NODE_ENV: "production"
 
       - name: Deploy to Vercel (Staging)
@@ -131,11 +135,13 @@ jobs:
           npx prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          DATABASE_DIRECT_URL: ${{ secrets.PRODUCTION_DATABASE_DIRECT_URL || secrets.PRODUCTION_DATABASE_URL }}
 
       - name: Build application
         run: npm run build
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          DATABASE_DIRECT_URL: ${{ secrets.PRODUCTION_DATABASE_DIRECT_URL || secrets.PRODUCTION_DATABASE_URL }}
           NODE_ENV: "production"
 
       - name: Run smoke tests

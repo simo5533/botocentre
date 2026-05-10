@@ -7,8 +7,10 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // Neon / Vercel : une seule variable. Préférez l’URL « Direct » (sans -pooler) pour migrate deploy.
-  url      = env("DATABASE_URL")
+  // Runtime (Vercel / app) : URL pooler Neon recommandée.
+  url       = env("DATABASE_URL")
+  // Migrations Prisma : URL directe Neon (sans « -pooler ») — évite P1002 / timeout sur pg_advisory_lock.
+  directUrl = env("DATABASE_DIRECT_URL")
 }
 
 // ============================================================================

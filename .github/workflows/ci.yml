@@ -56,6 +56,7 @@ jobs:
         run: npm test -- --coverage --ci
         env:
           DATABASE_URL: "file:./test.db"
+          DATABASE_DIRECT_URL: "file:./test.db"
           NODE_ENV: "test"
 
       - name: Upload coverage
@@ -96,11 +97,15 @@ jobs:
         run: |
           npx prisma generate
           npx prisma migrate deploy
+        env:
+          DATABASE_URL: "file:./test.db"
+          DATABASE_DIRECT_URL: "file:./test.db"
 
       - name: Run E2E tests
         run: npm run test:e2e
         env:
           DATABASE_URL: "file:./test.db"
+          DATABASE_DIRECT_URL: "file:./test.db"
           NODE_ENV: "test"
 
       - name: Upload test results
@@ -131,11 +136,15 @@ jobs:
       - name: Setup Prisma
         run: |
           npx prisma generate
+        env:
+          DATABASE_URL: "file:./build.db"
+          DATABASE_DIRECT_URL: "file:./build.db"
 
       - name: Build application
         run: npm run build
         env:
           DATABASE_URL: "file:./build.db"
+          DATABASE_DIRECT_URL: "file:./build.db"
           NODE_ENV: "production"
 
       - name: Upload build artifacts
