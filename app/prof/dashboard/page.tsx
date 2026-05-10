@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX } from "lucide-react"
+import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import { Input } from "@/frontend/components/ui/input"
+import { Label } from "@/frontend/components/ui/label"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -70,6 +72,13 @@ export default function ProfDashboardPage() {
   const [absenceLoading, setAbsenceLoading] = useState(false)
   const [absenceSavingId, setAbsenceSavingId] = useState<number | null>(null)
   const absenceDialogRef = useRef<HTMLDialogElement>(null)
+
+  const [reportClassId, setReportClassId] = useState<number | "">("")
+  const [reportStudentId, setReportStudentId] = useState<number | "">("")
+  const [reportSummary, setReportSummary] = useState("")
+  const [reportBody, setReportBody] = useState("")
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     fetch("/api/prof/auth/me", { credentials: "include" })
@@ -299,6 +308,53 @@ export default function ProfDashboardPage() {
         if (d.success && Array.isArray(d.data?.absentStudentIds)) setAbsentStudentIds(d.data.absentStudentIds)
       })
       .finally(() => setAbsenceSavingId(null))
+  }
+
+  const submitStudentReport = async () => {
+    setReportFeedback(null)
+    const sid = reportStudentId === "" ? NaN : Number(reportStudentId)
+    if (!Number.isFinite(sid) || sid < 1) {
+      setReportFeedback({ ok: false, text: "Choisissez un élève." })
+      return
+    }
+    const body = reportBody.trim()
+    if (body.length < 3) {
+      setReportFeedback({ ok: false, text: "Saisissez un compte rendu (quelques phrases minimum)." })
+      return
+    }
+    setReportSubmitting(true)
+    try {
+      const payload: { studentId: number; body: string; summaryLine?: string; classId?: number } = {
+        studentId: sid,
+        body,
+        summaryLine: reportSummary.trim() || undefined,
+      }
+      if (reportClassId !== "") payload.classId = Number(reportClassId)
+      const res = await fetch("/api/prof/reports", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setReportFeedback({ ok: false, text: d?.error || "Envoi impossible." })
+        return
+      }
+      const em = d?.data?.emails
+      const parts = [
+        "Rapport enregistré.",
+        em?.school ? ` École : ${em.school}.` : "",
+        em?.parent ? ` Parent : ${em.parent}.` : "",
+      ]
+      setReportFeedback({ ok: true, text: parts.join("") })
+      setReportBody("")
+      setReportSummary("")
+    } catch {
+      setReportFeedback({ ok: false, text: "Erreur réseau." })
+    } finally {
+      setReportSubmitting(false)
+    }
   }
 
   const handleLogout = () => {
@@ -551,6 +607,101 @@ export default function ProfDashboardPage() {
               {!gradesLoading && gradesClassId && gradesModule && gradesRows.length === 0 && !gradesConfigSet && profModules.length > 0 && (
                 <p className="text-sm text-slate-500">Définissez le nombre de notes ci-dessus puis enregistrez pour afficher la grille.</p>
               )}
+            </CardContent>
+          </Card>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <FileText className="w-5 h-5 text-amber-600" />
+            Rapport / compte rendu élève
+          </h2>
+          <Card className="rounded-xl border-slate-200/80 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-base">Envoi à l&apos;administration et aux parents</CardTitle>
+              <p className="text-sm text-slate-600 font-normal">
+                Uniquement pour les élèves de vos classes (créneaux où vous êtes assigné). Les parents liés reçoivent
+                une copie par e-mail si la messagerie est configurée.
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {reportFeedback && (
+                <div
+                  className={`text-sm rounded-lg border px-3 py-2 ${
+                    reportFeedback.ok
+                      ? "bg-green-50 border-green-200 text-green-800"
+                      : "bg-red-50 border-red-200 text-red-700"
+                  }`}
+                >
+                  {reportFeedback.text}
+                </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label>Classe</Label>
+                  <select
+                    className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    value={reportClassId === "" ? "" : String(reportClassId)}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setReportClassId(v === "" ? "" : parseInt(v, 10))
+                      setReportStudentId("")
+                    }}
+                  >
+                    <option value="">— Choisir —</option>
+                    {classes.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label>Élève</Label>
+                  <select
+                    className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    value={reportStudentId === "" ? "" : String(reportStudentId)}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setReportStudentId(v === "" ? "" : parseInt(v, 10))
+                    }}
+                    disabled={reportClassId === ""}
+                  >
+                    <option value="">— Choisir —</option>
+                    {(classes.find((c) => c.id === reportClassId)?.students ?? []).map((s) => (
+                      <option key={s.id} value={String(s.id)}>
+                        {s.firstName} {s.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="report-summary">Titre court (optionnel)</Label>
+                <Input
+                  id="report-summary"
+                  value={reportSummary}
+                  onChange={(e) => setReportSummary(e.target.value)}
+                  placeholder="Ex. Suivi comportement, résultats…"
+                  className="mt-1"
+                  maxLength={400}
+                />
+              </div>
+              <div>
+                <Label htmlFor="report-body">Compte rendu</Label>
+                <textarea
+                  id="report-body"
+                  value={reportBody}
+                  onChange={(e) => setReportBody(e.target.value)}
+                  rows={6}
+                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  placeholder="Texte visible par l&apos;administration et envoyé aux parents…"
+                />
+              </div>
+              <Button type="button" onClick={() => void submitStudentReport()} disabled={reportSubmitting || classes.length === 0}>
+                {reportSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                <span className="ml-2">Envoyer le rapport</span>
+              </Button>
             </CardContent>
           </Card>
         </section>

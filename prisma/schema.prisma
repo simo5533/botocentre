@@ -74,6 +74,8 @@ model Student {
   canteenSubscriptions  CanteenSubscription[]
   /// Saisies mensuelles de paiement (chaque enregistrement = une ligne d’historique)
   monthlyPaymentEntries StudentMonthlyPaymentEntry[]
+  parentComplaints      ParentComplaint[]
+  professorReports      ProfessorStudentReport[]
 
   @@index([email])
   @@index([filiere, annee])
@@ -197,6 +199,7 @@ model Parent {
 
   students     Student[]
   notifications ParentNotification[]
+  complaints   ParentComplaint[]
   associationsLed ParentAssociation[] @relation("AssociationPresident")
   associationMemberships AssociationMember[]
   associationEventRegistrations AssociationEventRegistration[]
@@ -304,6 +307,43 @@ model ParentNotification {
   @@map("parent_notifications")
 }
 
+/// Réclamation déposée par un parent (e-mail à l'équipe + accusé au parent)
+model ParentComplaint {
+  id        Int      @id @default(autoincrement())
+  parentId  Int
+  studentId Int
+  subject   String
+  message   String
+  status    String   @default("OPEN") // OPEN | CLOSED
+  createdAt DateTime @default(now())
+
+  parent  Parent  @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([parentId, createdAt])
+  @@index([studentId])
+  @@map("parent_complaints")
+}
+
+/// Rapport / compte rendu professeur transmis à l'administration et aux parents (e-mail)
+model ProfessorStudentReport {
+  id          Int      @id @default(autoincrement())
+  professorId Int
+  studentId   Int
+  classId     Int?
+  summaryLine String
+  body        String
+  createdAt   DateTime @default(now())
+
+  professor Admin   @relation(fields: [professorId], references: [id], onDelete: Cascade)
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classe    Classe? @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  @@index([professorId, createdAt])
+  @@index([studentId])
+  @@map("professor_student_reports")
+}
+
 // ============================================================================
 // CLASSE MODEL (groupe d'étudiants, limite 30 par défaut)
 // ============================================================================
@@ -322,6 +362,7 @@ model Classe {
   students Student[]
   scheduleSlots ClassScheduleSlot[]
   classMessages ClassMessage[]
+  professorReports ProfessorStudentReport[]
 
   @@index([name])
   @@index([filiere])
@@ -430,6 +471,7 @@ model Admin {
   gradesGiven       StudentGrade[]
   notifications     AdminNotification[]
   monthlyPaymentsRecorded StudentMonthlyPaymentEntry[] @relation("AdminMonthlyPayments")
+  professorReports  ProfessorStudentReport[]
 
   @@index([email])
   @@index([role])
@@ -687,8 +729,8 @@ model CalendarEvent {
   id          Int      @id @default(autoincrement())
   title       String
   date        String   // Display string e.g. "15 septembre 2024" or "20-25 janvier 2025"
-  type        String   // "event" | "exam" | "inscription" | "holiday" | "semester"
-  category    String   // "Rentrée" | "Examens" | "Inscriptions" | "Vacances" | "Semestre"
+  type        String   // "event" | "exam" | "inscription" | "holiday" | "semester" | "excursion"
+  category    String   // "Rentrée" | "Examens" | "Inscriptions" | "Vacances" | "Semestre" | "Excursions"
   description String?  // Optional hint for students
   sortOrder   Int      @default(0) // Display order (lower first)
   createdAt   DateTime @default(now())

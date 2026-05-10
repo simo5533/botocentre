@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell } from "lucide-react"
+import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning } from "lucide-react"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -226,6 +226,19 @@ export default function ParentDashboardPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-slate-900">Absences</p>
                     <p className="text-sm text-slate-500">Détail par enfant, justifiées / non justifiées</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/parent/reclamation" className="block">
+              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-rose-100 text-rose-600 group-hover:bg-rose-200/80 transition-colors">
+                    <MailWarning className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-900">Réclamation</p>
+                    <p className="text-sm text-slate-500">Message à l&apos;école (e-mail + accusé de réception)</p>
                   </div>
                 </CardContent>
               </Card>

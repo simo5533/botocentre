@@ -35,6 +35,7 @@ import {
   UtensilsCrossed,
   Archive,
   Banknote,
+  Mail,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 // Input not used directly - CommandInput is used instead
@@ -77,6 +78,7 @@ const navigation = [
   { name: 'Transport', href: '/admin/transport', icon: Bus },
   { name: 'Cantine', href: '/admin/canteen', icon: UtensilsCrossed },
   { name: 'Association Parents', href: '/admin/association-parents', icon: Users },
+  { name: 'Réclamations & rapports', href: '/admin/parent-messages', icon: Mail },
   { name: 'Calendrier', href: '/admin/calendar', icon: Calendar },
   { name: 'Knowledge Base', href: '/admin/kb', icon: BookOpen },
   { name: 'Audit Logs', href: '/admin/audit-logs', icon: FileSearch },

@@ -1,0 +1,146 @@
+/**
+ * Réclamations parents et rapports professeur (e-mail + historique).
+ */
+
+"use client"
+
+import { useEffect, useState } from "react"
+import { Loader2, Mail, MessageSquare, UserCircle } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+
+type Complaint = {
+  id: number
+  subject: string
+  message: string
+  status: string
+  createdAt: string
+  parent: { id: number; email: string; firstName: string | null; lastName: string | null }
+  student: { id: number; firstName: string; lastName: string; email: string }
+}
+
+type Report = {
+  id: number
+  summaryLine: string
+  body: string
+  createdAt: string
+  professor: { id: number; email: string; firstName: string | null; lastName: string | null }
+  student: { id: number; firstName: string; lastName: string; email: string }
+  classe: { id: number; name: string } | null
+}
+
+export default function AdminParentMessagesPage() {
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [complaints, setComplaints] = useState<Complaint[]>([])
+  const [reports, setReports] = useState<Report[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetch("/api/admin/parent-messages", { credentials: "include" })
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}))
+        if (!r.ok) throw new Error(d?.error || "Chargement impossible")
+        if (!d.success) throw new Error(d?.error || "Erreur")
+        if (!cancelled) {
+          setComplaints(d.data?.complaints ?? [])
+          setReports(d.data?.reports ?? [])
+          setError(null)
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Erreur")
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return (
+    <div className="space-y-6 p-6">
+      <div>
+        <h1 className="portal-title flex items-center gap-2">
+          <Mail className="w-7 h-7 text-slate-700" />
+          Parents : réclamations & rapports prof.
+        </h1>
+        <p className="text-sm text-slate-600 mt-1">
+          Les dépôts parents et les comptes rendus professeur sont aussi envoyés par e-mail (si Resend est configuré).
+        </p>
+      </div>
+
+      {error && (
+        <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm">{error}</div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center gap-2 text-slate-500 py-12">
+          <Loader2 className="w-5 h-5 animate-spin" />
+          Chargement…
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MessageSquare className="w-5 h-5" />
+                Réclamations parents
+              </CardTitle>
+              <CardDescription>Dernières demandes reçues.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 max-h-[70vh] overflow-y-auto">
+              {complaints.length === 0 ? (
+                <p className="text-sm text-slate-500">Aucune réclamation.</p>
+              ) : (
+                complaints.map((c) => (
+                  <div key={c.id} className="border border-slate-200 rounded-lg p-3 text-sm space-y-1">
+                    <p className="font-medium text-slate-900">{c.subject}</p>
+                    <p className="text-xs text-slate-500">
+                      {new Date(c.createdAt).toLocaleString("fr-FR")} · #{c.id} · {c.status}
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Parent : {c.parent.email} · Élève : {c.student.firstName} {c.student.lastName}
+                    </p>
+                    <p className="text-slate-700 whitespace-pre-wrap mt-2">{c.message}</p>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <UserCircle className="w-5 h-5" />
+                Rapports professeur
+              </CardTitle>
+              <CardDescription>Comptes rendus transmis à l&apos;administration et aux familles.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 max-h-[70vh] overflow-y-auto">
+              {reports.length === 0 ? (
+                <p className="text-sm text-slate-500">Aucun rapport.</p>
+              ) : (
+                reports.map((r) => (
+                  <div key={r.id} className="border border-slate-200 rounded-lg p-3 text-sm space-y-1">
+                    <p className="font-medium text-slate-900">{r.summaryLine}</p>
+                    <p className="text-xs text-slate-500">
+                      {new Date(r.createdAt).toLocaleString("fr-FR")} · #{r.id}
+                      {r.classe ? ` · ${r.classe.name}` : ""}
+                    </p>
+                    <p className="text-xs text-slate-600">
+                      Prof. : {[r.professor.firstName, r.professor.lastName].filter(Boolean).join(" ") || r.professor.email}{" "}
+                      · Élève : {r.student.firstName} {r.student.lastName}
+                    </p>
+                    <p className="text-slate-700 whitespace-pre-wrap mt-2">{r.body}</p>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+    </div>
+  )
+}

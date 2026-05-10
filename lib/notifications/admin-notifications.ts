@@ -12,6 +12,8 @@ export type AdminNotificationType =
   | "emploi"
   | "attestation"
   | "message"
+  | "reclamation"
+  | "rapport_prof"
   | "autre"
 
 export interface NotifyAllAdminsParams {

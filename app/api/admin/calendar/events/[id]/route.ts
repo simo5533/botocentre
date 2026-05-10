@@ -14,7 +14,7 @@ import { z } from "zod"
 const updateEventSchema = z.object({
   title: z.string().min(1).optional(),
   date: z.string().min(1).optional(),
-  type: z.enum(["event", "exam", "inscription", "holiday", "semester"]).optional(),
+  type: z.enum(["event", "exam", "inscription", "holiday", "semester", "excursion"]).optional(),
   category: z.string().min(1).optional(),
   description: z.string().nullable().optional(),
   sortOrder: z.number().int().optional(),

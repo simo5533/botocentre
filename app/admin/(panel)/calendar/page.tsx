@@ -31,9 +31,17 @@ const TYPES = [
   { value: "inscription", label: "Inscription" },
   { value: "holiday", label: "Vacances" },
   { value: "semester", label: "Semestre" },
+  { value: "excursion", label: "Excursion" },
 ] as const
 
-const CATEGORIES = ["Rentrée", "Examens", "Inscriptions", "Vacances", "Semestre"]
+const CATEGORIES = ["Rentrée", "Examens", "Inscriptions", "Vacances", "Semestre", "Excursions"]
+
+type CalendarFormType = (typeof TYPES)[number]["value"]
+
+function normalizeCalendarType(raw: string): CalendarFormType {
+  const allowed = TYPES.map((t) => t.value) as readonly string[]
+  return (allowed.includes(raw) ? raw : "event") as CalendarFormType
+}
 
 export default function AdminCalendarPage() {
   const [events, setEvents] = useState<CalendarEvent[]>([])
@@ -106,11 +114,12 @@ export default function AdminCalendarPage() {
 
   const openEdit = (event: CalendarEvent) => {
     setEditingEvent(event)
+    const cat = CATEGORIES.includes(event.category) ? event.category : "Rentrée"
     setForm({
       title: event.title,
       date: event.date,
-      type: event.type as (typeof TYPES)[number]["value"],
-      category: event.category,
+      type: normalizeCalendarType(event.type),
+      category: cat,
       description: event.description ?? "",
       sortOrder: event.sortOrder,
     })
@@ -270,7 +279,7 @@ export default function AdminCalendarPage() {
               <Label>Type</Label>
               <select
                 value={form.type}
-                onChange={(e) => setForm({ ...form, type: e.target.value as (typeof TYPES)[number]["value"] })}
+                onChange={(e) => setForm({ ...form, type: e.target.value as CalendarFormType })}
                 className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
               >
                 {TYPES.map((t) => (
