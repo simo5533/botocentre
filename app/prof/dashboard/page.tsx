@@ -2,11 +2,12 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText } from "lucide-react"
+import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
+import { Checkbox } from "@/frontend/components/ui/checkbox"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -75,10 +76,18 @@ export default function ProfDashboardPage() {
 
   const [reportClassId, setReportClassId] = useState<number | "">("")
   const [reportStudentId, setReportStudentId] = useState<number | "">("")
+  const [reportWholeClass, setReportWholeClass] = useState(false)
   const [reportSummary, setReportSummary] = useState("")
   const [reportBody, setReportBody] = useState("")
   const [reportSubmitting, setReportSubmitting] = useState(false)
   const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const [pmClassId, setPmClassId] = useState<number | "">("")
+  const [pmStudentId, setPmStudentId] = useState<number | "">("")
+  const [pmSubject, setPmSubject] = useState("")
+  const [pmBody, setPmBody] = useState("")
+  const [pmSending, setPmSending] = useState(false)
+  const [pmFeedback, setPmFeedback] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
     fetch("/api/prof/auth/me", { credentials: "include" })
@@ -312,24 +321,34 @@ export default function ProfDashboardPage() {
 
   const submitStudentReport = async () => {
     setReportFeedback(null)
-    const sid = reportStudentId === "" ? NaN : Number(reportStudentId)
-    if (!Number.isFinite(sid) || sid < 1) {
-      setReportFeedback({ ok: false, text: "Choisissez un élève." })
-      return
-    }
     const body = reportBody.trim()
     if (body.length < 3) {
       setReportFeedback({ ok: false, text: "Saisissez un compte rendu (quelques phrases minimum)." })
       return
     }
+    if (reportClassId === "") {
+      setReportFeedback({ ok: false, text: "Choisissez une classe." })
+      return
+    }
+    const cid = Number(reportClassId)
+    if (!reportWholeClass) {
+      const sid = reportStudentId === "" ? NaN : Number(reportStudentId)
+      if (!Number.isFinite(sid) || sid < 1) {
+        setReportFeedback({ ok: false, text: "Choisissez un élève, ou cochez « toute la classe »." })
+        return
+      }
+    }
     setReportSubmitting(true)
     try {
-      const payload: { studentId: number; body: string; summaryLine?: string; classId?: number } = {
-        studentId: sid,
+      const payload: Record<string, unknown> = {
         body,
         summaryLine: reportSummary.trim() || undefined,
+        wholeClass: reportWholeClass,
+        classId: cid,
       }
-      if (reportClassId !== "") payload.classId = Number(reportClassId)
+      if (!reportWholeClass) {
+        payload.studentId = Number(reportStudentId)
+      }
       const res = await fetch("/api/prof/reports", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -345,7 +364,13 @@ export default function ProfDashboardPage() {
       const parts = [
         "Rapport enregistré.",
         em?.school ? ` École : ${em.school}.` : "",
-        em?.parent ? ` Parent : ${em.parent}.` : "",
+        reportWholeClass
+          ? em?.parents != null
+            ? ` Parents : ${em.parents}${typeof em.parentsNotified === "number" ? ` (${em.parentsNotified} compte(s))` : ""}.`
+            : ""
+          : em?.parent
+            ? ` Parent : ${em.parent}.`
+            : "",
       ]
       setReportFeedback({ ok: true, text: parts.join("") })
       setReportBody("")
@@ -354,6 +379,46 @@ export default function ProfDashboardPage() {
       setReportFeedback({ ok: false, text: "Erreur réseau." })
     } finally {
       setReportSubmitting(false)
+    }
+  }
+
+  const submitParentReclamationEmail = async () => {
+    setPmFeedback(null)
+    const sid = pmStudentId === "" ? NaN : Number(pmStudentId)
+    if (!Number.isFinite(sid) || sid < 1) {
+      setPmFeedback({ ok: false, text: "Choisissez un élève." })
+      return
+    }
+    const sub = pmSubject.trim()
+    const msg = pmBody.trim()
+    if (sub.length < 1) {
+      setPmFeedback({ ok: false, text: "Objet requis." })
+      return
+    }
+    if (msg.length < 2) {
+      setPmFeedback({ ok: false, text: "Message requis." })
+      return
+    }
+    setPmSending(true)
+    try {
+      const res = await fetch("/api/prof/parent-reclamation-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ studentId: sid, subject: sub, message: msg }),
+      })
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setPmFeedback({ ok: false, text: d?.error || "Envoi impossible." })
+        return
+      }
+      setPmFeedback({ ok: true, text: `E-mail parent : ${d?.data?.email ?? "ok"}.` })
+      setPmSubject("")
+      setPmBody("")
+    } catch {
+      setPmFeedback({ ok: false, text: "Erreur réseau." })
+    } finally {
+      setPmSending(false)
     }
   }
 
@@ -620,8 +685,8 @@ export default function ProfDashboardPage() {
             <CardHeader>
               <CardTitle className="text-base">Envoi à l&apos;administration et aux parents</CardTitle>
               <p className="text-sm text-slate-600 font-normal">
-                Uniquement pour les élèves de vos classes (créneaux où vous êtes assigné). Les parents liés reçoivent
-                une copie par e-mail si la messagerie est configurée.
+                Uniquement pour vos classes (créneaux où vous êtes assigné). Vous pouvez cibler un élève ou envoyer le
+                même compte rendu à tous les parents d&apos;une classe. E-mails : Gmail (SMTP) en priorité, sinon Resend.
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -636,6 +701,21 @@ export default function ProfDashboardPage() {
                   {reportFeedback.text}
                 </div>
               )}
+              <div className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/80 p-3">
+                <Checkbox
+                  id="report-whole-class"
+                  checked={reportWholeClass}
+                  onCheckedChange={(v) => {
+                    const on = v === true
+                    setReportWholeClass(on)
+                    if (on) setReportStudentId("")
+                  }}
+                />
+                <label htmlFor="report-whole-class" className="text-sm text-slate-700 cursor-pointer leading-snug">
+                  Envoyer à <strong>toute la classe</strong> (tous les parents avec un compte parent lié à un élève de
+                  ce groupe)
+                </label>
+              </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <Label>Classe</Label>
@@ -657,22 +737,23 @@ export default function ProfDashboardPage() {
                   </select>
                 </div>
                 <div>
-                  <Label>Élève</Label>
+                  <Label>Élève {!reportWholeClass && "(requis)"}</Label>
                   <select
-                    className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:opacity-50"
                     value={reportStudentId === "" ? "" : String(reportStudentId)}
                     onChange={(e) => {
                       const v = e.target.value
                       setReportStudentId(v === "" ? "" : parseInt(v, 10))
                     }}
-                    disabled={reportClassId === ""}
+                    disabled={reportClassId === "" || reportWholeClass}
                   >
-                    <option value="">— Choisir —</option>
-                    {(classes.find((c) => c.id === reportClassId)?.students ?? []).map((s) => (
-                      <option key={s.id} value={String(s.id)}>
-                        {s.firstName} {s.lastName}
-                      </option>
-                    ))}
+                    <option value="">{reportWholeClass ? "— Toute la classe —" : "— Choisir —"}</option>
+                    {!reportWholeClass &&
+                      (classes.find((c) => c.id === reportClassId)?.students ?? []).map((s) => (
+                        <option key={s.id} value={String(s.id)}>
+                          {s.firstName} {s.lastName}
+                        </option>
+                      ))}
                   </select>
                 </div>
               </div>
@@ -701,6 +782,91 @@ export default function ProfDashboardPage() {
               <Button type="button" onClick={() => void submitStudentReport()} disabled={reportSubmitting || classes.length === 0}>
                 {reportSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                 <span className="ml-2">Envoyer le rapport</span>
+              </Button>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
+            <Mail className="w-5 h-5 text-amber-600" />
+            Réclamation / message au parent (e-mail)
+          </h2>
+          <Card className="rounded-xl border-slate-200/80 shadow-sm">
+            <CardHeader>
+              <CardTitle className="text-base">Envoi direct à l&apos;e-mail du compte parent</CardTitle>
+              <p className="text-sm text-slate-600 font-normal">
+                Le parent doit être lié à l&apos;élève. L&apos;envoi utilise Gmail (compte d&apos;application) si
+                configuré sur le serveur, sinon Resend.
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {pmFeedback && (
+                <div
+                  className={`text-sm rounded-lg border px-3 py-2 ${
+                    pmFeedback.ok ? "bg-green-50 border-green-200 text-green-800" : "bg-red-50 border-red-200 text-red-700"
+                  }`}
+                >
+                  {pmFeedback.text}
+                </div>
+              )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <Label>Classe</Label>
+                  <select
+                    className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                    value={pmClassId === "" ? "" : String(pmClassId)}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setPmClassId(v === "" ? "" : parseInt(v, 10))
+                      setPmStudentId("")
+                    }}
+                  >
+                    <option value="">— Choisir —</option>
+                    {classes.map((c) => (
+                      <option key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <Label>Élève</Label>
+                  <select
+                    className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm disabled:opacity-50"
+                    value={pmStudentId === "" ? "" : String(pmStudentId)}
+                    onChange={(e) => {
+                      const v = e.target.value
+                      setPmStudentId(v === "" ? "" : parseInt(v, 10))
+                    }}
+                    disabled={pmClassId === ""}
+                  >
+                    <option value="">— Choisir —</option>
+                    {(classes.find((c) => c.id === pmClassId)?.students ?? []).map((s) => (
+                      <option key={s.id} value={String(s.id)}>
+                        {s.firstName} {s.lastName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="pm-subject">Objet</Label>
+                <Input id="pm-subject" value={pmSubject} onChange={(e) => setPmSubject(e.target.value)} className="mt-1" maxLength={300} />
+              </div>
+              <div>
+                <Label htmlFor="pm-body">Message</Label>
+                <textarea
+                  id="pm-body"
+                  value={pmBody}
+                  onChange={(e) => setPmBody(e.target.value)}
+                  rows={5}
+                  className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+                />
+              </div>
+              <Button type="button" onClick={() => void submitParentReclamationEmail()} disabled={pmSending || classes.length === 0}>
+                {pmSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                <span className="ml-2">Envoyer au parent</span>
               </Button>
             </CardContent>
           </Card>

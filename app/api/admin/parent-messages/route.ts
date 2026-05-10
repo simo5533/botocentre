@@ -43,6 +43,7 @@ export async function GET(_req: NextRequest) {
       })),
       reports: reports.map((r) => ({
         id: r.id,
+        isClassWide: r.isClassWide,
         summaryLine: r.summaryLine,
         body: r.body,
         createdAt: r.createdAt.toISOString(),

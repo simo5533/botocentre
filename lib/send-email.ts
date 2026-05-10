@@ -1,8 +1,11 @@
 /**
- * Envoi d'e-mails transactionnels via l'API Resend (HTTPS, sans paquet npm).
- * Variables : RESEND_API_KEY, EMAIL_FROM (ex. "Botoschool <noreply@votredomaine.com>").
+ * Envoi d'e-mails : priorité Gmail (SMTP) si GMAIL_USER + GMAIL_APP_PASSWORD,
+ * sinon API Resend (RESEND_API_KEY + EMAIL_FROM).
+ *
+ * Gmail : compte Google avec « mot de passe d'application » (sécurité Google).
  */
 
+import nodemailer from "nodemailer"
 import { logger } from "@/lib/logger"
 
 export type SendEmailResult = { ok: true } | { ok: false; error: string }
@@ -12,11 +15,57 @@ export function emailStatusLabel(r: SendEmailResult): string {
   return "sent"
 }
 
-export function isEmailConfigured(): boolean {
+export function isGmailConfigured(): boolean {
+  return Boolean(process.env.GMAIL_USER?.trim() && process.env.GMAIL_APP_PASSWORD?.trim())
+}
+
+export function isResendConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim())
 }
 
-export async function sendEmail(params: {
+export function isEmailConfigured(): boolean {
+  return isGmailConfigured() || isResendConfigured()
+}
+
+async function sendViaGmail(params: {
+  to: string[]
+  subject: string
+  text: string
+  html?: string
+  replyTo?: string | null
+}): Promise<SendEmailResult> {
+  const user = process.env.GMAIL_USER?.trim()
+  const pass = process.env.GMAIL_APP_PASSWORD?.trim().replace(/\s/g, "")
+  if (!user || !pass) {
+    return { ok: false, error: "Gmail non configuré (GMAIL_USER, GMAIL_APP_PASSWORD)." }
+  }
+  const to = params.to.map((e) => e.trim()).filter(Boolean)
+  if (to.length === 0) {
+    return { ok: false, error: "Aucun destinataire." }
+  }
+  try {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: { user, pass },
+    })
+    const fromName = process.env.GMAIL_FROM_NAME?.trim() || "Portail scolaire"
+    await transporter.sendMail({
+      from: `"${fromName}" <${user}>`,
+      to,
+      subject: params.subject,
+      text: params.text,
+      ...(params.html ? { html: params.html } : {}),
+      ...(params.replyTo?.trim() ? { replyTo: params.replyTo.trim() } : {}),
+    })
+    return { ok: true }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e)
+    logger.error("[send-email] Gmail SMTP failed", { error: e })
+    return { ok: false, error: msg }
+  }
+}
+
+async function sendViaResend(params: {
   to: string[]
   subject: string
   text: string
@@ -25,8 +74,8 @@ export async function sendEmail(params: {
   const key = process.env.RESEND_API_KEY?.trim()
   const from = process.env.EMAIL_FROM?.trim()
   if (!key || !from) {
-    logger.warn("[send-email] RESEND_API_KEY ou EMAIL_FROM manquant — e-mail non envoyé")
-    return { ok: false, error: "Configuration e-mail absente (RESEND_API_KEY, EMAIL_FROM)." }
+    logger.warn("[send-email] RESEND_API_KEY ou EMAIL_FROM manquant")
+    return { ok: false, error: "Resend non configuré (RESEND_API_KEY, EMAIL_FROM)." }
   }
   const to = params.to.map((e) => e.trim()).filter(Boolean)
   if (to.length === 0) {
@@ -56,7 +105,31 @@ export async function sendEmail(params: {
     return { ok: true }
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
-    logger.error("[send-email] fetch failed", { error: e })
+    logger.error("[send-email] Resend fetch failed", { error: e })
     return { ok: false, error: msg }
+  }
+}
+
+/**
+ * Envoie un e-mail (Gmail en priorité, sinon Resend).
+ * `replyTo` : pris en charge uniquement avec Gmail.
+ */
+export async function sendEmail(params: {
+  to: string[]
+  subject: string
+  text: string
+  html?: string
+  replyTo?: string | null
+}): Promise<SendEmailResult> {
+  if (isGmailConfigured()) {
+    return sendViaGmail(params)
+  }
+  if (isResendConfigured()) {
+    return sendViaResend(params)
+  }
+  logger.warn("[send-email] Aucun transport (ni Gmail ni Resend)")
+  return {
+    ok: false,
+    error: "Aucune messagerie configurée. Définissez GMAIL_USER + GMAIL_APP_PASSWORD (Gmail) ou RESEND_API_KEY + EMAIL_FROM.",
   }
 }

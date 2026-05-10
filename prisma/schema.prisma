@@ -329,18 +329,21 @@ model ParentComplaint {
 model ProfessorStudentReport {
   id          Int      @id @default(autoincrement())
   professorId Int
-  studentId   Int
+  /// Null si envoi à toute la classe (`isClassWide`)
+  studentId   Int?
   classId     Int?
+  isClassWide Boolean  @default(false)
   summaryLine String
   body        String
   createdAt   DateTime @default(now())
 
-  professor Admin   @relation(fields: [professorId], references: [id], onDelete: Cascade)
-  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  classe    Classe? @relation(fields: [classId], references: [id], onDelete: SetNull)
+  professor Admin    @relation(fields: [professorId], references: [id], onDelete: Cascade)
+  student   Student? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classe    Classe?  @relation(fields: [classId], references: [id], onDelete: SetNull)
 
   @@index([professorId, createdAt])
   @@index([studentId])
+  @@index([classId])
   @@map("professor_student_reports")
 }
 

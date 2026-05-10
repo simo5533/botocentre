@@ -1,5 +1,5 @@
 /**
- * Rapport / compte rendu professeur : enregistrement, notification admin, e-mails (école + parent).
+ * Rapport / compte rendu professeur : un élève ou toute la classe — notification admin, e-mails (école + parents).
  */
 
 import { type NextRequest } from "next/server"
@@ -12,12 +12,31 @@ import { sendEmail, emailStatusLabel } from "@/lib/send-email"
 import { getSchoolRecipientEmails } from "@/lib/school-mail"
 import { notifyAllAdmins } from "@/lib/notifications/admin-notifications"
 
-const bodySchema = z.object({
-  studentId: z.number().int().positive(),
-  classId: z.number().int().positive().optional().nullable(),
-  summaryLine: z.string().max(400).optional().nullable(),
-  body: z.string().min(1, "Compte rendu requis").max(12000),
-})
+const bodySchema = z
+  .object({
+    wholeClass: z.boolean().optional().default(false),
+    studentId: z.number().int().positive().optional(),
+    classId: z.number().int().positive().optional().nullable(),
+    summaryLine: z.string().max(400).optional().nullable(),
+    body: z.string().min(1, "Compte rendu requis").max(12000),
+  })
+  .superRefine((d, ctx) => {
+    if (d.wholeClass) {
+      if (d.classId == null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "Indiquez la classe pour un envoi à toute la classe.",
+          path: ["classId"],
+        })
+      }
+    } else if (d.studentId == null) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Indiquez l'élève, ou cochez l'envoi à toute la classe.",
+        path: ["studentId"],
+      })
+    }
+  })
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,8 +52,11 @@ export async function POST(req: NextRequest) {
       }
       return errorResponse("Validation échouée", 400, "VALIDATION_ERROR", fields)
     }
-    let { studentId, classId, summaryLine, body } = parsed.data
+
+    const { wholeClass, studentId, summaryLine, body } = parsed.data
+    let classId = parsed.data.classId ?? null
     const summary = (summaryLine?.trim() || "Compte rendu pédagogique").slice(0, 400)
+    const bodyText = body.trim()
 
     const slots = await prisma.classScheduleSlot.findMany({
       where: { professorId: prof.adminId },
@@ -43,8 +65,133 @@ export async function POST(req: NextRequest) {
     })
     const allowedClassIds = new Set(slots.map((s) => s.classId))
 
+    const profRow = await prisma.admin.findUnique({
+      where: { id: prof.adminId },
+      select: { firstName: true, lastName: true, email: true },
+    })
+    const profName =
+      [profRow?.firstName, profRow?.lastName].filter(Boolean).join(" ").trim() || profRow?.email || "Professeur"
+
+    if (wholeClass && classId != null) {
+      if (!allowedClassIds.has(classId)) {
+        return errorResponse("Classe invalide ou non enseignée par vous.", 403, "NOT_YOUR_CLASS")
+      }
+
+      const classe = await prisma.classe.findUnique({
+        where: { id: classId },
+        select: {
+          id: true,
+          name: true,
+          students: {
+            where: { parentId: { not: null } },
+            select: { parentId: true, parent: { select: { id: true, email: true } } },
+          },
+        },
+      })
+      if (!classe) {
+        return errorResponse("Classe introuvable", 404, "CLASS_NOT_FOUND")
+      }
+
+      const parentMap = new Map<number, { id: number; email: string }>()
+      for (const s of classe.students) {
+        if (s.parent) parentMap.set(s.parent.id, s.parent)
+      }
+      const parents = [...parentMap.values()]
+      const parentEmails = [...new Set(parents.map((p) => p.email.trim().toLowerCase()).filter(Boolean))]
+
+      const report = await prisma.professorStudentReport.create({
+        data: {
+          professorId: prof.adminId,
+          studentId: null,
+          classId: classe.id,
+          isClassWide: true,
+          summaryLine: summary,
+          body: bodyText,
+        },
+      })
+
+      const classLabel = classe.name
+      const textBlock = [
+        `Compte rendu pour TOUTE LA CLASSE (professeur ${profName})`,
+        ``,
+        `Classe : ${classLabel}`,
+        `Objet : ${summary}`,
+        ``,
+        bodyText,
+      ].join("\n")
+
+      const adminEmails = await getSchoolRecipientEmails()
+      let schoolMail: Awaited<ReturnType<typeof sendEmail>> = { ok: false, error: "Aucun destinataire école" }
+      if (adminEmails.length > 0) {
+        schoolMail = await sendEmail({
+          to: adminEmails,
+          subject: `[Portail] Rapport prof — classe ${classLabel}`,
+          text: textBlock,
+        })
+      }
+
+      let parentsMail: Awaited<ReturnType<typeof sendEmail>> = { ok: false, error: "Aucun parent lié dans cette classe" }
+      if (parentEmails.length > 0) {
+        parentsMail = await sendEmail({
+          to: parentEmails,
+          subject: `[Portail] Compte rendu — classe ${classLabel}`,
+          text: [
+            `Bonjour,`,
+            ``,
+            `Vous trouverez ci-dessous un compte rendu concernant la classe ${classLabel}, transmis par ${profName}.`,
+            ``,
+            `— ${summary} —`,
+            ``,
+            bodyText,
+          ].join("\n"),
+        })
+      }
+
+      for (const p of parents) {
+        try {
+          await prisma.parentNotification.create({
+            data: {
+              parentId: p.id,
+              type: "rapport_prof",
+              title: `Compte rendu (classe) : ${summary}`,
+              message: bodyText.length > 500 ? `${bodyText.slice(0, 497)}…` : bodyText,
+              absenceId: null,
+            },
+          })
+        } catch (e) {
+          logger.warn("[prof/reports] parent notification skipped", { parentId: p.id, error: e })
+        }
+      }
+
+      await notifyAllAdmins({
+        type: "rapport_prof",
+        title: `Rapport prof — classe ${classLabel}`,
+        message: summary,
+        linkUrl: "/admin/parent-messages",
+        entityType: "ProfessorStudentReport",
+        entityId: report.id,
+        excludeAdminId: prof.adminId,
+      })
+
+      logger.info("[prof/reports] class-wide", { id: report.id, classId: classe.id, parentCount: parents.length })
+
+      return successResponse(
+        {
+          report: { id: report.id, createdAt: report.createdAt.toISOString(), wholeClass: true },
+          emails: {
+            school: emailStatusLabel(schoolMail),
+            parents: emailStatusLabel(parentsMail),
+            parentsNotified: parents.length,
+          },
+        },
+        201
+      )
+    }
+
+    // --- un élève ---
+    const sid = studentId!
     const student = await prisma.student.findUnique({
-      where: { id: studentId },
+      where: { id: sid },
       select: {
         id: true,
         firstName: true,
@@ -81,17 +228,12 @@ export async function POST(req: NextRequest) {
         professorId: prof.adminId,
         studentId: student.id,
         classId: classId ?? student.classId,
+        isClassWide: false,
         summaryLine: summary,
-        body: body.trim(),
+        body: bodyText,
       },
     })
 
-    const profRow = await prisma.admin.findUnique({
-      where: { id: prof.adminId },
-      select: { firstName: true, lastName: true, email: true },
-    })
-    const profName =
-      [profRow?.firstName, profRow?.lastName].filter(Boolean).join(" ").trim() || profRow?.email || "Professeur"
     const studentLabel = `${student.firstName} ${student.lastName}`.trim()
 
     const textBlock = [
@@ -100,7 +242,7 @@ export async function POST(req: NextRequest) {
       `Élève : ${studentLabel}`,
       `Objet : ${summary}`,
       ``,
-      report.body,
+      bodyText,
     ].join("\n")
 
     const adminEmails = await getSchoolRecipientEmails()
@@ -125,7 +267,7 @@ export async function POST(req: NextRequest) {
           ``,
           `— ${summary} —`,
           ``,
-          report.body,
+          bodyText,
         ].join("\n"),
       })
 
@@ -135,7 +277,7 @@ export async function POST(req: NextRequest) {
             parentId: student.parent.id,
             type: "rapport_prof",
             title: `Compte rendu : ${summary}`,
-            message: report.body.length > 500 ? `${report.body.slice(0, 497)}…` : report.body,
+            message: bodyText.length > 500 ? `${bodyText.slice(0, 497)}…` : bodyText,
             absenceId: null,
           },
         })
@@ -154,11 +296,11 @@ export async function POST(req: NextRequest) {
       excludeAdminId: prof.adminId,
     })
 
-    logger.info("[prof/reports] created", { id: report.id, professorId: prof.adminId, studentId: student.id })
+    logger.info("[prof/reports] student", { id: report.id, studentId: student.id })
 
     return successResponse(
       {
-        report: { id: report.id, createdAt: report.createdAt.toISOString() },
+        report: { id: report.id, createdAt: report.createdAt.toISOString(), wholeClass: false },
         emails: {
           school: emailStatusLabel(schoolMail),
           parent: emailStatusLabel(parentMail),
