@@ -23,8 +23,17 @@ model Student {
   lastName  String
   /// Nom du père (dossier administratif)
   fatherName String?
+  /// Numéro d'immatriculation / dossier scolaire
+  registrationNumber String?
+  /// CIN (facultatif, ex. dossier Bac)
+  cin        String?
   phone      String?
   address    String?
+  postalCode String?
+  city       String?
+  /// Tuteur / responsable légal (hors compte parent portail)
+  tutorFullName String?
+  tutorPhone    String?
   dateOfBirth DateTime?
   filiere   String
   annee     String
@@ -82,6 +91,8 @@ model StudentMonthlyPaymentEntry {
   studentId Int
   yearMonth String   // ex. "2026-05"
   amount    Decimal  @db.Decimal(12, 2) // montant en MAD
+  /// CASH | CHEQUE | TRANSFER | OTHER
+  paymentMethod String?
   note      String?
   adminId   Int?
   createdAt DateTime @default(now())
@@ -302,6 +313,8 @@ model Classe {
   name      String   // ex. "3IR 1", "3IR 2" (affiché, peut être auto-généré)
   filiere   String?  // ex. "Génie Informatique" pour regroupement
   annee     String?  // 1ère année, 2ème année, ... 5ème année
+  /// Montant mensuel de référence (MAD), saisi par l'admin — aide à préremplir les paiements
+  referenceMonthlyFee Decimal? @db.Decimal(12, 2)
   capacity  Int      @default(30)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

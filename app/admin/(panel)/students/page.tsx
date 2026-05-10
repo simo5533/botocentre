@@ -57,8 +57,14 @@ interface Student {
   lastName: string
   email: string
   fatherName?: string | null
+  registrationNumber?: string | null
+  cin?: string | null
   phone?: string | null
   address?: string | null
+  postalCode?: string | null
+  city?: string | null
+  tutorFullName?: string | null
+  tutorPhone?: string | null
   dateOfBirth?: string | null
   filiere: string
   annee: string
@@ -757,6 +763,14 @@ export default function AdminStudentsPage() {
                     <p className="text-slate-800">{detailStudent.fatherName?.trim() || '—'}</p>
                   </div>
                   <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Immatriculation</p>
+                    <p className="text-slate-800">{detailStudent.registrationNumber?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">CIN</p>
+                    <p className="text-slate-800">{detailStudent.cin?.trim() || '—'}</p>
+                  </div>
+                  <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Date de naissance</p>
                     <p className="text-slate-800">{formatDateFr(detailStudent.dateOfBirth)}</p>
                   </div>
@@ -767,6 +781,22 @@ export default function AdminStudentsPage() {
                   <div className="sm:col-span-2">
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Adresse</p>
                     <p className="text-slate-800 whitespace-pre-wrap">{detailStudent.address?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Code postal</p>
+                    <p className="text-slate-800">{detailStudent.postalCode?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Ville</p>
+                    <p className="text-slate-800">{detailStudent.city?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Tuteur (nom)</p>
+                    <p className="text-slate-800">{detailStudent.tutorFullName?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Tuteur (téléphone)</p>
+                    <p className="text-slate-800">{detailStudent.tutorPhone?.trim() || '—'}</p>
                   </div>
                 </div>
                 <div className="border-t border-slate-200 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -906,8 +936,14 @@ function StudentDialog({
     email: '',
     password: '',
     fatherName: '',
+    registrationNumber: '',
+    cin: '',
     phone: '',
     address: '',
+    postalCode: '',
+    city: '',
+    tutorFullName: '',
+    tutorPhone: '',
     dateOfBirth: '',
     filiere: '',
     annee: '',
@@ -949,8 +985,14 @@ function StudentDialog({
         email: student.email,
         password: '',
         fatherName: student.fatherName ?? '',
+        registrationNumber: student.registrationNumber ?? '',
+        cin: student.cin ?? '',
         phone: student.phone ?? '',
         address: student.address ?? '',
+        postalCode: student.postalCode ?? '',
+        city: student.city ?? '',
+        tutorFullName: student.tutorFullName ?? '',
+        tutorPhone: student.tutorPhone ?? '',
         dateOfBirth: dateInputValue(student.dateOfBirth),
         filiere: filiereOk,
         annee: anneeOk,
@@ -965,8 +1007,14 @@ function StudentDialog({
         email: '',
         password: '',
         fatherName: '',
+        registrationNumber: '',
+        cin: '',
         phone: '',
         address: '',
+        postalCode: '',
+        city: '',
+        tutorFullName: '',
+        tutorPhone: '',
         dateOfBirth: '',
         filiere: '',
         annee: '',
@@ -1016,8 +1064,14 @@ function StudentDialog({
         delete body.password
       }
       body.fatherName = formData.fatherName.trim() || null
+      body.registrationNumber = formData.registrationNumber.trim() || null
+      body.cin = formData.cin.trim() || null
       body.phone = formData.phone.trim() || null
       body.address = formData.address.trim() || null
+      body.postalCode = formData.postalCode.trim() || null
+      body.city = formData.city.trim() || null
+      body.tutorFullName = formData.tutorFullName.trim() || null
+      body.tutorPhone = formData.tutorPhone.trim() || null
       body.dateOfBirth = formData.dateOfBirth.trim() ? formData.dateOfBirth.trim() : null
       body.classId = formData.classId ? parseInt(formData.classId, 10) : null
       // En création : toujours envoyer les champs parent (chaînes vides si non remplis)
@@ -1170,7 +1224,62 @@ function StudentDialog({
                 id="address"
                 value={formData.address}
                 onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                placeholder="Ville, quartier…"
+                placeholder="Rue, quartier…"
+              />
+            </div>
+            <div>
+              <Label htmlFor="registrationNumber">N° immatriculation</Label>
+              <Input
+                id="registrationNumber"
+                value={formData.registrationNumber}
+                onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
+                placeholder="Optionnel"
+              />
+            </div>
+            <div>
+              <Label htmlFor="cin">CIN</Label>
+              <Input
+                id="cin"
+                value={formData.cin}
+                onChange={(e) => setFormData({ ...formData, cin: e.target.value })}
+                placeholder="Facultatif (ex. dossier Bac)"
+              />
+            </div>
+            <div>
+              <Label htmlFor="postalCode">Code postal</Label>
+              <Input
+                id="postalCode"
+                value={formData.postalCode}
+                onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
+                placeholder="Optionnel"
+              />
+            </div>
+            <div>
+              <Label htmlFor="city">Ville</Label>
+              <Input
+                id="city"
+                value={formData.city}
+                onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                placeholder="Optionnel"
+              />
+            </div>
+            <div>
+              <Label htmlFor="tutorFullName">Tuteur — nom complet</Label>
+              <Input
+                id="tutorFullName"
+                value={formData.tutorFullName}
+                onChange={(e) => setFormData({ ...formData, tutorFullName: e.target.value })}
+                placeholder="Hors compte parent portail"
+              />
+            </div>
+            <div>
+              <Label htmlFor="tutorPhone">Tuteur — téléphone</Label>
+              <Input
+                id="tutorPhone"
+                type="tel"
+                value={formData.tutorPhone}
+                onChange={(e) => setFormData({ ...formData, tutorPhone: e.target.value })}
+                placeholder="Optionnel"
               />
             </div>
           </div>

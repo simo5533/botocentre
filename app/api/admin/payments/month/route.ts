@@ -15,6 +15,7 @@ import {
   PRISMA_MIGRATE_DEPLOY_HINT,
   prismaErrorIndicatesPendingMigration,
 } from "@/lib/prisma-migrate-hint"
+import { type PaymentMethodCode, paymentMethodValueSchema } from "@/lib/payment-methods"
 
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -33,6 +34,7 @@ const postBodySchema = z.object({
         studentId: z.number().int().positive(),
         amount: z.number().finite().min(0).max(999_999.99),
         note: z.string().max(500).nullish(),
+        paymentMethod: paymentMethodValueSchema.optional(),
       })
     )
     .min(1, "Au moins une ligne est requise"),
@@ -82,7 +84,7 @@ export async function GET(req: NextRequest) {
           email: true,
           filiere: true,
           annee: true,
-          classe: { select: { id: true, name: true } },
+          classe: { select: { id: true, name: true, referenceMonthlyFee: true } },
         },
       }),
     ])
@@ -90,7 +92,13 @@ export async function GET(req: NextRequest) {
     const ids = students.map((s) => s.id)
     const latestByStudent = new Map<
       number,
-      { amount: string; createdAt: string; note: string | null; entryCount: number }
+      {
+        amount: string
+        createdAt: string
+        note: string | null
+        paymentMethod: string | null
+        entryCount: number
+      }
     >()
 
     if (ids.length > 0) {
@@ -103,6 +111,7 @@ export async function GET(req: NextRequest) {
             amount: true,
             createdAt: true,
             note: true,
+            paymentMethod: true,
           },
         }),
         prisma.studentMonthlyPaymentEntry.groupBy({
@@ -119,6 +128,7 @@ export async function GET(req: NextRequest) {
           amount: row.amount.toString(),
           createdAt: row.createdAt.toISOString(),
           note: row.note,
+          paymentMethod: row.paymentMethod ?? null,
           entryCount: countMap.get(row.studentId) ?? 0,
         })
       }
@@ -128,6 +138,7 @@ export async function GET(req: NextRequest) {
             amount: "",
             createdAt: "",
             note: null,
+            paymentMethod: null,
             entryCount: countMap.get(sid) ?? 0,
           })
         }
@@ -136,16 +147,31 @@ export async function GET(req: NextRequest) {
 
     const items = students.map((s) => {
       const latest = latestByStudent.get(s.id)
+      const refFee = s.classe?.referenceMonthlyFee
       return {
         ...s,
+        classe: s.classe
+          ? {
+              id: s.classe.id,
+              name: s.classe.name,
+              referenceMonthlyFee: refFee != null ? refFee.toString() : null,
+            }
+          : null,
         latestPayment: latest
           ? {
               amount: latest.amount,
               createdAt: latest.createdAt || null,
               note: latest.note,
+              paymentMethod: latest.paymentMethod,
               entryCount: latest.entryCount,
             }
-          : { amount: "", createdAt: null, note: null, entryCount: 0 },
+          : {
+              amount: "",
+              createdAt: null,
+              note: null,
+              paymentMethod: null,
+              entryCount: 0,
+            },
       }
     })
 
@@ -201,6 +227,8 @@ export async function POST(req: NextRequest) {
       return errorResponse(`Élève(s) introuvable(s) : ${unknown.join(", ")}`, 400, "STUDENT_NOT_FOUND")
     }
 
+    const defaultMethod: PaymentMethodCode = "CASH"
+
     const created = await prisma.$transaction(
       entries.map((e) =>
         prisma.studentMonthlyPaymentEntry.create({
@@ -208,6 +236,7 @@ export async function POST(req: NextRequest) {
             studentId: e.studentId,
             yearMonth,
             amount: new Prisma.Decimal(e.amount.toFixed(2)),
+            paymentMethod: e.paymentMethod ?? defaultMethod,
             note: e.note?.trim() ? e.note.trim() : null,
             adminId: admin.adminId,
           },
@@ -216,6 +245,7 @@ export async function POST(req: NextRequest) {
             studentId: true,
             yearMonth: true,
             amount: true,
+            paymentMethod: true,
             note: true,
             createdAt: true,
           },
@@ -235,6 +265,7 @@ export async function POST(req: NextRequest) {
           ...c,
           amount: c.amount.toString(),
           createdAt: c.createdAt.toISOString(),
+          paymentMethod: c.paymentMethod,
         })),
       },
       201

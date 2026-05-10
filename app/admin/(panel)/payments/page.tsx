@@ -10,6 +10,11 @@ import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
+import {
+  type PaymentMethodCode,
+  paymentMethodLabel,
+  paymentMethodSelectOptions,
+} from "@/lib/payment-methods"
 
 type MonthRow = {
   id: number
@@ -18,11 +23,12 @@ type MonthRow = {
   email: string
   filiere: string
   annee: string
-  classe: { id: number; name: string } | null
+  classe: { id: number; name: string; referenceMonthlyFee: string | null } | null
   latestPayment: {
     amount: string
     createdAt: string | null
     note: string | null
+    paymentMethod: string | null
     entryCount: number
   }
 }
@@ -32,6 +38,7 @@ type HistoryRow = {
   studentId: number
   yearMonth: string
   amount: string
+  paymentMethod: string | null
   note: string | null
   createdAt: string
   student: { id: number; firstName: string; lastName: string; email: string }
@@ -56,6 +63,7 @@ export default function AdminPaymentsPage() {
   const [totalPages, setTotalPages] = useState(1)
   const [rows, setRows] = useState<MonthRow[]>([])
   const [amountDraft, setAmountDraft] = useState<Record<number, string>>({})
+  const [methodDraft, setMethodDraft] = useState<Record<number, PaymentMethodCode>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -86,10 +94,27 @@ export default function AdminPaymentsPage() {
         setRows(items)
         setTotalPages(data.data.pagination?.totalPages ?? 1)
         const draft: Record<number, string> = {}
+        const mDraft: Record<number, PaymentMethodCode> = {}
+        const methodOptions = paymentMethodSelectOptions()
+        const defaultMethod = methodOptions[0]?.value ?? "CASH"
         for (const r of items) {
-          draft[r.id] = r.latestPayment.amount ? String(r.latestPayment.amount).replace(",", ".") : ""
+          const ref = r.classe?.referenceMonthlyFee
+          const hasLatest = Boolean(r.latestPayment.amount)
+          if (hasLatest) {
+            draft[r.id] = String(r.latestPayment.amount).replace(",", ".")
+          } else if (ref) {
+            draft[r.id] = String(ref).replace(",", ".")
+          } else {
+            draft[r.id] = ""
+          }
+          const lastM = r.latestPayment.paymentMethod
+          mDraft[r.id] =
+            lastM === "CHEQUE" || lastM === "TRANSFER" || lastM === "OTHER" || lastM === "CASH"
+              ? lastM
+              : defaultMethod
         }
         setAmountDraft(draft)
+        setMethodDraft(mDraft)
       }
     } catch {
       setError("Erreur réseau")
@@ -124,16 +149,21 @@ export default function AdminPaymentsPage() {
   }, [loadHistory])
 
   const pendingEntries = useMemo(() => {
-    const out: { studentId: number; amount: number; note: string | null }[] = []
+    const out: { studentId: number; amount: number; note: string | null; paymentMethod: PaymentMethodCode }[] = []
     for (const r of rows) {
       const raw = (amountDraft[r.id] ?? "").trim().replace(",", ".")
       if (raw === "") continue
       const amount = Number(raw)
       if (!Number.isFinite(amount) || amount < 0) continue
-      out.push({ studentId: r.id, amount, note: null })
+      out.push({
+        studentId: r.id,
+        amount,
+        note: null,
+        paymentMethod: methodDraft[r.id] ?? "CASH",
+      })
     }
     return out
-  }, [rows, amountDraft])
+  }, [rows, amountDraft, methodDraft])
 
   const handleSave = async () => {
     if (pendingEntries.length === 0) {
@@ -174,7 +204,9 @@ export default function AdminPaymentsPage() {
             Paiements & financement
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Saisissez les montants mensuels (MAD) par élève. Chaque enregistrement est conservé pour l’historique.
+            Saisissez les montants mensuels (MAD) par élève et le mode de règlement (espèces, chèque, virement). Les
+            montants vides sont préremplis avec le tarif de référence de la classe lorsqu’il est défini (page Classes).
+            Chaque enregistrement est conservé pour l’historique.
           </p>
         </div>
       </div>
@@ -259,6 +291,7 @@ export default function AdminPaymentsPage() {
                       <th className="text-left p-3 font-medium text-slate-700">Élève</th>
                       <th className="text-left p-3 font-medium text-slate-700">Classe</th>
                       <th className="text-left p-3 font-medium text-slate-700 w-36">Montant (DH)</th>
+                      <th className="text-left p-3 font-medium text-slate-700 min-w-[9rem]">Règlement</th>
                       <th className="text-left p-3 font-medium text-slate-700">Dernière saisie</th>
                       <th className="text-right p-3 font-medium text-slate-700">Historique</th>
                     </tr>
@@ -277,6 +310,11 @@ export default function AdminPaymentsPage() {
                           <div className="text-xs text-slate-400">
                             {r.filiere} · {r.annee}
                           </div>
+                          {r.classe?.referenceMonthlyFee ? (
+                            <div className="text-xs text-slate-500 mt-0.5">
+                              Réf. classe : {formatDh(r.classe.referenceMonthlyFee)}
+                            </div>
+                          ) : null}
                         </td>
                         <td className="p-3">
                           <Input
@@ -294,12 +332,36 @@ export default function AdminPaymentsPage() {
                             aria-label={`Montant pour ${r.firstName} ${r.lastName}`}
                           />
                         </td>
+                        <td className="p-3">
+                          <select
+                            className="h-9 w-full max-w-[11rem] rounded-md border border-slate-200 bg-white px-2 text-sm"
+                            value={methodDraft[r.id] ?? "CASH"}
+                            onChange={(e) =>
+                              setMethodDraft((prev) => ({
+                                ...prev,
+                                [r.id]: e.target.value as PaymentMethodCode,
+                              }))
+                            }
+                            aria-label={`Mode de règlement pour ${r.firstName} ${r.lastName}`}
+                          >
+                            {paymentMethodSelectOptions().map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
                         <td className="p-3 text-slate-600 text-xs">
                           {r.latestPayment.createdAt
                             ? new Date(r.latestPayment.createdAt).toLocaleString("fr-FR")
                             : "—"}
                           {r.latestPayment.amount ? (
                             <div className="text-slate-800 mt-0.5">Dernier : {formatDh(r.latestPayment.amount)}</div>
+                          ) : null}
+                          {r.latestPayment.paymentMethod ? (
+                            <div className="text-slate-700 mt-0.5">
+                              Mode : {paymentMethodLabel(r.latestPayment.paymentMethod)}
+                            </div>
                           ) : null}
                         </td>
                         <td className="p-3 text-right text-slate-600">{r.latestPayment.entryCount} ligne(s)</td>
@@ -366,6 +428,7 @@ export default function AdminPaymentsPage() {
                     </span>
                     <span className="text-slate-500 mx-1">·</span>
                     <span className="text-slate-700">{formatDh(h.amount)}</span>
+                    <span className="text-slate-500 text-xs ml-1">({paymentMethodLabel(h.paymentMethod)})</span>
                     {h.note ? <span className="block text-xs text-slate-500 mt-0.5">{h.note}</span> : null}
                   </div>
                   <div className="text-xs text-slate-500 shrink-0">

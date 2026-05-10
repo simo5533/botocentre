@@ -23,8 +23,14 @@ const updateStudentSchema = z.object({
   email: z.string().email().optional(),
   password: z.string().min(6).optional(),
   fatherName: z.union([z.string().max(200), z.null()]).optional(),
+  registrationNumber: z.union([z.string().max(120), z.null()]).optional(),
+  cin: z.union([z.string().max(40), z.null()]).optional(),
   phone: z.union([z.string().max(80), z.null()]).optional(),
   address: z.union([z.string().max(2000), z.null()]).optional(),
+  postalCode: z.union([z.string().max(32), z.null()]).optional(),
+  city: z.union([z.string().max(120), z.null()]).optional(),
+  tutorFullName: z.union([z.string().max(200), z.null()]).optional(),
+  tutorPhone: z.union([z.string().max(80), z.null()]).optional(),
   dateOfBirth: z.union([z.string().max(32), z.null()]).optional(),
   filiere: z.enum(NIVEAUX).optional(),
   annee: z.enum(ANNEES_VALIDES as [string, ...string[]]).optional(),
@@ -65,8 +71,14 @@ export async function GET(
         lastName: true,
         email: true,
         fatherName: true,
+        registrationNumber: true,
+        cin: true,
         phone: true,
         address: true,
+        postalCode: true,
+        city: true,
+        tutorFullName: true,
+        tutorPhone: true,
         dateOfBirth: true,
         filiere: true,
         annee: true,
@@ -223,11 +235,29 @@ export async function PATCH(
     if (data.fatherName !== undefined) {
       updateData.fatherName = trimOrNull(data.fatherName as string | null)
     }
+    if (data.registrationNumber !== undefined) {
+      updateData.registrationNumber = trimOrNull(data.registrationNumber as string | null)
+    }
+    if (data.cin !== undefined) {
+      updateData.cin = trimOrNull(data.cin as string | null)
+    }
     if (data.phone !== undefined) {
       updateData.phone = trimOrNull(data.phone as string | null)
     }
     if (data.address !== undefined) {
       updateData.address = trimOrNull(data.address as string | null)
+    }
+    if (data.postalCode !== undefined) {
+      updateData.postalCode = trimOrNull(data.postalCode as string | null)
+    }
+    if (data.city !== undefined) {
+      updateData.city = trimOrNull(data.city as string | null)
+    }
+    if (data.tutorFullName !== undefined) {
+      updateData.tutorFullName = trimOrNull(data.tutorFullName as string | null)
+    }
+    if (data.tutorPhone !== undefined) {
+      updateData.tutorPhone = trimOrNull(data.tutorPhone as string | null)
     }
     if (data.dateOfBirth !== undefined) {
       updateData.dateOfBirth = parseDateOfBirthPatch(
@@ -258,8 +288,14 @@ export async function PATCH(
         lastName: true,
         email: true,
         fatherName: true,
+        registrationNumber: true,
+        cin: true,
         phone: true,
         address: true,
+        postalCode: true,
+        city: true,
+        tutorFullName: true,
+        tutorPhone: true,
         dateOfBirth: true,
         filiere: true,
         annee: true,

@@ -5,6 +5,7 @@
  */
 
 import { type NextRequest } from "next/server"
+import { Prisma } from "@prisma/client"
 import { requireAdmin } from "@/lib/admin-auth"
 import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
@@ -17,6 +18,7 @@ const updateClassSchema = z.object({
   filiere: z.enum(NIVEAUX).optional(),
   annee: z.enum(ANNEES_VALIDES as [string, ...string[]]).nullable().optional(),
   capacity: z.number().int().min(1).max(200).optional(),
+  referenceMonthlyFee: z.union([z.number().finite().min(0).max(999_999.99), z.null()]).optional(),
 })
 
 export async function GET(
@@ -45,7 +47,11 @@ export async function GET(
       },
     })
     if (!classe) return errorResponse("Classe introuvable", 404)
-    return successResponse(classe)
+    const { referenceMonthlyFee, ...rest } = classe
+    return successResponse({
+      ...rest,
+      referenceMonthlyFee: referenceMonthlyFee != null ? referenceMonthlyFee.toString() : null,
+    })
   } catch (error) {
     logger.error("[admin/classes/[id]] GET Error", { error })
     return errorResponse("Erreur lors de la récupération de la classe", 500)
@@ -99,12 +105,22 @@ export async function PATCH(
       data.filiere = parsed.data.filiere
     }
     if (parsed.data.capacity !== undefined) data.capacity = parsed.data.capacity
+    if (parsed.data.referenceMonthlyFee !== undefined) {
+      data.referenceMonthlyFee =
+        parsed.data.referenceMonthlyFee === null
+          ? null
+          : new Prisma.Decimal(parsed.data.referenceMonthlyFee.toFixed(2))
+    }
 
     const classe = await prisma.classe.update({
       where: { id },
       data,
     })
-    return successResponse(classe)
+    const fee = classe.referenceMonthlyFee
+    return successResponse({
+      ...classe,
+      referenceMonthlyFee: fee != null ? fee.toString() : null,
+    })
   } catch (error) {
     logger.error("[admin/classes/[id]] PATCH Error", { error })
     return errorResponse("Erreur lors de la mise à jour de la classe", 500)

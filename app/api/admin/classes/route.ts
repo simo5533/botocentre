@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
       annee: c.annee,
       capacity: c.capacity,
       studentCount: c._count.students,
+      referenceMonthlyFee: c.referenceMonthlyFee != null ? c.referenceMonthlyFee.toString() : null,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt,
     }))
@@ -82,7 +83,14 @@ export async function POST(req: NextRequest) {
         capacity,
       },
     })
-    return successResponse({ ...classe, studentCount: 0 }, 201)
+    return successResponse(
+      {
+        ...classe,
+        studentCount: 0,
+        referenceMonthlyFee: classe.referenceMonthlyFee != null ? classe.referenceMonthlyFee.toString() : null,
+      },
+      201
+    )
   } catch (error) {
     logger.error("[admin/classes] POST Error", { error })
     return errorResponse("Erreur lors de la création de la classe", 500)

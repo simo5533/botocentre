@@ -43,6 +43,7 @@ interface Classe {
   annee: string | null
   capacity: number
   studentCount: number
+  referenceMonthlyFee?: string | null
 }
 
 interface Student {
@@ -153,6 +154,19 @@ export default function AdminClassesPage() {
   const [deleteOneClass, setDeleteOneClass] = useState<Classe | null>(null)
   const [deleteOneLoading, setDeleteOneLoading] = useState(false)
   const [deleteOneError, setDeleteOneError] = useState("")
+
+  const [referenceFeeDraft, setReferenceFeeDraft] = useState("")
+  const [referenceFeeSaving, setReferenceFeeSaving] = useState(false)
+  const [referenceFeeError, setReferenceFeeError] = useState("")
+
+  useEffect(() => {
+    if (selectedClass) {
+      setReferenceFeeDraft(selectedClass.referenceMonthlyFee ?? "")
+      setReferenceFeeError("")
+    } else {
+      setReferenceFeeDraft("")
+    }
+  }, [selectedClass?.id, selectedClass?.referenceMonthlyFee])
 
   useEffect(() => {
     const d = absenceDialogRef.current
@@ -449,6 +463,50 @@ export default function AdminClassesPage() {
       setClassStudents((prev) => prev.filter((s) => s.id !== studentId))
       setSelectedClass((c) => (c ? { ...c, studentCount: c.studentCount - 1 } : null))
       fetchClasses()
+    }
+  }
+
+  const saveReferenceMonthlyFee = async () => {
+    if (!selectedClass) return
+    setReferenceFeeSaving(true)
+    setReferenceFeeError("")
+    const raw = referenceFeeDraft.trim().replace(",", ".")
+    let body: { referenceMonthlyFee: number | null }
+    if (raw === "") {
+      body = { referenceMonthlyFee: null }
+    } else {
+      const n = Number(raw)
+      if (!Number.isFinite(n) || n < 0) {
+        setReferenceFeeError("Montant invalide")
+        setReferenceFeeSaving(false)
+        return
+      }
+      body = { referenceMonthlyFee: n }
+    }
+    try {
+      const res = await fetch(`/api/admin/classes/${selectedClass.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(body),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        setReferenceFeeError(data?.error || "Enregistrement impossible")
+        return
+      }
+      const feeStr =
+        data?.success && data?.data?.referenceMonthlyFee != null
+          ? String(data.data.referenceMonthlyFee)
+          : raw === ""
+            ? null
+            : raw
+      setSelectedClass((c) => (c ? { ...c, referenceMonthlyFee: feeStr } : null))
+      setClasses((prev) =>
+        prev.map((c) => (c.id === selectedClass.id ? { ...c, referenceMonthlyFee: feeStr } : c))
+      )
+    } finally {
+      setReferenceFeeSaving(false)
     }
   }
 
@@ -1028,6 +1086,38 @@ export default function AdminClassesPage() {
                   Définir une année (1ère à 5ème) pour utiliser « Générer automatiquement ».
                 </span>
               )}
+            </div>
+            <div className="mt-3 flex flex-wrap items-end gap-2">
+              <div className="flex flex-col gap-1 max-w-md">
+                <Label htmlFor="class-ref-fee" className="text-sm font-medium text-slate-600">
+                  Mensualité de référence (MAD)
+                </Label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Input
+                    id="class-ref-fee"
+                    type="text"
+                    inputMode="decimal"
+                    className="h-8 w-36"
+                    value={referenceFeeDraft}
+                    onChange={(e) => setReferenceFeeDraft(e.target.value)}
+                    disabled={referenceFeeSaving}
+                    placeholder="Ex. 2500"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={referenceFeeSaving}
+                    onClick={() => void saveReferenceMonthlyFee()}
+                  >
+                    {referenceFeeSaving ? "…" : "Enregistrer"}
+                  </Button>
+                </div>
+                {referenceFeeError ? <p className="text-xs text-red-600">{referenceFeeError}</p> : null}
+                <p className="text-xs text-slate-500">
+                  Préremplit les montants sur la page Paiements pour les élèves de ce groupe (chaque ligne reste modifiable).
+                </p>
+              </div>
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
