@@ -3,45 +3,17 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bus, ArrowLeft, Check, Loader2, Home, MapPin } from "lucide-react"
+import { Bus, ArrowLeft, Check, Loader2, MapPin } from "lucide-react"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Checkbox } from "@/frontend/components/ui/checkbox"
 import { Label } from "@/frontend/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/frontend/components/ui/select"
 
 const PRIX_TRANSPORT = "300 DH"
 
-type Localization = { countryCode: string; countryName: string; cities: string[] } | null
-
-/** Ville déjà enregistrée pour le transport, sinon correspondance ville dans l’adresse dossier, sinon texte dossier. */
-function resolveTransportAddressFromDossier(
-  choiceAddress: string,
-  dossierAddress: string,
-  cities: string[],
-): string {
-  const c = choiceAddress.trim()
-  if (c) return c
-  const d = dossierAddress.trim()
-  if (!d) return ""
-  const lower = d.toLowerCase()
-  for (const city of cities) {
-    const ct = city.trim()
-    if (ct && lower.includes(ct.toLowerCase())) return city
-  }
-  return d
-}
-
 type MyChoice = {
   wantsTransport: boolean
-  wantsHebergement: boolean
   address: string
   chosenAt: string
 } | null
@@ -54,30 +26,14 @@ export default function TransportPage() {
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
 
   const [wantsTransport, setWantsTransport] = useState(false)
-  const [wantsHebergement, setWantsHebergement] = useState(false)
   const [address, setAddress] = useState("")
   const [dossierAddress, setDossierAddress] = useState("")
-  const [localization, setLocalization] = useState<Localization>(null)
 
   const loadAll = async () => {
     setLoading(true)
     try {
-      const [locRes, trRes] = await Promise.all([
-        fetch("/api/config/localization", { credentials: "include" }),
-        fetch("/api/student/transport", { credentials: "include" }),
-      ])
-      const locJson = locRes.ok ? await locRes.json() : null
+      const trRes = await fetch("/api/student/transport", { credentials: "include" })
       const trJson = trRes.ok ? await trRes.json() : null
-
-      const cities: string[] =
-        locJson?.success && locJson.data?.cities && Array.isArray(locJson.data.cities)
-          ? locJson.data.cities
-          : []
-      if (locJson?.success && locJson.data) {
-        setLocalization(locJson.data)
-      } else {
-        setLocalization(null)
-      }
 
       if (trJson?.success && trJson.data) {
         const d = trJson.data
@@ -87,16 +43,10 @@ export default function TransportPage() {
         setMyChoice(d.myChoice ?? null)
         if (d.myChoice) {
           setWantsTransport(d.myChoice.wantsTransport)
-          setWantsHebergement(d.myChoice.wantsHebergement)
         } else {
           setWantsTransport(false)
-          setWantsHebergement(false)
         }
-        const resolved = resolveTransportAddressFromDossier(
-          d.myChoice?.address ?? "",
-          doss,
-          cities,
-        )
+        const resolved = (d.myChoice?.address ?? "").trim() || doss
         setAddress(resolved)
       }
     } catch {
@@ -120,7 +70,7 @@ export default function TransportPage() {
         credentials: "include",
         body: JSON.stringify({
           wantsTransport,
-          wantsHebergement,
+          wantsHebergement: false,
           address: wantsTransport ? address : "",
         }),
       })
@@ -146,10 +96,8 @@ export default function TransportPage() {
 
   const hasChanges =
     myChoice
-      ? wantsTransport !== myChoice.wantsTransport ||
-        wantsHebergement !== myChoice.wantsHebergement ||
-        effectiveAddress !== savedEffectiveAddress
-      : wantsTransport || wantsHebergement
+      ? wantsTransport !== myChoice.wantsTransport || effectiveAddress !== savedEffectiveAddress
+      : wantsTransport
 
   return (
     <ProtectedRoute>
@@ -173,7 +121,7 @@ export default function TransportPage() {
               </div>
               <div>
                 <h1 className="portal-title-invert">
-                  Transport et hébergement
+                  Transport
                 </h1>
                 <p className="text-slate-600 dark:text-slate-400 mt-1">
                   Indiquez vos besoins pour l&apos;année {schoolYear || "scolaire"}.
@@ -211,7 +159,7 @@ export default function TransportPage() {
                   Vos options pour l&apos;année {schoolYear || "scolaire"}
                 </CardTitle>
                 <CardDescription className="text-slate-600 dark:text-slate-400">
-                  Cochez les services dont vous avez besoin. Vous pourrez modifier ce choix plus tard.
+                  Indiquez si vous souhaitez le transport. Vous pourrez modifier ce choix plus tard.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -238,70 +186,18 @@ export default function TransportPage() {
                 <div className="space-y-2">
                   <Label htmlFor="city" className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <MapPin className="w-4 h-4" />
-                    Ville (pour le transport)
+                    Adresse utilisée pour le transport
                   </Label>
-                  <Select
-                    value={address || "__none__"}
-                    onValueChange={(v) => setAddress(v === "__none__" ? "" : v)}
-                    disabled={!wantsTransport}
+                  <div
+                    id="city"
+                    className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 px-3 py-2 text-sm text-slate-700 dark:text-slate-200"
                   >
-                    <SelectTrigger id="city" className="w-full border-slate-200 dark:border-slate-700">
-                      <SelectValue placeholder="Choisir votre ville..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__none__">— Choisir une ville —</SelectItem>
-                      {(localization?.cities ?? []).map((ville) => (
-                        <SelectItem key={ville} value={ville}>
-                          {ville}
-                        </SelectItem>
-                      ))}
-                      {address &&
-                        !(localization?.cities ?? []).some((v) => v === address) && (
-                          <SelectItem value={address}>
-                            {dossierAddress && address.trim() === dossierAddress.trim()
-                              ? "Adresse dossier : "
-                              : "Précision : "}
-                            {address.length > 56 ? `${address.slice(0, 56)}…` : address}
-                          </SelectItem>
-                        )}
-                    </SelectContent>
-                  </Select>
-                  {dossierAddress ? (
-                    <p className="text-xs text-slate-600 dark:text-slate-400 rounded-md border border-slate-200 dark:border-slate-600 bg-slate-50/80 dark:bg-slate-800/50 px-3 py-2">
-                      Adresse enregistrée sur votre dossier (inscription / scolarité) :{" "}
-                      <span className="font-medium text-slate-800 dark:text-slate-200">{dossierAddress}</span>
-                      . Elle est proposée ici pour le transport si vous ne choisissez pas une autre ville.
-                    </p>
-                  ) : null}
-                  {!wantsTransport ? (
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Si vous choisissez le transport, vous devrez sélectionner une ville.
-                    </p>
-                  ) : null}
+                    {address || "Aucune adresse enregistrée sur votre dossier."}
+                  </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Les élèves de la même ville sont regroupés dans un même transport.
+                    Cette adresse provient de votre dossier administratif.
                   </p>
                 </div>
-
-                <label className="flex items-start gap-4 rounded-xl border border-slate-200 dark:border-slate-700 p-4 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                  <Checkbox
-                    id="hebergement"
-                    checked={wantsHebergement}
-                    onCheckedChange={(v) => setWantsHebergement(v === true)}
-                    className="mt-0.5"
-                  />
-                  <div className="flex-1 flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-amber-500/10 dark:bg-amber-500/20 flex items-center justify-center shrink-0">
-                      <Home className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-                    </div>
-                    <div>
-                      <span className="font-medium text-slate-900 dark:text-white">Hébergement</span>
-                      <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                        Internat ou logement proposé par l&apos;établissement
-                      </p>
-                    </div>
-                  </div>
-                </label>
 
                 <Button
                   onClick={saveChoice}

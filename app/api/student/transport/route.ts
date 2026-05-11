@@ -1,7 +1,7 @@
 /**
- * Transport et hébergement – choix oui/non par étudiant
- * GET: année scolaire + mon choix (wantsTransport, wantsHebergement)
- * PUT: enregistrer mon choix (body: { wantsTransport?, wantsHebergement? })
+ * Transport étudiant – choix oui/non
+ * GET: année scolaire + mon choix (wantsTransport, address)
+ * PUT: enregistrer mon choix (body: { wantsTransport? })
  */
 
 import { type NextRequest } from "next/server"
@@ -58,7 +58,7 @@ export async function PUT(req: NextRequest) {
 
     const body = await req.json().catch(() => ({}))
     const wantsTransport = typeof body.wantsTransport === "boolean" ? body.wantsTransport : false
-    const wantsHebergement = typeof body.wantsHebergement === "boolean" ? body.wantsHebergement : false
+    const wantsHebergement = false
     const rawAddress = typeof body.address === "string" ? body.address.trim().slice(0, 500) : ""
 
     const schoolYear = await getCurrentSchoolYear(prisma)
@@ -74,7 +74,7 @@ export async function PUT(req: NextRequest) {
       address = rawAddress.length > 0 ? rawAddress : dossier.length > 0 ? dossier : null
       if (!address) {
         return errorResponse(
-          "Veuillez sélectionner votre ville/adresse pour le transport (ou compléter votre adresse dossier).",
+          "Adresse dossier manquante. Veuillez la compléter auprès de l'administration.",
           400,
         )
       }
