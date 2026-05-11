@@ -25,7 +25,7 @@ export async function GET(_req: NextRequest) {
       where: { id: { in: classIds } },
       include: {
         students: {
-          select: { id: true, firstName: true, lastName: true, email: true },
+          select: { id: true, firstName: true, lastName: true, email: true, registrationNumber: true },
           orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
         },
       },

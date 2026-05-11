@@ -38,7 +38,7 @@ export default function AdminParentMessagesPage() {
   const [complaints, setComplaints] = useState<Complaint[]>([])
   const [reports, setReports] = useState<Report[]>([])
 
-  const [admStudentId, setAdmStudentId] = useState("")
+  const [admRegistrationNumber, setAdmRegistrationNumber] = useState("")
   const [admSubject, setAdmSubject] = useState("")
   const [admMessage, setAdmMessage] = useState("")
   const [admSending, setAdmSending] = useState(false)
@@ -71,9 +71,9 @@ export default function AdminParentMessagesPage() {
 
   const sendAdminParentEmail = async () => {
     setAdmFormMsg(null)
-    const sid = parseInt(admStudentId.trim(), 10)
-    if (!Number.isFinite(sid) || sid < 1) {
-      setAdmFormMsg({ ok: false, text: "Indiquez l’ID numérique de l’élève (visible dans la fiche ou l’URL étudiants)." })
+    const reg = admRegistrationNumber.trim()
+    if (!reg) {
+      setAdmFormMsg({ ok: false, text: "Indiquez l’immatriculation de l’élève." })
       return
     }
     const sub = admSubject.trim()
@@ -88,7 +88,7 @@ export default function AdminParentMessagesPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ studentId: sid, subject: sub, message: msg }),
+        body: JSON.stringify({ registrationNumber: reg, subject: sub, message: msg }),
       })
       const d = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -137,13 +137,12 @@ export default function AdminParentMessagesPage() {
             </div>
           )}
           <div>
-            <Label htmlFor="adm-sid">ID élève</Label>
+            <Label htmlFor="adm-sid">Immatriculation élève</Label>
             <Input
               id="adm-sid"
-              inputMode="numeric"
-              value={admStudentId}
-              onChange={(e) => setAdmStudentId(e.target.value)}
-              placeholder="ex. 42"
+              value={admRegistrationNumber}
+              onChange={(e) => setAdmRegistrationNumber(e.target.value)}
+              placeholder="ex. 24A1234"
               className="mt-1 max-w-xs"
             />
           </div>

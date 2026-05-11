@@ -11,9 +11,13 @@ import { logger } from "@/lib/logger"
 import { sendEmail, emailStatusLabel, getEmailSetupMessage, isEmailConfigured } from "@/lib/send-email"
 
 const bodySchema = z.object({
-  studentId: z.number().int().positive(),
+  studentId: z.number().int().positive().optional(),
+  registrationNumber: z.string().trim().min(1).max(120).optional(),
   subject: z.string().min(1).max(300),
   message: z.string().min(1).max(8000),
+}).refine((v) => Boolean(v.studentId || v.registrationNumber), {
+  message: "studentId ou registrationNumber requis",
+  path: ["studentId"],
 })
 
 export async function POST(req: NextRequest) {
@@ -38,7 +42,7 @@ export async function POST(req: NextRequest) {
       }
       return errorResponse("Validation échouée", 400, "VALIDATION_ERROR", fields)
     }
-    const { studentId, subject, message } = parsed.data
+    const { studentId, registrationNumber, subject, message } = parsed.data
 
     const staff = await prisma.admin.findUnique({
       where: { id: admin.adminId },
@@ -47,10 +51,15 @@ export async function POST(req: NextRequest) {
     const staffLabel =
       [staff?.firstName, staff?.lastName].filter(Boolean).join(" ").trim() || staff?.email || "Personnel"
 
-    const student = await prisma.student.findUnique({
-      where: { id: studentId },
+    const student = await prisma.student.findFirst({
+      where: studentId
+        ? { id: studentId }
+        : {
+            registrationNumber: registrationNumber,
+          },
       select: {
         id: true,
+        registrationNumber: true,
         firstName: true,
         lastName: true,
         classe: { select: { name: true } },
@@ -104,7 +113,8 @@ export async function POST(req: NextRequest) {
     }
 
     logger.info("[admin/parent-reclamation-email] sent", {
-      studentId,
+      studentId: student.id,
+      registrationNumber: student.registrationNumber,
       parentId: student.parent.id,
       emailOk: mail.ok,
     })

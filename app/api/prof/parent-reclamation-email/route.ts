@@ -12,9 +12,13 @@ import { logger } from "@/lib/logger"
 import { sendEmail, emailStatusLabel, getEmailSetupMessage, isEmailConfigured } from "@/lib/send-email"
 
 const bodySchema = z.object({
-  studentId: z.number().int().positive(),
+  studentId: z.number().int().positive().optional(),
+  registrationNumber: z.string().trim().min(1).max(120).optional(),
   subject: z.string().min(1).max(300),
   message: z.string().min(1).max(8000),
+}).refine((v) => Boolean(v.studentId || v.registrationNumber), {
+  message: "studentId ou registrationNumber requis",
+  path: ["studentId"],
 })
 
 export async function POST(req: NextRequest) {
@@ -39,7 +43,7 @@ export async function POST(req: NextRequest) {
       }
       return errorResponse("Validation échouée", 400, "VALIDATION_ERROR", fields)
     }
-    const { studentId, subject, message } = parsed.data
+    const { studentId, registrationNumber, subject, message } = parsed.data
 
     const slots = await prisma.classScheduleSlot.findMany({
       where: { professorId: prof.adminId },
@@ -55,10 +59,15 @@ export async function POST(req: NextRequest) {
     const staffLabel =
       [profRow?.firstName, profRow?.lastName].filter(Boolean).join(" ").trim() || profRow?.email || "Professeur"
 
-    const student = await prisma.student.findUnique({
-      where: { id: studentId },
+    const student = await prisma.student.findFirst({
+      where: studentId
+        ? { id: studentId }
+        : {
+            registrationNumber,
+          },
       select: {
         id: true,
+        registrationNumber: true,
         firstName: true,
         lastName: true,
         classId: true,
@@ -120,7 +129,11 @@ export async function POST(req: NextRequest) {
       logger.warn("[prof/parent-reclamation-email] parent notification skipped", { error: e })
     }
 
-    logger.info("[prof/parent-reclamation-email] sent", { studentId, emailOk: mail.ok })
+    logger.info("[prof/parent-reclamation-email] sent", {
+      studentId: student.id,
+      registrationNumber: student.registrationNumber,
+      emailOk: mail.ok,
+    })
 
     return successResponse({ email: emailStatusLabel(mail) })
   } catch (e) {

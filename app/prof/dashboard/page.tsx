@@ -29,7 +29,7 @@ type ClasseWithStudents = {
   id: number
   name: string
   annee: string | null
-  students: { id: number; firstName: string; lastName: string; email: string }[]
+  students: { id: number; firstName: string; lastName: string; email: string; registrationNumber: string | null }[]
 }
 type Slot = {
   id: number
@@ -389,6 +389,11 @@ export default function ProfDashboardPage() {
       setPmFeedback({ ok: false, text: "Choisissez un élève." })
       return
     }
+    const selected = (classes.find((c) => c.id === pmClassId)?.students ?? []).find((s) => s.id === sid)
+    if (!selected?.registrationNumber?.trim()) {
+      setPmFeedback({ ok: false, text: "Immatriculation manquante pour cet élève." })
+      return
+    }
     const sub = pmSubject.trim()
     const msg = pmBody.trim()
     if (sub.length < 1) {
@@ -405,7 +410,7 @@ export default function ProfDashboardPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ studentId: sid, subject: sub, message: msg }),
+        body: JSON.stringify({ registrationNumber: selected.registrationNumber.trim(), subject: sub, message: msg }),
       })
       const d = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -844,7 +849,7 @@ export default function ProfDashboardPage() {
                     <option value="">— Choisir —</option>
                     {(classes.find((c) => c.id === pmClassId)?.students ?? []).map((s) => (
                       <option key={s.id} value={String(s.id)}>
-                        {s.firstName} {s.lastName}
+                        {s.registrationNumber ? `[${s.registrationNumber}] ` : ""}{s.firstName} {s.lastName}
                       </option>
                     ))}
                   </select>
