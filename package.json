@@ -5,7 +5,7 @@
   "author": "Votre Nom",
   "private": true,
   "scripts": {
-    "build": "node scripts/with-prisma-env.cjs npx prisma generate && node scripts/with-prisma-env.cjs npx prisma migrate deploy && next build",
+    "build": "node scripts/with-prisma-env.cjs npx prisma generate && node scripts/prisma-safe-migrate-deploy.cjs && next build",
     "dev": "next dev --turbo",
     "dev:turbo": "next dev --turbo",
     "dev:webpack": "next dev",
