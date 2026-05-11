@@ -19,8 +19,26 @@ export function isGmailConfigured(): boolean {
   return Boolean(process.env.GMAIL_USER?.trim() && process.env.GMAIL_APP_PASSWORD?.trim())
 }
 
+function resolveResendFromAddress(): string | undefined {
+  return (
+    process.env.EMAIL_FROM?.trim() ||
+    process.env.RESEND_FROM_EMAIL?.trim() ||
+    process.env.RESEND_FROM?.trim()
+  )
+}
+
 export function isResendConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_FROM?.trim())
+  return Boolean(process.env.RESEND_API_KEY?.trim() && resolveResendFromAddress())
+}
+
+/** Message détaillé si aucun transport n’est détecté (UI / API 503). */
+export function getEmailSetupMessage(): string {
+  return (
+    "Aucune messagerie détectée sur le serveur. Dans Vercel : Projet → Settings → Environment Variables (Production / Preview). " +
+    "Gmail : GMAIL_USER (l’adresse Gmail) + GMAIL_APP_PASSWORD (mot de passe d’application Google, 16 caractères). " +
+    "Resend : RESEND_API_KEY + EMAIL_FROM (ex. « Portail <onboarding@resend.dev> » ou une adresse de domaine vérifié). " +
+    "Alias acceptés pour l’expéditeur Resend : RESEND_FROM_EMAIL ou RESEND_FROM à la place de EMAIL_FROM."
+  )
 }
 
 export function isEmailConfigured(): boolean {
@@ -72,10 +90,10 @@ async function sendViaResend(params: {
   html?: string
 }): Promise<SendEmailResult> {
   const key = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.EMAIL_FROM?.trim()
+  const from = resolveResendFromAddress()
   if (!key || !from) {
-    logger.warn("[send-email] RESEND_API_KEY ou EMAIL_FROM manquant")
-    return { ok: false, error: "Resend non configuré (RESEND_API_KEY, EMAIL_FROM)." }
+    logger.warn("[send-email] RESEND_API_KEY ou expéditeur (EMAIL_FROM / RESEND_FROM_EMAIL / RESEND_FROM) manquant")
+    return { ok: false, error: "Resend non configuré (RESEND_API_KEY + EMAIL_FROM ou RESEND_FROM_EMAIL)." }
   }
   const to = params.to.map((e) => e.trim()).filter(Boolean)
   if (to.length === 0) {
@@ -130,6 +148,6 @@ export async function sendEmail(params: {
   logger.warn("[send-email] Aucun transport (ni Gmail ni Resend)")
   return {
     ok: false,
-    error: "Aucune messagerie configurée. Définissez GMAIL_USER + GMAIL_APP_PASSWORD (Gmail) ou RESEND_API_KEY + EMAIL_FROM.",
+    error: getEmailSetupMessage(),
   }
 }

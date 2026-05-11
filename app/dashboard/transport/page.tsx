@@ -121,7 +121,7 @@ export default function TransportPage() {
         body: JSON.stringify({
           wantsTransport,
           wantsHebergement,
-          address,
+          address: wantsTransport ? address : "",
         }),
       })
       const json = await res.json()
@@ -141,12 +141,15 @@ export default function TransportPage() {
     }
   }
 
+  const effectiveAddress = wantsTransport ? address : ""
+  const savedEffectiveAddress = myChoice?.wantsTransport ? (myChoice.address ?? "") : ""
+
   const hasChanges =
     myChoice
       ? wantsTransport !== myChoice.wantsTransport ||
         wantsHebergement !== myChoice.wantsHebergement ||
-        address !== (myChoice.address ?? "")
-      : wantsTransport || wantsHebergement || address.length > 0
+        effectiveAddress !== savedEffectiveAddress
+      : wantsTransport || wantsHebergement
 
   return (
     <ProtectedRoute>
@@ -237,7 +240,11 @@ export default function TransportPage() {
                     <MapPin className="w-4 h-4" />
                     Ville (pour le transport)
                   </Label>
-                  <Select value={address || "__none__"} onValueChange={(v) => setAddress(v === "__none__" ? "" : v)}>
+                  <Select
+                    value={address || "__none__"}
+                    onValueChange={(v) => setAddress(v === "__none__" ? "" : v)}
+                    disabled={!wantsTransport}
+                  >
                     <SelectTrigger id="city" className="w-full border-slate-200 dark:border-slate-700">
                       <SelectValue placeholder="Choisir votre ville..." />
                     </SelectTrigger>
@@ -264,6 +271,11 @@ export default function TransportPage() {
                       Adresse enregistrée sur votre dossier (inscription / scolarité) :{" "}
                       <span className="font-medium text-slate-800 dark:text-slate-200">{dossierAddress}</span>
                       . Elle est proposée ici pour le transport si vous ne choisissez pas une autre ville.
+                    </p>
+                  ) : null}
+                  {!wantsTransport ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Si vous choisissez le transport, vous devrez sélectionner une ville.
                     </p>
                   ) : null}
                   <p className="text-xs text-slate-500 dark:text-slate-400">

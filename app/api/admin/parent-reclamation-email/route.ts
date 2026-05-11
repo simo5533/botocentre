@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/admin-auth"
 import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
-import { sendEmail, emailStatusLabel, isEmailConfigured } from "@/lib/send-email"
+import { sendEmail, emailStatusLabel, getEmailSetupMessage, isEmailConfigured } from "@/lib/send-email"
 
 const bodySchema = z.object({
   studentId: z.number().int().positive(),
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const admin = await requireAdmin()
     if (!isEmailConfigured()) {
       return errorResponse(
-        "Messagerie non configurée (Gmail : GMAIL_USER + GMAIL_APP_PASSWORD, ou Resend).",
+        getEmailSetupMessage(),
         503,
         "EMAIL_NOT_CONFIGURED"
       )

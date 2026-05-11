@@ -68,9 +68,17 @@ export async function PUT(req: NextRequest) {
       select: { address: true },
     })
     const dossier = (studentRow?.address ?? "").trim().slice(0, 500)
-    /** Saisie transport ; si vide et transport demandé, reprise de l’adresse dossier (inscription / admin). */
-    const address: string | null =
-      rawAddress.length > 0 ? rawAddress : wantsTransport && dossier.length > 0 ? dossier : null
+    /** Si transport non demandé, on ne garde pas d'adresse transport. */
+    let address: string | null = null
+    if (wantsTransport) {
+      address = rawAddress.length > 0 ? rawAddress : dossier.length > 0 ? dossier : null
+      if (!address) {
+        return errorResponse(
+          "Veuillez sélectionner votre ville/adresse pour le transport (ou compléter votre adresse dossier).",
+          400,
+        )
+      }
+    }
 
     const updated = await prisma.studentTransportHebergementChoice.upsert({
       where: { studentId_schoolYear: { studentId, schoolYear } },
