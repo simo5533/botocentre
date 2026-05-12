@@ -16,6 +16,7 @@ import bcrypt from "bcryptjs"
 import { logDataAccess } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
 import { NIVEAUX, ANNEES_VALIDES, getNiveauForAnnee } from "@/lib/school-levels"
+import { parseStudentPhotoDataUrl } from "@/lib/student-photo"
 
 const updateStudentSchema = z.object({
   firstName: z.string().min(1).optional(),
@@ -38,6 +39,10 @@ const updateStudentSchema = z.object({
   financialStatus: z.enum(["PAID", "UNPAID"]).optional(),
   isLoginBlocked: z.boolean().optional(),
   loginBlockedMessage: z.string().max(500).optional().nullable(),
+  /** Remplace la photo (data URL JPEG/PNG/WebP) */
+  photoDataUrl: z.string().max(2_600_000).optional(),
+  /** Supprime la photo enregistrée */
+  photoClear: z.boolean().optional(),
 })
 
 function parseDateOfBirthPatch(value: string | null | undefined): Date | null | undefined {
@@ -88,6 +93,7 @@ export async function GET(
         loginBlockedMessage: true,
         twoFactorEnabled: true,
         parentId: true,
+        photoUrl: true,
         createdAt: true,
         updatedAt: true,
         classe: { select: { id: true, name: true, capacity: true, filiere: true, annee: true } },
@@ -278,6 +284,18 @@ export async function PATCH(
       updateData.classId = resolvedClassId
     }
 
+    delete updateData.photoDataUrl
+    delete updateData.photoClear
+    if (data.photoDataUrl !== undefined && String(data.photoDataUrl).trim()) {
+      const parsedPhoto = parseStudentPhotoDataUrl(String(data.photoDataUrl).trim())
+      if (parsedPhoto.ok === false) {
+        return errorResponse(parsedPhoto.error, 400, "INVALID_PHOTO")
+      }
+      updateData.photoUrl = parsedPhoto.dataUrl
+    } else if (data.photoClear === true) {
+      updateData.photoUrl = null
+    }
+
     // Update student
     const student = await prisma.student.update({
       where: { id },
@@ -303,6 +321,7 @@ export async function PATCH(
         financialStatus: true,
         isLoginBlocked: true,
         loginBlockedMessage: true,
+        photoUrl: true,
         createdAt: true,
         updatedAt: true,
       },

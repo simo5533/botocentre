@@ -19,6 +19,7 @@ import {
   Users,
   Loader2,
   UserPlus,
+  ImageIcon,
 } from 'lucide-react'
 import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
@@ -85,6 +86,10 @@ interface Student {
     firstName: string | null
     lastName: string | null
   } | null
+  /** Présent uniquement hors liste (fiche détaillée / édition) */
+  photoUrl?: string | null
+  /** Liste paginée : pas de photoUrl, seulement indicateur */
+  hasPhoto?: boolean
   _count?: {
     attestations: number
     messages: number
@@ -548,6 +553,7 @@ export default function AdminStudentsPage() {
                   <thead>
                     <tr className="border-b border-slate-200">
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Nom</th>
+                      <th className="text-left p-3 text-sm font-medium text-slate-700">Photo</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Email</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Niveau</th>
                       <th className="text-left p-3 text-sm font-medium text-slate-700">Année</th>
@@ -579,6 +585,16 @@ export default function AdminStudentsPage() {
                           <div className="font-medium text-slate-900">
                             {student.firstName} {student.lastName}
                           </div>
+                        </td>
+                        <td className="p-3 text-sm text-slate-600">
+                          {student.hasPhoto ? (
+                            <span className="inline-flex items-center gap-1 text-blue-700">
+                              <ImageIcon className="w-4 h-4" aria-hidden />
+                              Oui
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
                         </td>
                         <td className="p-3 text-sm text-slate-600">{student.email}</td>
                         <td className="p-3 text-sm text-slate-600">{student.filiere}</td>
@@ -747,6 +763,16 @@ export default function AdminStudentsPage() {
             )}
             {!detailLoading && detailStudent && (
               <div className="space-y-4 text-sm">
+                {detailStudent.photoUrl ? (
+                  <div className="flex flex-col items-center gap-2 py-1">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide w-full text-center">Photo</p>
+                    <img
+                      src={detailStudent.photoUrl}
+                      alt={`${detailStudent.firstName} ${detailStudent.lastName}`}
+                      className="h-40 w-40 rounded-xl border border-slate-200 object-cover bg-slate-50 shadow-sm"
+                    />
+                  </div>
+                ) : null}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Identité</p>
@@ -955,6 +981,16 @@ function StudentDialog({
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({})
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const photoInputRef = useRef<HTMLInputElement>(null)
+  const [photoDraft, setPhotoDraft] = useState<string | null>(null)
+  const [removePhoto, setRemovePhoto] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    setPhotoDraft(null)
+    setRemovePhoto(false)
+    if (photoInputRef.current) photoInputRef.current.value = ''
+  }, [open, student?.id])
 
   const classesForGroupSelect = useMemo(() => {
     if (formData.filiere && formData.annee) {
@@ -1079,6 +1115,12 @@ function StudentDialog({
         body.parentEmail = (formData.parentEmail ?? '').trim()
         body.parentPassword = formData.parentPassword ?? ''
       }
+      if (photoDraft) {
+        body.photoDataUrl = photoDraft
+      }
+      if (student && removePhoto && !photoDraft) {
+        body.photoClear = true
+      }
 
       const res = await fetch(url, {
         method,
@@ -1174,6 +1216,55 @@ function StudentDialog({
                 required
               />
             </div>
+          </div>
+
+          <div className="space-y-2 rounded-lg border border-slate-100 bg-slate-50/50 p-3">
+            <Label htmlFor="student-photo">Photo (optionnel)</Label>
+            {(photoDraft || (student?.photoUrl && !removePhoto)) ? (
+              <img
+                src={photoDraft ?? student?.photoUrl ?? ''}
+                alt=""
+                className="h-28 w-28 rounded-lg border border-slate-200 object-cover bg-white"
+              />
+            ) : null}
+            <input
+              id="student-photo"
+              ref={photoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-200 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-800 hover:file:bg-slate-300"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (!f) return
+                setRemovePhoto(false)
+                setError('')
+                if (f.size > 2 * 1024 * 1024) {
+                  setError('Image trop volumineuse (maximum 2 Mo avant envoi).')
+                  e.target.value = ''
+                  return
+                }
+                const fr = new FileReader()
+                fr.onload = () => {
+                  if (typeof fr.result === 'string') setPhotoDraft(fr.result)
+                }
+                fr.readAsDataURL(f)
+              }}
+            />
+            {(photoDraft || (student?.photoUrl && !removePhoto)) ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setPhotoDraft(null)
+                  setRemovePhoto(true)
+                  if (photoInputRef.current) photoInputRef.current.value = ''
+                }}
+              >
+                Retirer la photo
+              </Button>
+            ) : null}
+            <p className="text-xs text-slate-500">JPEG, PNG ou WebP. Taille recommandée : moins de 1,5 Mo.</p>
           </div>
 
           <div>

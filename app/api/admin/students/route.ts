@@ -19,6 +19,7 @@ import {
   PRISMA_MIGRATE_DEPLOY_HINT,
   prismaErrorIndicatesPendingMigration,
 } from "@/lib/prisma-migrate-hint"
+import { parseStudentPhotoDataUrl } from "@/lib/student-photo"
 
 const createStudentSchema = z.object({
   firstName: z.string().min(1, "Le prénom est requis"),
@@ -40,6 +41,8 @@ const createStudentSchema = z.object({
   classId: z.union([z.number().int().positive(), z.string().transform((s) => parseInt(s, 10))]).optional().nullable(),
   parentEmail: z.string().optional(),
   parentPassword: z.string().optional(),
+  /** Data URL image (JPEG/PNG/WebP), max ~1,5 Mo après décodage */
+  photoDataUrl: z.string().max(2_600_000).optional(),
 })
 
 function parseDateOfBirthInput(value: string | null | undefined): Date | null | undefined {
@@ -155,6 +158,7 @@ export async function GET(req: NextRequest) {
           filiere: true,
           annee: true,
           classId: true,
+          photoUrl: true,
           financialStatus: true,
           isLoginBlocked: true,
           loginBlockedMessage: true,
@@ -190,11 +194,15 @@ export async function GET(req: NextRequest) {
     const unjustifiedByStudent: Record<number, number> = {}
     absenceUnjustified.forEach((r) => { unjustifiedByStudent[r.studentId] = r._count.id })
 
-    const itemsWithAbsences = (items as Record<string, unknown>[]).map((s) => ({
-      ...s,
-      absenceCount: totalByStudent[s.id as number] ?? 0,
-      absenceUnjustifiedCount: unjustifiedByStudent[s.id as number] ?? 0,
-    }))
+    const itemsWithAbsences = (items as Record<string, unknown>[]).map((row) => {
+      const { photoUrl, ...s } = row as { photoUrl?: string | null; id: number } & Record<string, unknown>
+      return {
+        ...s,
+        hasPhoto: Boolean(photoUrl && String(photoUrl).trim().length > 0),
+        absenceCount: totalByStudent[row.id as number] ?? 0,
+        absenceUnjustifiedCount: unjustifiedByStudent[row.id as number] ?? 0,
+      }
+    })
 
     return successResponse({
       items: itemsWithAbsences,
@@ -255,7 +263,17 @@ export async function POST(req: NextRequest) {
       tutorFullName,
       tutorPhone,
       dateOfBirth,
+      photoDataUrl,
     } = validationResult.data
+
+    let photoUrl: string | null = null
+    if (photoDataUrl?.trim()) {
+      const parsedPhoto = parseStudentPhotoDataUrl(photoDataUrl.trim())
+      if (parsedPhoto.ok === false) {
+        return errorResponse(parsedPhoto.error, 400, "INVALID_PHOTO")
+      }
+      photoUrl = parsedPhoto.dataUrl
+    }
 
     const birthParsed = parseDateOfBirthInput(dateOfBirth ?? undefined)
     if (dateOfBirth != null && String(dateOfBirth).trim() !== "" && birthParsed === undefined) {
@@ -342,6 +360,7 @@ export async function POST(req: NextRequest) {
           dateOfBirth: birthParsed ?? null,
           ...(classId != null && { classId }),
           ...(parentId != null && { parentId }),
+          ...(photoUrl != null && { photoUrl }),
         },
         select: {
           id: true,
@@ -350,6 +369,7 @@ export async function POST(req: NextRequest) {
           email: true,
           fatherName: true,
           registrationNumber: true,
+          photoUrl: true,
           cin: true,
           phone: true,
           address: true,

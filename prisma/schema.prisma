@@ -27,6 +27,8 @@ model Student {
   fatherName String?
   /// Numéro d'immatriculation / dossier scolaire
   registrationNumber String?
+  /// Photo (data URL image/jpeg|png|webp ou URL publique ; max ~1,5 Mo côté API)
+  photoUrl   String?  @db.Text
   /// CIN (facultatif, ex. dossier Bac)
   cin        String?
   phone      String?
