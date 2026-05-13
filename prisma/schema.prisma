@@ -470,7 +470,9 @@ model Admin {
   // Champs optionnels pour le personnel (secrétaire / professeur)
   phone      String?  // Téléphone (secrétaire ou professeur)
   department String?  // Département / filière (professeur)
-  modules    String?  // Modules enseignés, séparés par des virgules (ex. "Mathématiques, Physique")
+  modules    String?  // Modules enseignés, séparés par des virgules (dénormalisé ; voir modulesDetail)
+  /// Matières avec niveaux (Primaire / Collège / Lycée). Si null, modules est interprété comme tous niveaux.
+  modulesDetail Json?
 
   classMessagesSent ClassMessage[]
   scheduleSlots     ClassScheduleSlot[]

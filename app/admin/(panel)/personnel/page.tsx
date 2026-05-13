@@ -12,7 +12,8 @@ import { Input } from "@/frontend/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
-import { NIVEAUX } from "@/lib/school-levels"
+import { NIVEAUX, type Niveau } from "@/lib/school-levels"
+import { formatProfessorModulesSummary } from "@/lib/professor-modules"
 
 interface PersonnelMember {
   id: number
@@ -24,6 +25,7 @@ interface PersonnelMember {
   phone: string | null
   department: string | null
   modules: string | null
+  modulesDetail?: unknown
   createdAt: string
 }
 
@@ -52,6 +54,13 @@ type ProfessorSlot = {
 
 type DispoSlot = { dayOfWeek: number; startTime: string; endTime: string }
 
+type ModuleFormRow = { moduleName: string; niveaux: Niveau[] }
+
+const defaultModuleRow = (): ModuleFormRow => ({
+  moduleName: "",
+  niveaux: [...NIVEAUX],
+})
+
 export default function AdminPersonnelPage() {
   const [list, setList] = useState<PersonnelMember[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -65,8 +74,8 @@ export default function AdminPersonnelPage() {
     password: "",
     phone: "",
     department: "",
-    modules: "",
   })
+  const [moduleRows, setModuleRows] = useState<ModuleFormRow[]>([defaultModuleRow()])
   const [error, setError] = useState("")
   const [saving, setSaving] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -207,8 +216,8 @@ export default function AdminPersonnelPage() {
       password: "",
       phone: "",
       department: "",
-      modules: "",
     })
+    setModuleRows([defaultModuleRow()])
     setFormRole("SCOLARITE")
     setError("")
     setDialogOpen(true)
@@ -233,7 +242,15 @@ export default function AdminPersonnelPage() {
       if (form.phone.trim()) body.phone = form.phone.trim()
       if (formRole === "PROFESSEUR") {
         if (form.department.trim()) body.department = form.department.trim()
-        if (form.modules.trim()) body.modules = form.modules.trim()
+        const detail = moduleRows
+          .map((r) => ({
+            moduleName: r.moduleName.trim(),
+            niveaux: r.niveaux,
+          }))
+          .filter((r) => r.moduleName.length > 0 && r.niveaux.length > 0)
+        if (detail.length > 0) {
+          ;(body as Record<string, unknown>).modulesDetail = detail
+        }
       }
       const res = await fetch("/api/admin/personnel", {
         method: "POST",
@@ -314,7 +331,12 @@ export default function AdminPersonnelPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {list.map((m) => (
+              {list.map((m) => {
+                const moduleLabel =
+                  m.role === "PROFESSEUR"
+                    ? formatProfessorModulesSummary(m.modulesDetail, m.modules, m.department)
+                    : ""
+                return (
                 <div key={m.id} className="border rounded-lg bg-slate-50/50 overflow-hidden">
                   <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div className="flex items-center gap-3">
@@ -335,7 +357,7 @@ export default function AdminPersonnelPage() {
                             {m.phone}
                           </p>
                         )}
-                        {m.role === "PROFESSEUR" && (m.department || m.modules) && (
+                        {m.role === "PROFESSEUR" && (m.department || moduleLabel) && (
                           <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-1">
                             {m.department && (
                               <span className="flex items-center gap-1">
@@ -343,10 +365,10 @@ export default function AdminPersonnelPage() {
                                 {m.department}
                               </span>
                             )}
-                            {m.modules && (
+                            {moduleLabel && (
                               <span className="flex items-center gap-1">
                                 <BookOpen className="w-3 h-3" />
-                                {m.modules}
+                                {moduleLabel}
                               </span>
                             )}
                           </p>
@@ -443,7 +465,7 @@ export default function AdminPersonnelPage() {
                               </table>
                             </div>
                           )
-                                        })()
+                        })()
                       )}
                       <div className="mt-4 pt-4 border-t border-slate-200">
                         <p className="text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
@@ -532,7 +554,8 @@ export default function AdminPersonnelPage() {
                     </div>
                   )}
                 </div>
-              ))}
+                )
+              })}
             </div>
           )}
         </CardContent>
@@ -568,7 +591,11 @@ export default function AdminPersonnelPage() {
               <Label>Type</Label>
               <select
                 value={formRole}
-                onChange={(e) => setFormRole(e.target.value as "SCOLARITE" | "PROFESSEUR")}
+                onChange={(e) => {
+                  const v = e.target.value as "SCOLARITE" | "PROFESSEUR"
+                  setFormRole(v)
+                  if (v === "PROFESSEUR" && moduleRows.length === 0) setModuleRows([defaultModuleRow()])
+                }}
                 className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
               >
                 <option value="SCOLARITE">Secrétaire (scolarité)</option>
@@ -628,6 +655,9 @@ export default function AdminPersonnelPage() {
               <>
                 <div>
                   <Label>Niveau / cycle (optionnel)</Label>
+                  <p className="text-xs text-slate-500 mt-0.5 mb-1.5">
+                    Utile surtout pour les profs déjà enregistrés avec une simple liste de modules (sans cases par matière) : tout est alors limité à ce cycle dans « Modules par année ». Si vous remplissez les matières ci-dessous avec les cases Primaire / Collège / Lycée, ce sont elles qui comptent.
+                  </p>
                   <select
                     value={form.department}
                     onChange={(e) => setForm((p) => ({ ...p, department: e.target.value }))}
@@ -641,15 +671,75 @@ export default function AdminPersonnelPage() {
                     ))}
                   </select>
                 </div>
-                <div>
-                  <Label>Modules enseignés (optionnel)</Label>
-                  <textarea
-                    value={form.modules}
-                    onChange={(e) => setForm((p) => ({ ...p, modules: e.target.value }))}
-                    placeholder="Ex. Mathématiques, Physique, Algorithmique (séparés par des virgules)"
-                    className="flex min-h-[80px] w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500 resize-y"
-                    rows={3}
-                  />
+                <div className="space-y-2">
+                  <Label>Matières et cycles (optionnel)</Label>
+                  <p className="text-xs text-slate-500">
+                    Pour chaque matière, cochez Primaire, Collège et/ou Lycée : elle n&apos;apparaîtra que pour les classes de ce cycle (ex. matière « Collège » uniquement sous les années collège dans Modules par année).
+                  </p>
+                  <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50/50 p-3">
+                    {moduleRows.map((row, idx) => (
+                      <div key={idx} className="flex flex-col gap-2 rounded-md border border-slate-100 bg-white p-3">
+                        <div className="flex flex-wrap items-end gap-2">
+                          <div className="min-w-0 flex-1">
+                            <Label className="text-xs">Matière</Label>
+                            <Input
+                              value={row.moduleName}
+                              onChange={(e) =>
+                                setModuleRows((prev) =>
+                                  prev.map((r, i) => (i === idx ? { ...r, moduleName: e.target.value } : r))
+                                )
+                              }
+                              placeholder="Ex. Mathématiques"
+                              className="mt-1"
+                            />
+                          </div>
+                          {moduleRows.length > 1 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="shrink-0 text-slate-500 hover:text-red-600"
+                              onClick={() => setModuleRows((prev) => prev.filter((_, i) => i !== idx))}
+                            >
+                              Retirer
+                            </Button>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-3">
+                          {NIVEAUX.map((n) => (
+                            <label key={n} className="flex items-center gap-1.5 text-sm cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={row.niveaux.includes(n)}
+                                onChange={() => {
+                                  setModuleRows((prev) =>
+                                    prev.map((r, i) => {
+                                      if (i !== idx) return r
+                                      const has = r.niveaux.includes(n)
+                                      const next = has ? r.niveaux.filter((x) => x !== n) : [...r.niveaux, n]
+                                      if (next.length === 0) return r
+                                      return { ...r, niveaux: next as Niveau[] }
+                                    })
+                                  )
+                                }}
+                                className="rounded border-slate-300"
+                              />
+                              {n}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setModuleRows((prev) => [...prev, defaultModuleRow()])}
+                    >
+                      <Plus className="w-3.5 h-3.5 mr-1" />
+                      Ajouter une matière
+                    </Button>
+                  </div>
                 </div>
               </>
             )}

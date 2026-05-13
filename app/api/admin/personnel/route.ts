@@ -5,10 +5,12 @@
  */
 
 import { type NextRequest } from "next/server"
+import { Prisma } from "@prisma/client"
 import { requireAdmin, requireSuperAdmin } from "@/lib/admin-auth"
 import { prisma } from "@/database/db"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
+import { flattenModuleNamesFromDetail } from "@/lib/professor-modules"
 
 const ROLES_PERSONNEL = ["SCOLARITE", "PROFESSEUR"] as const
 
@@ -25,6 +27,14 @@ const createPersonnelSchema = z.object({
   phone: z.string().optional(),
   department: z.string().optional(),
   modules: z.string().optional(),
+  modulesDetail: z
+    .array(
+      z.object({
+        moduleName: z.string().min(1),
+        niveaux: z.array(z.enum(["Primaire", "Collège", "Lycée"])).min(1),
+      })
+    )
+    .optional(),
 })
 
 export async function GET(req: NextRequest) {
@@ -51,6 +61,7 @@ export async function GET(req: NextRequest) {
         phone: true,
         department: true,
         modules: true,
+        modulesDetail: true,
         createdAt: true,
       },
       orderBy: [{ role: "asc" }, { lastName: "asc" }],
@@ -77,7 +88,7 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { role, email, password, firstName, lastName, phone, department, modules } = parsed.data
+    const { role, email, password, firstName, lastName, phone, department, modules, modulesDetail } = parsed.data
     // Toujours enregistrer le rôle en majuscules (SCOLARITE / PROFESSEUR)
     const roleNormalized = role.trim().toUpperCase() as "SCOLARITE" | "PROFESSEUR"
 
@@ -91,6 +102,27 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10)
 
+    let profModules: string | undefined
+    let profModulesDetail: Prisma.InputJsonValue | typeof Prisma.JsonNull | undefined
+    if (roleNormalized === "PROFESSEUR") {
+      if (modulesDetail && modulesDetail.length > 0) {
+        const cleaned = modulesDetail
+          .map((m) => ({
+            moduleName: m.moduleName.trim(),
+            niveaux: m.niveaux,
+          }))
+          .filter((m) => m.moduleName.length > 0)
+        if (cleaned.length > 0) {
+          const flat = flattenModuleNamesFromDetail(cleaned)
+          profModules = flat.length > 0 ? flat : undefined
+          profModulesDetail = cleaned as unknown as Prisma.InputJsonValue
+        }
+      } else if (modules?.trim()) {
+        profModules = modules.trim()
+        profModulesDetail = Prisma.JsonNull
+      }
+    }
+
     const admin = await prisma.admin.create({
       data: {
         email,
@@ -102,7 +134,8 @@ export async function POST(req: NextRequest) {
         ...(phone?.trim() && { phone: phone.trim() }),
         ...(roleNormalized === "PROFESSEUR" && {
           ...(department?.trim() && { department: department.trim() }),
-          ...(modules?.trim() && { modules: modules.trim() }),
+          ...(profModules !== undefined && { modules: profModules }),
+          ...(profModulesDetail !== undefined && { modulesDetail: profModulesDetail }),
         }),
       },
       select: {
@@ -115,6 +148,7 @@ export async function POST(req: NextRequest) {
         phone: true,
         department: true,
         modules: true,
+        modulesDetail: true,
         createdAt: true,
       },
     })

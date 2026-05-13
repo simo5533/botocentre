@@ -13,7 +13,8 @@ import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { notifyAllAdmins } from "@/lib/notifications/admin-notifications"
 import { notifyStudents } from "@/lib/notifications/student-parent-notifications"
-import { TOUTES_ANNEES } from "@/lib/school-levels"
+import { TOUTES_ANNEES, getNiveauForAnnee } from "@/lib/school-levels"
+import { normalizeProfessorModulesDetail } from "@/lib/professor-modules"
 import {
   SCHEDULE_TIME_OPTIONS,
   timeOverlap,
@@ -86,8 +87,8 @@ export async function POST(
         select: { moduleName: true, heures: true, dureeSeanceHeures: true },
       }),
       prisma.admin.findMany({
-        where: { role: "PROFESSEUR", modules: { not: null } },
-        select: { id: true, modules: true },
+        where: { role: "PROFESSEUR" },
+        select: { id: true, modules: true, modulesDetail: true, department: true },
       }),
       prisma.classScheduleSlot.findMany({
         select: { classId: true, professorId: true, dayOfWeek: true, startTime: true, endTime: true, room: true },
@@ -101,14 +102,13 @@ export async function POST(
       dureeSeanceHeures: Math.max(1, Math.min(4, r.dureeSeanceHeures ?? 1)),
     }))
     const roomDisplayList = rooms.map((r) => (r.zone ? `${r.name} · ${r.zone}` : r.name))
+    const niveauClasse = getNiveauForAnnee(anneeClasse)
     const profByModule: Record<string, number[]> = {}
     for (const p of professors) {
-      const list = (p.modules ?? "")
-        .split(",")
-        .map((m) => m.trim())
-        .filter(Boolean)
-      for (const mod of list) {
-        const key = moduleKey(mod)
+      const entries = normalizeProfessorModulesDetail(p.modulesDetail, p.modules, p.department)
+      for (const { moduleName, niveaux } of entries) {
+        if (niveauClasse && !niveaux.includes(niveauClasse)) continue
+        const key = moduleKey(moduleName)
         if (!profByModule[key]) profByModule[key] = []
         profByModule[key].push(p.id)
       }

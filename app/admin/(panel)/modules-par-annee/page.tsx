@@ -12,7 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/fro
 import { Label } from "@/frontend/components/ui/label"
 import { Checkbox } from "@/frontend/components/ui/checkbox"
 import { Input } from "@/frontend/components/ui/input"
-import { TOUTES_ANNEES } from "@/lib/school-levels"
+import { TOUTES_ANNEES, getNiveauForAnnee, type Niveau } from "@/lib/school-levels"
+import { getNiveauxForModuleLabel } from "@/lib/professor-modules"
 
 const ANNEES: { key: string; label: string }[] = TOUTES_ANNEES.map((a) => ({ key: a, label: a }))
 
@@ -20,6 +21,8 @@ type ModuleAvecCoef = { moduleName: string; coefficient: number; heures: number;
 
 interface ModulesParAnneeData {
   availableModules: string[]
+  /** Par nom de module : cycles où au moins un prof l'enseigne */
+  moduleNiveaux: Record<string, Niveau[]>
   parAnnee: Record<string, ModuleAvecCoef[]>
 }
 
@@ -38,7 +41,13 @@ export default function AdminModulesParAnneePage() {
       const res = await fetch("/api/admin/modules-par-annee", { credentials: "include" })
       const json = await res.json()
       if (json.success && json.data) {
-        setData(json.data)
+        const d = json.data as ModulesParAnneeData
+        setData({
+          ...d,
+          moduleNiveaux: d.moduleNiveaux ?? {},
+          availableModules: Array.isArray(d.availableModules) ? d.availableModules : [],
+          parAnnee: d.parAnnee ?? {},
+        })
         const sel: Record<string, Record<string, number>> = {}
         const heuresSel: Record<string, Record<string, number>> = {}
         const dureeSel: Record<string, Record<string, number>> = {}
@@ -57,10 +66,10 @@ export default function AdminModulesParAnneePage() {
         setHeuresSelection(heuresSel)
         setDureeSeanceSelection(dureeSel)
       } else {
-        setData({ availableModules: [], parAnnee: {} })
+        setData({ availableModules: [], moduleNiveaux: {}, parAnnee: {} })
       }
     } catch {
-      setData({ availableModules: [], parAnnee: {} })
+      setData({ availableModules: [], moduleNiveaux: {}, parAnnee: {} })
     } finally {
       setLoading(false)
     }
@@ -180,13 +189,23 @@ export default function AdminModulesParAnneePage() {
   }
 
   const availableModules = data?.availableModules ?? []
+  const moduleNiveaux = data?.moduleNiveaux ?? {}
+
+  const modulesForClasse = (anneeKey: string) => {
+    const cycle = getNiveauForAnnee(anneeKey)
+    if (!cycle) return availableModules
+    return availableModules.filter((name) => {
+      const nv = getNiveauxForModuleLabel(name, moduleNiveaux)
+      return Boolean(nv?.length && nv.includes(cycle))
+    })
+  }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="portal-title">Modules par classe</h1>
         <p className="text-sm text-slate-600 mt-1">
-          Répartissez les modules par niveau (Primaire : CP à CM2, Collège : 6ème à 3ème, Lycée : 2nde à Terminale) et définissez le coefficient pour le bulletin (moyenne pondérée).
+          Les matières proposées pour chaque classe proviennent des professeurs : seules les matières dont le cycle (Primaire, Collège ou Lycée) correspond à la classe apparaissent sous cette classe. Définissez le coefficient pour le bulletin (moyenne pondérée).
         </p>
         {saveError && (
           <p className="mt-2 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
@@ -201,7 +220,7 @@ export default function AdminModulesParAnneePage() {
             <BookOpen className="w-10 h-10 mx-auto mb-3 text-slate-300" />
             <p>Aucun module disponible.</p>
             <p className="text-sm mt-1">
-              Ajoutez des professeurs avec des modules (ex. Mathématiques, Physique) dans la page Personnel pour les afficher ici.
+              Ajoutez des professeurs avec leurs matières et cycles dans la page Personnel pour les afficher ici.
             </p>
           </CardContent>
         </Card>
@@ -214,7 +233,7 @@ export default function AdminModulesParAnneePage() {
                   <div>
                     <CardTitle className="text-lg">{label}</CardTitle>
                     <CardDescription>
-                      Cochez les modules, coefficient (bulletin), nombre de séances/semaine et durée par séance (h) pour la génération auto de l&apos;emploi du temps.
+                      Seules les matières dont au moins un prof a coché le cycle de cette classe sont listées. Cochez les modules, coefficient (bulletin), séances/semaine et durée par séance (h) pour la génération auto de l&apos;emploi du temps.
                     </CardDescription>
                   </div>
                   <Button
@@ -232,8 +251,14 @@ export default function AdminModulesParAnneePage() {
                 </div>
               </CardHeader>
               <CardContent>
+                {modulesForClasse(key).length === 0 ? (
+                  <p className="text-sm text-slate-500 py-2">
+                    Aucune matière enregistrée pour le cycle de cette classe. Ajoutez un professeur qui enseigne une matière pour{" "}
+                    <span className="font-medium">{getNiveauForAnnee(key) ?? "ce niveau"}</span> dans Personnel.
+                  </p>
+                ) : (
                 <div className="space-y-3">
-                  {availableModules.map((moduleName) => (
+                  {modulesForClasse(key).map((moduleName) => (
                     <div
                       key={moduleName}
                       className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3"
@@ -306,6 +331,7 @@ export default function AdminModulesParAnneePage() {
                     </div>
                   ))}
                 </div>
+                )}
               </CardContent>
             </Card>
           ))}

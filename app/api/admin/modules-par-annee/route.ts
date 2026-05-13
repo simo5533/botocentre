@@ -10,7 +10,8 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
-import { TOUTES_ANNEES } from "@/lib/school-levels"
+import { TOUTES_ANNEES, getNiveauForAnnee } from "@/lib/school-levels"
+import { buildModuleNiveauxRecord, mergeModuleNiveauxFromProfessors } from "@/lib/professor-modules"
 
 const ANNEES_VALIDES = TOUTES_ANNEES as readonly string[]
 
@@ -31,24 +32,21 @@ export async function GET(_req: NextRequest) {
 
     const [profs, assignations] = await Promise.all([
       prisma.admin.findMany({
-        where: { role: "PROFESSEUR", modules: { not: null } },
-        select: { modules: true },
+        where: { role: "PROFESSEUR" },
+        select: { modules: true, modulesDetail: true, department: true },
       }),
       prisma.moduleParAnnee.findMany({
         orderBy: [{ annee: "asc" }, { moduleName: "asc" }],
       }),
     ])
 
-    const availableModules = Array.from(
-      new Set(
-        profs.flatMap((p) =>
-          (p.modules ?? "")
-            .split(",")
-            .map((m) => m.trim())
-            .filter(Boolean)
-        )
-      )
-    ).sort((a, b) => a.localeCompare(b))
+    const profInputs = profs.map((p) => ({
+      modules: p.modules,
+      modulesDetail: p.modulesDetail,
+      department: p.department,
+    }))
+    const moduleNiveaux = buildModuleNiveauxRecord(profInputs)
+    const availableModules = Object.keys(moduleNiveaux).sort((a, b) => a.localeCompare(b, "fr"))
 
     const parAnnee: Record<string, { moduleName: string; coefficient: number; heures: number; dureeSeanceHeures: number }[]> = {}
     for (const a of ANNEES_VALIDES) parAnnee[a] = []
@@ -63,7 +61,7 @@ export async function GET(_req: NextRequest) {
       }
     }
 
-    return successResponse({ availableModules, parAnnee })
+    return successResponse({ availableModules, moduleNiveaux, parAnnee })
   } catch (e) {
     logger.error("[admin/modules-par-annee] GET Error", { error: e })
     return errorResponse("Erreur lors de la récupération des modules par année", 500)
@@ -82,6 +80,24 @@ export async function PUT(req: NextRequest) {
     }
 
     const { annee, modules } = parsed.data
+
+    const niveauClasse = getNiveauForAnnee(annee)
+    if (!niveauClasse) {
+      return errorResponse("Classe (année) invalide pour les modules.", 400)
+    }
+
+    const profInputs = await prisma.admin.findMany({
+      where: { role: "PROFESSEUR" },
+      select: { modules: true, modulesDetail: true, department: true },
+    })
+    const merged = mergeModuleNiveauxFromProfessors(
+      profInputs.map((p) => ({
+        modules: p.modules,
+        modulesDetail: p.modulesDetail,
+        department: p.department,
+      }))
+    )
+
     const raw = modules
       .map((m) => ({
         moduleName: m.moduleName.trim(),
@@ -90,6 +106,24 @@ export async function PUT(req: NextRequest) {
         dureeSeanceHeures: m.dureeSeanceHeures ?? 1,
       }))
       .filter((m) => m.moduleName.length > 0)
+
+    for (const m of raw) {
+      const key = m.moduleName.trim().toLowerCase()
+      const set = merged.get(key)
+      if (!set || set.size === 0) {
+        return errorResponse(
+          `Aucun professeur ne propose le module «${m.moduleName}». Ajoutez-le dans Personnel ou vérifiez l'orthographe.`,
+          400
+        )
+      }
+      if (!set.has(niveauClasse)) {
+        return errorResponse(
+          `Le module «${m.moduleName}» n'est pas défini pour le cycle ${niveauClasse} (classe «${annee}»). Cochez ce cycle pour cette matière chez un professeur.`,
+          400
+        )
+      }
+    }
+
     // Dédupliquer par moduleName (SQLite ne supporte pas skipDuplicates sur createMany)
     const seen = new Set<string>()
     const items = raw.filter((m) => {

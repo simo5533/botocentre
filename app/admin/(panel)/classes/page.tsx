@@ -28,7 +28,8 @@ import {
   SelectValue,
 } from "@/frontend/components/ui/select"
 
-import { NIVEAUX, TOUTES_ANNEES, ANNEE_PAR_NIVEAU, type Niveau } from "@/lib/school-levels"
+import { NIVEAUX, TOUTES_ANNEES, ANNEE_PAR_NIVEAU, type Niveau, getNiveauForAnnee } from "@/lib/school-levels"
+import { normalizeProfessorModulesDetail, professorTeachesModuleForAnnee } from "@/lib/professor-modules"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 
 const FILIERES = NIVEAUX
@@ -114,7 +115,16 @@ export default function AdminClassesPage() {
   const [unavailableRooms, setUnavailableRooms] = useState<string[]>([])
 
   const [rooms, setRooms] = useState<{ id: number; name: string; zone: string | null }[]>([])
-  const [professors, setProfessors] = useState<{ id: number; firstName: string | null; lastName: string | null; modules: string | null }[]>([])
+  const [professors, setProfessors] = useState<
+    {
+      id: number
+      firstName: string | null
+      lastName: string | null
+      modules: string | null
+      modulesDetail: unknown
+      department: string | null
+    }[]
+  >([])
   const [addRoomOpen, setAddRoomOpen] = useState(false)
   const [addRoomName, setAddRoomName] = useState("")
   const [addRoomZone, setAddRoomZone] = useState("")
@@ -243,12 +253,25 @@ export default function AdminClassesPage() {
         const res = await fetch("/api/admin/personnel?role=PROFESSEUR", { credentials: "include" })
         const data = await res.json()
         if (data.success && Array.isArray(data.data)) {
-          setProfessors(data.data.map((p: { id: number; firstName: string | null; lastName: string | null; modules: string | null }) => ({
-            id: p.id,
-            firstName: p.firstName,
-            lastName: p.lastName,
-            modules: p.modules ?? null,
-          })))
+          setProfessors(
+            data.data.map(
+              (p: {
+                id: number
+                firstName: string | null
+                lastName: string | null
+                modules: string | null
+                modulesDetail?: unknown
+                department?: string | null
+              }) => ({
+                id: p.id,
+                firstName: p.firstName,
+                lastName: p.lastName,
+                modules: p.modules ?? null,
+                modulesDetail: p.modulesDetail ?? null,
+                department: p.department ?? null,
+              })
+            )
+          )
         } else setProfessors([])
       } catch {
         setProfessors([])
@@ -257,28 +280,41 @@ export default function AdminClassesPage() {
     f()
   }, [])
 
-  // Liste des modules : agrégation des modules des professeurs (séparés par des virgules)
+  // Matières proposées pour l'emploi du temps : selon le cycle de la classe sélectionnée
   const scheduleModulesList = useMemo(() => {
     const set = new Set<string>()
+    const annee = selectedClass?.annee ?? null
     professors.forEach((p) => {
-      if (!p.modules) return
-      p.modules.split(",").forEach((m) => {
-        const t = m.trim()
-        if (t) set.add(t)
-      })
+      const entries = normalizeProfessorModulesDetail(p.modulesDetail, p.modules, p.department)
+      for (const { moduleName, niveaux } of entries) {
+        const name = moduleName.trim()
+        if (!name) continue
+        if (annee) {
+          const nv = getNiveauForAnnee(annee)
+          if (nv && !niveaux.includes(nv)) continue
+        }
+        set.add(name)
+      }
     })
     return Array.from(set).sort()
-  }, [professors])
+  }, [professors, selectedClass?.annee])
 
-  // Professeurs qui enseignent le module sélectionné (ou tous si pas de module)
+  // Professeurs qui enseignent le module sélectionné pour le cycle de la classe
   const professorsForModule = useMemo(() => {
     const subj = scheduleForm.subject.trim()
     if (!subj || !scheduleModulesList.includes(subj)) return professors
-    return professors.filter((p) => {
-      if (!p.modules) return false
-      return p.modules.split(",").map((m) => m.trim()).includes(subj)
-    })
-  }, [professors, scheduleForm.subject, scheduleModulesList])
+    return professors.filter((p) =>
+      professorTeachesModuleForAnnee(
+        {
+          modules: p.modules,
+          modulesDetail: p.modulesDetail,
+          department: p.department,
+        },
+        subj,
+        selectedClass?.annee ?? null
+      )
+    )
+  }, [professors, scheduleForm.subject, scheduleModulesList, selectedClass?.annee])
 
   useEffect(() => {
     if (scheduleOpen && scheduleForm.dayOfWeek !== undefined) {
