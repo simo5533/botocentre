@@ -70,14 +70,29 @@ export async function POST(req: NextRequest) {
     if (action === 'createBus') {
       const parsed = createBusSchema.safeParse(body)
       if (!parsed.success) return errorResponse('Données invalides', 400)
-      const bus = await prisma.busTransport.create({ data: parsed.data })
+      const { name, plateNumber, driverId } = parsed.data
+      const bus = await prisma.busTransport.create({
+        data: {
+          name,
+          ...(plateNumber != null && plateNumber.trim() !== '' ? { plateNumber: plateNumber.trim() } : {}),
+          ...(driverId != null ? { driver: { connect: { id: driverId } } } : {}),
+        },
+      })
       return successResponse({ bus })
     }
 
     if (action === 'createRoute') {
       const parsed = createRouteSchema.safeParse(body)
       if (!parsed.success) return errorResponse('Données invalides', 400)
-      const route = await prisma.transportRoute.create({ data: parsed.data })
+      const { name, schoolId, startPointName, endPointName } = parsed.data
+      const route = await prisma.transportRoute.create({
+        data: {
+          name,
+          schoolId: schoolId ?? null,
+          startPointName: startPointName ?? null,
+          endPointName: endPointName ?? null,
+        },
+      })
       return successResponse({ route })
     }
 
