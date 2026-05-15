@@ -32,6 +32,7 @@ interface PersonnelMember {
 const ROLE_LABELS: Record<string, string> = {
   SCOLARITE: "Secrétaire",
   PROFESSEUR: "Professeur",
+  DRIVER: "Chauffeur",
 }
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
@@ -66,7 +67,7 @@ export default function AdminPersonnelPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [roleFilter, setRoleFilter] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [formRole, setFormRole] = useState<"SCOLARITE" | "PROFESSEUR">("SCOLARITE")
+  const [formRole, setFormRole] = useState<"SCOLARITE" | "PROFESSEUR" | "DRIVER">("SCOLARITE")
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -592,7 +593,7 @@ export default function AdminPersonnelPage() {
               <select
                 value={formRole}
                 onChange={(e) => {
-                  const v = e.target.value as "SCOLARITE" | "PROFESSEUR"
+                  const v = e.target.value as "SCOLARITE" | "PROFESSEUR" | "DRIVER"
                   setFormRole(v)
                   if (v === "PROFESSEUR" && moduleRows.length === 0) setModuleRows([defaultModuleRow()])
                 }}
@@ -600,6 +601,7 @@ export default function AdminPersonnelPage() {
               >
                 <option value="SCOLARITE">Secrétaire (scolarité)</option>
                 <option value="PROFESSEUR">Professeur</option>
+                <option value="DRIVER">Chauffeur (transport live)</option>
               </select>
             </div>
             <div className="grid grid-cols-2 gap-2">

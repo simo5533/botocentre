@@ -1,0 +1,122 @@
+import { type NextRequest } from 'next/server'
+import { z } from 'zod'
+import { requireAdmin } from '@/lib/admin-auth'
+import { prisma } from '@/database/db'
+import { successResponse, errorResponse } from '@/lib/api-response'
+
+const createBusSchema = z.object({
+  name: z.string().min(1),
+  plateNumber: z.string().optional(),
+  driverId: z.number().int().positive().optional().nullable(),
+})
+
+const createRouteSchema = z.object({
+  name: z.string().min(1),
+  schoolId: z.number().int().optional().nullable(),
+  startPointName: z.string().optional(),
+  endPointName: z.string().optional(),
+})
+
+const assignStudentSchema = z.object({
+  routeId: z.number().int().positive(),
+  studentId: z.number().int().positive(),
+  parentId: z.number().int().positive().optional().nullable(),
+  stopName: z.string().optional(),
+  stopLat: z.number().optional().nullable(),
+  stopLng: z.number().optional().nullable(),
+})
+
+export async function GET() {
+  try {
+    await requireAdmin()
+
+    const [buses, routes, activeTrips] = await Promise.all([
+      prisma.busTransport.findMany({
+        orderBy: { name: 'asc' },
+        include: {
+          driver: { select: { id: true, firstName: true, lastName: true, email: true } },
+        },
+      }),
+      prisma.transportRoute.findMany({
+        orderBy: { name: 'asc' },
+        include: {
+          _count: { select: { routeStudents: true } },
+        },
+      }),
+      prisma.transportTrip.findMany({
+        where: { status: { in: ['STARTED', 'PAUSED'] } },
+        include: {
+          transport: { select: { id: true, name: true, plateNumber: true } },
+          route: { select: { id: true, name: true } },
+          driver: { select: { id: true, firstName: true, lastName: true } },
+        },
+        orderBy: { startedAt: 'desc' },
+      }),
+    ])
+
+    return successResponse({ buses, routes, activeTrips })
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Erreur'
+    return errorResponse(msg, 401)
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    await requireAdmin()
+    const body = await req.json()
+    const action = body?.action as string
+
+    if (action === 'createBus') {
+      const parsed = createBusSchema.safeParse(body)
+      if (!parsed.success) return errorResponse('Données invalides', 400)
+      const bus = await prisma.busTransport.create({ data: parsed.data })
+      return successResponse({ bus })
+    }
+
+    if (action === 'createRoute') {
+      const parsed = createRouteSchema.safeParse(body)
+      if (!parsed.success) return errorResponse('Données invalides', 400)
+      const route = await prisma.transportRoute.create({ data: parsed.data })
+      return successResponse({ route })
+    }
+
+    if (action === 'assignStudent') {
+      const parsed = assignStudentSchema.safeParse(body)
+      if (!parsed.success) return errorResponse('Données invalides', 400)
+      const student = await prisma.student.findUnique({
+        where: { id: parsed.data.studentId },
+        select: { parentId: true },
+      })
+      if (!student) return errorResponse('Élève introuvable', 404)
+      const rs = await prisma.routeStudent.upsert({
+        where: {
+          routeId_studentId: {
+            routeId: parsed.data.routeId,
+            studentId: parsed.data.studentId,
+          },
+        },
+        create: {
+          routeId: parsed.data.routeId,
+          studentId: parsed.data.studentId,
+          parentId: parsed.data.parentId ?? student.parentId,
+          stopName: parsed.data.stopName,
+          stopLat: parsed.data.stopLat,
+          stopLng: parsed.data.stopLng,
+        },
+        update: {
+          parentId: parsed.data.parentId ?? student.parentId,
+          stopName: parsed.data.stopName,
+          stopLat: parsed.data.stopLat,
+          stopLng: parsed.data.stopLng,
+        },
+      })
+      return successResponse({ routeStudent: rs })
+    }
+
+    return errorResponse('Action inconnue', 400)
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : 'Erreur'
+    return errorResponse(msg, 500)
+  }
+}

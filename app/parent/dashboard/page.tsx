@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning } from "lucide-react"
+import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus } from "lucide-react"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -256,6 +256,19 @@ export default function ParentDashboardPage() {
                 </CardContent>
               </Card>
             </a>
+            <Link href="/parent/transport" className="block">
+              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-emerald-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200/80 transition-colors">
+                    <Bus className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-900">Transport scolaire</p>
+                    <p className="text-sm text-slate-500">Suivi du bus en temps réel</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
             <Link href="/parent/association" className="block">
               <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
                 <CardContent className="p-4 flex items-center gap-4">

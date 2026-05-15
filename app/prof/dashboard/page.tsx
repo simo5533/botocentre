@@ -470,9 +470,13 @@ export default function ProfDashboardPage() {
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-80 max-h-[70vh] overflow-y-auto">
-                <div className="px-3 py-2 border-b border-slate-200 flex items-center justify-between">
-                  <span className="font-medium">Notifications</span>
+              <DropdownMenuContent
+                align="end"
+                sideOffset={8}
+                className="w-[min(calc(100vw-1.5rem),20rem)] max-h-[min(70vh,24rem)] overflow-hidden border-slate-200 bg-white p-0 shadow-xl"
+              >
+                <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
+                  <span className="font-medium text-slate-900">Notifications</span>
                   {unreadCount > 0 && (
                     <button type="button" onClick={markAllNotifRead} className="text-xs text-amber-600 hover:underline">
                       Tout marquer lu
@@ -486,7 +490,7 @@ export default function ProfDashboardPage() {
                 ) : notifications.length === 0 ? (
                   <div className="px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
                 ) : (
-                  <div className="py-1">
+                  <div className="max-h-[min(60vh,20rem)] overflow-y-auto bg-white py-1">
                     {notifications.slice(0, 15).map((n) => (
                       <button
                         key={n.id}

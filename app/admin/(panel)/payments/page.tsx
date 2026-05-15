@@ -248,7 +248,7 @@ export default function AdminPaymentsPage() {
               />
             </div>
           </div>
-          <Button type="button" variant="outline" onClick={() => loadMonth()} disabled={loading}>
+          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => loadMonth()} disabled={loading}>
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Rafraîchir"}
           </Button>
         </CardContent>
@@ -262,14 +262,19 @@ export default function AdminPaymentsPage() {
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-          <div>
+        <CardHeader className="flex flex-col gap-4 space-y-0 pb-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 flex-1 space-y-1.5">
             <CardTitle>Élèves — {yearMonth}</CardTitle>
             <CardDescription>
               Dernière saisie affichée ; un nouvel enregistrement ajoute une ligne d’historique (les montants précédents restent consultables).
             </CardDescription>
           </div>
-          <Button type="button" onClick={handleSave} disabled={saving || loading || pendingEntries.length === 0}>
+          <Button
+            type="button"
+            className="w-full shrink-0 sm:w-auto"
+            onClick={handleSave}
+            disabled={saving || loading || pendingEntries.length === 0}
+          >
             {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
             Enregistrer les montants
           </Button>

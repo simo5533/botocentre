@@ -107,6 +107,12 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       )
     }
+    if (admin.role && admin.role.toUpperCase() === 'DRIVER') {
+      return NextResponse.json(
+        { success: false, error: 'Connexion réservée à l\'espace chauffeur. Utilisez /driver/login.', code: 'USE_DRIVER_LOGIN' },
+        { status: 403 }
+      )
+    }
     const allowedRoles = ['admin', 'scolarite', 'super_admin', 'staff']
     if (!admin.role || !allowedRoles.includes(admin.role.toLowerCase())) {
       logger.warn('[admin/login] Unauthorized role attempt', { email, role: admin.role })

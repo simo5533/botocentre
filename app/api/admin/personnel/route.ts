@@ -12,14 +12,17 @@ import { z } from "zod"
 import bcrypt from "bcryptjs"
 import { flattenModuleNamesFromDetail } from "@/lib/professor-modules"
 
-const ROLES_PERSONNEL = ["SCOLARITE", "PROFESSEUR"] as const
+const ROLES_PERSONNEL = ["SCOLARITE", "PROFESSEUR", "DRIVER"] as const
 
 const createPersonnelSchema = z.object({
   role: z
     .string()
     .min(1, "Le rôle est requis")
     .transform((s) => s.trim().toUpperCase())
-    .refine((s) => s === "SCOLARITE" || s === "PROFESSEUR", { message: "Rôle invalide (SCOLARITE ou PROFESSEUR)" }),
+    .refine(
+      (s) => s === "SCOLARITE" || s === "PROFESSEUR" || s === "DRIVER",
+      { message: "Rôle invalide (SCOLARITE, PROFESSEUR ou DRIVER)" }
+    ),
   email: z.string().email("Email invalide"),
   password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
   firstName: z.string().min(1, "Le prénom est requis"),
@@ -45,7 +48,7 @@ export async function GET(req: NextRequest) {
     const roleFilter = searchParams.get("role") ?? undefined
 
     const where =
-      roleFilter && (roleFilter === "SCOLARITE" || roleFilter === "PROFESSEUR")
+      roleFilter && (roleFilter === "SCOLARITE" || roleFilter === "PROFESSEUR" || roleFilter === "DRIVER")
         ? { role: roleFilter }
         : { role: { in: [...ROLES_PERSONNEL] as string[] } }
 
@@ -90,7 +93,7 @@ export async function POST(req: NextRequest) {
 
     const { role, email, password, firstName, lastName, phone, department, modules, modulesDetail } = parsed.data
     // Toujours enregistrer le rôle en majuscules (SCOLARITE / PROFESSEUR)
-    const roleNormalized = role.trim().toUpperCase() as "SCOLARITE" | "PROFESSEUR"
+    const roleNormalized = role.trim().toUpperCase() as "SCOLARITE" | "PROFESSEUR" | "DRIVER"
 
     const existing = await prisma.admin.findUnique({ where: { email } })
     if (existing) {

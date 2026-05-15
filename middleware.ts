@@ -11,6 +11,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { ADMIN_AUTH_COOKIE } from './lib/admin/auth-constants'
 import { PROF_AUTH_COOKIE } from './lib/prof/auth-constants'
+import { DRIVER_AUTH_COOKIE } from './lib/driver/auth-constants'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -26,6 +27,19 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/favicon.ico') ||
     pathname.match(/\.(ico|png|jpg|jpeg|svg|css|js|woff|woff2|ttf|eot)$/)
   ) {
+    return NextResponse.next()
+  }
+
+  // Driver routes: protect everything except /driver/login
+  if (pathname.startsWith('/driver')) {
+    const hasDriverCookie = request.cookies.has(DRIVER_AUTH_COOKIE)
+    if (pathname === '/driver/login' || pathname === '/driver/login/') {
+      if (hasDriverCookie) return NextResponse.redirect(new URL('/driver/transport', request.url))
+      return NextResponse.next()
+    }
+    if (!hasDriverCookie) {
+      return NextResponse.redirect(new URL('/driver/login', request.url))
+    }
     return NextResponse.next()
   }
 
@@ -89,5 +103,6 @@ export const config = {
   matcher: [
     '/admin/:path*',
     '/prof/:path*',
+    '/driver/:path*',
   ],
 }

@@ -76,6 +76,7 @@ const navigation = [
   { name: 'Modules par année', href: '/admin/modules-par-annee', icon: Library },
   { name: 'Attestations', href: '/admin/attestations', icon: FileText },
   { name: 'Transport', href: '/admin/transport', icon: Bus },
+  { name: 'Transport live', href: '/admin/transport-live', icon: Bus },
   { name: 'Cantine', href: '/admin/canteen', icon: UtensilsCrossed },
   { name: 'Association Parents', href: '/admin/association-parents', icon: Users },
   { name: 'Réclamations & rapports', href: '/admin/parent-messages', icon: Mail },
@@ -302,12 +303,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="flex items-center justify-between px-4 h-20">
-            <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between gap-2 px-3 h-14 sm:px-4 sm:h-16 lg:h-20">
+            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
               <Button
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
+                className="shrink-0 lg:hidden"
                 onClick={() => setSidebarOpen(true)}
               >
                 <Menu className="w-5 h-5" />
@@ -358,8 +359,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 max-h-[70vh] overflow-y-auto">
-                  <div className="px-2 py-2 border-b border-slate-200 flex items-center justify-between">
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-[min(calc(100vw-1.5rem),20rem)] max-h-[min(70vh,24rem)] overflow-hidden border-slate-200 bg-white p-0 shadow-xl"
+                >
+                  <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
                     <span className="font-medium text-slate-900">Notifications</span>
                     {unreadCount > 0 && (
                       <Button variant="ghost" size="sm" className="text-xs h-7" onClick={markAllNotificationsRead}>
@@ -368,13 +373,13 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                     )}
                   </div>
                   {notifLoading ? (
-                    <div className="px-3 py-6 text-center text-sm text-slate-500">Chargement…</div>
+                    <div className="bg-white px-3 py-6 text-center text-sm text-slate-500">Chargement…</div>
                   ) : notifError ? (
-                    <div className="px-3 py-6 text-center text-sm text-amber-600">{notifError}</div>
+                    <div className="bg-white px-3 py-6 text-center text-sm text-amber-600">{notifError}</div>
                   ) : notifications.length === 0 ? (
-                    <div className="px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
+                    <div className="bg-white px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
                   ) : (
-                    <div className="py-1">
+                    <div className="max-h-[min(60vh,20rem)] overflow-y-auto bg-white py-1">
                       {notifications.slice(0, 15).map((n) => (
                         <button
                           key={n.id}
@@ -395,7 +400,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         </header>
 
         {/* key=pathname : force le remontage du segment page (évite un contenu “figé” sans F5) */}
-        <main className="p-6" key={pathname} id="admin-panel-main">
+        <main className="overflow-x-hidden p-4 sm:p-6" key={pathname} id="admin-panel-main">
           {children}
         </main>
       </div>

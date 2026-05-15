@@ -106,7 +106,7 @@ export default function AdminParentMessagesPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div>
         <h1 className="portal-title flex items-center gap-2">
           <Mail className="w-7 h-7 text-slate-700" />
@@ -126,7 +126,7 @@ export default function AdminParentMessagesPage() {
             « Étudiants ».
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 max-w-xl">
+        <CardContent className="space-y-3 max-w-xl pb-2 sm:pb-4">
           {admFormMsg && (
             <div
               className={`text-sm rounded-lg border px-3 py-2 ${
@@ -143,7 +143,7 @@ export default function AdminParentMessagesPage() {
               value={admRegistrationNumber}
               onChange={(e) => setAdmRegistrationNumber(e.target.value)}
               placeholder="ex. 24A1234"
-              className="mt-1 max-w-xs"
+              className="mt-1 w-full sm:max-w-xs"
             />
           </div>
           <div>
@@ -160,7 +160,7 @@ export default function AdminParentMessagesPage() {
               className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
             />
           </div>
-          <Button type="button" onClick={() => void sendAdminParentEmail()} disabled={admSending}>
+          <Button type="button" className="w-full sm:w-auto" onClick={() => void sendAdminParentEmail()} disabled={admSending}>
             {admSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             <span className="ml-2">Envoyer au parent</span>
           </Button>

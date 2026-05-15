@@ -300,16 +300,17 @@ export default function AdminStudentsPage() {
   const content = (
     <>
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <h1 className="portal-title">Gestion des Étudiants</h1>
           <p className="text-sm text-slate-600 mt-1">
             Gérez les comptes étudiants et leurs informations
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
           <Button
             variant="outline"
+            className="h-auto min-h-9 w-full whitespace-normal py-2 text-left sm:w-auto sm:text-center"
             disabled={autoAssignLoading}
             onClick={async () => {
               setAutoAssignMessage(null)
@@ -340,11 +341,15 @@ export default function AdminStudentsPage() {
             {autoAssignLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <UserPlus className="w-4 h-4 mr-2" />}
             Remplir les classes (étudiants inscrits)
           </Button>
-          <Button variant="outline" onClick={() => setGenerateDialogOpen(true)}>
-            <Users className="w-4 h-4 mr-2" />
+          <Button
+            variant="outline"
+            className="h-auto min-h-9 w-full whitespace-normal py-2 sm:w-auto"
+            onClick={() => setGenerateDialogOpen(true)}
+          >
+            <Users className="w-4 h-4 mr-2 shrink-0" />
             Générer des étudiants
           </Button>
-          <Button onClick={() => setIsCreateDialogOpen(true)}>
+          <Button className="w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
             <Plus className="w-4 h-4 mr-2" />
             Nouvel étudiant
           </Button>

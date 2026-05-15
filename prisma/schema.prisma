@@ -80,6 +80,7 @@ model Student {
   monthlyPaymentEntries StudentMonthlyPaymentEntry[]
   parentComplaints      ParentComplaint[]
   professorReports      ProfessorStudentReport[]
+  routeStudents         RouteStudent[]
 
   @@index([email])
   @@index([filiere, annee])
@@ -207,6 +208,9 @@ model Parent {
   associationsLed ParentAssociation[] @relation("AssociationPresident")
   associationMemberships AssociationMember[]
   associationEventRegistrations AssociationEventRegistration[]
+  routeStudents               RouteStudent[]
+  notificationTokens          ParentNotificationToken[]
+  transportNotifications      TransportNotification[]
 
   @@index([email])
   @@map("parents")
@@ -481,6 +485,8 @@ model Admin {
   notifications     AdminNotification[]
   monthlyPaymentsRecorded StudentMonthlyPaymentEntry[] @relation("AdminMonthlyPayments")
   professorReports  ProfessorStudentReport[]
+  busTransportsAsDriver BusTransport[]     @relation("BusTransportDriver")
+  transportTripsAsDriver TransportTrip[]   @relation("TransportTripDriver")
 
   @@index([email])
   @@index([role])
@@ -847,4 +853,151 @@ model ArchivedStudentSnapshot {
   @@index([studentId])
   @@index([identityEmail])
   @@map("archived_student_snapshots")
+}
+
+// ============================================================================
+// TRANSPORT SCOLAIRE — SUIVI LIVE (GPS chauffeur / bus uniquement)
+// ============================================================================
+
+model BusTransport {
+  id          Int      @id @default(autoincrement())
+  name        String
+  plateNumber String?
+  driverId    Int?
+  /// ACTIVE | INACTIVE
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  driver Admin?          @relation("BusTransportDriver", fields: [driverId], references: [id], onDelete: SetNull)
+  trips  TransportTrip[]
+
+  @@index([driverId])
+  @@index([status])
+  @@map("transports")
+}
+
+model TransportRoute {
+  id             Int      @id @default(autoincrement())
+  name           String
+  schoolId       Int?
+  startPointName String?
+  endPointName   String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  routeStudents RouteStudent[]
+  trips         TransportTrip[]
+
+  @@index([isActive])
+  @@map("transport_routes")
+}
+
+model RouteStudent {
+  id        Int      @id @default(autoincrement())
+  routeId   Int
+  studentId Int
+  parentId  Int?
+  stopName  String?
+  stopLat   Float?
+  stopLng   Float?
+  createdAt DateTime @default(now())
+
+  route   TransportRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  student Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parent  Parent?        @relation(fields: [parentId], references: [id], onDelete: SetNull)
+
+  @@unique([routeId, studentId])
+  @@index([routeId])
+  @@index([studentId])
+  @@index([parentId])
+  @@map("route_students")
+}
+
+model TransportTrip {
+  id                  Int       @id @default(autoincrement())
+  transportId         Int
+  routeId             Int
+  driverId            Int
+  /// STARTED | PAUSED | FINISHED
+  status              String    @default("STARTED")
+  startedAt           DateTime  @default(now())
+  finishedAt          DateTime?
+  startLat            Float?
+  startLng            Float?
+  lastLat             Float?
+  lastLng             Float?
+  lastLocationAt      DateTime?
+  lastNotifiedLat     Float?
+  lastNotifiedLng     Float?
+  lastNotifiedAt      DateTime?
+  totalDistanceMeters Float     @default(0)
+  driverConsentedAt   DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  transport     BusTransport          @relation(fields: [transportId], references: [id], onDelete: Cascade)
+  route         TransportRoute        @relation(fields: [routeId], references: [id], onDelete: Restrict)
+  driver        Admin                 @relation("TransportTripDriver", fields: [driverId], references: [id], onDelete: Restrict)
+  locations     TransportLocation[]
+  notifications TransportNotification[]
+
+  @@index([transportId])
+  @@index([routeId])
+  @@index([driverId])
+  @@index([status])
+  @@map("transport_trips")
+}
+
+model TransportLocation {
+  id        Int      @id @default(autoincrement())
+  tripId    Int
+  lat       Float
+  lng       Float
+  accuracy  Float?
+  speed     Float?
+  heading   Float?
+  createdAt DateTime @default(now())
+
+  trip TransportTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, createdAt])
+  @@map("transport_locations")
+}
+
+model ParentNotificationToken {
+  id        Int      @id @default(autoincrement())
+  parentId  Int
+  token     String
+  /// WEB | ANDROID | IOS
+  platform  String   @default("WEB")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent Parent @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@unique([parentId, token])
+  @@index([parentId])
+  @@map("parent_notification_tokens")
+}
+
+model TransportNotification {
+  id        Int      @id @default(autoincrement())
+  tripId    Int
+  parentId  Int
+  /// EVERY_500M | NEAR_STOP | TRIP_STARTED | TRIP_FINISHED
+  type      String
+  message   String
+  lat       Float?
+  lng       Float?
+  createdAt DateTime @default(now())
+
+  trip   TransportTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  parent Parent        @relation(fields: [parentId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
+  @@index([parentId])
+  @@index([createdAt])
+  @@map("transport_notifications")
 }
