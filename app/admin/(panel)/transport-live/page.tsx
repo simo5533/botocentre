@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { motion } from "framer-motion"
-import { Bus, Loader2, MapPin, Radio } from "lucide-react"
+import { Bus, Loader2, MapPin, Radio, Users, Trash2, Search } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/frontend/components/ui/select"
+import { LiveBusMap } from "@/frontend/components/transport/LiveBusMap"
 
 const NONE_DRIVER = "__none__"
 
@@ -31,6 +32,27 @@ interface BusRow {
   driver: { id: number; firstName: string | null; lastName: string | null; email: string } | null
 }
 
+interface RouteRow {
+  id: number
+  name: string
+  _count: { routeStudents: number }
+  routeStudents: Array<{
+    id: number
+    studentId: number
+    stopName: string | null
+    stopLat: number | null
+    stopLng: number | null
+    student: { id: number; firstName: string; lastName: string; email: string }
+  }>
+}
+
+interface StudentHit {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+}
+
 interface ActiveTrip {
   id: number
   status: string
@@ -43,17 +65,11 @@ interface ActiveTrip {
   driver: { id: number; firstName: string | null; lastName: string | null }
 }
 
-function osmEmbedUrl(lat: number, lng: number, zoom = 15) {
-  const delta = 0.01
-  const bbox = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat}%2C${lng}`
-}
-
 export default function AdminTransportLivePage() {
   const [activeTrips, setActiveTrips] = useState<ActiveTrip[]>([])
   const [buses, setBuses] = useState<BusRow[]>([])
   const [drivers, setDrivers] = useState<DriverOption[]>([])
-  const [routes, setRoutes] = useState<Array<{ id: number; name: string; _count: { routeStudents: number } }>>([])
+  const [routes, setRoutes] = useState<RouteRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [busName, setBusName] = useState("")
@@ -61,6 +77,15 @@ export default function AdminTransportLivePage() {
   const [busFormError, setBusFormError] = useState<string | null>(null)
   const [routeName, setRouteName] = useState("")
   const [saving, setSaving] = useState(false)
+  const [mapTripId, setMapTripId] = useState<number | null>(null)
+  const [assignRouteId, setAssignRouteId] = useState("")
+  const [studentSearch, setStudentSearch] = useState("")
+  const [studentHits, setStudentHits] = useState<StudentHit[]>([])
+  const [pickStudentId, setPickStudentId] = useState<number | null>(null)
+  const [assignStopName, setAssignStopName] = useState("")
+  const [assignStopLat, setAssignStopLat] = useState("")
+  const [assignStopLng, setAssignStopLng] = useState("")
+  const [assignMsg, setAssignMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -96,10 +121,53 @@ export default function AdminTransportLivePage() {
   }, [])
 
   useEffect(() => {
+    if (activeTrips.length === 0) {
+      setMapTripId(null)
+      return
+    }
+    setMapTripId((prev) =>
+      prev != null && activeTrips.some((t) => t.id === prev) ? prev : activeTrips[0].id
+    )
+  }, [activeTrips])
+
+  useEffect(() => {
     load()
     const t = setInterval(load, 15000)
     return () => clearInterval(t)
   }, [load])
+
+  useEffect(() => {
+    const q = studentSearch.trim()
+    if (q.length < 2) {
+      setStudentHits([])
+      return
+    }
+    let cancelled = false
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/admin/students?q=${encodeURIComponent(q)}&pageSize=40`,
+          { credentials: "include" }
+        )
+        const json = await res.json()
+        if (cancelled || !json.success || !Array.isArray(json.data?.items)) return
+        setStudentHits(
+          json.data.items.map((s: { id: number; firstName: string; lastName: string; email: string }) => ({
+            id: s.id,
+            firstName: s.firstName,
+            lastName: s.lastName,
+            email: s.email,
+          }))
+        )
+      } catch {
+        if (!cancelled) setStudentHits([])
+      }
+    }, 400)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [studentSearch])
 
   const createBus = async () => {
     if (!busName.trim()) return
@@ -175,7 +243,91 @@ export default function AdminTransportLivePage() {
     }
   }
 
-  const selected = activeTrips[0]
+  const assignStudentToRoute = async () => {
+    setAssignMsg(null)
+    if (!assignRouteId || pickStudentId == null) {
+      setAssignMsg({ type: "err", text: "Choisissez une ligne et un élève dans les résultats." })
+      return
+    }
+    let stopLat: number | undefined
+    let stopLng: number | undefined
+    if (assignStopLat.trim()) {
+      const la = parseFloat(assignStopLat.replace(",", "."))
+      if (!Number.isFinite(la)) {
+        setAssignMsg({ type: "err", text: "Latitude invalide (nombre décimal)." })
+        return
+      }
+      stopLat = la
+    }
+    if (assignStopLng.trim()) {
+      const lo = parseFloat(assignStopLng.replace(",", "."))
+      if (!Number.isFinite(lo)) {
+        setAssignMsg({ type: "err", text: "Longitude invalide (nombre décimal)." })
+        return
+      }
+      stopLng = lo
+    }
+    setSaving(true)
+    try {
+      const res = await fetch("/api/admin/transport-live", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assignStudent",
+          routeId: Number(assignRouteId),
+          studentId: pickStudentId,
+          stopName: assignStopName.trim() || undefined,
+          stopLat: stopLat ?? null,
+          stopLng: stopLng ?? null,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        setAssignMsg({ type: "err", text: json?.error ?? "Impossible d'ajouter l'élève." })
+        return
+      }
+      setAssignMsg({
+        type: "ok",
+        text: "Élève inscrit sur la ligne. Les parents verront le trajet sur leur espace.",
+      })
+      setStudentSearch("")
+      setStudentHits([])
+      setPickStudentId(null)
+      setAssignStopName("")
+      setAssignStopLat("")
+      setAssignStopLng("")
+      await load()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const removeStudentFromRoute = async (routeStudentId: number) => {
+    if (!window.confirm("Retirer cet élève de cette ligne ?")) return
+    setAssignMsg(null)
+    setSaving(true)
+    try {
+      const res = await fetch("/api/admin/transport-live", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "removeRouteStudent", routeStudentId }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        setAssignMsg({ type: "err", text: json?.error ?? "Impossible de retirer l'élève." })
+        return
+      }
+      setAssignMsg({ type: "ok", text: "Élève retiré de la ligne." })
+      await load()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const mapTrip =
+    mapTripId != null ? activeTrips.find((t) => t.id === mapTripId) ?? null : null
 
   return (
     <motion.div className="space-y-6 p-4 sm:p-6">
@@ -208,6 +360,48 @@ export default function AdminTransportLivePage() {
 
       {!loading && (
         <>
+          {activeTrips.length > 0 && mapTrip && (
+            <Card className="border-blue-100 shadow-sm overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <MapPin className="h-5 w-5 text-blue-600 shrink-0" />
+                  Carte — localisation du chauffeur (bus)
+                </CardTitle>
+                <CardDescription>
+                  Position GPS envoyée par le chauffeur ; cette page se met à jour automatiquement (~15 s).
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {activeTrips.length > 1 && (
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <Label className="text-sm text-slate-700 shrink-0 sm:w-36">Trajet affiché</Label>
+                    <Select
+                      value={String(mapTripId ?? mapTrip.id)}
+                      onValueChange={(v) => setMapTripId(Number(v))}
+                    >
+                      <SelectTrigger className="w-full sm:max-w-lg bg-white">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {activeTrips.map((t) => (
+                          <SelectItem key={t.id} value={String(t.id)}>
+                            {t.transport.name} — {t.route.name} ({t.status})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+                <LiveBusMap
+                  lat={mapTrip.lastLat}
+                  lng={mapTrip.lastLng}
+                  lastUpdatedAt={mapTrip.lastLocationAt}
+                  subtitle={`${mapTrip.transport.name} · ligne « ${mapTrip.route.name} » · chauffeur : ${[mapTrip.driver.firstName, mapTrip.driver.lastName].filter(Boolean).join(" ") || "—"}`}
+                />
+              </CardContent>
+            </Card>
+          )}
+
           <motion.div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
@@ -291,7 +485,9 @@ export default function AdminTransportLivePage() {
                 <CardTitle className="text-lg flex items-center gap-2">
                   <MapPin className="h-5 w-5" /> Lignes
                 </CardTitle>
-                <CardDescription>{routes.length} ligne(s)</CardDescription>
+                <CardDescription>
+                  {routes.length} ligne(s). Pour ajouter des élèves, utilisez la carte « Élèves sur les lignes » sous cette grille.
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <ul className="text-sm space-y-1 max-h-40 overflow-y-auto">
@@ -309,6 +505,171 @@ export default function AdminTransportLivePage() {
               </CardContent>
             </Card>
           </motion.div>
+
+          <Card className="border-slate-200 shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Users className="h-5 w-5 text-blue-600 shrink-0" />
+                Élèves sur les lignes
+              </CardTitle>
+              <CardDescription>
+                Associez des élèves à une ligne pour que leurs parents voient le trajet sur{" "}
+                <code className="rounded bg-slate-100 px-1 text-xs">/parent/transport</code>. Recherche : au moins 2 caractères.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {assignMsg && (
+                <div
+                  className={`rounded-lg border px-3 py-2 text-sm ${
+                    assignMsg.type === "ok"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                      : "border-red-200 bg-red-50 text-red-800"
+                  }`}
+                >
+                  {assignMsg.text}
+                </div>
+              )}
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                <div className="space-y-3 rounded-xl border border-slate-100 bg-slate-50/50 p-4">
+                  <h3 className="text-sm font-semibold text-slate-900">Ajouter un élève</h3>
+                  <div className="space-y-2">
+                    <Label>Ligne</Label>
+                    <Select
+                      value={assignRouteId || undefined}
+                      onValueChange={setAssignRouteId}
+                      disabled={routes.length === 0 || saving}
+                    >
+                      <SelectTrigger className="w-full bg-white">
+                        <SelectValue
+                          placeholder={routes.length === 0 ? "Créez une ligne d&apos;abord" : "Choisir la ligne"}
+                        />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {routes.map((r) => (
+                          <SelectItem key={r.id} value={String(r.id)}>
+                            {r.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="flex items-center gap-2">
+                      <Search className="h-4 w-4 text-slate-500 shrink-0" aria-hidden />
+                      Rechercher un élève
+                    </Label>
+                    <Input
+                      placeholder="Prénom, nom ou email…"
+                      value={studentSearch}
+                      onChange={(e) => {
+                        setStudentSearch(e.target.value)
+                        setPickStudentId(null)
+                      }}
+                      disabled={saving}
+                    />
+                    <p className="text-xs text-slate-500">Tapez au moins 2 lettres pour lancer la recherche.</p>
+                    {studentHits.length > 0 && (
+                      <ul className="max-h-40 overflow-y-auto rounded-md border border-slate-200 bg-white text-sm">
+                        {studentHits.map((s) => (
+                          <li key={s.id}>
+                            <button
+                              type="button"
+                              className={`flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-blue-50 ${
+                                pickStudentId === s.id ? "bg-blue-100" : ""
+                              }`}
+                              onClick={() => setPickStudentId(s.id)}
+                            >
+                              <span className="font-medium">
+                                {s.firstName} {s.lastName}
+                              </span>
+                              <span className="text-xs text-slate-500">{s.email}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <div className="space-y-1 sm:col-span-3">
+                      <Label className="text-xs">Nom de l&apos;arrêt (optionnel)</Label>
+                      <Input
+                        placeholder="ex. Place de la République"
+                        value={assignStopName}
+                        onChange={(e) => setAssignStopName(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Latitude (optionnel)</Label>
+                      <Input
+                        placeholder="48.8566"
+                        value={assignStopLat}
+                        onChange={(e) => setAssignStopLat(e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs">Longitude (optionnel)</Label>
+                      <Input
+                        placeholder="2.3522"
+                        value={assignStopLng}
+                        onChange={(e) => setAssignStopLng(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button onClick={assignStudentToRoute} disabled={saving || routes.length === 0}>
+                    Inscrire sur la ligne
+                  </Button>
+                </div>
+
+                <div className="space-y-3 rounded-xl border border-slate-100 bg-white p-4">
+                  <h3 className="text-sm font-semibold text-slate-900">Inscrits par ligne</h3>
+                  {routes.length === 0 ? (
+                    <p className="text-sm text-slate-500">Aucune ligne. Créez-en une dans la carte « Lignes ».</p>
+                  ) : (
+                    <ul className="space-y-4 max-h-[28rem] overflow-y-auto pr-1">
+                      {routes.map((r) => (
+                        <li key={r.id} className="border-b border-slate-100 pb-3 last:border-0">
+                          <p className="text-sm font-medium text-slate-900">{r.name}</p>
+                          {r.routeStudents.length === 0 ? (
+                            <p className="text-xs text-slate-500 mt-1">Aucun élève sur cette ligne.</p>
+                          ) : (
+                            <ul className="mt-2 space-y-1">
+                              {r.routeStudents.map((rs) => (
+                                <li
+                                  key={rs.id}
+                                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-2 py-1.5 text-sm"
+                                >
+                                  <span>
+                                    {rs.student.firstName} {rs.student.lastName}
+                                    <span className="text-slate-500"> · {rs.student.email}</span>
+                                    {rs.stopName ? (
+                                      <span className="block text-xs text-slate-500">Arrêt : {rs.stopName}</span>
+                                    ) : null}
+                                  </span>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    title="Retirer de la ligne"
+                                    className="h-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    onClick={() => removeStudentFromRoute(rs.id)}
+                                    disabled={saving}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                    <span className="sr-only">Retirer</span>
+                                  </Button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>
@@ -341,16 +702,6 @@ export default function AdminTransportLivePage() {
                 </ul>
               )}
 
-              {selected?.lastLat != null && selected.lastLng != null && (
-                <motion.div className="space-y-2">
-                  <Label>Carte (dernière position)</Label>
-                  <iframe
-                    title="Carte bus"
-                    className="w-full h-72 rounded-lg border border-slate-200"
-                    src={osmEmbedUrl(selected.lastLat, selected.lastLng)}
-                  />
-                </motion.div>
-              )}
             </CardContent>
           </Card>
         </>

@@ -3,9 +3,18 @@
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Bus, Loader2, ArrowLeft, MapPin } from "lucide-react"
+import { Bus, Loader2, ArrowLeft } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import { Label } from "@/frontend/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/frontend/components/ui/select"
+import { LiveBusMap } from "@/frontend/components/transport/LiveBusMap"
 
 interface ActiveTrip {
   id: number
@@ -17,18 +26,13 @@ interface ActiveTrip {
   route: { name: string }
 }
 
-function osmEmbedUrl(lat: number, lng: number) {
-  const delta = 0.008
-  const bbox = `${lng - delta},${lat - delta},${lng + delta},${lat + delta}`
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${lat}%2C${lng}`
-}
-
 export default function ParentTransportPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
   const [activeTrips, setActiveTrips] = useState<ActiveTrip[]>([])
   const [notifications, setNotifications] = useState<Array<{ id: number; message: string; createdAt: string; type: string }>>([])
   const [routes, setRoutes] = useState<Array<{ route: { name: string }; student: { firstName: string; lastName: string } }>>([])
+  const [selectedTripId, setSelectedTripId] = useState<number | null>(null)
 
   const parentAuthHeaders = (): HeadersInit => {
     if (typeof window === "undefined") return {}
@@ -58,12 +62,25 @@ export default function ParentTransportPage() {
   }, [router])
 
   useEffect(() => {
+    if (activeTrips.length === 0) {
+      setSelectedTripId(null)
+      return
+    }
+    setSelectedTripId((prev) =>
+      prev != null && activeTrips.some((t) => t.id === prev) ? prev : activeTrips[0].id
+    )
+  }, [activeTrips])
+
+  useEffect(() => {
     load()
     const t = setInterval(load, 20000)
     return () => clearInterval(t)
   }, [load])
 
-  const trip = activeTrips[0]
+  const selectedTrip =
+    activeTrips.length === 0
+      ? undefined
+      : activeTrips.find((t) => t.id === selectedTripId) ?? activeTrips[0]
 
   if (loading) {
     return (
@@ -74,7 +91,7 @@ export default function ParentTransportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 max-w-2xl mx-auto space-y-4">
+    <div className="min-h-screen bg-slate-50 p-4 max-w-4xl mx-auto space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/parent/dashboard">
@@ -88,8 +105,46 @@ export default function ParentTransportPage() {
         Transport scolaire
       </h1>
       <p className="text-sm text-slate-600">
-        Suivi du bus uniquement. Votre position n&apos;est jamais collectée.
+        Carte : position du bus (chauffeur) uniquement. Votre position n&apos;est jamais collectée.
       </p>
+
+      {activeTrips.length > 0 && selectedTrip && (
+        <Card className="border-blue-100 shadow-sm overflow-hidden">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-lg">Carte — bus en route</CardTitle>
+            <CardDescription>
+              {selectedTrip.transport.name}
+              {selectedTrip.transport.plateNumber ? ` (${selectedTrip.transport.plateNumber})` : ""} — ligne «{" "}
+              {selectedTrip.route.name} » ({selectedTrip.status})
+            </CardDescription>
+            {activeTrips.length > 1 && (
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2">
+                <Label className="text-sm text-slate-700 shrink-0 sm:w-40">Autre ligne suivie</Label>
+                <Select value={String(selectedTripId ?? selectedTrip.id)} onValueChange={(v) => setSelectedTripId(Number(v))}>
+                  <SelectTrigger className="w-full sm:max-w-md bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {activeTrips.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.route.name} · {t.transport.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </CardHeader>
+          <CardContent>
+            <LiveBusMap
+              lat={selectedTrip.lastLat}
+              lng={selectedTrip.lastLng}
+              lastUpdatedAt={selectedTrip.lastLocationAt}
+              iframeClassName="h-[min(380px,50vh)]"
+            />
+          </CardContent>
+        </Card>
+      )}
 
       {routes.length > 0 && (
         <Card>
@@ -106,32 +161,7 @@ export default function ParentTransportPage() {
         </Card>
       )}
 
-      {trip ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Bus en route</CardTitle>
-            <CardDescription>
-              {trip.transport.name}
-              {trip.transport.plateNumber ? ` (${trip.transport.plateNumber})` : ""} — {trip.route.name}
-              {trip.lastLocationAt &&
-                ` · Dernière MAJ ${new Date(trip.lastLocationAt).toLocaleTimeString("fr-FR")}`}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {trip.lastLat != null && trip.lastLng != null ? (
-              <iframe
-                title="Position du bus"
-                className="w-full h-64 rounded-lg border border-slate-200"
-                src={osmEmbedUrl(trip.lastLat, trip.lastLng)}
-              />
-            ) : (
-              <p className="text-sm text-slate-500 flex items-center gap-1">
-                <MapPin className="h-4 w-4" /> En attente de la première position GPS…
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
+      {activeTrips.length === 0 && (
         <Card>
           <CardContent className="py-8 text-center text-slate-500 text-sm">
             Aucun trajet en cours pour le moment.

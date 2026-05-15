@@ -32,6 +32,10 @@ const updateBusDriverSchema = z.object({
   driverId: z.number().int().positive().nullable(),
 })
 
+const removeRouteStudentSchema = z.object({
+  routeStudentId: z.number().int().positive(),
+})
+
 export async function GET() {
   try {
     await requireAdmin()
@@ -47,6 +51,19 @@ export async function GET() {
         orderBy: { name: 'asc' },
         include: {
           _count: { select: { routeStudents: true } },
+          routeStudents: {
+            orderBy: { id: 'asc' },
+            select: {
+              id: true,
+              studentId: true,
+              stopName: true,
+              stopLat: true,
+              stopLng: true,
+              student: {
+                select: { id: true, firstName: true, lastName: true, email: true },
+              },
+            },
+          },
         },
       }),
       prisma.transportTrip.findMany({
@@ -163,6 +180,15 @@ export async function POST(req: NextRequest) {
         },
       })
       return successResponse({ routeStudent: rs })
+    }
+
+    if (action === 'removeRouteStudent') {
+      const parsed = removeRouteStudentSchema.safeParse(body)
+      if (!parsed.success) return errorResponse('Données invalides', 400)
+      await prisma.routeStudent.delete({
+        where: { id: parsed.data.routeStudentId },
+      })
+      return successResponse({ ok: true })
     }
 
     return errorResponse('Action inconnue', 400)
