@@ -299,8 +299,8 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         )}
       </AnimatePresence>
 
-      {/* Main Content */}
-      <div className="lg:pl-64">
+      {/* Main Content : défilement dans main (évite la page qui remonte en haut à l’ouverture des Select Radix). */}
+      <div className="flex min-h-dvh flex-col lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
           <div className="flex items-center justify-between gap-2 px-3 h-14 sm:px-4 sm:h-16 lg:h-20">
@@ -400,7 +400,11 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         </header>
 
         {/* key=pathname : force le remontage du segment page (évite un contenu “figé” sans F5) */}
-        <main className="overflow-x-hidden p-4 sm:p-6" key={pathname} id="admin-panel-main">
+        <main
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6"
+          key={pathname}
+          id="admin-panel-main"
+        >
           {children}
         </main>
       </div>

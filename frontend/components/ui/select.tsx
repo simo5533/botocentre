@@ -54,6 +54,7 @@ function SelectContent({
   className,
   children,
   position = 'popper',
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -67,6 +68,10 @@ function SelectContent({
           className,
         )}
         position={position}
+        onCloseAutoFocus={(e) => {
+          onCloseAutoFocus?.(e)
+          e.preventDefault()
+        }}
         {...props}
       >
         <SelectScrollUpButton />

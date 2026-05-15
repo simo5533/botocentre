@@ -603,6 +603,7 @@ export default function AdminTransportLivePage() {
                               className={`flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-blue-50 ${
                                 pickStudentId === s.id ? "bg-blue-100" : ""
                               }`}
+                              onMouseDown={(e) => e.preventDefault()}
                               onClick={() => setPickStudentId(s.id)}
                             >
                               <span className="font-medium">
