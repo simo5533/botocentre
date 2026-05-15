@@ -26,6 +26,12 @@ const assignStudentSchema = z.object({
   stopLng: z.number().optional().nullable(),
 })
 
+const updateBusDriverSchema = z.object({
+  transportId: z.number().int().positive(),
+  /** null = retirer le chauffeur */
+  driverId: z.number().int().positive().nullable(),
+})
+
 export async function GET() {
   try {
     await requireAdmin()
@@ -94,6 +100,36 @@ export async function POST(req: NextRequest) {
         },
       })
       return successResponse({ route })
+    }
+
+    if (action === 'updateBusDriver') {
+      const parsed = updateBusDriverSchema.safeParse(body)
+      if (!parsed.success) return errorResponse('Données invalides', 400)
+      const { transportId, driverId } = parsed.data
+      await prisma.busTransport.findUniqueOrThrow({ where: { id: transportId } })
+      if (driverId != null) {
+        const driver = await prisma.admin.findFirst({
+          where: { id: driverId, role: 'DRIVER', isActive: true },
+          select: { id: true },
+        })
+        if (!driver) return errorResponse('Chauffeur introuvable ou compte inactif', 400)
+        await prisma.busTransport.update({
+          where: { id: transportId },
+          data: { driver: { connect: { id: driverId } } },
+        })
+      } else {
+        await prisma.busTransport.update({
+          where: { id: transportId },
+          data: { driver: { disconnect: true } },
+        })
+      }
+      const bus = await prisma.busTransport.findUnique({
+        where: { id: transportId },
+        include: {
+          driver: { select: { id: true, firstName: true, lastName: true, email: true } },
+        },
+      })
+      return successResponse({ bus })
     }
 
     if (action === 'assignStudent') {
