@@ -226,6 +226,10 @@ export default function AdminTransportLivePage() {
     return n || d.email
   }
 
+  function scrollToElevesSection() {
+    document.getElementById("transport-live-eleves-lignes")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
   const createRoute = async () => {
     if (!routeName.trim()) return
     setSaving(true)
@@ -345,6 +349,18 @@ export default function AdminTransportLivePage() {
           Actualiser
         </Button>
       </motion.div>
+
+      {!loading && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-sm text-blue-950">
+            <strong>Où ajouter des élèves au trajet ?</strong> Descendez jusqu’à la grande carte bleue « Élèves sur les lignes »
+            (sous Bus et Lignes), ou utilisez le bouton.
+          </p>
+          <Button type="button" variant="secondary" size="sm" className="shrink-0 bg-white border-blue-200" onClick={scrollToElevesSection}>
+            Aller à « Ajouter un élève »
+          </Button>
+        </div>
+      )}
 
       {loading && (
         <motion.div className="flex justify-center py-12">
@@ -486,10 +502,19 @@ export default function AdminTransportLivePage() {
                   <MapPin className="h-5 w-5" /> Lignes
                 </CardTitle>
                 <CardDescription>
-                  {routes.length} ligne(s). Pour ajouter des élèves, utilisez la carte « Élèves sur les lignes » sous cette grille.
+                  {routes.length} ligne(s). Les élèves ne s&apos;ajoutent pas ici : utilisez le lien ci‑dessous.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full border-blue-200 text-blue-800 hover:bg-blue-50"
+                  onClick={scrollToElevesSection}
+                >
+                  → Ajouter des élèves à une ligne (trajet)
+                </Button>
                 <ul className="text-sm space-y-1 max-h-40 overflow-y-auto">
                   {routes.map((r) => (
                     <li key={r.id} className="flex justify-between border-b border-slate-100 py-1">
@@ -506,11 +531,11 @@ export default function AdminTransportLivePage() {
             </Card>
           </motion.div>
 
-          <Card className="border-slate-200 shadow-sm">
-            <CardHeader className="pb-2">
+          <Card id="transport-live-eleves-lignes" className="scroll-mt-24 border-blue-200 shadow-md ring-1 ring-blue-100">
+            <CardHeader className="pb-2 bg-blue-50/50 border-b border-blue-100">
               <CardTitle className="text-lg flex items-center gap-2">
                 <Users className="h-5 w-5 text-blue-600 shrink-0" />
-                Élèves sur les lignes
+                Élèves sur les lignes — ajouter au trajet
               </CardTitle>
               <CardDescription>
                 Associez des élèves à une ligne pour que leurs parents voient le trajet sur{" "}
@@ -531,8 +556,8 @@ export default function AdminTransportLivePage() {
               )}
 
               <div className="grid gap-4 lg:grid-cols-2">
-                <div className="space-y-3 rounded-xl border border-slate-100 bg-slate-50/50 p-4">
-                  <h3 className="text-sm font-semibold text-slate-900">Ajouter un élève</h3>
+                <div className="space-y-3 rounded-xl border border-blue-100 bg-slate-50/80 p-4">
+                  <h3 className="text-base font-semibold text-slate-900">Ajouter un élève au trajet</h3>
                   <div className="space-y-2">
                     <Label>Ligne</Label>
                     <Select
@@ -616,8 +641,8 @@ export default function AdminTransportLivePage() {
                       />
                     </div>
                   </div>
-                  <Button onClick={assignStudentToRoute} disabled={saving || routes.length === 0}>
-                    Inscrire sur la ligne
+                  <Button onClick={assignStudentToRoute} disabled={saving || routes.length === 0} className="bg-blue-600 hover:bg-blue-700">
+                    Ajouter l&apos;élève à la ligne
                   </Button>
                 </div>
 
