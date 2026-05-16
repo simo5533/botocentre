@@ -95,6 +95,7 @@ export const DashboardShell = memo(function DashboardShell({
     { id: 'calendar', label: 'Calendrier', href: '/dashboard?section=calendar' },
     { id: 'support', label: 'Support', href: '/dashboard?section=support' },
     { id: 'transport', label: 'Transport', href: '/dashboard/transport' },
+    { id: 'objets-perdus', label: 'Objets perdus', href: '/dashboard/objets-perdus' },
   ]
 
   return (

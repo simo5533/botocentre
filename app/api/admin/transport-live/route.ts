@@ -3,6 +3,11 @@ import { z } from 'zod'
 import { requireAdmin } from '@/lib/admin-auth'
 import { prisma } from '@/database/db'
 import { successResponse, errorResponse } from '@/lib/api-response'
+import {
+  assignAcceptedToRoute,
+  getAcceptedTransportStudents,
+  getLiveRouteByStudentIds,
+} from '@/lib/transport/sync-accepted-to-live'
 
 const createBusSchema = z.object({
   name: z.string().min(1),
@@ -77,7 +82,62 @@ export async function GET() {
       }),
     ])
 
-    return successResponse({ buses, routes, activeTrips })
+    const { schoolYear, students: acceptedStudents } = await getAcceptedTransportStudents()
+    const liveByStudent = await getLiveRouteByStudentIds(
+      acceptedStudents.map((s) => s.studentId)
+    )
+
+    const groupMap = new Map<
+      number,
+      {
+        group: number
+        address: string
+        students: Array<{
+          studentId: number
+          firstName: string
+          lastName: string
+          email: string
+          address: string
+          liveRouteId: number | null
+          liveRouteName: string | null
+        }>
+      }
+    >()
+    for (const s of acceptedStudents) {
+      const g = s.transportGroup ?? 0
+      if (!groupMap.has(g)) {
+        groupMap.set(g, { group: g, address: s.address, students: [] })
+      }
+      const bucket = groupMap.get(g)!
+      if (!bucket.address && s.address) bucket.address = s.address
+      const live = liveByStudent.get(s.studentId) ?? null
+      bucket.students.push({
+        studentId: s.studentId,
+        firstName: s.firstName,
+        lastName: s.lastName,
+        email: s.email,
+        address: s.address,
+        liveRouteId: live?.routeId ?? null,
+        liveRouteName: live?.routeName ?? null,
+      })
+    }
+
+    const acceptedGroups = Array.from(groupMap.values())
+      .filter((g) => g.group > 0)
+      .sort((a, b) => a.group - b.group)
+      .map((g) => ({
+        ...g,
+        count: g.students.length,
+        unassignedCount: g.students.filter((st) => !st.liveRouteId).length,
+      }))
+
+    return successResponse({
+      buses,
+      routes,
+      activeTrips,
+      schoolYear,
+      acceptedGroups,
+    })
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'Erreur'
     return errorResponse(msg, 401)
@@ -147,6 +207,22 @@ export async function POST(req: NextRequest) {
         },
       })
       return successResponse({ bus })
+    }
+
+    if (action === 'assignAcceptedGroup') {
+      const routeId = Number(body.routeId)
+      const transportGroup =
+        body.transportGroup != null && body.transportGroup !== ''
+          ? Number(body.transportGroup)
+          : undefined
+      if (!Number.isFinite(routeId) || routeId < 1) {
+        return errorResponse('Ligne invalide', 400)
+      }
+      if (transportGroup == null || !Number.isFinite(transportGroup)) {
+        return errorResponse('Groupe invalide', 400)
+      }
+      const result = await assignAcceptedToRoute({ routeId, transportGroup })
+      return successResponse(result)
     }
 
     if (action === 'assignStudent') {

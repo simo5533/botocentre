@@ -11,6 +11,10 @@ import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { notifyStudents, notifyParentsOfStudents } from "@/lib/notifications/student-parent-notifications"
 import { getCurrentSchoolYear } from "@/lib/school-year"
+import {
+  assignAcceptedToRoute,
+  getLiveRouteByStudentIds,
+} from "@/lib/transport/sync-accepted-to-live"
 
 export async function GET(_req: NextRequest) {
   try {
@@ -35,10 +39,15 @@ export async function GET(_req: NextRequest) {
       },
     })
 
+    const studentIds = choices.map((c) => c.studentId)
+    const liveByStudent = await getLiveRouteByStudentIds(studentIds)
+
     const list = choices.map((c) => {
       const choiceAddr = (c.address ?? "").trim()
       const dossierAddr = (c.student.address ?? "").trim()
       const effective = choiceAddr || dossierAddr
+      const acceptedAddress = c.transportAccepted ? effective : ""
+      const live = liveByStudent.get(c.studentId) ?? null
       return {
         id: c.id,
         studentId: c.studentId,
@@ -50,8 +59,11 @@ export async function GET(_req: NextRequest) {
         addressChoice: choiceAddr,
         addressDossier: dossierAddr,
         address: effective,
+        acceptedAddress,
         transportAccepted: c.transportAccepted,
         transportGroup: c.transportGroup,
+        liveRouteId: live?.routeId ?? null,
+        liveRouteName: live?.routeName ?? null,
         createdAt: c.createdAt,
       }
     })
@@ -74,9 +86,28 @@ function normalizeAddress(addr: string | null): string {
   return s.toLowerCase()
 }
 
-export async function POST(_req: NextRequest) {
+export async function POST(req: NextRequest) {
   try {
     await requireAdmin()
+    const body = await req.json().catch(() => ({}))
+    const action = body?.action as string | undefined
+
+    if (action === "assignToLiveRoute") {
+      const routeId = Number(body.routeId)
+      const transportGroup =
+        body.transportGroup != null && body.transportGroup !== ""
+          ? Number(body.transportGroup)
+          : undefined
+      if (!Number.isFinite(routeId) || routeId < 1) {
+        return errorResponse("Ligne transport live invalide", 400)
+      }
+      const result = await assignAcceptedToRoute({
+        routeId,
+        transportGroup: transportGroup != null && Number.isFinite(transportGroup) ? transportGroup : undefined,
+      })
+      return successResponse(result)
+    }
+
     const schoolYear = await getCurrentSchoolYear(prisma)
 
     const choices = await prisma.studentTransportHebergementChoice.findMany({

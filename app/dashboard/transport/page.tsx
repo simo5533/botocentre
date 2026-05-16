@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bus, ArrowLeft, Check, Loader2, MapPin } from "lucide-react"
+import { Bus, ArrowLeft, Check, Loader2, MapPin, Route } from "lucide-react"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -15,11 +15,17 @@ const PRIX_TRANSPORT = "300 DH"
 type MyChoice = {
   wantsTransport: boolean
   address: string
+  transportAccepted?: boolean
+  transportGroup?: number | null
+  acceptedAddress?: string | null
   chosenAt: string
 } | null
 
+type LiveRoute = { id: number; name: string } | null
+
 export default function TransportPage() {
   const [myChoice, setMyChoice] = useState<MyChoice>(null)
+  const [liveRoute, setLiveRoute] = useState<LiveRoute>(null)
   const [schoolYear, setSchoolYear] = useState<string>("")
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -41,6 +47,7 @@ export default function TransportPage() {
         setDossierAddress(doss)
         setSchoolYear(d.schoolYear ?? "")
         setMyChoice(d.myChoice ?? null)
+        setLiveRoute(d.liveRoute ?? null)
         if (d.myChoice) {
           setWantsTransport(d.myChoice.wantsTransport)
         } else {
@@ -77,6 +84,7 @@ export default function TransportPage() {
       const json = await res.json()
       if (res.ok && json.success) {
         setMyChoice(json.data?.myChoice ?? null)
+        if (json.data?.liveRoute !== undefined) setLiveRoute(json.data.liveRoute)
         if (json.data?.myChoice?.address != null) {
           setAddress(json.data.myChoice.address)
         }
@@ -198,6 +206,44 @@ export default function TransportPage() {
                     Cette adresse provient de votre dossier administratif.
                   </p>
                 </div>
+
+                {myChoice?.wantsTransport && (
+                  <motion.div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/40 p-4 space-y-2 text-sm">
+                    <p className="font-medium text-slate-900 dark:text-white">Suivi de votre demande</p>
+                    {!myChoice.transportAccepted ? (
+                      <p className="text-amber-800 dark:text-amber-200">
+                        Demande enregistrée — en attente de validation par l&apos;administration.
+                      </p>
+                    ) : (
+                      <>
+                        <p className="text-blue-800 dark:text-blue-200 flex items-center gap-2">
+                          <Check className="w-4 h-4 shrink-0" />
+                          Transport accepté
+                          {myChoice.transportGroup != null ? ` (groupe ${myChoice.transportGroup})` : ""}
+                        </p>
+                        {(myChoice.acceptedAddress ?? "").trim() && (
+                          <p className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                            <MapPin className="w-4 h-4 shrink-0 mt-0.5" />
+                            <span>
+                              <span className="text-slate-500 dark:text-slate-400">Adresse retenue : </span>
+                              {myChoice.acceptedAddress}
+                            </span>
+                          </p>
+                        )}
+                        {liveRoute ? (
+                          <p className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
+                            <Route className="w-4 h-4 shrink-0" />
+                            Ligne : {liveRoute.name}
+                          </p>
+                        ) : (
+                          <p className="text-slate-500 dark:text-slate-400">
+                            Ligne de transport : pas encore affectée.
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </motion.div>
+                )}
 
                 <Button
                   onClick={saveChoice}

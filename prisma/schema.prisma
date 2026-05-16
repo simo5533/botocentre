@@ -81,6 +81,7 @@ model Student {
   parentComplaints      ParentComplaint[]
   professorReports      ProfessorStudentReport[]
   routeStudents         RouteStudent[]
+  lostFoundItems        LostFoundItem[]
 
   @@index([email])
   @@index([filiere, annee])
@@ -211,6 +212,7 @@ model Parent {
   routeStudents               RouteStudent[]
   notificationTokens          ParentNotificationToken[]
   transportNotifications      TransportNotification[]
+  lostFoundItems              LostFoundItem[]
 
   @@index([email])
   @@map("parents")
@@ -331,6 +333,40 @@ model ParentComplaint {
   @@index([parentId, createdAt])
   @@index([studentId])
   @@map("parent_complaints")
+}
+
+/// Objets perdus / trouvés (déclaration parent ou enregistrement admin)
+model LostFoundItem {
+  id          Int       @id @default(autoincrement())
+  /// LOST = objet perdu signalé | FOUND = objet trouvé à l'école
+  kind        String
+  /// OPEN | RETURNED | ARCHIVED
+  status      String    @default("OPEN")
+  title       String
+  description String?
+  category    String?
+  location    String?
+  foundDate   DateTime?
+  parentId    Int?
+  studentId   Int?
+  registeredByAdminId Int?
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  adminNotes   String?
+  returnedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  parent            Parent?  @relation(fields: [parentId], references: [id], onDelete: SetNull)
+  student           Student? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  registeredByAdmin Admin?   @relation("LostFoundRegisteredBy", fields: [registeredByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([kind, status])
+  @@index([parentId])
+  @@index([studentId])
+  @@index([createdAt])
+  @@map("lost_found_items")
 }
 
 /// Rapport / compte rendu professeur transmis à l'administration et aux parents (e-mail)
@@ -487,6 +523,7 @@ model Admin {
   professorReports  ProfessorStudentReport[]
   busTransportsAsDriver BusTransport[]     @relation("BusTransportDriver")
   transportTripsAsDriver TransportTrip[]   @relation("TransportTripDriver")
+  lostFoundItemsRegistered LostFoundItem[] @relation("LostFoundRegisteredBy")
 
   @@index([email])
   @@index([role])

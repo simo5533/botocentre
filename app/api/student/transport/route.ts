@@ -19,7 +19,7 @@ export async function GET(_req: NextRequest) {
 
     const schoolYear = await getCurrentSchoolYear(prisma)
 
-    const [myChoice, studentRow] = await Promise.all([
+    const [myChoice, studentRow, routeStudent] = await Promise.all([
       prisma.studentTransportHebergementChoice.findUnique({
         where: { studentId_schoolYear: { studentId, schoolYear } },
       }),
@@ -27,9 +27,19 @@ export async function GET(_req: NextRequest) {
         where: { id: studentId },
         select: { address: true },
       }),
+      prisma.routeStudent.findFirst({
+        where: { studentId },
+        select: { route: { select: { id: true, name: true } } },
+        orderBy: { id: 'desc' },
+      }),
     ])
 
     const dossierAddress = (studentRow?.address ?? "").trim()
+    const choiceAddr = (myChoice?.address ?? "").trim()
+    const acceptedAddress =
+      myChoice?.transportAccepted === true
+        ? choiceAddr || dossierAddress
+        : null
 
     return successResponse({
       schoolYear,
@@ -40,8 +50,14 @@ export async function GET(_req: NextRequest) {
             wantsTransport: myChoice.wantsTransport,
             wantsHebergement: myChoice.wantsHebergement,
             address: myChoice.address ?? "",
+            transportAccepted: myChoice.transportAccepted,
+            transportGroup: myChoice.transportGroup,
+            acceptedAddress,
             chosenAt: myChoice.updatedAt,
           }
+        : null,
+      liveRoute: routeStudent?.route
+        ? { id: routeStudent.route.id, name: routeStudent.route.name }
         : null,
     })
   } catch (e) {

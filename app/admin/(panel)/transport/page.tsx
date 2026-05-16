@@ -5,11 +5,18 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
-import { motion } from "framer-motion"
-import { Bus, Loader2, MapPin, CheckCircle } from "lucide-react"
+import { useState, useEffect, useMemo } from "react"
+import Link from "next/link"
+import { Bus, Loader2, MapPin, CheckCircle, Route } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/frontend/components/ui/select"
 
 interface TransportRow {
   id: number
@@ -20,8 +27,11 @@ interface TransportRow {
   filiere: string
   annee: string
   address: string
+  acceptedAddress: string
   transportAccepted: boolean
   transportGroup: number | null
+  liveRouteId: number | null
+  liveRouteName: string | null
   createdAt: string
 }
 
@@ -32,12 +42,20 @@ interface GroupSummary {
   students: { id: number; firstName: string; lastName: string; email: string; address: string }[]
 }
 
+interface LiveRouteOption {
+  id: number
+  name: string
+}
+
 export default function AdminTransportPage() {
   const [list, setList] = useState<TransportRow[]>([])
+  const [liveRoutes, setLiveRoutes] = useState<LiveRouteOption[]>([])
   const [schoolYear, setSchoolYear] = useState("")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [assigning, setAssigning] = useState(false)
+  const [assigningLiveGroup, setAssigningLiveGroup] = useState<number | null>(null)
+  const [groupRoutePick, setGroupRoutePick] = useState<Record<number, string>>({})
   const [assignMessage, setAssignMessage] = useState<{ type: "success" | "error"; text: string } | null>(null)
   const [lastResult, setLastResult] = useState<{
     totalAccepted: number
@@ -49,7 +67,10 @@ export default function AdminTransportPage() {
     setLoading(true)
     setError(null)
     try {
-      const res = await fetch("/api/admin/transport", { credentials: "include" })
+      const [res, liveRes] = await Promise.all([
+        fetch("/api/admin/transport", { credentials: "include" }),
+        fetch("/api/admin/transport-live", { credentials: "include" }),
+      ])
       const json = await res.json()
       if (!res.ok) {
         setError(json?.error ?? "Erreur lors du chargement")
@@ -59,6 +80,15 @@ export default function AdminTransportPage() {
       if (json.success && json.data) {
         setList(json.data.list ?? [])
         setSchoolYear(json.data.schoolYear ?? "")
+      }
+      const liveJson = await liveRes.json()
+      if (liveRes.ok && liveJson.success && Array.isArray(liveJson.data?.routes)) {
+        setLiveRoutes(
+          liveJson.data.routes.map((r: { id: number; name: string }) => ({
+            id: r.id,
+            name: r.name,
+          }))
+        )
       }
     } catch {
       setError("Erreur réseau.")
@@ -71,6 +101,38 @@ export default function AdminTransportPage() {
   useEffect(() => {
     fetchList()
   }, [])
+
+  const acceptedGroupsFromList = useMemo(() => {
+    const map = new Map<number, { group: number; address: string; rows: TransportRow[] }>()
+    for (const row of list) {
+      if (!row.transportAccepted || row.transportGroup == null) continue
+      const g = row.transportGroup
+      if (!map.has(g)) {
+        map.set(g, {
+          group: g,
+          address: row.acceptedAddress || row.address,
+          rows: [],
+        })
+      }
+      map.get(g)!.rows.push(row)
+    }
+    return Array.from(map.values())
+      .sort((a, b) => a.group - b.group)
+      .map((x) => ({
+        group: x.group,
+        address: x.address,
+        count: x.rows.length,
+        unassigned: x.rows.filter((r) => !r.liveRouteId).length,
+        students: x.rows.map((r) => ({
+          id: r.studentId,
+          firstName: r.firstName,
+          lastName: r.lastName,
+          email: r.email,
+          address: r.acceptedAddress || r.address,
+          liveRouteName: r.liveRouteName,
+        })),
+      }))
+  }, [list])
 
   const acceptAndAssign = async () => {
     setAssigning(true)
@@ -107,8 +169,86 @@ export default function AdminTransportPage() {
     }
   }
 
+  const assignGroupToLive = async (group: number) => {
+    const routeId = groupRoutePick[group]
+    if (!routeId) {
+      setAssignMessage({ type: "error", text: "Choisissez une ligne transport live pour ce groupe." })
+      return
+    }
+    setAssigningLiveGroup(group)
+    setAssignMessage(null)
+    try {
+      const res = await fetch("/api/admin/transport", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          action: "assignToLiveRoute",
+          routeId: Number(routeId),
+          transportGroup: group,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        setAssignMessage({ type: "error", text: json?.error ?? "Erreur d'affectation" })
+        return
+      }
+      setAssignMessage({
+        type: "success",
+        text: `Groupe ${group} : ${json.data.assigned} élève(s) ajouté(s) à la ligne${json.data.skipped ? ` (${json.data.skipped} déjà inscrits)` : ""}.`,
+      })
+      await fetchList()
+    } catch {
+      setAssignMessage({ type: "error", text: "Erreur réseau." })
+    } finally {
+      setAssigningLiveGroup(null)
+    }
+  }
+
   const pendingCount = list.filter((x) => !x.transportAccepted).length
   const acceptedCount = list.filter((x) => x.transportAccepted).length
+
+  const renderGroupAssign = (g: { group: number; address: string; count: number; unassigned?: number }) => (
+    <div key={g.group} className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 first:border-0 first:pt-0">
+      <div className="flex-1 min-w-0 text-sm">
+        <span className="font-medium">Groupe {g.group}</span>
+        <span className="text-slate-500"> — {g.address} ({g.count} élève(s))</span>
+        {g.unassigned != null && g.unassigned > 0 && (
+          <span className="text-amber-700 dark:text-amber-300"> · {g.unassigned} sans ligne live</span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Select
+          value={groupRoutePick[g.group] ?? ""}
+          onValueChange={(v) => setGroupRoutePick((prev) => ({ ...prev, [g.group]: v }))}
+          disabled={liveRoutes.length === 0 || assigningLiveGroup === g.group}
+        >
+          <SelectTrigger className="w-[200px] bg-white dark:bg-slate-900">
+            <SelectValue placeholder="Ligne live…" />
+          </SelectTrigger>
+          <SelectContent>
+            {liveRoutes.map((r) => (
+              <SelectItem key={r.id} value={String(r.id)}>
+                {r.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => assignGroupToLive(g.group)}
+          disabled={assigningLiveGroup === g.group || liveRoutes.length === 0}
+        >
+          {assigningLiveGroup === g.group ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            "Affecter à la ligne"
+          )}
+        </Button>
+      </div>
+    </div>
+  )
 
   return (
     <div className="space-y-6">
@@ -118,11 +258,14 @@ export default function AdminTransportPage() {
           Transport
         </h1>
         <p className="text-slate-600 dark:text-slate-400 mt-1">
-          Acceptez les demandes et groupez par ville : les élèves de la même ville sont regroupés dans un même transport (année {schoolYear || "—"}).
+          Demandes des élèves, adresses acceptées et affectation aux lignes du{" "}
+          <Link href="/admin/transport-live" className="text-blue-600 hover:underline">
+            transport live
+          </Link>{" "}
+          (année {schoolYear || "—"}).
         </p>
       </div>
 
-      {/* Grouper par adresse */}
       <Card className="border-slate-200 dark:border-slate-700">
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
@@ -130,7 +273,8 @@ export default function AdminTransportPage() {
             Grouper par ville
           </CardTitle>
           <CardDescription>
-            Les élèves ayant choisi la même ville seront acceptés et mis dans un même groupe de transport. Chaque ville = un groupe.
+            Les élèves ayant choisi la même ville seront acceptés et mis dans un même groupe. L&apos;adresse acceptée
+            apparaît ensuite dans le tableau et sur l&apos;espace élève.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -144,23 +288,49 @@ export default function AdminTransportPage() {
               "Accepter et grouper par ville"
             )}
           </Button>
-        {assignMessage && (
-          <div className="mt-4">
-            <div
-              className={`rounded-lg px-4 py-2 text-sm ${
-                assignMessage.type === "success"
-                  ? "bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200"
-                  : "bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-200"
-              }`}
-            >
-              {assignMessage.text}
+          {assignMessage && (
+            <div className="mt-4">
+              <div
+                className={`rounded-lg px-4 py-2 text-sm ${
+                  assignMessage.type === "success"
+                    ? "bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200"
+                    : "bg-red-50 dark:bg-red-900/30 text-red-800 dark:text-red-200"
+                }`}
+              >
+                {assignMessage.text}
+              </div>
             </div>
-          </div>
-        )}
+          )}
         </CardContent>
       </Card>
 
-      {/* Résumé des groupes après répartition */}
+      {acceptedGroupsFromList.length > 0 && (
+        <Card className="border-blue-200 dark:border-blue-800">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Route className="w-5 h-5 text-blue-600" />
+              Affecter aux lignes transport live
+            </CardTitle>
+            <CardDescription>
+              Chaque groupe accepté est inscrit sur une ligne avec l&apos;adresse comme arrêt (
+              <code className="text-xs">stopName</code>).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {liveRoutes.length === 0 && (
+              <p className="text-sm text-amber-800 dark:text-amber-200">
+                Créez d&apos;abord une ligne dans{" "}
+                <Link href="/admin/transport-live" className="underline">
+                  Transport live
+                </Link>
+                .
+              </p>
+            )}
+            {acceptedGroupsFromList.map((g) => renderGroupAssign(g))}
+          </CardContent>
+        </Card>
+      )}
+
       {lastResult && lastResult.byGroup.length > 0 && (
         <Card className="border-slate-200 dark:border-slate-700">
           <CardHeader>
@@ -203,7 +373,6 @@ export default function AdminTransportPage() {
         </Card>
       )}
 
-      {/* Liste des demandes */}
       <Card className="border-slate-200 dark:border-slate-700">
         <CardHeader>
           <CardTitle>Demandes de transport</CardTitle>
@@ -230,7 +399,9 @@ export default function AdminTransportPage() {
                     <th className="pb-2 pr-4 font-medium">Nom</th>
                     <th className="pb-2 pr-4 font-medium">Email</th>
                     <th className="pb-2 pr-4 font-medium">Filière / Année</th>
-                    <th className="pb-2 pr-4 font-medium">Ville</th>
+                    <th className="pb-2 pr-4 font-medium">Ville demandée</th>
+                    <th className="pb-2 pr-4 font-medium">Adresse acceptée</th>
+                    <th className="pb-2 pr-4 font-medium">Ligne live</th>
                     <th className="pb-2 font-medium">Statut</th>
                   </tr>
                 </thead>
@@ -247,8 +418,12 @@ export default function AdminTransportPage() {
                       <td className="py-3 pr-4 text-slate-600 dark:text-slate-400">
                         {row.filiere} / {row.annee}
                       </td>
-                      <td className="py-3 pr-4 text-slate-500 dark:text-slate-400">
-                        {row.address || "—"}
+                      <td className="py-3 pr-4 text-slate-500 dark:text-slate-400">{row.address || "—"}</td>
+                      <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">
+                        {row.transportAccepted ? row.acceptedAddress || row.address || "—" : "—"}
+                      </td>
+                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-400">
+                        {row.liveRouteName ?? "—"}
                       </td>
                       <td className="py-3">
                         {row.transportAccepted && row.transportGroup != null ? (

@@ -65,6 +65,22 @@ interface ActiveTrip {
   driver: { id: number; firstName: string | null; lastName: string | null }
 }
 
+interface AcceptedGroup {
+  group: number
+  address: string
+  count: number
+  unassignedCount: number
+  students: Array<{
+    studentId: number
+    firstName: string
+    lastName: string
+    email: string
+    address: string
+    liveRouteId: number | null
+    liveRouteName: string | null
+  }>
+}
+
 export default function AdminTransportLivePage() {
   const [activeTrips, setActiveTrips] = useState<ActiveTrip[]>([])
   const [buses, setBuses] = useState<BusRow[]>([])
@@ -86,6 +102,9 @@ export default function AdminTransportLivePage() {
   const [assignStopLat, setAssignStopLat] = useState("")
   const [assignStopLng, setAssignStopLng] = useState("")
   const [assignMsg, setAssignMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null)
+  const [acceptedGroups, setAcceptedGroups] = useState<AcceptedGroup[]>([])
+  const [groupLiveRoutePick, setGroupLiveRoutePick] = useState<Record<number, string>>({})
+  const [assigningGroup, setAssigningGroup] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -112,6 +131,7 @@ export default function AdminTransportLivePage() {
       setActiveTrips(json.data.activeTrips ?? [])
       setBuses(json.data.buses ?? [])
       setRoutes(json.data.routes ?? [])
+      setAcceptedGroups(json.data.acceptedGroups ?? [])
       setError(null)
     } catch {
       setError("Erreur réseau")
@@ -228,6 +248,40 @@ export default function AdminTransportLivePage() {
 
   function scrollToElevesSection() {
     document.getElementById("transport-live-eleves-lignes")?.scrollIntoView({ behavior: "smooth", block: "start" })
+  }
+
+  const assignAcceptedGroupToRoute = async (group: number) => {
+    const routeId = groupLiveRoutePick[group]
+    if (!routeId) {
+      setAssignMsg({ type: "err", text: "Choisissez une ligne pour ce groupe." })
+      return
+    }
+    setAssigningGroup(group)
+    setAssignMsg(null)
+    try {
+      const res = await fetch("/api/admin/transport-live", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "assignAcceptedGroup",
+          routeId: Number(routeId),
+          transportGroup: group,
+        }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json.success) {
+        setAssignMsg({ type: "err", text: json?.error ?? "Erreur d'affectation" })
+        return
+      }
+      setAssignMsg({
+        type: "ok",
+        text: `Groupe ${group} : ${json.data.assigned} élève(s) ajouté(s)${json.data.skipped ? ` (${json.data.skipped} déjà sur la ligne)` : ""}.`,
+      })
+      await load()
+    } finally {
+      setAssigningGroup(null)
+    }
   }
 
   const createRoute = async () => {
@@ -360,6 +414,87 @@ export default function AdminTransportLivePage() {
             Aller à « Ajouter un élève »
           </Button>
         </div>
+      )}
+
+      {!loading && acceptedGroups.length > 0 && (
+        <Card className="border-emerald-200 shadow-sm">
+          <CardHeader className="pb-2 bg-emerald-50/60 border-b border-emerald-100">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <Bus className="h-5 w-5 text-emerald-700" />
+              Demandes transport acceptées
+            </CardTitle>
+            <CardDescription>
+              Élèves acceptés dans Transport (groupés par adresse). Affectation en lot avec l&apos;adresse comme arrêt.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4 pt-4">
+            {acceptedGroups.map((g) => (
+              <div key={g.group} className="rounded-lg border border-slate-200 p-3 space-y-2">
+                <div className="flex flex-col lg:flex-row lg:items-center gap-2 justify-between">
+                  <div className="text-sm">
+                    <span className="font-semibold text-slate-900">Groupe {g.group}</span>
+                    <span className="text-slate-500"> — </span>
+                    <span className="inline-flex items-center gap-1 text-slate-700">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {g.address || "Sans adresse"}
+                    </span>
+                    <span className="text-slate-500">
+                      {" "}
+                      ({g.count} élève{g.count > 1 ? "s" : ""}
+                      {g.unassignedCount > 0 ? `, ${g.unassignedCount} sans ligne` : ""})
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Select
+                      value={groupLiveRoutePick[g.group] ?? ""}
+                      onValueChange={(v) =>
+                        setGroupLiveRoutePick((prev) => ({ ...prev, [g.group]: v }))
+                      }
+                      disabled={routes.length === 0 || assigningGroup === g.group}
+                    >
+                      <SelectTrigger className="w-[180px] bg-white">
+                        <SelectValue placeholder="Ligne…" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {routes.map((r) => (
+                          <SelectItem key={r.id} value={String(r.id)}>
+                            {r.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Button
+                      size="sm"
+                      onClick={() => assignAcceptedGroupToRoute(g.group)}
+                      disabled={assigningGroup === g.group || routes.length === 0}
+                    >
+                      {assigningGroup === g.group ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        "Affecter le groupe"
+                      )}
+                    </Button>
+                  </div>
+                </div>
+                <ul className="text-xs text-slate-600 space-y-1 max-h-24 overflow-y-auto">
+                  {g.students.map((s) => (
+                    <li key={s.studentId} className="flex flex-wrap gap-x-2">
+                      <span>
+                        {s.firstName} {s.lastName}
+                      </span>
+                      <span className="text-slate-400">{s.address}</span>
+                      {s.liveRouteName ? (
+                        <span className="text-emerald-700">→ {s.liveRouteName}</span>
+                      ) : (
+                        <span className="text-amber-700">non affecté</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
       )}
 
       {loading && (
