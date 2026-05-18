@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { LOST_FOUND_CATEGORIES } from "@/lib/lost-found/constants"
+import { LostFoundPhotoField } from "@/frontend/components/lost-found/LostFoundPhotoField"
+import { LostFoundPhotoThumb } from "@/frontend/components/lost-found/LostFoundPhotoThumb"
 
 interface ItemRow {
   id: number
@@ -16,6 +18,7 @@ interface ItemRow {
   description: string | null
   category: string | null
   location: string | null
+  imageUrl: string | null
   createdAt: string
   student: { id: number; firstName: string; lastName: string; email: string } | null
   parent: { id: number; email: string; firstName: string | null; lastName: string | null } | null
@@ -42,6 +45,7 @@ export default function AdminObjetsPerdusPage() {
     location: "",
     foundDate: "",
   })
+  const [photoDraft, setPhotoDraft] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -69,12 +73,18 @@ export default function AdminObjetsPerdusPage() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "create", ...form, title: form.title.trim() }),
+        body: JSON.stringify({
+          action: "create",
+          ...form,
+          title: form.title.trim(),
+          ...(photoDraft ? { imageDataUrl: photoDraft } : {}),
+        }),
       })
       const json = await res.json()
       if (json.success) {
         setShowForm(false)
         setForm({ kind: "FOUND", title: "", description: "", category: "", location: "", foundDate: "" })
+        setPhotoDraft(null)
         await load()
       }
     } finally {
@@ -165,6 +175,7 @@ export default function AdminObjetsPerdusPage() {
                 <Input type="date" value={form.foundDate} onChange={(e) => setForm((f) => ({ ...f, foundDate: e.target.value }))} />
               </div>
             )}
+            <LostFoundPhotoField value={photoDraft} onChange={setPhotoDraft} disabled={saving} />
             <div className="flex gap-2">
               <Button type="button" onClick={createItem} disabled={saving}>
                 Enregistrer
@@ -215,7 +226,9 @@ export default function AdminObjetsPerdusPage() {
           {items.map((item) => (
             <li key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
+                <div className="flex gap-3 min-w-0 flex-1">
+                  <LostFoundPhotoThumb imageUrl={item.imageUrl} className="h-20 w-20 shrink-0" />
+                  <div className="min-w-0">
                   <div className="flex flex-wrap gap-2 text-xs mb-1">
                     <span className={`rounded px-2 py-0.5 ${item.kind === "FOUND" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
                       {item.kind === "FOUND" ? "Trouvé" : "Perdu"}
@@ -232,6 +245,7 @@ export default function AdminObjetsPerdusPage() {
                   )}
                   {item.parent && <p className="text-xs text-slate-500">Parent : {item.parent.email}</p>}
                   <p className="text-xs text-slate-400 mt-2">{new Date(item.createdAt).toLocaleString("fr-FR")}</p>
+                  </div>
                 </div>
                 {item.status === "OPEN" && (
                   <div className="flex flex-col gap-1 shrink-0">

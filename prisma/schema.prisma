@@ -354,6 +354,8 @@ model LostFoundItem {
   contactEmail String?
   contactPhone String?
   adminNotes   String?
+  /// Photo de l'objet (data URL JPEG/PNG/WebP)
+  imageUrl     String?   @db.Text
   returnedAt   DateTime?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt

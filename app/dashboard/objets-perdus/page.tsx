@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/fro
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { LOST_FOUND_CATEGORIES } from "@/lib/lost-found/constants"
+import { LostFoundPhotoField } from "@/frontend/components/lost-found/LostFoundPhotoField"
+import { LostFoundPhotoThumb } from "@/frontend/components/lost-found/LostFoundPhotoThumb"
 
 interface FoundItem {
   id: number
@@ -17,6 +19,7 @@ interface FoundItem {
   category: string | null
   location: string | null
   foundDate: string | null
+  imageUrl: string | null
   createdAt: string
 }
 
@@ -42,6 +45,7 @@ export default function StudentObjetsPerdusPage() {
   const [category, setCategory] = useState("")
   const [location, setLocation] = useState("")
   const [contactPhone, setContactPhone] = useState("")
+  const [photoDraft, setPhotoDraft] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
@@ -81,6 +85,7 @@ export default function StudentObjetsPerdusPage() {
           category: category || undefined,
           location: location.trim() || undefined,
           contactPhone: contactPhone.trim() || undefined,
+          ...(photoDraft ? { imageDataUrl: photoDraft } : {}),
         }),
       })
       const data = await res.json().catch(() => ({}))
@@ -92,6 +97,7 @@ export default function StudentObjetsPerdusPage() {
       setTitle("")
       setDescription("")
       setLocation("")
+      setPhotoDraft(null)
       await load()
     } catch {
       setError("Erreur réseau")
@@ -182,6 +188,7 @@ export default function StudentObjetsPerdusPage() {
                       <Label>Téléphone (optionnel)</Label>
                       <Input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
                     </div>
+                    <LostFoundPhotoField value={photoDraft} onChange={setPhotoDraft} disabled={sending} />
                     <Button type="submit" disabled={sending} className="bg-amber-600 hover:bg-amber-700">
                       {sending ? (
                         <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -206,7 +213,9 @@ export default function StudentObjetsPerdusPage() {
                     <p className="text-sm text-slate-500">Aucun objet en attente pour le moment.</p>
                   ) : (
                     foundItems.map((f) => (
-                      <div key={f.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+                      <div key={f.id} className="rounded-lg border border-slate-200 p-3 text-sm flex gap-3">
+                        <LostFoundPhotoThumb imageUrl={f.imageUrl} className="h-16 w-16 shrink-0" />
+                        <div className="min-w-0">
                         <p className="font-medium text-slate-900">{f.title}</p>
                         {f.description && <p className="text-slate-600 mt-1">{f.description}</p>}
                         <p className="text-xs text-slate-500 mt-2">
@@ -214,6 +223,7 @@ export default function StudentObjetsPerdusPage() {
                           {f.foundDate &&
                             ` · trouvé le ${new Date(f.foundDate).toLocaleDateString("fr-FR")}`}
                         </p>
+                        </div>
                       </div>
                     ))
                   )}

@@ -4,6 +4,7 @@ import { requireAdmin } from '@/lib/admin-auth'
 import { prisma } from '@/database/db'
 import { successResponse, errorResponse } from '@/lib/api-response'
 import { LOST_FOUND_KIND, LOST_FOUND_STATUS } from '@/lib/lost-found/constants'
+import { parseOptionalLostFoundImage } from '@/lib/lost-found/parse-image'
 
 const createSchema = z.object({
   kind: z.enum([LOST_FOUND_KIND.LOST, LOST_FOUND_KIND.FOUND]),
@@ -16,6 +17,7 @@ const createSchema = z.object({
   contactName: z.string().max(200).optional(),
   contactEmail: z.string().email().optional().or(z.literal('')),
   contactPhone: z.string().max(80).optional(),
+  imageDataUrl: z.string().optional(),
 })
 
 const updateSchema = z.object({
@@ -68,6 +70,9 @@ export async function POST(req: NextRequest) {
       const parsed = createSchema.safeParse(body)
       if (!parsed.success) return errorResponse('Données invalides', 400)
 
+      const imageParsed = parseOptionalLostFoundImage(body.imageDataUrl)
+      if (!imageParsed.ok) return errorResponse(imageParsed.error, 400)
+
       let foundDate: Date | null = null
       if (parsed.data.foundDate?.trim()) {
         const d = new Date(parsed.data.foundDate)
@@ -86,6 +91,7 @@ export async function POST(req: NextRequest) {
           contactName: parsed.data.contactName?.trim() || null,
           contactEmail: parsed.data.contactEmail?.trim() || null,
           contactPhone: parsed.data.contactPhone?.trim() || null,
+          imageUrl: imageParsed.imageUrl,
           registeredByAdminId: admin.adminId,
         },
       })

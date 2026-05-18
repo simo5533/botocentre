@@ -4,6 +4,7 @@ import { requireAuth } from '@/lib/auth'
 import { prisma } from '@/database/db'
 import { successResponse, errorResponse } from '@/lib/api-response'
 import { LOST_FOUND_KIND, LOST_FOUND_STATUS } from '@/lib/lost-found/constants'
+import { parseOptionalLostFoundImage } from '@/lib/lost-found/parse-image'
 import { notifyAllAdmins } from '@/lib/notifications/admin-notifications'
 
 const reportLostSchema = z.object({
@@ -12,6 +13,7 @@ const reportLostSchema = z.object({
   category: z.string().max(100).optional(),
   location: z.string().max(300).optional(),
   contactPhone: z.string().max(80).optional(),
+  imageDataUrl: z.string().optional(),
 })
 
 export async function GET(_req: NextRequest) {
@@ -32,6 +34,7 @@ export async function GET(_req: NextRequest) {
           category: true,
           location: true,
           foundDate: true,
+          imageUrl: true,
           createdAt: true,
         },
       }),
@@ -43,6 +46,7 @@ export async function GET(_req: NextRequest) {
           id: true,
           title: true,
           status: true,
+          imageUrl: true,
           createdAt: true,
         },
       }),
@@ -65,6 +69,9 @@ export async function POST(req: NextRequest) {
     const parsed = reportLostSchema.safeParse(json)
     if (!parsed.success) return errorResponse('Données invalides', 400)
 
+    const imageParsed = parseOptionalLostFoundImage(json.imageDataUrl)
+    if (!imageParsed.ok) return errorResponse(imageParsed.error, 400)
+
     const student = await prisma.student.findUnique({
       where: { id: studentId },
       select: { id: true, firstName: true, lastName: true, email: true, parentId: true, phone: true },
@@ -84,6 +91,7 @@ export async function POST(req: NextRequest) {
         contactEmail: student.email,
         contactPhone: parsed.data.contactPhone?.trim() || student.phone?.trim() || null,
         contactName: `${student.firstName} ${student.lastName}`.trim(),
+        imageUrl: imageParsed.imageUrl,
       },
     })
 
