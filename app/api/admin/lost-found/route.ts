@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
       if (!parsed.success) return errorResponse('Données invalides', 400)
 
       const imageParsed = parseOptionalLostFoundImage(body.imageDataUrl)
-      if (!imageParsed.ok) return errorResponse(imageParsed.error, 400)
+      if ('error' in imageParsed) return errorResponse(imageParsed.error, 400)
 
       let foundDate: Date | null = null
       if (parsed.data.foundDate?.trim()) {
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
           contactName: parsed.data.contactName?.trim() || null,
           contactEmail: parsed.data.contactEmail?.trim() || null,
           contactPhone: parsed.data.contactPhone?.trim() || null,
-          imageUrl: imageParsed.imageUrl,
+          imageUrl: imageParsed.imageUrl ?? null,
           registeredByAdminId: admin.adminId,
         },
       })

@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return errorResponse('Données invalides', 400)
 
     const imageParsed = parseOptionalLostFoundImage(json.imageDataUrl)
-    if (!imageParsed.ok) return errorResponse(imageParsed.error, 400)
+    if ('error' in imageParsed) return errorResponse(imageParsed.error, 400)
 
     const student = await prisma.student.findUnique({
       where: { id: studentId },
