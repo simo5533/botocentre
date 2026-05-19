@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type FormEvent, useEffect } from "react"
+import Link from "next/link"
 import { motion } from "framer-motion"
 import Image from "next/image"
 import { useAuth } from "@/frontend/context/AuthContext"
@@ -342,6 +343,25 @@ export default function LoginPage() {
                   )}
                 </Button>
               </motion.div>
+
+              {portalRole === "student" && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.65 }}
+                  className="pt-2 text-center"
+                >
+                  <p className="text-sm text-slate-600 mb-2">Pas encore de compte ?</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full border-[#2563EB]/30 text-[#2563EB] hover:bg-[#EFF6FF]"
+                    asChild
+                  >
+                    <Link href="/inscription">Demande d&apos;inscription étudiant</Link>
+                  </Button>
+                </motion.div>
+              )}
             </form>
 
             {/* Footer info */}

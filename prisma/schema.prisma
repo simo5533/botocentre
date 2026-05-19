@@ -537,6 +537,7 @@ model Admin {
   busTransportsAsDriver BusTransport[]     @relation("BusTransportDriver")
   transportTripsAsDriver TransportTrip[]   @relation("TransportTripDriver")
   lostFoundItemsRegistered LostFoundItem[] @relation("LostFoundRegisteredBy")
+  enrollmentRequestsReviewed StudentEnrollmentRequest[] @relation("EnrollmentReviewedBy")
 
   @@index([email])
   @@index([role])
@@ -841,6 +842,45 @@ model MassarSyncQueue {
   @@index([entityType, entityId])
   @@index([studentId])
   @@map("massar_sync_queue")
+}
+
+/// Demande d'inscription soumise depuis le portail public (page /inscription)
+model StudentEnrollmentRequest {
+  id               Int       @id @default(autoincrement())
+  /// PENDING | APPROVED | REJECTED
+  status           String    @default("PENDING")
+  firstName        String
+  lastName         String
+  email            String
+  phone            String?
+  fatherName       String?
+  dateOfBirth      DateTime?
+  cin              String?
+  address          String?
+  postalCode       String?
+  city             String?
+  codeMassar       String?
+  /// Niveau scolaire : Primaire | Collège | Lycée
+  filiere          String
+  /// Classe / année (ex. 1ère année collège)
+  annee            String
+  tutorFullName    String?
+  tutorPhone       String?
+  parentEmail      String?
+  applicantMessage String?   @db.Text
+  rejectionReason  String?   @db.Text
+  reviewedByAdminId Int?
+  reviewedAt       DateTime?
+  createdStudentId Int?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  reviewedByAdmin Admin? @relation("EnrollmentReviewedBy", fields: [reviewedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([email])
+  @@index([createdAt])
+  @@map("student_enrollment_requests")
 }
 
 // ============================================================================

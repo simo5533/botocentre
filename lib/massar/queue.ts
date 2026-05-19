@@ -5,6 +5,7 @@ import {
   MASSAR_ENTITY,
   MASSAR_SYNC_STATUS,
   type MassarEntityType,
+  type MassarSyncStatus,
 } from '@/lib/massar/constants'
 import {
   pushToMassarApi,
@@ -145,7 +146,7 @@ async function enqueueAndProcess(params: {
 }): Promise<void> {
   const { entityType, entityId, studentId, payload, codeMassar, config } = params
 
-  let status = MASSAR_SYNC_STATUS.PENDING
+  let status: MassarSyncStatus = MASSAR_SYNC_STATUS.PENDING
   let lastError: string | null = null
   let syncedAt: Date | null = null
   let attempts = 0
@@ -162,12 +163,12 @@ async function enqueueAndProcess(params: {
   } else {
     attempts = 1
     const result = await pushToMassarApi(config, payload)
-    if (result.ok) {
-      status = MASSAR_SYNC_STATUS.SYNCED
-      syncedAt = new Date()
-    } else {
+    if (result.ok === false) {
       status = MASSAR_SYNC_STATUS.FAILED
       lastError = result.error
+    } else {
+      status = MASSAR_SYNC_STATUS.SYNCED
+      syncedAt = new Date()
     }
   }
 
@@ -255,7 +256,17 @@ export async function processMassarSyncQueue(limit = 50): Promise<{
     }
 
     const result = await pushToMassarApi(config, payload)
-    if (result.ok) {
+    if (result.ok === false) {
+      await prisma.massarSyncQueue.update({
+        where: { id: item.id },
+        data: {
+          status: MASSAR_SYNC_STATUS.FAILED,
+          lastError: result.error,
+          attempts: { increment: 1 },
+        },
+      })
+      failed++
+    } else {
       await prisma.massarSyncQueue.update({
         where: { id: item.id },
         data: {
@@ -266,16 +277,6 @@ export async function processMassarSyncQueue(limit = 50): Promise<{
         },
       })
       synced++
-    } else {
-      await prisma.massarSyncQueue.update({
-        where: { id: item.id },
-        data: {
-          status: MASSAR_SYNC_STATUS.FAILED,
-          lastError: result.error,
-          attempts: { increment: 1 },
-        },
-      })
-      failed++
     }
   }
 

@@ -38,6 +38,7 @@ import {
   Mail,
   PackageSearch,
   Link2,
+  UserPlus,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 // Input not used directly - CommandInput is used instead
@@ -68,6 +69,7 @@ interface AdminShellProps {
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: Shield },
   { name: 'Étudiants', href: '/admin/students', icon: Users },
+  { name: 'Inscriptions', href: '/admin/inscriptions', icon: UserPlus },
   { name: 'Paiements', href: '/admin/payments', icon: Banknote },
   { name: 'Classes', href: '/admin/classes', icon: GraduationCap },
   { name: 'Archives effectifs', href: '/admin/archives', icon: Archive },
