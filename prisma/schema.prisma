@@ -792,15 +792,20 @@ model UserPreferences {
 // ============================================================================
 
 model CalendarEvent {
-  id          Int      @id @default(autoincrement())
-  title       String
-  date        String   // Display string e.g. "15 septembre 2024" or "20-25 janvier 2025"
-  type        String   // "event" | "exam" | "inscription" | "holiday" | "semester" | "excursion"
-  category    String   // "Rentrée" | "Examens" | "Inscriptions" | "Vacances" | "Semestre" | "Excursions"
-  description String?  // Optional hint for students
-  sortOrder   Int      @default(0) // Display order (lower first)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  title        String
+  date         String   // Display string e.g. "15 septembre 2024" or "20-25 janvier 2025"
+  type         String   // "event" | "exam" | "inscription" | "holiday" | "semester" | "excursion"
+  category     String   // "Rentrée" | "Examens" | "Inscriptions" | "Vacances" | "Semestre" | "Excursions"
+  description  String?  // Optional short hint for students
+  imageUrl     String?  @db.Text // Photo de la sortie (excursions)
+  price        Decimal? @db.Decimal(10, 2) // Prix par élève (MAD)
+  location     String?  // Lieu / destination
+  meetingPoint String?  // Point de rendez-vous
+  details      String?  @db.Text // Informations détaillées (programme, matériel…)
+  sortOrder    Int      @default(0) // Display order (lower first)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([type])
   @@index([sortOrder])

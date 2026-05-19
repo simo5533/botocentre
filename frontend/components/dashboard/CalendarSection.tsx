@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Calendar as CalendarIcon, BookOpen, FileEdit, Umbrella, GraduationCap, Lightbulb, CalendarClock } from "lucide-react"
+import { Calendar as CalendarIcon, BookOpen, FileEdit, Umbrella, GraduationCap, Lightbulb, CalendarClock, Bus } from "lucide-react"
+import { ExcursionCard } from "@/frontend/components/calendar/ExcursionCard"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { SectionHeader } from "@/components/ui/section-header"
@@ -15,6 +16,11 @@ interface ApiEvent {
   type: string
   category: string
   description: string | null
+  imageUrl: string | null
+  price: string | null
+  location: string | null
+  meetingPoint: string | null
+  details: string | null
   sortOrder: number
 }
 
@@ -40,6 +46,7 @@ const typeToIcon: Record<string, typeof BookOpen> = {
   inscription: GraduationCap,
   holiday: Umbrella,
   semester: CalendarIcon,
+  excursion: Bus,
 }
 
 export function CalendarSection() {
@@ -74,7 +81,8 @@ export function CalendarSection() {
   }, [])
 
   const semesterEvents = events.filter((e) => e.type === "semester")
-  const importantDates = events.filter((e) => e.type !== "semester")
+  const excursionEvents = events.filter((e) => e.type === "excursion")
+  const importantDates = events.filter((e) => e.type !== "semester" && e.type !== "excursion")
 
   const getCategoryBadge = (category: string) => {
     switch (category) {
@@ -101,6 +109,8 @@ export function CalendarSection() {
         return "Profitez de cette pause bien méritée !"
       case "event":
         return "Marque le début de l'année académique. Bonne rentrée !"
+      case "excursion":
+        return "Sortie scolaire organisée par l'établissement. Cliquez pour voir les détails."
       default:
         return ""
     }
@@ -220,6 +230,39 @@ export function CalendarSection() {
           )}
         </CardContent>
       </Card>
+
+      {/* Excursions et sorties */}
+      {(excursionEvents.length > 0 || loading) && (
+        <Card className="border-emerald-100">
+          <CardContent className="p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
+              <Bus className="w-5 h-5 text-emerald-600" />
+              Excursions et sorties
+            </h3>
+            <p className="text-sm text-slate-600 mb-4">
+              Sorties scolaires : destination, prix et informations pratiques.
+            </p>
+            {loading ? (
+              <motion.div className="text-center py-6 text-slate-500 text-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                Chargement...
+              </motion.div>
+            ) : (
+              <div className="space-y-3">
+                {excursionEvents.map((event, idx) => (
+                  <motion.div
+                    key={event.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.05 }}
+                  >
+                    <ExcursionCard event={event} defaultExpanded={idx === 0} />
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Important Dates */}
       <Card>
