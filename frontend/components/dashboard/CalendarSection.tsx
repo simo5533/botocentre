@@ -258,7 +258,7 @@ export function CalendarSection() {
                     <ExcursionCard event={event} defaultExpanded={idx === 0} />
                   </motion.div>
                 ))}
-              </motion.div>
+              </div>
             )}
           </CardContent>
         </Card>
