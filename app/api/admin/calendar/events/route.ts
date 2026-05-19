@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     const d = parsed.data
 
     const excursionParsed = parseExcursionFields(body)
-    if (!excursionParsed.ok) return errorResponse(excursionParsed.error, 400)
+    if (excursionParsed.ok === false) return errorResponse(excursionParsed.error, 400)
 
     const isExcursion = d.type === "excursion"
     const event = await prisma.calendarEvent.create({

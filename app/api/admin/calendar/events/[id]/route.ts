@@ -46,7 +46,7 @@ export async function PATCH(
     }
 
     const excursionParsed = parseExcursionFields(body)
-    if (!excursionParsed.ok) return errorResponse(excursionParsed.error, 400)
+    if (excursionParsed.ok === false) return errorResponse(excursionParsed.error, 400)
 
     const existing = await prisma.calendarEvent.findUnique({ where: { id } })
     if (!existing) return errorResponse("Événement introuvable", 404)
