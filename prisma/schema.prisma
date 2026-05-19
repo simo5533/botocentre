@@ -27,6 +27,8 @@ model Student {
   fatherName String?
   /// Numéro d'immatriculation / dossier scolaire
   registrationNumber String?
+  /// Code Massar (liaison plateforme MEN)
+  codeMassar         String?
   /// Photo (data URL image/jpeg|png|webp ou URL publique ; max ~1,5 Mo côté API)
   photoUrl   String?  @db.Text
   /// CIN (facultatif, ex. dossier Bac)
@@ -82,8 +84,10 @@ model Student {
   professorReports      ProfessorStudentReport[]
   routeStudents         RouteStudent[]
   lostFoundItems        LostFoundItem[]
+  massarSyncQueue       MassarSyncQueue[]
 
   @@index([email])
+  @@index([codeMassar])
   @@index([filiere, annee])
   @@index([createdAt])
   @@index([classId])
@@ -99,8 +103,15 @@ model StudentMonthlyPaymentEntry {
   studentId Int
   yearMonth String   // ex. "2026-05"
   amount    Decimal  @db.Decimal(12, 2) // montant en MAD
+  /// Remise accordée (MAD), enregistrée avec le paiement
+  remise    Decimal? @db.Decimal(12, 2)
+  /// Motif de la remise ou du montant (ex. bourse, fratrie)
+  motif     String?
+  /// Description / commentaire lié au paiement
+  description String? @db.Text
   /// CASH | CHEQUE | TRANSFER | OTHER
   paymentMethod String?
+  /// Ancien champ note — conservé pour l’historique
   note      String?
   adminId   Int?
   createdAt DateTime @default(now())
@@ -806,6 +817,30 @@ model AppConfig {
   updatedAt DateTime @updatedAt
 
   @@map("app_config")
+}
+
+/// File d'attente synchronisation vers MASSAR (notes, absences)
+model MassarSyncQueue {
+  id          Int       @id @default(autoincrement())
+  /// ABSENCE | GRADE
+  entityType  String
+  entityId    Int
+  studentId   Int
+  payload     String    @db.Text
+  /// PENDING | SYNCED | FAILED | SKIPPED
+  status      String    @default("PENDING")
+  attempts    Int       @default(0)
+  lastError   String?   @db.Text
+  syncedAt    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([entityType, entityId])
+  @@index([studentId])
+  @@map("massar_sync_queue")
 }
 
 // ============================================================================

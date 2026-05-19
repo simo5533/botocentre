@@ -34,6 +34,9 @@ const postBodySchema = z.object({
         studentId: z.number().int().positive(),
         amount: z.number().finite().min(0).max(999_999.99),
         note: z.string().max(500).nullish(),
+        remise: z.number().finite().min(0).max(999_999.99).nullish(),
+        motif: z.string().max(200).nullish(),
+        description: z.string().max(2000).nullish(),
         paymentMethod: paymentMethodValueSchema.optional(),
       })
     )
@@ -96,6 +99,9 @@ export async function GET(req: NextRequest) {
         amount: string
         createdAt: string
         note: string | null
+        remise: string | null
+        motif: string | null
+        description: string | null
         paymentMethod: string | null
         entryCount: number
       }
@@ -111,6 +117,9 @@ export async function GET(req: NextRequest) {
             amount: true,
             createdAt: true,
             note: true,
+            remise: true,
+            motif: true,
+            description: true,
             paymentMethod: true,
           },
         }),
@@ -128,6 +137,9 @@ export async function GET(req: NextRequest) {
           amount: row.amount.toString(),
           createdAt: row.createdAt.toISOString(),
           note: row.note,
+          remise: row.remise != null ? row.remise.toString() : null,
+          motif: row.motif,
+          description: row.description,
           paymentMethod: row.paymentMethod ?? null,
           entryCount: countMap.get(row.studentId) ?? 0,
         })
@@ -138,6 +150,9 @@ export async function GET(req: NextRequest) {
             amount: "",
             createdAt: "",
             note: null,
+            remise: null,
+            motif: null,
+            description: null,
             paymentMethod: null,
             entryCount: countMap.get(sid) ?? 0,
           })
@@ -162,6 +177,9 @@ export async function GET(req: NextRequest) {
               amount: latest.amount,
               createdAt: latest.createdAt || null,
               note: latest.note,
+              remise: latest.remise,
+              motif: latest.motif,
+              description: latest.description,
               paymentMethod: latest.paymentMethod,
               entryCount: latest.entryCount,
             }
@@ -169,6 +187,9 @@ export async function GET(req: NextRequest) {
               amount: "",
               createdAt: null,
               note: null,
+              remise: null,
+              motif: null,
+              description: null,
               paymentMethod: null,
               entryCount: 0,
             },
@@ -238,6 +259,16 @@ export async function POST(req: NextRequest) {
             amount: new Prisma.Decimal(e.amount.toFixed(2)),
             paymentMethod: e.paymentMethod ?? defaultMethod,
             note: e.note?.trim() ? e.note.trim() : null,
+            remise:
+              e.remise != null && Number.isFinite(e.remise) && e.remise > 0
+                ? new Prisma.Decimal(e.remise.toFixed(2))
+                : null,
+            motif: e.motif?.trim() ? e.motif.trim() : null,
+            description: e.description?.trim()
+              ? e.description.trim()
+              : e.note?.trim()
+                ? e.note.trim()
+                : null,
             adminId: admin.adminId,
           },
           select: {
@@ -247,6 +278,9 @@ export async function POST(req: NextRequest) {
             amount: true,
             paymentMethod: true,
             note: true,
+            remise: true,
+            motif: true,
+            description: true,
             createdAt: true,
           },
         })
@@ -264,6 +298,7 @@ export async function POST(req: NextRequest) {
         created: created.map((c) => ({
           ...c,
           amount: c.amount.toString(),
+          remise: c.remise != null ? c.remise.toString() : null,
           createdAt: c.createdAt.toISOString(),
           paymentMethod: c.paymentMethod,
         })),

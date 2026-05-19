@@ -12,6 +12,7 @@ import { logger } from "@/lib/logger"
 import { notifyAllAdmins } from "@/lib/notifications/admin-notifications"
 import { notifyStudents, notifyParentsOfStudents } from "@/lib/notifications/student-parent-notifications"
 import { z } from "zod"
+import { enqueueMassarAbsence, enqueueMassarAbsenceRemoved } from "@/lib/massar/queue"
 
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/
 const postSchema = z.object({
@@ -70,6 +71,7 @@ export async function POST(
 
     const slot = await prisma.classScheduleSlot.findFirst({
       where: { id: slotId, classId },
+      include: { classe: { select: { name: true } } },
     })
     if (!slot) return errorResponse("Créneau introuvable", 404)
 
@@ -120,10 +122,33 @@ export async function POST(
         entityType: "ClassAbsence",
         entityId: absence.id,
       })
+      enqueueMassarAbsence(absence.id, "CREATE").catch((err) =>
+        logger.error("[massar] absence sync", { error: err })
+      )
     } else {
+      const existing = await prisma.classAbsence.findFirst({
+        where: { classScheduleSlotId: slotId, studentId, date },
+        include: {
+          student: { select: { codeMassar: true, registrationNumber: true } },
+        },
+      })
       await prisma.classAbsence.deleteMany({
         where: { classScheduleSlotId: slotId, studentId, date },
       })
+      if (existing) {
+        const code =
+          (existing.student.codeMassar ?? "").trim() ||
+          (existing.student.registrationNumber ?? "").trim()
+        enqueueMassarAbsenceRemoved({
+          absenceId: existing.id,
+          studentId,
+          date,
+          subject: slot.subject,
+          className: slot.classe?.name ?? null,
+          codeMassar: code,
+          justified: existing.justified,
+        }).catch((err) => logger.error("[massar] absence delete sync", { error: err }))
+      }
       await notifyStudents([studentId], {
         type: "absence",
         title: "Absence annulée",

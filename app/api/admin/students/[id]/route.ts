@@ -25,6 +25,7 @@ const updateStudentSchema = z.object({
   password: z.string().min(6).optional(),
   fatherName: z.union([z.string().max(200), z.null()]).optional(),
   registrationNumber: z.union([z.string().max(120), z.null()]).optional(),
+  codeMassar: z.union([z.string().max(50), z.null()]).optional(),
   cin: z.union([z.string().max(40), z.null()]).optional(),
   phone: z.union([z.string().max(80), z.null()]).optional(),
   address: z.union([z.string().max(2000), z.null()]).optional(),
@@ -77,6 +78,7 @@ export async function GET(
         email: true,
         fatherName: true,
         registrationNumber: true,
+        codeMassar: true,
         cin: true,
         phone: true,
         address: true,
@@ -244,6 +246,9 @@ export async function PATCH(
     if (data.registrationNumber !== undefined) {
       updateData.registrationNumber = trimOrNull(data.registrationNumber as string | null)
     }
+    if (data.codeMassar !== undefined) {
+      updateData.codeMassar = trimOrNull(data.codeMassar as string | null)
+    }
     if (data.cin !== undefined) {
       updateData.cin = trimOrNull(data.cin as string | null)
     }
@@ -307,6 +312,7 @@ export async function PATCH(
         email: true,
         fatherName: true,
         registrationNumber: true,
+        codeMassar: true,
         cin: true,
         phone: true,
         address: true,

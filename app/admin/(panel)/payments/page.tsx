@@ -15,6 +15,7 @@ import {
   paymentMethodLabel,
   paymentMethodSelectOptions,
 } from "@/lib/payment-methods"
+import { PAYMENT_MOTIF_SUGGESTIONS } from "@/lib/payment-motifs"
 
 type MonthRow = {
   id: number
@@ -28,6 +29,9 @@ type MonthRow = {
     amount: string
     createdAt: string | null
     note: string | null
+    remise: string | null
+    motif: string | null
+    description: string | null
     paymentMethod: string | null
     entryCount: number
   }
@@ -40,6 +44,9 @@ type HistoryRow = {
   amount: string
   paymentMethod: string | null
   note: string | null
+  remise: string | null
+  motif: string | null
+  description: string | null
   createdAt: string
   student: { id: number; firstName: string; lastName: string; email: string }
   recordedBy: { id: number; email: string; name: string } | null
@@ -64,6 +71,9 @@ export default function AdminPaymentsPage() {
   const [rows, setRows] = useState<MonthRow[]>([])
   const [amountDraft, setAmountDraft] = useState<Record<number, string>>({})
   const [methodDraft, setMethodDraft] = useState<Record<number, PaymentMethodCode>>({})
+  const [remiseDraft, setRemiseDraft] = useState<Record<number, string>>({})
+  const [motifDraft, setMotifDraft] = useState<Record<number, string>>({})
+  const [descriptionDraft, setDescriptionDraft] = useState<Record<number, string>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -95,6 +105,9 @@ export default function AdminPaymentsPage() {
         setTotalPages(data.data.pagination?.totalPages ?? 1)
         const draft: Record<number, string> = {}
         const mDraft: Record<number, PaymentMethodCode> = {}
+        const rDraft: Record<number, string> = {}
+        const motifD: Record<number, string> = {}
+        const descD: Record<number, string> = {}
         const methodOptions = paymentMethodSelectOptions()
         const defaultMethod = methodOptions[0]?.value ?? "CASH"
         for (const r of items) {
@@ -112,9 +125,15 @@ export default function AdminPaymentsPage() {
             lastM === "CHEQUE" || lastM === "TRANSFER" || lastM === "OTHER" || lastM === "CASH"
               ? lastM
               : defaultMethod
+          rDraft[r.id] = r.latestPayment.remise ? String(r.latestPayment.remise).replace(",", ".") : ""
+          motifD[r.id] = r.latestPayment.motif ?? ""
+          descD[r.id] = r.latestPayment.description ?? r.latestPayment.note ?? ""
         }
         setAmountDraft(draft)
         setMethodDraft(mDraft)
+        setRemiseDraft(rDraft)
+        setMotifDraft(motifD)
+        setDescriptionDraft(descD)
       }
     } catch {
       setError("Erreur réseau")
@@ -149,21 +168,38 @@ export default function AdminPaymentsPage() {
   }, [loadHistory])
 
   const pendingEntries = useMemo(() => {
-    const out: { studentId: number; amount: number; note: string | null; paymentMethod: PaymentMethodCode }[] = []
+    const out: {
+      studentId: number
+      amount: number
+      remise: number | null
+      motif: string | null
+      description: string | null
+      paymentMethod: PaymentMethodCode
+    }[] = []
     for (const r of rows) {
       const raw = (amountDraft[r.id] ?? "").trim().replace(",", ".")
       if (raw === "") continue
       const amount = Number(raw)
       if (!Number.isFinite(amount) || amount < 0) continue
+      const remiseRaw = (remiseDraft[r.id] ?? "").trim().replace(",", ".")
+      let remise: number | null = null
+      if (remiseRaw !== "") {
+        const rv = Number(remiseRaw)
+        if (Number.isFinite(rv) && rv >= 0) remise = rv
+      }
+      const motif = (motifDraft[r.id] ?? "").trim() || null
+      const description = (descriptionDraft[r.id] ?? "").trim() || null
       out.push({
         studentId: r.id,
         amount,
-        note: null,
+        remise,
+        motif,
+        description,
         paymentMethod: methodDraft[r.id] ?? "CASH",
       })
     }
     return out
-  }, [rows, amountDraft, methodDraft])
+  }, [rows, amountDraft, methodDraft, remiseDraft, motifDraft, descriptionDraft])
 
   const handleSave = async () => {
     if (pendingEntries.length === 0) {
@@ -204,9 +240,9 @@ export default function AdminPaymentsPage() {
             Paiements & financement
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Saisissez les montants mensuels (MAD) par élève et le mode de règlement (espèces, chèque, virement). Les
-            montants vides sont préremplis avec le tarif de référence de la classe lorsqu’il est défini (page Classes).
-            Chaque enregistrement est conservé pour l’historique.
+            Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin, et une description liée au
+            paiement. Les montants vides sont préremplis avec le tarif de référence de la classe (page Classes). Chaque
+            enregistrement est conservé pour l’historique.
           </p>
         </div>
       </div>
@@ -295,7 +331,10 @@ export default function AdminPaymentsPage() {
                     <tr className="border-b border-slate-200 bg-slate-50">
                       <th className="text-left p-3 font-medium text-slate-700">Élève</th>
                       <th className="text-left p-3 font-medium text-slate-700">Classe</th>
-                      <th className="text-left p-3 font-medium text-slate-700 w-36">Montant (DH)</th>
+                      <th className="text-left p-3 font-medium text-slate-700 w-28">Montant (DH)</th>
+                      <th className="text-left p-3 font-medium text-slate-700 w-24">Remise (DH)</th>
+                      <th className="text-left p-3 font-medium text-slate-700 min-w-[7rem]">Motif</th>
+                      <th className="text-left p-3 font-medium text-slate-700 min-w-[10rem]">Description</th>
                       <th className="text-left p-3 font-medium text-slate-700 min-w-[9rem]">Règlement</th>
                       <th className="text-left p-3 font-medium text-slate-700">Dernière saisie</th>
                       <th className="text-right p-3 font-medium text-slate-700">Historique</th>
@@ -338,6 +377,44 @@ export default function AdminPaymentsPage() {
                           />
                         </td>
                         <td className="p-3">
+                          <Input
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0"
+                            className="h-9"
+                            value={remiseDraft[r.id] ?? ""}
+                            onChange={(e) =>
+                              setRemiseDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                            }
+                            aria-label={`Remise pour ${r.firstName} ${r.lastName}`}
+                          />
+                        </td>
+                        <td className="p-3">
+                          <Input
+                            type="text"
+                            list="payment-motifs"
+                            placeholder="ex. Bourse…"
+                            className="h-9"
+                            value={motifDraft[r.id] ?? ""}
+                            onChange={(e) =>
+                              setMotifDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                            }
+                            aria-label={`Motif pour ${r.firstName} ${r.lastName}`}
+                          />
+                        </td>
+                        <td className="p-3">
+                          <Input
+                            type="text"
+                            placeholder="Commentaire…"
+                            className="h-9 min-w-[8rem]"
+                            value={descriptionDraft[r.id] ?? ""}
+                            onChange={(e) =>
+                              setDescriptionDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                            }
+                            aria-label={`Description pour ${r.firstName} ${r.lastName}`}
+                          />
+                        </td>
+                        <td className="p-3">
                           <select
                             className="h-9 w-full max-w-[11rem] rounded-md border border-slate-200 bg-white px-2 text-sm"
                             value={methodDraft[r.id] ?? "CASH"}
@@ -368,12 +445,30 @@ export default function AdminPaymentsPage() {
                               Mode : {paymentMethodLabel(r.latestPayment.paymentMethod)}
                             </div>
                           ) : null}
+                          {r.latestPayment.remise ? (
+                            <div className="text-emerald-700 mt-0.5">
+                              Remise : {formatDh(r.latestPayment.remise)}
+                            </div>
+                          ) : null}
+                          {r.latestPayment.motif ? (
+                            <div className="text-slate-600 mt-0.5">Motif : {r.latestPayment.motif}</div>
+                          ) : null}
+                          {(r.latestPayment.description ?? r.latestPayment.note) ? (
+                            <div className="text-slate-500 mt-0.5 line-clamp-2">
+                              {r.latestPayment.description ?? r.latestPayment.note}
+                            </div>
+                          ) : null}
                         </td>
                         <td className="p-3 text-right text-slate-600">{r.latestPayment.entryCount} ligne(s)</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
+                <datalist id="payment-motifs">
+                  {PAYMENT_MOTIF_SUGGESTIONS.map((m) => (
+                    <option key={m} value={m} />
+                  ))}
+                </datalist>
               </div>
               {totalPages > 1 && (
                 <div className="flex items-center justify-between mt-4 text-sm text-slate-600">
@@ -434,7 +529,13 @@ export default function AdminPaymentsPage() {
                     <span className="text-slate-500 mx-1">·</span>
                     <span className="text-slate-700">{formatDh(h.amount)}</span>
                     <span className="text-slate-500 text-xs ml-1">({paymentMethodLabel(h.paymentMethod)})</span>
-                    {h.note ? <span className="block text-xs text-slate-500 mt-0.5">{h.note}</span> : null}
+                    {h.remise ? (
+                      <span className="text-emerald-700 text-xs ml-1">· remise {formatDh(h.remise)}</span>
+                    ) : null}
+                    {h.motif ? <span className="block text-xs text-slate-600 mt-0.5">Motif : {h.motif}</span> : null}
+                    {(h.description ?? h.note) ? (
+                      <span className="block text-xs text-slate-500 mt-0.5">{h.description ?? h.note}</span>
+                    ) : null}
                   </div>
                   <div className="text-xs text-slate-500 shrink-0">
                     {new Date(h.createdAt).toLocaleString("fr-FR")}

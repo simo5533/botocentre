@@ -59,6 +59,9 @@ export async function GET(req: NextRequest) {
       amount: e.amount.toString(),
       paymentMethod: e.paymentMethod ?? null,
       note: e.note,
+      remise: e.remise != null ? e.remise.toString() : null,
+      motif: e.motif,
+      description: e.description ?? e.note,
       createdAt: e.createdAt.toISOString(),
       student: e.student,
       recordedBy: e.admin

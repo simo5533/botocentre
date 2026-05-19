@@ -10,6 +10,7 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
+import { enqueueMassarGrade } from "@/lib/massar/queue"
 
 const putSchema = z.object({
   classId: z.number().int().positive(),
@@ -138,7 +139,7 @@ export async function PUT(req: NextRequest) {
         return errorResponse(`Étudiant ${row.studentId} n'appartient pas à cette classe.`, 400)
       }
       for (const g of row.grades) {
-        await prisma.studentGrade.upsert({
+        const saved = await prisma.studentGrade.upsert({
           where: {
             studentId_professorId_moduleName_semester_gradeIndex: {
               studentId: row.studentId,
@@ -157,7 +158,16 @@ export async function PUT(req: NextRequest) {
             value: g.value,
           },
           update: { value: g.value },
+          select: { id: true },
         })
+        enqueueMassarGrade({
+          studentId: row.studentId,
+          gradeId: saved.id,
+          moduleName,
+          semester,
+          gradeIndex: g.gradeIndex,
+          value: g.value,
+        }).catch((err) => logger.error("[massar] grade sync", { error: err }))
         count++
       }
     }
