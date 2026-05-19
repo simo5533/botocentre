@@ -143,7 +143,7 @@ export async function PATCH(
       })
 
       logger.info('[enrollment] approved', {
-        requestId: id,
+        enrollmentRequestId: id,
         studentId: result.student.id,
         adminId: admin.adminId,
       })
