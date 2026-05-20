@@ -181,6 +181,12 @@ export default function LoginPage() {
         />
       </div>
 
+      <div className="absolute top-4 left-0 right-0 z-20 flex justify-center px-4 pointer-events-none">
+        <div className="pointer-events-auto rounded-full border border-white/80 bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+          <SocialLinksBar />
+        </div>
+      </div>
+
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -370,9 +376,8 @@ export default function LoginPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7 }}
-              className="pt-4 text-center space-y-3"
+              className="pt-4 text-center"
             >
-              <SocialLinksBar />
               <p className="text-xs text-slate-500">Portail sécurisé — BoToSchool</p>
             </motion.div>
           </CardContent>

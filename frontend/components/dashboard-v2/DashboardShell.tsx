@@ -13,6 +13,7 @@ import { Bell, Search, User, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
+import { SocialLinksBar } from '@/frontend/components/SocialLinksBar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
 type StudentNotif = { id: number; type: string; title: string; message: string | null; linkUrl: string | null; readAt: string | null; createdAt: string }
@@ -139,8 +140,10 @@ export const DashboardShell = memo(function DashboardShell({
             </button>
           </div>
 
-          {/* Right: Notifications + Profile */}
+          {/* Right: Social + Notifications + Profile */}
           <div className="flex items-center gap-2">
+            <SocialLinksBar className="flex shrink-0 mr-1" iconClassName="h-4 w-4" />
+
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
                 <button

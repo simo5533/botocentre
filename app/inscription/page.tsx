@@ -105,15 +105,18 @@ export default function InscriptionPage() {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4 bg-gradient-to-b from-white via-sky-50/25 to-slate-50">
+    <div className="min-h-screen py-8 px-4 bg-gradient-to-b from-white via-sky-50/25 to-slate-50 relative">
       <div className="max-w-2xl mx-auto space-y-6">
-        <Link
-          href="/login"
-          className="inline-flex items-center text-sm text-[#2563EB] hover:underline"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1" />
-          Retour à la connexion
-        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/login"
+            className="inline-flex items-center text-sm text-[#2563EB] hover:underline"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Retour à la connexion
+          </Link>
+          <SocialLinksBar className="shrink-0" iconClassName="h-4 w-4" />
+        </div>
 
         <div className="flex justify-center">
           <Image
