@@ -59,7 +59,6 @@ function SelectContent({
   sideOffset = 4,
   align = 'start',
   onCloseAutoFocus,
-  onOpenAutoFocus,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
@@ -76,10 +75,6 @@ function SelectContent({
         side={side}
         sideOffset={sideOffset}
         align={align}
-        onOpenAutoFocus={(e) => {
-          onOpenAutoFocus?.(e)
-          e.preventDefault()
-        }}
         onCloseAutoFocus={(e) => {
           onCloseAutoFocus?.(e)
           e.preventDefault()
