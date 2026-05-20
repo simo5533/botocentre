@@ -8,6 +8,7 @@ import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
+import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
 import {
   NIVEAUX,
   ANNEE_PAR_NIVEAU,
@@ -312,6 +313,9 @@ export default function InscriptionPage() {
             </form>
           </CardContent>
         </Card>
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <SocialLinksBar />
+        </div>
       </div>
     </div>
   )

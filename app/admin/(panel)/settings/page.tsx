@@ -24,6 +24,8 @@ import {
   Trash2,
   Archive,
   GraduationCap,
+  Share2,
+  Globe,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/frontend/components/ui/card'
 import { Button } from '@/frontend/components/ui/button'
@@ -91,6 +93,12 @@ export default function AdminSettingsPage() {
   const [eoyValError, setEoyValError] = useState('')
   const [eoyValSuccess, setEoyValSuccess] = useState('')
   const [showEoyValConfirm, setShowEoyValConfirm] = useState(false)
+  const [websiteUrl, setWebsiteUrl] = useState('')
+  const [facebookUrl, setFacebookUrl] = useState('')
+  const [instagramUrl, setInstagramUrl] = useState('')
+  const [socialSaving, setSocialSaving] = useState(false)
+  const [socialSuccess, setSocialSuccess] = useState('')
+  const [socialError, setSocialError] = useState('')
 
   const canConfigSuper = ['SUPER_ADMIN', 'ADMIN'].includes((admin?.role ?? '').toUpperCase())
 
@@ -128,6 +136,20 @@ export default function AdminSettingsPage() {
             if (data.data.currentPeriod) setCurrentPeriod(data.data.currentPeriod)
             if (Array.isArray(data.data.absenceRules)) setAbsenceRules(data.data.absenceRules)
           }
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    fetch('/api/admin/social-links', { credentials: 'include' })
+      .then(async (res) => {
+        if (!res.ok) return
+        const data = await res.json()
+        if (data.success && data.data) {
+          setWebsiteUrl(data.data.websiteUrl ?? '')
+          setFacebookUrl(data.data.facebookUrl ?? '')
+          setInstagramUrl(data.data.instagramUrl ?? '')
         }
       })
       .catch(() => {})
@@ -191,6 +213,38 @@ export default function AdminSettingsPage() {
       setError('Erreur réseau. Réessayez.')
     } finally {
       setIsSaving(false)
+    }
+  }
+
+  const handleSaveSocial = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setSocialSaving(true)
+    setSocialSuccess('')
+    setSocialError('')
+    try {
+      const res = await fetch('/api/admin/social-links', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          websiteUrl: websiteUrl.trim() || null,
+          facebookUrl: facebookUrl.trim() || null,
+          instagramUrl: instagramUrl.trim() || null,
+        }),
+      })
+      const data = await res.json()
+      if (!res.ok || !data.success) {
+        setSocialError(data?.error || 'Erreur lors de l\'enregistrement')
+        return
+      }
+      setWebsiteUrl(data.data.websiteUrl ?? '')
+      setFacebookUrl(data.data.facebookUrl ?? '')
+      setInstagramUrl(data.data.instagramUrl ?? '')
+      setSocialSuccess('Liens enregistrés — visibles sur la page de connexion et le portail')
+    } catch {
+      setSocialError('Erreur réseau')
+    } finally {
+      setSocialSaving(false)
     }
   }
 
@@ -756,6 +810,64 @@ export default function AdminSettingsPage() {
             <Save className="w-4 h-4 mr-2" />
             {rulesSaving ? 'Enregistrement…' : 'Enregistrer les règles'}
           </Button>
+        </CardContent>
+      </Card>
+
+      {/* Réseaux sociaux et site web */}
+      <Card className="border-slate-200/50 bg-white/80 backdrop-blur-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Share2 className="w-5 h-5 text-blue-600" />
+            Réseaux sociaux et site web
+          </CardTitle>
+          <CardDescription>
+            Icônes Facebook, Instagram et site web affichées sur la connexion, l&apos;inscription et la barre latérale étudiant
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSaveSocial} className="space-y-4">
+            {socialError && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                {socialError}
+              </div>
+            )}
+            {socialSuccess && (
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-700 text-sm">
+                {socialSuccess}
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                <Globe className="w-4 h-4 text-slate-500" />
+                Site web
+              </Label>
+              <Input
+                value={websiteUrl}
+                onChange={(e) => setWebsiteUrl(e.target.value)}
+                placeholder="https://www.votre-ecole.ma"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Facebook</Label>
+              <Input
+                value={facebookUrl}
+                onChange={(e) => setFacebookUrl(e.target.value)}
+                placeholder="https://facebook.com/votre.page"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Instagram</Label>
+              <Input
+                value={instagramUrl}
+                onChange={(e) => setInstagramUrl(e.target.value)}
+                placeholder="https://instagram.com/votre.compte"
+              />
+            </div>
+            <Button type="submit" disabled={socialSaving} className="bg-blue-600 hover:bg-blue-700">
+              <Save className="w-4 h-4 mr-2" />
+              {socialSaving ? 'Enregistrement…' : 'Enregistrer les liens'}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 

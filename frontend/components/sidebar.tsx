@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import type { DashboardSection } from "@/lib/types"
 import { MessagesClasseNavLabel } from "./MessagesClasseNavLabel"
+import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
 
 type SidebarProps = {
   activeSection: DashboardSection
@@ -156,7 +157,8 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="p-4 border-t border-blue-100/50">
+      <div className="p-4 border-t border-blue-100/50 space-y-3">
+        <SocialLinksBar />
         <p className="text-xs text-slate-500 text-center">
           © {new Date().getFullYear()} BoToSchool
         </p>

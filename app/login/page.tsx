@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/fro
 import { Checkbox } from "@/frontend/components/ui/checkbox"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
+import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
 
 type PortalRole = "student" | "parent" | "admin" | "prof"
 
@@ -369,8 +370,9 @@ export default function LoginPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7 }}
-              className="pt-4 text-center"
+              className="pt-4 text-center space-y-3"
             >
+              <SocialLinksBar />
               <p className="text-xs text-slate-500">Portail sécurisé — BoToSchool</p>
             </motion.div>
           </CardContent>
