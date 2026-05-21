@@ -14,6 +14,7 @@ import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
 import { NIVEAUX, type Niveau } from "@/lib/school-levels"
 import { formatProfessorModulesSummary } from "@/lib/professor-modules"
+import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
 
 interface PersonnelMember {
   id: number
@@ -274,19 +275,17 @@ export default function AdminPersonnelPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="portal-title">Gestion du personnel</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Secrétaires et professeurs. Chaque professeur dispose d&apos;un calendrier (emploi du temps) : les séances ajoutées dans la page Classes avec ce professeur assigné y apparaissent automatiquement.
-          </p>
-        </div>
-        <Button onClick={handleOpenDialog}>
-          <Plus className="w-4 h-4 mr-2" />
-          Ajouter un membre du personnel
-        </Button>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Gestion du personnel"
+        subtitle="Secrétaires et professeurs. Chaque professeur dispose d'un calendrier (emploi du temps) : les séances ajoutées dans la page Classes avec ce professeur assigné y apparaissent automatiquement."
+        actions={
+          <Button onClick={handleOpenDialog}>
+            <Plus className="w-4 h-4 mr-2" />
+            Ajouter un membre du personnel
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader>

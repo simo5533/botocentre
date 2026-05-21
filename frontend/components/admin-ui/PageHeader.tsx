@@ -32,7 +32,7 @@ export function PageHeader({ title, subtitle, actions, className }: PageHeaderPr
         {subtitle && <p className="text-sm text-slate-600 mt-1">{subtitle}</p>}
       </div>
       {actions && (
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:shrink-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end [&_button]:w-full sm:[&_button]:w-auto">
           {actions}
         </div>
       )}

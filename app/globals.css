@@ -144,6 +144,29 @@
   #admin-panel-main textarea {
     @apply max-w-full;
   }
+
+  /** En-têtes de page admin : titre au-dessus, boutons pleine largeur sur mobile */
+  #admin-panel-main .flex.items-center.justify-between:has(.portal-title) {
+    @apply mb-4 flex-col items-stretch gap-3 sm:mb-6 sm:flex-row sm:items-start sm:justify-between;
+  }
+
+  #admin-panel-main .flex.items-center.justify-between:has(.portal-title) > button {
+    @apply w-full shrink-0 sm:w-auto;
+  }
+
+  #admin-panel-main .flex.items-center.justify-between:has(.portal-title) > .flex {
+    @apply w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end;
+  }
+
+  #admin-panel-main .flex.items-center.justify-between:has(.portal-title) > .flex > button {
+    @apply w-full sm:w-auto;
+  }
+
+  /** Évite le double padding (shell + page) */
+  #admin-panel-main > .space-y-6.p-6,
+  #admin-panel-main > div.space-y-6.p-6 {
+    @apply space-y-4 p-0 sm:space-y-6;
+  }
 }
 
 @layer base {
