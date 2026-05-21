@@ -22,13 +22,20 @@ export function PageHeader({ title, subtitle, actions, className }: PageHeaderPr
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
-      className={cn('flex items-center justify-between mb-6', className)}
+      className={cn(
+        'flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-4 sm:mb-6',
+        className,
+      )}
     >
-      <div>
-        <h1 className="portal-title">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="portal-title text-xl sm:text-2xl">{title}</h1>
         {subtitle && <p className="text-sm text-slate-600 mt-1">{subtitle}</p>}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
+          {actions}
+        </div>
+      )}
     </motion.div>
   )
 }

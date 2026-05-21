@@ -137,6 +137,13 @@
   .portal-widget-heading {
     @apply text-lg font-bold tracking-tight text-slate-900 dark:text-white;
   }
+
+  /** Panneau admin : formulaires et tableaux lisibles sur mobile */
+  #admin-panel-main input,
+  #admin-panel-main select,
+  #admin-panel-main textarea {
+    @apply max-w-full;
+  }
 }
 
 @layer base {

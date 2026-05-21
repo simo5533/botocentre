@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/fro
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
+import { MobileBrandBar } from "@/frontend/components/MobileBrandBar"
 import {
   NIVEAUX,
   ANNEE_PAR_NIVEAU,
@@ -105,17 +106,20 @@ export default function InscriptionPage() {
   }
 
   return (
-    <div className="min-h-screen py-8 px-4 bg-gradient-to-b from-white via-sky-50/25 to-slate-50 relative">
-      <div className="max-w-2xl mx-auto space-y-6">
-        <div className="flex items-center justify-between gap-4">
-          <Link
-            href="/login"
-            className="inline-flex items-center text-sm text-[#2563EB] hover:underline"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Retour à la connexion
-          </Link>
-          <SocialLinksBar className="shrink-0" iconClassName="h-4 w-4" />
+    <div className="min-h-screen py-4 px-3 sm:py-8 sm:px-4 bg-gradient-to-b from-white via-sky-50/25 to-slate-50 relative">
+      <div className="max-w-2xl mx-auto space-y-4 sm:space-y-6">
+        <div className="sticky top-0 z-20 -mx-3 px-3 py-2 sm:static sm:mx-0 sm:px-0 sm:py-0 bg-white/90 backdrop-blur-sm border-b border-[#2563EB]/10 sm:bg-transparent sm:backdrop-blur-none sm:border-0">
+          <MobileBrandBar className="sm:hidden" />
+          <div className="mt-2 flex flex-col gap-2 sm:mt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+            <Link
+              href="/login"
+              className="inline-flex items-center text-sm text-[#2563EB] hover:underline"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1 shrink-0" />
+              Retour à la connexion
+            </Link>
+            <SocialLinksBar className="shrink-0 justify-center sm:justify-end" iconClassName="h-4 w-4" />
+          </div>
         </div>
 
         <div className="flex justify-center">
@@ -124,28 +128,28 @@ export default function InscriptionPage() {
             alt="BoToSchool"
             width={280}
             height={80}
-            className="h-auto w-full max-w-[260px]"
+            className="h-auto w-full max-w-[200px] sm:max-w-[260px]"
             priority
           />
         </div>
 
         <Card className="border-[#2563EB]/15 shadow-md">
-          <CardHeader>
-            <CardTitle className="text-2xl">Demande d&apos;inscription</CardTitle>
-            <CardDescription>
+          <CardHeader className="px-4 py-4 sm:px-6 sm:py-6">
+            <CardTitle className="text-xl sm:text-2xl">Demande d&apos;inscription</CardTitle>
+            <CardDescription className="text-sm">
               Remplissez le formulaire ci-dessous. L&apos;administration vérifiera vos informations avant de créer
               votre compte étudiant.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-5">
+          <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
               {error && (
                 <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2" role="alert">
                   {error}
                 </p>
               )}
 
-              <div className="rounded-lg border border-[#2563EB]/15 bg-[#EFF6FF]/50 p-4 space-y-3">
+              <div className="rounded-lg border border-[#2563EB]/15 bg-[#EFF6FF]/50 p-3 sm:p-4 space-y-3">
                 <p className="text-sm font-semibold text-slate-800">Niveau scolaire</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -213,7 +217,15 @@ export default function InscriptionPage() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <Label>Téléphone</Label>
-                  <Input className="mt-1" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                  <Input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    className="mt-1"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="06 XX XX XX XX"
+                  />
                 </div>
                 <div>
                   <Label>Date de naissance</Label>
@@ -258,7 +270,7 @@ export default function InscriptionPage() {
                 <Input className="mt-1" value={codeMassar} onChange={(e) => setCodeMassar(e.target.value)} />
               </div>
 
-              <div className="rounded-lg border border-slate-200 p-4 space-y-3">
+              <div className="rounded-lg border border-slate-200 p-3 sm:p-4 space-y-3">
                 <p className="text-sm font-semibold text-slate-700">Responsable / parent (optionnel)</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
@@ -271,7 +283,15 @@ export default function InscriptionPage() {
                   </div>
                   <div>
                     <Label>Téléphone responsable</Label>
-                    <Input className="mt-1" value={tutorPhone} onChange={(e) => setTutorPhone(e.target.value)} />
+                    <Input
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      className="mt-1"
+                      value={tutorPhone}
+                      onChange={(e) => setTutorPhone(e.target.value)}
+                      placeholder="06 XX XX XX XX"
+                    />
                   </div>
                 </div>
                 <div>
@@ -316,9 +336,6 @@ export default function InscriptionPage() {
             </form>
           </CardContent>
         </Card>
-        <div className="mt-6 flex flex-col items-center gap-2">
-          <SocialLinksBar />
-        </div>
       </div>
     </div>
   )

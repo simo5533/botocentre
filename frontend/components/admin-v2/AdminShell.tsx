@@ -55,6 +55,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { MobileBrandBar } from '@/frontend/components/MobileBrandBar'
 
 interface AdminShellProps {
   children: React.ReactNode
@@ -185,6 +186,11 @@ export function AdminShell({ children, admin }: AdminShellProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [commandOpen])
 
+  const navItems = getNavigationForRole(admin?.role ?? '')
+  const activePage =
+    navItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ??
+    navItems.find((item) => pathname.startsWith(item.href))
+
   const handleLogout = async () => {
     try {
       await fetch('/api/admin/auth/logout', {
@@ -211,14 +217,14 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         `}
       >
         <div className="flex flex-col h-full">
-          <div className="flex h-20 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-1 sm:px-1.5">
-            <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-0">
+          <div className="flex h-14 lg:h-20 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-2 lg:px-1.5">
+            <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-1 lg:py-0">
               <Image
                 src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
                 width={960}
                 height={288}
-                className="h-full w-full object-cover object-left drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                className="h-9 w-auto max-w-full object-contain object-left lg:h-full lg:w-full lg:object-cover drop-shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
                 priority
                 sizes="(max-width: 1023px) calc(100vw - 2.2rem), 16rem"
               />
@@ -235,7 +241,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
           {/* Navigation */}
           <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-            {getNavigationForRole(admin?.role ?? '').map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href
               return (
@@ -309,27 +315,37 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="flex min-h-dvh flex-col lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="flex items-center justify-between gap-2 px-3 h-14 sm:px-4 sm:h-16 lg:h-20">
-            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+          <div className="lg:hidden border-b border-slate-100 bg-[#EFF6FF]/70 px-3 py-1.5">
+            <MobileBrandBar />
+          </div>
+          <div className="flex items-center justify-between gap-1.5 px-3 h-12 sm:gap-2 sm:px-4 sm:h-14 lg:h-16">
+            <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
               <Button
                 variant="ghost"
                 size="icon"
-                className="shrink-0 lg:hidden"
+                className="h-9 w-9 shrink-0 lg:hidden"
                 onClick={() => setSidebarOpen(true)}
+                aria-label="Ouvrir le menu"
               >
                 <Menu className="w-5 h-5" />
               </Button>
 
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900 md:hidden">
+                {activePage?.name ?? 'Administration'}
+              </p>
+
               {/* Breadcrumb */}
-              <nav className="hidden md:flex items-center gap-2 text-sm text-slate-600">
-                {navigation
+              <nav className="hidden md:flex items-center gap-2 text-sm text-slate-600 min-w-0">
+                {navItems
                   .filter((item) => pathname.startsWith(item.href))
                   .map((item, idx, arr) => (
-                    <div key={item.href} className="flex items-center gap-2">
-                      {idx > 0 && <ChevronRight className="w-4 h-4" />}
+                    <div key={item.href} className="flex items-center gap-2 min-w-0">
+                      {idx > 0 && <ChevronRight className="w-4 h-4 shrink-0" />}
                       <span
                         className={
-                          idx === arr.length - 1 ? 'text-slate-900 font-medium' : ''
+                          idx === arr.length - 1
+                            ? 'truncate text-slate-900 font-medium'
+                            : 'truncate'
                         }
                       >
                         {item.name}
@@ -339,13 +355,14 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               </nav>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               {/* Search */}
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setCommandOpen(true)}
-                className="relative"
+                className="relative h-9 w-9 sm:h-10 sm:w-10"
+                aria-label="Rechercher"
               >
                 <Search className="w-5 h-5" />
                 <kbd className="absolute -top-1 -right-1 hidden md:flex items-center gap-1 px-1.5 py-0.5 text-xs font-semibold text-slate-500 bg-slate-100 border border-slate-200 rounded">
@@ -356,7 +373,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               {/* Notifications */}
               <DropdownMenu open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative">
+                  <Button variant="ghost" size="icon" className="relative h-9 w-9 sm:h-10 sm:w-10" aria-label="Notifications">
                     <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
                       <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-500 rounded-full">
@@ -407,7 +424,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
         {/* key=pathname : force le remontage du segment page (évite un contenu “figé” sans F5) */}
         <main
-          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 sm:p-6"
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-4 lg:p-6"
           key={pathname}
           id="admin-panel-main"
         >
@@ -421,7 +438,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         <CommandList>
           <CommandEmpty>Aucun résultat trouvé.</CommandEmpty>
           <CommandGroup heading="Navigation">
-            {getNavigationForRole(admin?.role ?? '').map((item) => {
+            {navItems.map((item) => {
               const Icon = item.icon
               return (
                 <CommandItem

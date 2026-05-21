@@ -14,6 +14,7 @@ import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
 import { Label } from '@/frontend/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/frontend/components/ui/card'
+import { MobileBrandBar } from '@/frontend/components/MobileBrandBar'
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('')
@@ -151,15 +152,19 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-6 p-4 py-10 relative overflow-hidden">
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-3 pt-16 pb-8 sm:gap-6 sm:p-4 sm:py-10 relative overflow-hidden">
       <div className="absolute inset-0 bg-[#EFF6FF] pointer-events-none" />
       <div className="absolute inset-0 bg-gradient-to-br from-white via-[#EFF6FF] to-slate-50/80 pointer-events-none" />
+
+      <div className="fixed top-0 left-0 right-0 z-20 border-b border-[#2563EB]/10 bg-white/95 px-3 py-2 backdrop-blur-sm sm:hidden">
+        <MobileBrandBar />
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative z-10 w-full max-w-md rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/90 px-4 py-4 text-center text-sm leading-relaxed text-slate-700 shadow-sm backdrop-blur-sm sm:px-5"
+        className="relative z-10 hidden w-full max-w-md rounded-2xl border border-[#2563EB]/15 bg-[#EFF6FF]/90 px-4 py-4 text-center text-sm leading-relaxed text-slate-700 shadow-sm backdrop-blur-sm sm:block sm:px-5"
       >
         <p>
           BoToSchool centralise intelligemment la scolarité, la communication, l’emploi du temps automatisé et l’ensemble
@@ -178,8 +183,8 @@ export default function AdminLoginPage() {
         className="relative z-10 w-full max-w-md"
       >
         <Card className="border-[#2563EB]/20 bg-white/95 shadow-xl backdrop-blur-sm">
-          <CardHeader className="space-y-4 text-center">
-            <div className="mx-auto flex w-full max-w-[220px] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-3 shadow-sm sm:max-w-[260px]">
+          <CardHeader className="space-y-3 px-4 py-4 text-center sm:space-y-4 sm:px-6">
+            <div className="mx-auto flex w-full max-w-[180px] justify-center rounded-2xl border border-[#2563EB]/15 bg-white p-2.5 shadow-sm sm:max-w-[260px] sm:p-3">
               <Image
                 src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
@@ -190,13 +195,15 @@ export default function AdminLoginPage() {
                 sizes="(max-width: 640px) 80vw, 260px"
               />
             </div>
-            <div className="mx-auto mb-1 flex h-14 w-14 items-center justify-center rounded-full bg-[#DBEAFE]">
-              <Shield className="h-7 w-7 text-[#2563EB]" aria-hidden />
+            <div className="mx-auto mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-[#DBEAFE] sm:h-14 sm:w-14">
+              <Shield className="h-6 w-6 text-[#2563EB] sm:h-7 sm:w-7" aria-hidden />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-900">Administration</CardTitle>
-            <CardDescription>Connexion au panneau d&apos;administration BoToSchool</CardDescription>
+            <CardTitle className="text-xl font-bold text-slate-900 sm:text-2xl">Administration</CardTitle>
+            <CardDescription className="text-sm">
+              Connexion au panneau d&apos;administration BoToSchool
+            </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
             <form onSubmit={handleSubmit} className="space-y-4">
               {success && (
                 <motion.div

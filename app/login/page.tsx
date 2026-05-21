@@ -11,6 +11,7 @@ import { Checkbox } from "@/frontend/components/ui/checkbox"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
+import { MobileBrandBar } from "@/frontend/components/MobileBrandBar"
 
 type PortalRole = "student" | "parent" | "admin" | "prof"
 
@@ -155,7 +156,7 @@ export default function LoginPage() {
           : "Email administrateur"
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 py-10 relative overflow-hidden bg-transparent">
+    <div className="min-h-screen flex flex-col items-center justify-center p-3 pt-20 pb-8 sm:p-4 sm:py-10 relative overflow-hidden bg-transparent">
       <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-sky-50/25 to-sky-100/20" />
 
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -181,8 +182,9 @@ export default function LoginPage() {
         />
       </div>
 
-      <div className="absolute top-4 left-0 right-0 z-20 flex justify-center px-4 pointer-events-none">
-        <div className="pointer-events-auto rounded-full border border-white/80 bg-white/90 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+      <div className="absolute top-3 left-0 right-0 z-20 flex justify-center px-3 sm:top-4 sm:px-4 pointer-events-none">
+        <div className="pointer-events-auto w-full max-w-lg flex flex-col items-center gap-1.5 rounded-2xl border border-white/80 bg-white/90 px-3 py-2 shadow-sm backdrop-blur-sm sm:w-auto sm:flex-row sm:gap-0 sm:rounded-full sm:py-1.5">
+          <MobileBrandBar className="sm:hidden" />
           <SocialLinksBar />
         </div>
       </div>
