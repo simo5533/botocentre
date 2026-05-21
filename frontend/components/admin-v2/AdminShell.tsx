@@ -188,6 +188,9 @@ export function AdminShell({ children, admin }: AdminShellProps) {
   }, [commandOpen])
 
   const navItems = getNavigationForRole(admin?.role ?? '')
+  const activePage =
+    navItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ??
+    navItems.find((item) => pathname.startsWith(item.href))
 
   const handleLogout = async () => {
     try {
@@ -313,12 +316,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="flex min-h-dvh flex-col lg:pl-64">
         {/* Topbar */}
         <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="lg:hidden flex items-center justify-between gap-2 border-b border-slate-100 bg-[#EFF6FF]/70 px-3 py-2">
-            <MobileBrandBar className="flex-1 text-left" />
-            <SocialLinksBar className="shrink-0" iconClassName="h-4 w-4" />
+          <div className="lg:hidden border-b border-slate-100 bg-[#EFF6FF]/70 px-3 py-1.5">
+            <MobileBrandBar className="text-left" />
           </div>
-          <div className="flex items-center justify-between gap-1.5 px-3 h-12 sm:gap-2 sm:px-4 sm:h-14 lg:h-16">
-            <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-3 h-12 sm:px-4 sm:h-14 lg:h-16">
+            {/* Gauche : menu + titre page (mobile) ou fil d'Ariane (desktop) */}
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <Button
                 variant="ghost"
                 size="icon"
@@ -329,7 +332,10 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                 <Menu className="w-5 h-5" />
               </Button>
 
-              {/* Breadcrumb */}
+              <p className="min-w-0 max-w-[7rem] truncate text-sm font-semibold text-slate-900 md:hidden sm:max-w-[9rem]">
+                {activePage?.name ?? 'Administration'}
+              </p>
+
               <nav className="hidden md:flex items-center gap-2 text-sm text-slate-600 min-w-0">
                 {navItems
                   .filter((item) => pathname.startsWith(item.href))
@@ -350,9 +356,13 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               </nav>
             </div>
 
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
-              <SocialLinksBar className="hidden md:flex shrink-0 mr-0.5" iconClassName="h-4 w-4" />
+            {/* Centre : réseaux sociaux dans la zone blanche */}
+            <div className="flex min-w-0 items-center justify-center px-1">
+              <SocialLinksBar className="shrink-0" iconClassName="h-4 w-4" />
+            </div>
 
+            {/* Droite : recherche + notifications */}
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               {/* Search */}
               <Button
                 variant="ghost"
