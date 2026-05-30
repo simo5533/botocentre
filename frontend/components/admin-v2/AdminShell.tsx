@@ -188,9 +188,6 @@ export function AdminShell({ children, admin }: AdminShellProps) {
   }, [commandOpen])
 
   const navItems = getNavigationForRole(admin?.role ?? '')
-  const activePage =
-    navItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ??
-    navItems.find((item) => pathname.startsWith(item.href))
 
   const handleLogout = async () => {
     try {
@@ -315,13 +312,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Main Content : défilement dans main (évite la page qui remonte en haut à l’ouverture des Select Radix). */}
       <div className="flex min-h-dvh flex-col lg:pl-64">
         {/* Topbar */}
-        <header className="sticky top-0 z-40 bg-white border-b border-slate-200">
-          <div className="lg:hidden border-b border-slate-100 bg-[#EFF6FF]/70 px-3 py-1.5">
-            <MobileBrandBar className="text-left" />
+        <header className="sticky top-0 z-40 overflow-hidden bg-white border-b border-slate-200">
+          <div className="lg:hidden border-b border-slate-100 bg-[#EFF6FF]/70 px-3 py-2">
+            <div className="flex items-center justify-between gap-2">
+              <MobileBrandBar className="min-w-0 flex-1 text-left" />
+              <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="shrink-0" />
+            </div>
           </div>
-          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-3 h-12 sm:px-4 sm:h-14 lg:h-16">
-            {/* Gauche : menu + titre page (mobile) ou fil d'Ariane (desktop) */}
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center justify-between gap-2 px-3 min-h-11 py-1.5 sm:px-4 sm:min-h-12 lg:min-h-16">
+            <div className="flex min-w-0 items-center gap-1 sm:gap-2">
               <Button
                 variant="ghost"
                 size="icon"
@@ -331,10 +330,6 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               >
                 <Menu className="w-5 h-5" />
               </Button>
-
-              <p className="min-w-0 max-w-[7rem] truncate text-sm font-semibold text-slate-900 md:hidden sm:max-w-[9rem]">
-                {activePage?.name ?? 'Administration'}
-              </p>
 
               <nav className="hidden md:flex items-center gap-2 text-sm text-slate-600 min-w-0">
                 {navItems
@@ -356,19 +351,17 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               </nav>
             </div>
 
-            {/* Centre : réseaux sociaux dans la zone blanche */}
-            <div className="flex min-w-0 items-center justify-center px-1">
-              <SocialLinksBar className="shrink-0" iconClassName="h-4 w-4" />
+            <div className="hidden md:flex min-w-0 flex-1 items-center justify-center px-2">
+              <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="shrink-0" />
             </div>
 
-            {/* Droite : recherche + notifications */}
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1 ml-auto">
               {/* Search */}
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setCommandOpen(true)}
-                className="relative h-9 w-9 sm:h-10 sm:w-10"
+                className="relative hidden h-9 w-9 sm:inline-flex sm:h-10 sm:w-10"
                 aria-label="Rechercher"
               >
                 <Search className="w-5 h-5" />

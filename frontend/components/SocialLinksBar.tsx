@@ -7,14 +7,21 @@ import type { SocialLinks } from "@/lib/social-links/constants"
 type Props = {
   className?: string
   iconClassName?: string
+  /** Version compacte pour barres d'en-tête (admin, etc.) */
+  compact?: boolean
   /** Liens statiques (évite un fetch si déjà connus) */
   links?: SocialLinks
 }
 
 const iconBtn =
-  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+  "inline-flex items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
 
-export function SocialLinksBar({ className = "", iconClassName = "h-4 w-4", links: initialLinks }: Props) {
+export function SocialLinksBar({
+  className = "",
+  iconClassName = "h-4 w-4",
+  compact = false,
+  links: initialLinks,
+}: Props) {
   const [links, setLinks] = useState<SocialLinks | null>(initialLinks ?? null)
 
   useEffect(() => {
@@ -49,8 +56,11 @@ export function SocialLinksBar({ className = "", iconClassName = "h-4 w-4", link
 
   if (items.length === 0) return null
 
+  const btnSize = compact ? "h-7 w-7" : "h-9 w-9"
+  const gap = compact ? "gap-1" : "gap-2"
+
   return (
-    <div className={`flex items-center justify-center gap-2 ${className}`}>
+    <div className={`flex items-center justify-center ${gap} ${className}`}>
       {items.map(({ href, label, Icon }) => (
         <a
           key={label}
@@ -59,7 +69,7 @@ export function SocialLinksBar({ className = "", iconClassName = "h-4 w-4", link
           rel="noopener noreferrer"
           aria-label={label}
           title={label}
-          className={iconBtn}
+          className={`${iconBtn} ${btnSize} shrink-0`}
         >
           <Icon className={iconClassName} />
         </a>

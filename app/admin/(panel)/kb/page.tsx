@@ -32,6 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/
 import { Label } from '@/frontend/components/ui/label'
 import { Textarea } from '@/frontend/components/ui/textarea'
 import { Badge } from '@/frontend/components/ui/badge'
+import { PageHeader } from '@/frontend/components/admin-ui/PageHeader'
 
 interface KnowledgeDocument {
   id: number
@@ -125,33 +126,33 @@ export default function AdminKBPage() {
     return <Badge className={variant.className}>{variant.label}</Badge>
   }
 
+  const contentPreview = (text: string) =>
+    text.length > 160 ? `${text.substring(0, 160).trim()}…` : text
+
   const content = (
     <>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="portal-title">Knowledge Base</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Gérez les documents FAQ et la base de connaissances
-          </p>
-        </div>
-        <Button onClick={() => setIsCreateDialogOpen(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Nouveau document
-        </Button>
-      </div>
+      <PageHeader
+        title="Knowledge Base"
+        subtitle="Gérez les documents FAQ et la base de connaissances de l'assistant."
+        actions={
+          <Button className="w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
+            <Plus className="w-4 h-4 mr-2" />
+            Nouveau document
+          </Button>
+        }
+      />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-4 sm:gap-4 mb-4 sm:mb-6">
         {Object.entries(stats).map(([category, count]) => (
           <Card key={category}>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-slate-600 capitalize">{category}</p>
-                  <p className="text-2xl font-bold">{count}</p>
+            <CardContent className="p-3 sm:p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm text-slate-600 capitalize truncate">{category}</p>
+                  <p className="text-xl sm:text-2xl font-bold">{count}</p>
                 </div>
-                <FileText className="w-8 h-8 text-slate-400" />
+                <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-slate-400 shrink-0" />
               </div>
             </CardContent>
           </Card>
@@ -159,29 +160,29 @@ export default function AdminKBPage() {
       </div>
 
       {/* Filters */}
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative">
+      <Card className="mb-4 sm:mb-6 overflow-visible">
+        <CardContent className="p-3 sm:p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="relative sm:col-span-2 lg:col-span-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
-                placeholder="Rechercher..."
+                placeholder="Rechercher…"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
                   setPage(1)
                 }}
-                className="pl-10"
+                className="pl-10 w-full bg-white"
               />
             </div>
             <Select value={categoryFilter} onValueChange={(v) => {
               setCategoryFilter(v)
               setPage(1)
             }}>
-              <SelectTrigger>
+              <SelectTrigger className="w-full bg-white">
                 <SelectValue placeholder="Catégorie" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
                 <SelectItem value="all">Toutes les catégories</SelectItem>
                 <SelectItem value="faq">FAQ</SelectItem>
                 <SelectItem value="procedure">Procédure</SelectItem>
@@ -191,9 +192,10 @@ export default function AdminKBPage() {
             </Select>
             <Button
               variant="outline"
+              className="w-full"
               onClick={() => {
                 setSearch('')
-                setCategoryFilter('')
+                setCategoryFilter('all')
                 setPage(1)
               }}
             >
@@ -206,10 +208,10 @@ export default function AdminKBPage() {
 
       {/* Documents List */}
       <Card>
-        <CardHeader>
-          <CardTitle>Documents</CardTitle>
+        <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">Documents</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
           {isLoading ? (
             <div className="text-center py-8 text-slate-500">Chargement...</div>
           ) : documents.length === 0 ? (
@@ -218,51 +220,57 @@ export default function AdminKBPage() {
             </div>
           ) : (
             <>
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {documents.map((doc) => (
                   <motion.div
                     key={doc.id}
-                    className="p-4 border border-slate-200 rounded-lg hover:shadow-md transition-shadow"
+                    className="rounded-lg border border-slate-200 bg-white p-3 sm:p-4 hover:shadow-sm transition-shadow"
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
-                          <h3 className="font-semibold text-slate-900">{doc.title}</h3>
-                          {getCategoryBadge(doc.category)}
-                          <span className="text-xs text-slate-500">
-                            {doc._count.chunks} chunks
-                          </span>
-                        </div>
-                        <p className="text-sm text-slate-600 mb-2 line-clamp-2">
-                          {doc.content.substring(0, 200)}...
-                        </p>
-                        {doc.source && (
-                          <p className="text-xs text-slate-400 mb-2">
-                            Source: {doc.source}
-                          </p>
-                        )}
-                        <p className="text-xs text-slate-400">
-                          Créé le {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
-                        </p>
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-slate-900 text-sm sm:text-base min-w-0 break-words">
+                          {doc.title}
+                        </h3>
+                        {getCategoryBadge(doc.category)}
+                        <span className="text-xs text-slate-500">
+                          {doc._count.chunks} section{doc._count.chunks !== 1 ? "s" : ""}
+                        </span>
                       </div>
-                      <div className="flex items-center gap-2 ml-4">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setEditingDoc(doc)}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDelete(doc.id)}
-                        >
-                          <Trash2 className="w-4 h-4 text-red-600" />
-                        </Button>
-                      </div>
+                      {doc.content.trim() ? (
+                        <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                          {contentPreview(doc.content)}
+                        </p>
+                      ) : (
+                        <p className="text-sm text-slate-400 italic">Contenu vide</p>
+                      )}
+                      {doc.source && (
+                        <p className="text-xs text-slate-400 break-all">Source : {doc.source}</p>
+                      )}
+                      <p className="text-xs text-slate-400">
+                        Créé le {new Date(doc.createdAt).toLocaleDateString('fr-FR')}
+                      </p>
+                    </div>
+                    <div className="mt-3 flex gap-2 border-t border-slate-100 pt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 sm:flex-none"
+                        onClick={() => setEditingDoc(doc)}
+                      >
+                        <Edit className="w-4 h-4 mr-2" />
+                        Modifier
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1 sm:flex-none text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                        onClick={() => handleDelete(doc.id)}
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" />
+                        Supprimer
+                      </Button>
                     </div>
                   </motion.div>
                 ))}
@@ -270,14 +278,15 @@ export default function AdminKBPage() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-200">
-                  <div className="text-sm text-slate-600">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-6 pt-4 border-t border-slate-200">
+                  <div className="text-sm text-slate-600 text-center sm:text-left">
                     Page {page} sur {totalPages}
                   </div>
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
                       size="sm"
+                      className="flex-1 sm:flex-none"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page === 1}
                     >
@@ -286,6 +295,7 @@ export default function AdminKBPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="flex-1 sm:flex-none"
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                       disabled={page === totalPages}
                     >
@@ -424,10 +434,10 @@ function KBDocumentDialog({
       <dialog
         ref={dialogRef}
         onClose={onClose}
-        className="kb-dialog w-[min(48rem,calc(100vw-2rem))] max-h-[90vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl"
+        className="kb-dialog w-[min(48rem,calc(100vw-1.5rem))] max-h-[90vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-4 sm:p-6 shadow-xl"
       >
-        <div className="flex items-center justify-between mb-4">
-          <div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-4">
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold text-slate-900">
               {document ? 'Modifier le document' : 'Nouveau document'}
             </h2>
@@ -435,7 +445,7 @@ function KBDocumentDialog({
               {document ? 'Modifiez les informations du document' : 'Remplissez le formulaire pour créer un nouveau document'}
             </p>
           </div>
-          <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={onClose} aria-label="Fermer">
+          <Button type="button" variant="ghost" size="icon" className="shrink-0 self-end sm:self-start" onClick={onClose} aria-label="Fermer">
             <X className="w-4 h-4" />
           </Button>
         </div>
@@ -486,7 +496,7 @@ function KBDocumentDialog({
               }
               required
               rows={10}
-              className="font-mono text-sm"
+              className="text-sm min-h-[200px]"
             />
           </div>
 
@@ -500,14 +510,15 @@ function KBDocumentDialog({
                 setFormData({ ...formData, source: e.target.value })
               }
               placeholder="https://..."
+              className="w-full"
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end pt-4">
+            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose}>
               Annuler
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
               {isSubmitting ? 'Enregistrement...' : 'Enregistrer'}
             </Button>
           </div>

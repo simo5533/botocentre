@@ -11,6 +11,9 @@ const envSchema = z.object({
   
   // OpenAI (optional - fallback available)
   OPENAI_API_KEY: z.string().optional(),
+
+  // pdf.co – extraction OCR bulletins scannés (optionnel)
+  PDF_CO_API_KEY: z.string().optional(),
   
   // JWT Secret (required for production, optional in development)
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters').optional(),
@@ -44,6 +47,7 @@ function getEnv(): Env {
     const parsed = envSchema.parse({
       DATABASE_URL: process.env.DATABASE_URL,
       OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+      PDF_CO_API_KEY: process.env.PDF_CO_API_KEY,
       JWT_SECRET: process.env.JWT_SECRET,
       JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
       NODE_ENV: process.env.NODE_ENV || 'development',

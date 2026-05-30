@@ -5,11 +5,12 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Loader2, Mail, MessageSquare, UserCircle, Send } from "lucide-react"
+import { Loader2, MessageSquare, UserCircle, Send } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Button } from "@/frontend/components/ui/button"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
+import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
 
 type Complaint = {
   id: number
@@ -106,27 +107,26 @@ export default function AdminParentMessagesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="portal-title flex items-center gap-2">
-          <Mail className="w-7 h-7 text-slate-700" />
-          Parents : réclamations & rapports prof.
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          E-mails : <strong>Gmail</strong> (SMTP, variables GMAIL_USER + GMAIL_APP_PASSWORD) en priorité sur le serveur,
-          sinon <strong>Resend</strong>. Les dépôts parents et rapports prof. utilisent le même transport.
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Réclamations & rapports"
+        subtitle="Consultez les messages des parents et les comptes rendus des professeurs. Envoyez un e-mail au parent d'un élève depuis le formulaire ci-dessous."
+      />
 
-      <Card className="border-blue-200/80 bg-blue-50/30">
-        <CardHeader>
-          <CardTitle className="text-base">Réclamation / message au parent (e-mail)</CardTitle>
-          <CardDescription>
+      <p className="hidden sm:block text-xs text-slate-500 rounded-lg border border-slate-100 bg-slate-50/80 px-3 py-2">
+        Configuration e-mail serveur : Gmail (SMTP) en priorité, sinon Resend. Les dépôts parents et rapports professeur
+        utilisent le même service d&apos;envoi.
+      </p>
+
+      <Card className="border-blue-200/80 bg-blue-50/30 shadow-sm">
+        <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
+          <CardTitle className="text-base sm:text-lg">Message au parent</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">
             Envoi à l&apos;e-mail du compte parent lié à l&apos;élève. L&apos;élève doit avoir un parent associé dans
             « Étudiants ».
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 max-w-xl pb-2 sm:pb-4">
+        <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
           {admFormMsg && (
             <div
               className={`text-sm rounded-lg border px-3 py-2 ${
@@ -136,33 +136,44 @@ export default function AdminParentMessagesPage() {
               {admFormMsg.text}
             </div>
           )}
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="adm-sid">Immatriculation élève</Label>
             <Input
               id="adm-sid"
               value={admRegistrationNumber}
               onChange={(e) => setAdmRegistrationNumber(e.target.value)}
               placeholder="ex. 24A1234"
-              className="mt-1 w-full sm:max-w-xs"
+              className="w-full bg-white"
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="adm-subj">Objet</Label>
-            <Input id="adm-subj" value={admSubject} onChange={(e) => setAdmSubject(e.target.value)} className="mt-1" maxLength={300} />
+            <Input
+              id="adm-subj"
+              value={admSubject}
+              onChange={(e) => setAdmSubject(e.target.value)}
+              className="w-full bg-white"
+              maxLength={300}
+            />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="adm-msg">Message</Label>
             <textarea
               id="adm-msg"
               value={admMessage}
               onChange={(e) => setAdmMessage(e.target.value)}
               rows={5}
-              className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+              className="w-full min-h-[120px] rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
             />
           </div>
-          <Button type="button" className="w-full sm:w-auto" onClick={() => void sendAdminParentEmail()} disabled={admSending}>
-            {admSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-            <span className="ml-2">Envoyer au parent</span>
+          <Button
+            type="button"
+            className="w-full sm:w-auto"
+            onClick={() => void sendAdminParentEmail()}
+            disabled={admSending}
+          >
+            {admSending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Send className="w-4 h-4 mr-2" />}
+            Envoyer au parent
           </Button>
         </CardContent>
       </Card>
@@ -172,34 +183,42 @@ export default function AdminParentMessagesPage() {
       )}
 
       {loading ? (
-        <div className="flex items-center gap-2 text-slate-500 py-12">
+        <div className="flex items-center justify-center gap-2 text-slate-500 py-12">
           <Loader2 className="w-5 h-5 animate-spin" />
           Chargement…
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <MessageSquare className="w-5 h-5" />
+            <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <MessageSquare className="w-5 h-5 shrink-0 text-slate-600" />
                 Réclamations parents
               </CardTitle>
-              <CardDescription>Dernières demandes reçues.</CardDescription>
+              <CardDescription className="text-xs sm:text-sm">Dernières demandes reçues.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 max-h-[70vh] overflow-y-auto">
+            <CardContent className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6 max-h-[70vh] overflow-y-auto">
               {complaints.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucune réclamation.</p>
+                <p className="text-sm text-slate-500 rounded-lg border border-dashed border-slate-200 p-4 text-center">
+                  Aucune réclamation.
+                </p>
               ) : (
                 complaints.map((c) => (
-                  <div key={c.id} className="border border-slate-200 rounded-lg p-3 text-sm space-y-1">
-                    <p className="font-medium text-slate-900">{c.subject}</p>
+                  <div key={c.id} className="border border-slate-200 rounded-lg p-3 sm:p-4 text-sm space-y-2 bg-white">
+                    <p className="font-semibold text-slate-900 leading-snug">{c.subject}</p>
                     <p className="text-xs text-slate-500">
                       {new Date(c.createdAt).toLocaleString("fr-FR")} · #{c.id} · {c.status}
                     </p>
-                    <p className="text-xs text-slate-600">
-                      Parent : {c.parent.email} · Élève : {c.student.firstName} {c.student.lastName}
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      <span className="block sm:inline">Parent : {c.parent.email}</span>
+                      <span className="hidden sm:inline"> · </span>
+                      <span className="block sm:inline">
+                        Élève : {c.student.firstName} {c.student.lastName}
+                      </span>
                     </p>
-                    <p className="text-slate-700 whitespace-pre-wrap mt-2">{c.message}</p>
+                    <p className="text-slate-700 whitespace-pre-wrap text-sm leading-relaxed pt-1 border-t border-slate-100">
+                      {c.message}
+                    </p>
                   </div>
                 ))
               )}
@@ -207,25 +226,29 @@ export default function AdminParentMessagesPage() {
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <UserCircle className="w-5 h-5" />
+            <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
+              <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                <UserCircle className="w-5 h-5 shrink-0 text-slate-600" />
                 Rapports professeur
               </CardTitle>
-              <CardDescription>Comptes rendus transmis à l&apos;administration et aux familles.</CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
+                Comptes rendus transmis à l&apos;administration et aux familles.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 max-h-[70vh] overflow-y-auto">
+            <CardContent className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6 max-h-[70vh] overflow-y-auto">
               {reports.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucun rapport.</p>
+                <p className="text-sm text-slate-500 rounded-lg border border-dashed border-slate-200 p-4 text-center">
+                  Aucun rapport.
+                </p>
               ) : (
                 reports.map((r) => (
-                  <div key={r.id} className="border border-slate-200 rounded-lg p-3 text-sm space-y-1">
-                    <p className="font-medium text-slate-900">{r.summaryLine}</p>
+                  <div key={r.id} className="border border-slate-200 rounded-lg p-3 sm:p-4 text-sm space-y-2 bg-white">
+                    <p className="font-semibold text-slate-900 leading-snug">{r.summaryLine}</p>
                     <p className="text-xs text-slate-500">
                       {new Date(r.createdAt).toLocaleString("fr-FR")} · #{r.id}
                       {r.classe ? ` · ${r.classe.name}` : ""}
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-slate-600 leading-relaxed">
                       Prof. : {[r.professor.firstName, r.professor.lastName].filter(Boolean).join(" ") || r.professor.email}
                       {r.isClassWide ? (
                         <>
@@ -240,7 +263,9 @@ export default function AdminParentMessagesPage() {
                         </>
                       ) : null}
                     </p>
-                    <p className="text-slate-700 whitespace-pre-wrap mt-2">{r.body}</p>
+                    <p className="text-slate-700 whitespace-pre-wrap text-sm leading-relaxed pt-1 border-t border-slate-100">
+                      {r.body}
+                    </p>
                   </div>
                 ))
               )}

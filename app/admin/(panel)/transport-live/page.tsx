@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { motion } from "framer-motion"
-import { Bus, Loader2, MapPin, Radio, Users, Trash2, Search } from "lucide-react"
+import { Bus, Loader2, MapPin, Users, Trash2, Search } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/frontend/components/ui/select"
 import { LiveBusMap } from "@/frontend/components/transport/LiveBusMap"
+import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
 
 const NONE_DRIVER = "__none__"
 
@@ -388,95 +389,93 @@ export default function AdminTransportLivePage() {
     mapTripId != null ? activeTrips.find((t) => t.id === mapTripId) ?? null : null
 
   return (
-    <motion.div className="space-y-6 p-4 sm:p-6">
-      <motion.div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <motion.div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Radio className="h-7 w-7 text-blue-600" />
-            Transport — suivi live
-          </h1>
-          <p className="text-slate-600 text-sm mt-1">
-            Position GPS du bus uniquement (chauffeur). Les demandes d&apos;abonnement restent dans Transport.
-          </p>
-        </motion.div>
-        <Button variant="outline" size="sm" onClick={() => { setLoading(true); load() }}>
-          Actualiser
-        </Button>
-      </motion.div>
+    <motion.div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Transport — suivi live"
+        subtitle="Position GPS du bus uniquement (chauffeur). Les demandes d'abonnement restent dans Transport."
+        actions={
+          <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => { setLoading(true); load() }}>
+            Actualiser
+          </Button>
+        }
+      />
 
       {!loading && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-lg border border-blue-200 bg-blue-50/90 px-3 py-3 sm:px-4 flex flex-col gap-3">
           <p className="text-sm text-blue-950">
             <strong>Où ajouter des élèves au trajet ?</strong> Descendez jusqu’à la grande carte bleue « Élèves sur les lignes »
             (sous Bus et Lignes), ou utilisez le bouton.
           </p>
-          <Button type="button" variant="secondary" size="sm" className="shrink-0 bg-white border-blue-200" onClick={scrollToElevesSection}>
+          <Button type="button" variant="secondary" size="sm" className="w-full sm:w-auto shrink-0 bg-white border-blue-200" onClick={scrollToElevesSection}>
             Aller à « Ajouter un élève »
           </Button>
         </div>
       )}
 
       {!loading && acceptedGroups.length > 0 && (
-        <Card className="border-emerald-200 shadow-sm">
-          <CardHeader className="pb-2 bg-emerald-50/60 border-b border-emerald-100">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Bus className="h-5 w-5 text-emerald-700" />
+        <Card className="border-emerald-200 shadow-sm overflow-visible">
+          <CardHeader className="px-4 pb-3 pt-4 sm:px-6 bg-emerald-50/60 border-b border-emerald-100">
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+              <Bus className="h-5 w-5 text-emerald-700 shrink-0" />
               Demandes transport acceptées
             </CardTitle>
-            <CardDescription>
-              Élèves acceptés dans Transport (groupés par adresse). Affectation en lot avec l&apos;adresse comme arrêt.
+            <CardDescription className="text-xs sm:text-sm">
+              Élèves acceptés dans Transport (groupés par adresse). Chaque groupe est inscrit sur une ligne avec l&apos;adresse comme arrêt (stopName).
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4 pt-4">
+          <CardContent className="space-y-3 sm:space-y-4 px-4 pb-4 pt-4 sm:px-6 sm:pb-6">
             {acceptedGroups.map((g) => (
-              <div key={g.group} className="rounded-lg border border-slate-200 p-3 space-y-2">
-                <div className="flex flex-col lg:flex-row lg:items-center gap-2 justify-between">
-                  <div className="text-sm">
-                    <span className="font-semibold text-slate-900">Groupe {g.group}</span>
-                    <span className="text-slate-500"> — </span>
-                    <span className="inline-flex items-center gap-1 text-slate-700">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {g.address || "Sans adresse"}
-                    </span>
-                    <span className="text-slate-500">
+              <div key={g.group} className="rounded-lg border border-slate-200 bg-white p-3 sm:p-4 space-y-3">
+                <div className="space-y-1.5">
+                  <p className="text-sm font-semibold text-slate-900">
+                    Groupe {g.group}
+                    <span className="font-normal text-slate-500">
                       {" "}
                       ({g.count} élève{g.count > 1 ? "s" : ""}
-                      {g.unassignedCount > 0 ? `, ${g.unassignedCount} sans ligne` : ""})
+                      {g.unassignedCount > 0 ? (
+                        <span className="text-amber-700"> · {g.unassignedCount} sans ligne live</span>
+                      ) : null}
+                      )
                     </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Select
-                      value={groupLiveRoutePick[g.group] ?? ""}
-                      onValueChange={(v) =>
-                        setGroupLiveRoutePick((prev) => ({ ...prev, [g.group]: v }))
-                      }
-                      disabled={routes.length === 0 || assigningGroup === g.group}
-                    >
-                      <SelectTrigger className="w-[180px] bg-white">
-                        <SelectValue placeholder="Ligne…" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {routes.map((r) => (
-                          <SelectItem key={r.id} value={String(r.id)}>
-                            {r.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Button
-                      size="sm"
-                      onClick={() => assignAcceptedGroupToRoute(g.group)}
-                      disabled={assigningGroup === g.group || routes.length === 0}
-                    >
-                      {assigningGroup === g.group ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        "Affecter le groupe"
-                      )}
-                    </Button>
-                  </div>
+                  </p>
+                  <p className="text-sm text-slate-700 inline-flex items-start gap-1.5">
+                    <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-slate-500" />
+                    <span>{g.address || "Sans adresse"}</span>
+                  </p>
                 </div>
-                <ul className="text-xs text-slate-600 space-y-1 max-h-24 overflow-y-auto">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <Select
+                    value={groupLiveRoutePick[g.group] ?? ""}
+                    onValueChange={(v) =>
+                      setGroupLiveRoutePick((prev) => ({ ...prev, [g.group]: v }))
+                    }
+                    disabled={routes.length === 0 || assigningGroup === g.group}
+                  >
+                    <SelectTrigger className="w-full bg-white">
+                      <SelectValue placeholder="Ligne live…" />
+                    </SelectTrigger>
+                    <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
+                      {routes.map((r) => (
+                        <SelectItem key={r.id} value={String(r.id)}>
+                          {r.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    size="sm"
+                    className="w-full shrink-0 sm:w-auto"
+                    onClick={() => assignAcceptedGroupToRoute(g.group)}
+                    disabled={assigningGroup === g.group || routes.length === 0}
+                  >
+                    {assigningGroup === g.group ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      "Affecter à la ligne"
+                    )}
+                  </Button>
+                </div>
+                <ul className="text-xs text-slate-600 space-y-1.5 max-h-28 overflow-y-auto rounded-md border border-slate-100 bg-slate-50/80 p-2">
                   {g.students.map((s) => (
                     <li key={s.studentId} className="flex flex-wrap gap-x-2">
                       <span>
@@ -512,17 +511,17 @@ export default function AdminTransportLivePage() {
       {!loading && (
         <>
           {activeTrips.length > 0 && mapTrip && (
-            <Card className="border-blue-100 shadow-sm overflow-hidden">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg flex items-center gap-2">
+            <Card className="border-blue-100 shadow-sm overflow-visible">
+              <CardHeader className="px-4 pb-2 pt-4 sm:px-6">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                   <MapPin className="h-5 w-5 text-blue-600 shrink-0" />
                   Carte — localisation du chauffeur (bus)
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs sm:text-sm">
                   Position GPS envoyée par le chauffeur ; cette page se met à jour automatiquement (~15 s).
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
                 {activeTrips.length > 1 && (
                   <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                     <Label className="text-sm text-slate-700 shrink-0 sm:w-36">Trajet affiché</Label>
@@ -533,7 +532,7 @@ export default function AdminTransportLivePage() {
                       <SelectTrigger className="w-full sm:max-w-lg bg-white">
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
                         {activeTrips.map((t) => (
                           <SelectItem key={t.id} value={String(t.id)}>
                             {t.transport.name} — {t.route.name} ({t.status})
@@ -554,14 +553,14 @@ export default function AdminTransportLivePage() {
           )}
 
           <motion.div className="grid gap-4 lg:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Bus className="h-5 w-5" /> Bus actifs
+            <Card className="overflow-visible">
+              <CardHeader className="px-4 pt-4 sm:px-6">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                  <Bus className="h-5 w-5 shrink-0" /> Bus actifs
                 </CardTitle>
-                <CardDescription>{buses.length} véhicule(s)</CardDescription>
+                <CardDescription className="text-xs sm:text-sm">{buses.length} véhicule(s)</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6">
                 <p className="text-xs text-slate-600">
                   Chaque bus doit avoir un <strong>chauffeur</strong> (compte Personnel → Chauffeur), sinon l&apos;espace{" "}
                   <code className="rounded bg-slate-100 px-1">/driver</code> affiche « Aucun bus assigné ».
@@ -580,10 +579,10 @@ export default function AdminTransportLivePage() {
                           onValueChange={(v) => updateBusDriver(b.id, v)}
                           disabled={saving || drivers.length === 0}
                         >
-                          <SelectTrigger className="w-full sm:max-w-xs bg-white">
+                          <SelectTrigger className="w-full bg-white">
                             <SelectValue placeholder="Choisir…" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
                             <SelectItem value={NONE_DRIVER}>— Non assigné —</SelectItem>
                             {drivers.map((d) => (
                               <SelectItem key={d.id} value={String(d.id)}>
@@ -615,7 +614,7 @@ export default function AdminTransportLivePage() {
                       <SelectTrigger className="w-full bg-white">
                         <SelectValue placeholder="Choisir un chauffeur" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
                         {drivers.map((d) => (
                           <SelectItem key={d.id} value={String(d.id)}>
                             {driverLabel(d)}
@@ -631,16 +630,16 @@ export default function AdminTransportLivePage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <MapPin className="h-5 w-5" /> Lignes
+            <Card className="overflow-visible">
+              <CardHeader className="px-4 pt-4 sm:px-6">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                  <MapPin className="h-5 w-5 shrink-0" /> Lignes
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs sm:text-sm">
                   {routes.length} ligne(s). Les élèves ne s&apos;ajoutent pas ici : utilisez le lien ci‑dessous.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6">
                 <Button
                   type="button"
                   variant="outline"
@@ -658,26 +657,26 @@ export default function AdminTransportLivePage() {
                     </li>
                   ))}
                 </ul>
-                <div className="flex gap-2 pt-2">
+                <div className="flex flex-col gap-2 pt-2 sm:flex-row">
                   <Input placeholder="Nom de la ligne" value={routeName} onChange={(e) => setRouteName(e.target.value)} />
-                  <Button onClick={createRoute} disabled={saving}>Ajouter</Button>
+                  <Button className="w-full sm:w-auto shrink-0" onClick={createRoute} disabled={saving}>Ajouter</Button>
                 </div>
               </CardContent>
             </Card>
           </motion.div>
 
-          <Card id="transport-live-eleves-lignes" className="scroll-mt-24 border-blue-200 shadow-md ring-1 ring-blue-100">
-            <CardHeader className="pb-2 bg-blue-50/50 border-b border-blue-100">
-              <CardTitle className="text-lg flex items-center gap-2">
+          <Card id="transport-live-eleves-lignes" className="scroll-mt-24 border-blue-200 shadow-md ring-1 ring-blue-100 overflow-visible">
+            <CardHeader className="px-4 pb-3 pt-4 sm:px-6 bg-blue-50/50 border-b border-blue-100">
+              <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                 <Users className="h-5 w-5 text-blue-600 shrink-0" />
                 Élèves sur les lignes — ajouter au trajet
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs sm:text-sm">
                 Associez des élèves à une ligne pour que leurs parents voient le trajet sur{" "}
                 <code className="rounded bg-slate-100 px-1 text-xs">/parent/transport</code>. Recherche : au moins 2 caractères.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
+            <CardContent className="space-y-4 sm:space-y-6 px-4 pb-4 sm:px-6 sm:pb-6">
               {assignMsg && (
                 <div
                   className={`rounded-lg border px-3 py-2 text-sm ${
@@ -691,8 +690,8 @@ export default function AdminTransportLivePage() {
               )}
 
               <div className="grid gap-4 lg:grid-cols-2">
-                <div className="space-y-3 rounded-xl border border-blue-100 bg-slate-50/80 p-4">
-                  <h3 className="text-base font-semibold text-slate-900">Ajouter un élève au trajet</h3>
+                <div className="space-y-3 rounded-xl border border-blue-100 bg-slate-50/80 p-3 sm:p-4">
+                  <h3 className="text-sm sm:text-base font-semibold text-slate-900">Ajouter un élève au trajet</h3>
                   <div className="space-y-2">
                     <Label>Ligne</Label>
                     <Select
@@ -702,10 +701,10 @@ export default function AdminTransportLivePage() {
                     >
                       <SelectTrigger className="w-full bg-white">
                         <SelectValue
-                          placeholder={routes.length === 0 ? "Créez une ligne d&apos;abord" : "Choisir la ligne"}
+                          placeholder={routes.length === 0 ? "Créez une ligne d'abord" : "Choisir la ligne"}
                         />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
                         {routes.map((r) => (
                           <SelectItem key={r.id} value={String(r.id)}>
                             {r.name}
@@ -751,7 +750,7 @@ export default function AdminTransportLivePage() {
                       </ul>
                     )}
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-3">
+                  <div className="grid gap-2 grid-cols-1 sm:grid-cols-3">
                     <div className="space-y-1 sm:col-span-3">
                       <Label className="text-xs">Nom de l&apos;arrêt (optionnel)</Label>
                       <Input
@@ -777,12 +776,12 @@ export default function AdminTransportLivePage() {
                       />
                     </div>
                   </div>
-                  <Button onClick={assignStudentToRoute} disabled={saving || routes.length === 0} className="bg-blue-600 hover:bg-blue-700">
+                  <Button onClick={assignStudentToRoute} disabled={saving || routes.length === 0} className="w-full bg-blue-600 hover:bg-blue-700 sm:w-auto">
                     Ajouter l&apos;élève à la ligne
                   </Button>
                 </div>
 
-                <div className="space-y-3 rounded-xl border border-slate-100 bg-white p-4">
+                <div className="space-y-3 rounded-xl border border-slate-100 bg-white p-3 sm:p-4">
                   <h3 className="text-sm font-semibold text-slate-900">Inscrits par ligne</h3>
                   {routes.length === 0 ? (
                     <p className="text-sm text-slate-500">Aucune ligne. Créez-en une dans la carte « Lignes ».</p>
@@ -798,9 +797,9 @@ export default function AdminTransportLivePage() {
                               {r.routeStudents.map((rs) => (
                                 <li
                                   key={rs.id}
-                                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-2 py-1.5 text-sm"
+                                  className="flex flex-col gap-2 rounded-md bg-slate-50 px-2.5 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
                                 >
-                                  <span>
+                                  <span className="min-w-0">
                                     {rs.student.firstName} {rs.student.lastName}
                                     <span className="text-slate-500"> · {rs.student.email}</span>
                                     {rs.stopName ? (
@@ -812,7 +811,7 @@ export default function AdminTransportLivePage() {
                                     variant="ghost"
                                     size="sm"
                                     title="Retirer de la ligne"
-                                    className="h-8 text-red-600 hover:text-red-700 hover:bg-red-50"
+                                    className="h-8 w-full text-red-600 hover:text-red-700 hover:bg-red-50 sm:w-auto"
                                     onClick={() => removeStudentFromRoute(rs.id)}
                                     disabled={saving}
                                   >
@@ -833,15 +832,15 @@ export default function AdminTransportLivePage() {
           </Card>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Trajets en cours</CardTitle>
-              <CardDescription>
+            <CardHeader className="px-4 pt-4 sm:px-6">
+              <CardTitle className="text-base sm:text-lg">Trajets en cours</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
                 {activeTrips.length === 0
                   ? "Aucun trajet actif."
                   : `${activeTrips.length} trajet(s) — actualisation auto 15 s`}
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">
               {activeTrips.length === 0 ? (
                 <p className="text-sm text-slate-500">Le chauffeur démarre un trajet depuis l&apos;espace chauffeur.</p>
               ) : (
@@ -849,7 +848,7 @@ export default function AdminTransportLivePage() {
                   {activeTrips.map((t) => (
                     <li
                       key={t.id}
-                      className="rounded-lg border border-slate-200 p-3 text-sm flex flex-wrap justify-between gap-2"
+                      className="rounded-lg border border-slate-200 p-3 text-sm flex flex-col gap-1.5 sm:flex-row sm:justify-between sm:gap-2"
                     >
                       <span>
                         <strong>{t.transport.name}</strong> — {t.route.name} ({t.status})

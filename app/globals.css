@@ -162,6 +162,15 @@
     @apply w-full sm:w-auto;
   }
 
+  /** En-têtes de cartes admin : texte puis bouton en pleine largeur sur mobile */
+  #admin-panel-main [data-slot="card-header"] .flex.items-center.justify-between {
+    @apply flex-col items-stretch gap-3 sm:flex-row sm:items-start sm:justify-between;
+  }
+
+  #admin-panel-main [data-slot="card-header"] .flex.items-center.justify-between > button {
+    @apply w-full shrink-0 sm:w-auto sm:self-start;
+  }
+
   /** Évite le double padding (shell + page) */
   #admin-panel-main > .space-y-6.p-6,
   #admin-panel-main > div.space-y-6.p-6 {

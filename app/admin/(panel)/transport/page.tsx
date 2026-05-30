@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
-import { Bus, Loader2, MapPin, CheckCircle, Route } from "lucide-react"
+import { Loader2, MapPin, CheckCircle, Route } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import {
@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/frontend/components/ui/select"
+import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
 
 interface TransportRow {
   id: number
@@ -209,24 +210,34 @@ export default function AdminTransportPage() {
   const acceptedCount = list.filter((x) => x.transportAccepted).length
 
   const renderGroupAssign = (g: { group: number; address: string; count: number; unassigned?: number }) => (
-    <div key={g.group} className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 first:border-0 first:pt-0">
-      <div className="flex-1 min-w-0 text-sm">
-        <span className="font-medium">Groupe {g.group}</span>
-        <span className="text-slate-500"> — {g.address} ({g.count} élève(s))</span>
-        {g.unassigned != null && g.unassigned > 0 && (
-          <span className="text-amber-700 dark:text-amber-300"> · {g.unassigned} sans ligne live</span>
-        )}
+    <div key={g.group} className="rounded-lg border border-slate-200 bg-slate-50/50 p-3 space-y-3 dark:border-slate-700 dark:bg-slate-800/30">
+      <div className="space-y-1 text-sm">
+        <p className="font-semibold text-slate-900 dark:text-white">
+          Groupe {g.group}
+          <span className="font-normal text-slate-500">
+            {" "}
+            ({g.count} élève{g.count > 1 ? "s" : ""}
+            {g.unassigned != null && g.unassigned > 0 ? (
+              <span className="text-amber-700 dark:text-amber-300"> · {g.unassigned} sans ligne live</span>
+            ) : null}
+            )
+          </span>
+        </p>
+        <p className="text-slate-700 dark:text-slate-300 inline-flex items-start gap-1.5">
+          <MapPin className="h-4 w-4 shrink-0 mt-0.5 text-slate-500" />
+          <span>{g.address}</span>
+        </p>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <Select
           value={groupRoutePick[g.group] ?? ""}
           onValueChange={(v) => setGroupRoutePick((prev) => ({ ...prev, [g.group]: v }))}
           disabled={liveRoutes.length === 0 || assigningLiveGroup === g.group}
         >
-          <SelectTrigger className="w-[200px] bg-white dark:bg-slate-900">
+          <SelectTrigger className="w-full bg-white dark:bg-slate-900">
             <SelectValue placeholder="Ligne live…" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
             {liveRoutes.map((r) => (
               <SelectItem key={r.id} value={String(r.id)}>
                 {r.name}
@@ -236,7 +247,7 @@ export default function AdminTransportPage() {
         </Select>
         <Button
           size="sm"
-          variant="outline"
+          className="w-full shrink-0 sm:w-auto"
           onClick={() => assignGroupToLive(g.group)}
           disabled={assigningLiveGroup === g.group || liveRoutes.length === 0}
         >
@@ -251,34 +262,33 @@ export default function AdminTransportPage() {
   )
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="portal-title-invert flex items-center gap-2">
-          <Bus className="w-7 h-7 text-blue-600" />
-          Transport
-        </h1>
-        <p className="text-slate-600 dark:text-slate-400 mt-1">
-          Demandes des élèves, adresses acceptées et affectation aux lignes du{" "}
-          <Link href="/admin/transport-live" className="text-blue-600 hover:underline">
-            transport live
-          </Link>{" "}
-          (année {schoolYear || "—"}).
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-6">
+      <PageHeader
+        title="Transport"
+        subtitle={
+          <>
+            Demandes des élèves, adresses acceptées et affectation aux lignes du{" "}
+            <Link href="/admin/transport-live" className="text-blue-600 hover:underline">
+              transport live
+            </Link>{" "}
+            (année {schoolYear || "—"}).
+          </>
+        }
+      />
 
-      <Card className="border-slate-200 dark:border-slate-700">
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <MapPin className="w-5 h-5" />
+      <Card className="border-slate-200 dark:border-slate-700 overflow-visible">
+        <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
+          <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+            <MapPin className="w-5 h-5 shrink-0" />
             Grouper par ville
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs sm:text-sm">
             Les élèves ayant choisi la même ville seront acceptés et mis dans un même groupe. L&apos;adresse acceptée
             apparaît ensuite dans le tableau et sur l&apos;espace élève.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Button onClick={acceptAndAssign} disabled={assigning || list.length === 0}>
+        <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
+          <Button className="w-full sm:w-auto" onClick={acceptAndAssign} disabled={assigning || list.length === 0}>
             {assigning ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
@@ -305,18 +315,17 @@ export default function AdminTransportPage() {
       </Card>
 
       {acceptedGroupsFromList.length > 0 && (
-        <Card className="border-blue-200 dark:border-blue-800">
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Route className="w-5 h-5 text-blue-600" />
+        <Card className="border-blue-200 dark:border-blue-800 overflow-visible">
+          <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
+            <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+              <Route className="w-5 h-5 shrink-0 text-blue-600" />
               Affecter aux lignes transport live
             </CardTitle>
-            <CardDescription>
-              Chaque groupe accepté est inscrit sur une ligne avec l&apos;adresse comme arrêt (
-              <code className="text-xs">stopName</code>).
+            <CardDescription className="text-xs sm:text-sm">
+              Chaque groupe accepté est inscrit sur une ligne avec l&apos;adresse comme arrêt de bus.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6">
             {liveRoutes.length === 0 && (
               <p className="text-sm text-amber-800 dark:text-amber-200">
                 Créez d&apos;abord une ligne dans{" "}
