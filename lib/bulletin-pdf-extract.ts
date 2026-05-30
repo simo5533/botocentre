@@ -4,7 +4,7 @@
  */
 
 import * as XLSX from "xlsx"
-import { openai } from "@/ai/openai"
+import OpenAI from "openai"
 
 const PDF_CO_UPLOAD = "https://api.pdf.co/v1/file/upload"
 const PDF_CO_TO_JSON = "https://api.pdf.co/v1/pdf/convert/to/json"
@@ -90,6 +90,14 @@ export type BulletinExtractResult = {
     Notes: BulletinNoteRow[]
     Synthese: BulletinNoteRow[]
   }
+}
+
+function getOpenAiClient(): OpenAI {
+  const key = process.env.OPENAI_API_KEY?.trim()
+  if (!key) {
+    throw new Error("OPENAI_API_KEY manquant. L'extraction IA nécessite OpenAI.")
+  }
+  return new OpenAI({ apiKey: key })
 }
 
 function getPdfCoApiKey(): string {
@@ -183,9 +191,7 @@ export function findParsedSheetsJson(input: unknown): { sheets: Array<{ name?: s
 }
 
 export async function extractBulletinStructureFromOcr(ocrJson: unknown): Promise<{ sheets: Array<{ name?: string; rows?: Record<string, string>[] }> }> {
-  if (!openai) {
-    throw new Error("OPENAI_API_KEY manquant. L'extraction IA nécessite OpenAI.")
-  }
+  const openai = getOpenAiClient()
 
   const completion = await openai.chat.completions.create({
     model: EXTRACTION_MODEL,
