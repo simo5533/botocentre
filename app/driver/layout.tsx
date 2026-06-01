@@ -1,3 +1,10 @@
+import { PortalPageShell } from "@/frontend/components/portal/PortalPageShell"
+import { DriverChrome } from "@/frontend/components/driver/DriverChrome"
+
 export default function DriverLayout({ children }: { children: React.ReactNode }) {
-  return <div className="portal-shell-bg min-h-dvh">{children}</div>
+  return (
+    <PortalPageShell>
+      <DriverChrome>{children}</DriverChrome>
+    </PortalPageShell>
+  )
 }

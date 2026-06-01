@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 import type { ReactNode } from "react"
 import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
+import type { ServiceActionCardProps } from "@/frontend/components/admin-ui/ServiceActionCard"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { cn } from "@/lib/utils"
 
@@ -20,7 +21,7 @@ export interface PortalSubpageProps {
   backHref?: string
   backLabel?: string
   actions?: ReactNode
-  /** Icône ou badge affiché à côté du titre dans l’en-tête */
+  actionCards?: ServiceActionCardProps[]
   leading?: ReactNode
   maxWidth?: keyof typeof maxWidthClass
   children: ReactNode
@@ -34,6 +35,7 @@ export function PortalSubpage({
   backHref,
   backLabel = "Retour",
   actions,
+  actionCards,
   leading,
   maxWidth = "5xl",
   children,
@@ -61,6 +63,7 @@ export function PortalSubpage({
         }
         subtitle={subtitle}
         actions={actions}
+        actionCards={actionCards}
       />
       <PageEnter className="portal-section">{children}</PageEnter>
     </main>

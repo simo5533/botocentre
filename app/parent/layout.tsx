@@ -1,5 +1,6 @@
 import { ParentChrome } from "@/frontend/components/parent/ParentChrome"
 import { ParentMobileBar } from "@/frontend/components/mobile/ParentMobileBar"
+import { PortalPageShell } from "@/frontend/components/portal/PortalPageShell"
 
 export default function ParentLayout({
   children,
@@ -7,9 +8,9 @@ export default function ParentLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="portal-shell-bg min-h-dvh">
+    <PortalPageShell>
       <ParentChrome>{children}</ParentChrome>
       <ParentMobileBar />
-    </div>
+    </PortalPageShell>
   )
 }

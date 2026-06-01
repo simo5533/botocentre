@@ -9,6 +9,7 @@ import { Label } from "@/frontend/components/ui/label"
 import { LOST_FOUND_CATEGORIES } from "@/lib/lost-found/constants"
 import { LostFoundPhotoField } from "@/frontend/components/lost-found/LostFoundPhotoField"
 import { LostFoundPhotoThumb } from "@/frontend/components/lost-found/LostFoundPhotoThumb"
+import { PageHeader, AdminFilterPanel, AdminFilterField } from "@/frontend/components/admin-ui"
 
 interface ItemRow {
   id: number
@@ -109,24 +110,24 @@ export default function AdminObjetsPerdusPage() {
 
   return (
     <div className="space-y-6 p-4 sm:p-6 max-w-5xl">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <PackageSearch className="h-7 w-7 text-amber-600" />
+      <PageHeader
+        title={
+          <>
+            <PackageSearch className="inline h-7 w-7 text-amber-600" aria-hidden />
             Objets perdus
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Déclarations des parents et objets trouvés à l&apos;école.
-          </p>
-        </div>
-        <Button type="button" onClick={() => setShowForm((v) => !v)} className="bg-amber-600 hover:bg-amber-700">
-          <Plus className="h-4 w-4 mr-2" />
-          Enregistrer un objet trouvé
-        </Button>
-      </div>
+          </>
+        }
+        subtitle="Déclarations des parents et objets trouvés à l'école."
+        actions={
+          <Button type="button" onClick={() => setShowForm((v) => !v)} className="bg-amber-600 hover:bg-amber-700">
+            <Plus className="mr-2 h-4 w-4" />
+            Enregistrer un objet trouvé
+          </Button>
+        }
+      />
 
       {showForm && (
-        <Card className="border-amber-100">
+        <Card className="admin-data-card border-amber-100">
           <CardHeader>
             <CardTitle className="text-lg">Nouvel enregistrement</CardTitle>
           </CardHeader>
@@ -188,32 +189,33 @@ export default function AdminObjetsPerdusPage() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Filtres</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <select
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm"
-            value={filterKind}
-            onChange={(e) => setFilterKind(e.target.value as "" | "LOST" | "FOUND")}
-          >
-            <option value="">Tous les types</option>
-            <option value="LOST">Signalements perdus</option>
-            <option value="FOUND">Objets trouvés</option>
-          </select>
-          <select
-            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm"
-            value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value as "" | "OPEN" | "RETURNED" | "ARCHIVED")}
-          >
-            <option value="">Tous statuts</option>
-            <option value="OPEN">En attente</option>
-            <option value="RETURNED">Restitués</option>
-            <option value="ARCHIVED">Archivés</option>
-          </select>
-        </CardContent>
-      </Card>
+      <AdminFilterPanel>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <AdminFilterField label="Type">
+            <select
+              className="admin-filter-input w-full"
+              value={filterKind}
+              onChange={(e) => setFilterKind(e.target.value as "" | "LOST" | "FOUND")}
+            >
+              <option value="">Tous les types</option>
+              <option value="LOST">Signalements perdus</option>
+              <option value="FOUND">Objets trouvés</option>
+            </select>
+          </AdminFilterField>
+          <AdminFilterField label="Statut">
+            <select
+              className="admin-filter-input w-full"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value as "" | "OPEN" | "RETURNED" | "ARCHIVED")}
+            >
+              <option value="">Tous statuts</option>
+              <option value="OPEN">En attente</option>
+              <option value="RETURNED">Restitués</option>
+              <option value="ARCHIVED">Archivés</option>
+            </select>
+          </AdminFilterField>
+        </div>
+      </AdminFilterPanel>
 
       {loading ? (
         <div className="flex justify-center py-12">
@@ -224,7 +226,7 @@ export default function AdminObjetsPerdusPage() {
       ) : (
         <ul className="space-y-3">
           {items.map((item) => (
-            <li key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <li key={item.id} className="admin-data-card rounded-xl p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex gap-3 min-w-0 flex-1">
                   <LostFoundPhotoThumb imageUrl={item.imageUrl} className="h-20 w-20 shrink-0" />

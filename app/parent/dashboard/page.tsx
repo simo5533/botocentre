@@ -147,8 +147,8 @@ export default function ParentDashboardPage() {
 
   if (loading || !parent) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50">
-        <div className="w-10 h-10 border-2 border-blue-500/30 border-t-blue-600 rounded-full animate-spin" />
+      <div className="flex min-h-[50vh] flex-col items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-500/30 border-t-blue-600" />
         <p className="mt-4 text-slate-500">Chargement…</p>
       </div>
     )

@@ -1,10 +1,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Link from "next/link"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bus, ArrowLeft, Check, Loader2, MapPin, Route } from "lucide-react"
+import { Bus, Check, Loader2, MapPin, Route } from "lucide-react"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Checkbox } from "@/frontend/components/ui/checkbox"
@@ -109,35 +109,18 @@ export default function TransportPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-white/30 via-sky-50/20 to-slate-50/15 dark:from-slate-950/90 dark:via-blue-950/40 dark:to-slate-950/90">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
-          >
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors mb-6"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Retour au tableau de bord
-            </Link>
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-blue-500/10 dark:bg-blue-500/20 flex items-center justify-center">
-                <Bus className="w-7 h-7 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <h1 className="portal-title-invert">
-                  Transport
-                </h1>
-                <p className="text-slate-600 dark:text-slate-400 mt-1">
-                  Indiquez vos besoins pour l&apos;année {schoolYear || "scolaire"}.
-                </p>
-              </div>
-            </div>
-          </motion.div>
-
+      <PortalSubpage
+        title="Transport"
+        subtitle={`Indiquez vos besoins pour l'année ${schoolYear || "scolaire"}.`}
+        backHref="/dashboard"
+        backLabel="Retour au tableau de bord"
+        leading={
+          <span className="inline-flex rounded-2xl bg-blue-500/10 p-3">
+            <Bus className="h-7 w-7 text-blue-600" />
+          </span>
+        }
+        maxWidth="4xl"
+      >
           <AnimatePresence>
             {message && (
               <motion.div
@@ -161,7 +144,7 @@ export default function TransportPage() {
               <p className="text-slate-600 dark:text-slate-400">Chargement…</p>
             </div>
           ) : (
-            <Card className="border-slate-200 dark:border-slate-700">
+            <Card className="admin-data-card">
               <CardHeader>
                 <CardTitle className="text-slate-900 dark:text-white">
                   Vos options pour l&apos;année {schoolYear || "scolaire"}
@@ -271,8 +254,7 @@ export default function TransportPage() {
               </CardContent>
             </Card>
           )}
-        </div>
-      </div>
+      </PortalSubpage>
     </ProtectedRoute>
   )
 }

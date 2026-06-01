@@ -36,7 +36,7 @@ export function AuthPortalScreen({
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-md"
       >
-        <Card className="portal-card overflow-hidden border-blue-100/80 shadow-xl shadow-blue-600/10">
+        <Card className="portal-card admin-data-card overflow-hidden border-blue-100/80 shadow-xl shadow-blue-600/10">
           <div className="h-1.5 w-full bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600" />
           <CardHeader className="space-y-3 pb-2">
             <motion.div

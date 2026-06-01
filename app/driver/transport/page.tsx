@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { Bus, Loader2, LogOut, Play, Pause, Square, MapPin } from "lucide-react"
+import { Bus, Loader2, Play, Pause, Square, MapPin } from "lucide-react"
 import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -189,16 +189,11 @@ export default function DriverTransportPage() {
     setBusy(false)
   }
 
-  const logout = async () => {
-    stopGps()
-    await fetch("/api/driver/auth/logout", { method: "POST", credentials: "include" })
-    router.replace("/driver/login")
-  }
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     )
   }
@@ -209,19 +204,13 @@ export default function DriverTransportPage() {
       subtitle="Partagez la position GPS du bus pendant le trajet."
       maxWidth="lg"
       leading={<Bus className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
-      actions={
-        <Button variant="outline" size="sm" onClick={logout} className="min-h-10">
-          <LogOut className="mr-1.5 h-4 w-4" />
-          Déconnexion
-        </Button>
-      }
     >
       {statusMsg && (
         <p className="rounded-xl border border-blue-100/60 bg-blue-50/80 px-3 py-2 text-sm text-blue-900">{statusMsg}</p>
       )}
 
       {activeTrip ? (
-        <Card>
+        <Card className="admin-data-card">
           <CardHeader>
             <CardTitle className="text-lg">Trajet en cours</CardTitle>
             <CardDescription>
@@ -244,7 +233,7 @@ export default function DriverTransportPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="admin-data-card">
           <CardHeader>
             <CardTitle className="text-lg">Démarrer un trajet</CardTitle>
             <CardDescription>Seul le bus est géolocalisé, jamais les élèves.</CardDescription>

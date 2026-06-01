@@ -353,7 +353,16 @@
 
   /** Fond de portail (complète PortalThemeBackground) */
   .portal-shell-bg {
-    @apply min-h-dvh bg-gradient-to-br from-slate-50/80 via-blue-50/30 to-slate-100/90;
+    @apply relative min-h-dvh;
+    background: linear-gradient(165deg, #f8fafc 0%, #eff6ff 42%, #e8f0fe 100%);
+  }
+
+  /** Cartes dans les espaces portail — même rendu que admin-data-card */
+  .portal-subpage [data-slot="card"],
+  .portal-section [data-slot="card"],
+  #student-dashboard-main [data-slot="card"],
+  #main-content [data-slot="card"] {
+    @apply overflow-hidden rounded-3xl border-slate-100/90 bg-white/95 shadow-[0_8px_28px_rgba(37,99,235,0.08)];
   }
 
   /** Conteneur de page secondaire */

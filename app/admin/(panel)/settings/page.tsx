@@ -28,6 +28,7 @@ import {
   Globe,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/frontend/components/ui/card'
+import { PageHeader } from '@/frontend/components/admin-ui'
 import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
 import { Label } from '@/frontend/components/ui/label'
@@ -357,16 +358,12 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="portal-title">Paramètres</h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Gérez votre profil et vos préférences
-        </p>
-      </div>
+      <PageHeader
+        title="Paramètres"
+        subtitle="Gérez votre profil, l'année scolaire et les préférences de l'établissement."
+      />
 
-      {/* Profile Card */}
-      <Card className="border-slate-200/50 bg-white/80 backdrop-blur-sm">
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="w-5 h-5 text-blue-600" />

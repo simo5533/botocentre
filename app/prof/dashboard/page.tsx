@@ -436,8 +436,8 @@ export default function ProfDashboardPage() {
 
   if (loading || !prof) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-amber-50/20 to-slate-50">
-        <Loader2 className="w-10 h-10 animate-spin text-amber-500" />
+      <div className="flex min-h-[50vh] flex-col items-center justify-center">
+        <Loader2 className="h-10 w-10 animate-spin text-amber-500" />
         <p className="mt-4 text-slate-500">Chargement…</p>
       </div>
     )
@@ -446,17 +446,17 @@ export default function ProfDashboardPage() {
   const displayName = [prof.firstName, prof.lastName].filter(Boolean).join(" ") || prof.email
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/20 to-slate-50">
+    <div className="min-h-dvh">
       <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
-      <header className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <header className="admin-mobile-header sticky top-0 z-20 safe-top">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-xl bg-amber-100">
               <GraduationCap className="w-6 h-6 text-amber-600" />
             </div>
             <div>
-              <h1 className="portal-title">Espace professeur</h1>
-              <p className="portal-title-sub">{displayName}</p>
+              <h1 className="admin-page-title text-lg">Espace professeur</h1>
+              <p className="admin-page-subtitle">{displayName}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -518,7 +518,7 @@ export default function ProfDashboardPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto p-6 space-y-6">
+      <main className="portal-subpage mx-auto max-w-4xl space-y-6 px-4 pb-24 pt-6 sm:px-6 sm:pb-8">
         <section>
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-600" />

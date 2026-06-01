@@ -1,15 +1,5 @@
-/**
- * Admin Auth Layout
- * 
- * Minimal layout for authentication pages (login)
- * No sidebar, no protected content
- */
+import { PortalPageShell } from "@/frontend/components/portal/PortalPageShell"
 
-export default function AdminAuthLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return <>{children}</>
+export default function AdminAuthLayout({ children }: { children: React.ReactNode }) {
+  return <PortalPageShell>{children}</PortalPageShell>
 }
-

@@ -1,9 +1,12 @@
 import { ProfChrome } from "@/frontend/components/prof/ProfChrome"
+import { ProfMobileBar } from "@/frontend/components/mobile/ProfMobileBar"
+import { PortalPageShell } from "@/frontend/components/portal/PortalPageShell"
 
 export default function ProfLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="portal-shell-bg min-h-dvh">
+    <PortalPageShell>
       <ProfChrome>{children}</ProfChrome>
-    </div>
+      <ProfMobileBar />
+    </PortalPageShell>
   )
 }

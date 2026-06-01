@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Loader2, PackageSearch, Send } from "lucide-react"
+import { Loader2, PackageSearch, Send } from "lucide-react"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -144,25 +144,26 @@ export default function ParentObjetsPerdusPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <Loader2 className="w-8 h-8 animate-spin text-amber-600" />
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/20 to-slate-50 p-4 max-w-3xl mx-auto space-y-4">
-      <Link href="/parent/dashboard" className="inline-flex items-center text-sm text-amber-800 hover:underline">
-        <ArrowLeft className="w-4 h-4 mr-1" />
-        Tableau de bord
-      </Link>
-
-      <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
-        <PackageSearch className="h-7 w-7 text-amber-600" />
-        Objets perdus
-      </h1>
-
-      <Card className="border-amber-100">
+    <PortalSubpage
+      title="Objets perdus"
+      subtitle="Signalez un objet manquant ou consultez les objets trouvés à l'école."
+      backHref="/parent/dashboard"
+      backLabel="Tableau de bord"
+      leading={
+        <span className="inline-flex rounded-lg bg-amber-100 p-1.5">
+          <PackageSearch className="h-5 w-5 text-amber-600" />
+        </span>
+      }
+      maxWidth="4xl"
+    >
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle>Signaler un objet perdu</CardTitle>
           <CardDescription>Décrivez l&apos;objet manquant. Consultez aussi la liste des objets trouvés à l&apos;école.</CardDescription>
@@ -278,6 +279,6 @@ export default function ParentObjetsPerdusPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PortalSubpage>
   )
 }

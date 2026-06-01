@@ -50,12 +50,12 @@ export default function ProfOrientationPage() {
           <section className="space-y-3">
             <h2 className="portal-widget-heading">Questions ouvertes des élèves</h2>
             {questions.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-200 bg-white/80 p-6 text-center text-slate-500">
+              <p className="rounded-2xl border border-dashed border-slate-200/80 bg-white/60 p-6 text-center text-slate-500 admin-data-card">
                 Aucune question ouverte.
               </p>
             ) : (
               questions.map((q) => (
-                <Card key={q.id}>
+                <Card key={q.id} className="admin-data-card">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-semibold">
                       {q.studentName} — {q.postTitle}

@@ -1,15 +1,13 @@
 "use client"
 
 /**
- * Attestation Verification Page
- * 
- * Public page to verify attestation authenticity via QR code
+ * Attestation Verification Page — page publique (QR code)
  */
 
-import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
-import { CheckCircle2, XCircle, Loader2, FileText } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
+import { CheckCircle2, XCircle, Loader2, FileText } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 
 interface VerificationResult {
   valid: boolean
@@ -46,13 +44,13 @@ export default function VerifyAttestationPage() {
         } else {
           setResult({
             valid: false,
-            error: data.message || 'Attestation non trouvée ou invalide',
+            error: data.message || "Attestation non trouvée ou invalide",
           })
         }
-      } catch (error) {
+      } catch {
         setResult({
           valid: false,
-          error: 'Erreur lors de la vérification',
+          error: "Erreur lors de la vérification",
         })
       } finally {
         setLoading(false)
@@ -64,12 +62,12 @@ export default function VerifyAttestationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
-        <Card className="w-full max-w-md">
+      <div className="flex min-h-dvh items-center justify-center p-4">
+        <Card className="admin-data-card w-full max-w-md">
           <CardContent className="pt-6">
             <div className="flex flex-col items-center justify-center space-y-4">
               <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-              <p className="text-sm text-muted-foreground">Vérification en cours...</p>
+              <p className="text-sm text-slate-500">Vérification en cours…</p>
             </div>
           </CardContent>
         </Card>
@@ -82,12 +80,12 @@ export default function VerifyAttestationPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-dvh items-center justify-center p-4">
+      <Card className="admin-data-card w-full max-w-md">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Vérification d'attestation
+          <CardTitle className="admin-page-title flex items-center gap-2 text-lg">
+            <FileText className="h-5 w-5 text-blue-600" />
+            Vérification d&apos;attestation
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -98,31 +96,31 @@ export default function VerifyAttestationPage() {
                 <span className="font-semibold">Attestation valide</span>
               </div>
 
-              <div className="space-y-2 pt-4 border-t">
+              <div className="space-y-2 border-t pt-4">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Étudiant</p>
+                  <p className="text-sm font-medium text-slate-500">Étudiant</p>
                   <p className="text-base">{result.attestation.studentName}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Filière</p>
+                  <p className="text-sm font-medium text-slate-500">Filière</p>
                   <p className="text-base">{result.attestation.filiere}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Année</p>
+                  <p className="text-sm font-medium text-slate-500">Année</p>
                   <p className="text-base">{result.attestation.annee}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Date d'émission</p>
+                  <p className="text-sm font-medium text-slate-500">Date d&apos;émission</p>
                   <p className="text-base">
-                    {new Date(result.attestation.createdAt).toLocaleDateString('fr-FR', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
+                    {new Date(result.attestation.createdAt).toLocaleDateString("fr-FR", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
                     })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Statut</p>
+                  <p className="text-sm font-medium text-slate-500">Statut</p>
                   <p className="text-base capitalize">{result.attestation.status.toLowerCase()}</p>
                 </div>
               </div>
@@ -134,12 +132,9 @@ export default function VerifyAttestationPage() {
             </div>
           )}
 
-          {result.error && (
-            <p className="text-sm text-muted-foreground mt-2">{result.error}</p>
-          )}
+          {result.error && <p className="mt-2 text-sm text-slate-500">{result.error}</p>}
         </CardContent>
       </Card>
     </div>
   )
 }
-

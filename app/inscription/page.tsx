@@ -87,8 +87,8 @@ export default function InscriptionPage() {
 
   if (success) {
     return (
-      <div className="portal-shell-bg flex min-h-dvh items-center justify-center p-4">
-        <Card className="portal-card w-full max-w-md border-blue-100/80">
+      <div className="flex min-h-dvh items-center justify-center p-4">
+        <Card className="portal-card admin-data-card w-full max-w-md border-blue-100/80">
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
             <h1 className="portal-title text-xl">Demande enregistrée</h1>
@@ -106,7 +106,7 @@ export default function InscriptionPage() {
   }
 
   return (
-    <div className="portal-shell-bg relative min-h-dvh px-3 py-4 sm:px-4 sm:py-8">
+    <div className="relative min-h-dvh px-3 py-4 sm:px-4 sm:py-8">
       <div className="max-w-2xl mx-auto space-y-4 sm:space-y-6">
         <div className="sticky top-0 z-20 -mx-3 px-3 py-2 sm:static sm:mx-0 sm:px-0 sm:py-0 bg-white/90 backdrop-blur-sm border-b border-[#2563EB]/10 sm:bg-transparent sm:backdrop-blur-none sm:border-0">
           <MobileBrandBar className="sm:hidden" />

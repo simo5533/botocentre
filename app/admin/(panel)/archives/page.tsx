@@ -28,6 +28,7 @@ import {
   formatTransportBlock,
   str,
 } from "@/lib/archive-snapshot-text"
+import { PageHeader, AdminFilterPanel, AdminFilterField, AdminSearchInput } from "@/frontend/components/admin-ui"
 
 type ArchiveRow = {
   id: number
@@ -359,83 +360,73 @@ export default function AdminArchivesPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <div>
-        <h1 className="portal-title flex items-center gap-2">
-          <Archive className="w-7 h-7 text-blue-600" />
-          Archives des effectifs
-        </h1>
-        <p className="text-sm text-slate-600 mt-1 max-w-3xl">
-          Après une archive (Paramètres → Archivage, ou passage d&apos;année), les données sont enregistrées en base
-          (tables <code className="text-xs bg-slate-100 px-1 rounded">class_roster_archives</code> et{" "}
-          <code className="text-xs bg-slate-100 px-1 rounded">archived_student_snapshots</code>). Choisissez
-          l&apos;année scolaire puis chargez la liste, filtrez par <strong>nom de classe</strong> si besoin, puis
-          dépliez une classe pour voir l&apos;effectif. <strong>Voir le détail</strong> affiche un récapitulatif
-          structuré (sans JSON) ; <strong>Excel</strong> = tableau des élèves uniquement ; <strong>PDF</strong> = fiches
-          détaillées (incl. contexte si besoin).
-        </p>
-      </div>
+      <PageHeader
+        title={
+          <>
+            <Archive className="inline h-7 w-7 text-blue-600" aria-hidden />
+            Archives des effectifs
+          </>
+        }
+        subtitle={
+          <>
+            Après une archive (Paramètres → Archivage, ou passage d&apos;année), les données sont enregistrées en base
+            (tables <code className="rounded bg-slate-100 px-1 text-xs">class_roster_archives</code> et{" "}
+            <code className="rounded bg-slate-100 px-1 text-xs">archived_student_snapshots</code>). Choisissez
+            l&apos;année scolaire puis chargez la liste, filtrez par <strong>nom de classe</strong> si besoin, puis
+            dépliez une classe pour voir l&apos;effectif.
+          </>
+        }
+      />
 
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <p className="text-sm font-medium text-slate-900 mb-3">Filtres</p>
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-4 items-end">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
-              <div className="space-y-2 min-w-0">
-                <Label htmlFor="sy">Année scolaire</Label>
-                <div className="relative max-w-md">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <Input
-                    id="sy"
-                    value={schoolYear}
-                    onChange={(e) => setSchoolYear(e.target.value)}
-                    placeholder="2024-2025"
-                    className="w-full pl-10 font-mono"
-                    autoComplete="off"
-                  />
-                </div>
-                <p className="text-xs text-slate-500">Format : 2024-2025 (identique à l&apos;année archivée).</p>
-              </div>
-              <div className="space-y-2 min-w-0">
-                <Label htmlFor="classq">Recherche par nom de classe</Label>
-                <Input
-                  id="classq"
-                  value={classNameQuery}
-                  onChange={(e) => setClassNameQuery(e.target.value)}
-                  placeholder="ex. 2nde, Terminale A…"
-                  className="w-full max-w-md"
-                  autoComplete="off"
-                  disabled={archives.length === 0}
-                />
-                <p className="text-xs text-slate-500">Affine la liste après chargement (sans requête supplémentaire).</p>
-              </div>
-            </div>
-            <Button
-              type="button"
-              className="w-full shrink-0 sm:w-auto"
-              onClick={() => void loadArchives()}
-              disabled={loading || !configLoaded}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Chargement…
-                </>
-              ) : (
-                <>
-                  <Search className="w-4 h-4 mr-2" />
-                  Charger les archives
-                </>
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <AdminFilterPanel>
+        <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
+          <AdminFilterField label="Année scolaire">
+            <AdminSearchInput
+              value={schoolYear}
+              onChange={setSchoolYear}
+              placeholder="2024-2025"
+              className="font-mono"
+            />
+            <p className="text-xs text-slate-500">Format : 2024-2025 (identique à l&apos;année archivée).</p>
+          </AdminFilterField>
+          <AdminFilterField label="Recherche par nom de classe">
+            <Input
+              id="classq"
+              value={classNameQuery}
+              onChange={(e) => setClassNameQuery(e.target.value)}
+              placeholder="ex. 2nde, Terminale A…"
+              className="admin-filter-input w-full"
+              autoComplete="off"
+              disabled={archives.length === 0}
+            />
+            <p className="text-xs text-slate-500">Affine la liste après chargement.</p>
+          </AdminFilterField>
+          <Button
+            type="button"
+            className="w-full shrink-0 lg:w-auto"
+            onClick={() => void loadArchives()}
+            disabled={loading || !configLoaded}
+          >
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Chargement…
+              </>
+            ) : (
+              <>
+                <Search className="mr-2 h-4 w-4" />
+                Charger les archives
+              </>
+            )}
+          </Button>
+        </div>
+      </AdminFilterPanel>
 
       {listError && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{listError}</div>
       )}
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle>
             Archives affichées ({filteredArchives.length}

@@ -16,6 +16,7 @@ import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
+import { PageHeader } from "@/frontend/components/admin-ui"
 
 type MassarConfig = {
   enabled: boolean
@@ -187,23 +188,23 @@ export default function AdminMassarPage() {
 
   return (
     <div className="space-y-6 p-4 sm:p-6 max-w-6xl">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-            <Link2 className="h-7 w-7 text-indigo-600" />
+      <PageHeader
+        title={
+          <>
+            <Link2 className="inline h-7 w-7 text-indigo-600" aria-hidden />
             MASSAR — synchronisation
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Les absences et notes saisies dans le portail sont envoyées vers MASSAR (si l&apos;API est configurée).
-          </p>
-        </div>
-        <Button type="button" variant="outline" asChild>
-          <a href={config.portalUrl || "https://massar.men.gov.ma/"} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="h-4 w-4 mr-2" />
-            Ouvrir le portail MASSAR
-          </a>
-        </Button>
-      </div>
+          </>
+        }
+        subtitle="Les absences et notes saisies dans le portail sont envoyées vers MASSAR (si l'API est configurée)."
+        actions={
+          <Button type="button" variant="outline" asChild>
+            <a href={config.portalUrl || "https://massar.men.gov.ma/"} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Ouvrir le portail MASSAR
+            </a>
+          </Button>
+        }
+      />
 
       {message && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
