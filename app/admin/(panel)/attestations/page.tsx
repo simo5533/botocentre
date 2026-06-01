@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/frontend/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import { PageHeader, AdminFilterPanel, AdminFilterField } from '@/frontend/components/admin-ui'
 import {
   Select,
   SelectContent,
@@ -129,15 +130,10 @@ export default function AdminAttestationsPage() {
 
   const content = (
     <>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="portal-title">Gestion des Attestations</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Traitez et gérez les demandes d'attestations
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Gestion des Attestations"
+        subtitle="Traitez et gérez les demandes d'attestations"
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
@@ -189,39 +185,29 @@ export default function AdminAttestationsPage() {
         </Card>
       </div>
 
-      {/* Filters */}
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="flex gap-4">
-            <Select value={statusFilter || 'all'} onValueChange={(v) => {
-              setStatusFilter(v)
-              setPage(1)
-            }}>
-              <SelectTrigger className="w-[200px]">
+      {/* Filtres */}
+      <AdminFilterPanel
+        onReset={() => { setStatusFilter('all'); setPage(1) }}
+      >
+        <AdminFilterField label="Statut">
+          <Select value={statusFilter || 'all'} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-blue-600" />
                 <SelectValue placeholder="Filtrer par statut" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                <SelectItem value="EN_COURS">En cours</SelectItem>
-                <SelectItem value="TERMINEE">Terminées</SelectItem>
-                <SelectItem value="ANNULEE">Annulées</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setStatusFilter('all')
-                setPage(1)
-              }}
-            >
-              Réinitialiser
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="EN_COURS">En cours</SelectItem>
+              <SelectItem value="TERMINEE">Terminées</SelectItem>
+              <SelectItem value="ANNULEE">Annulées</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+      </AdminFilterPanel>
 
-      {/* Attestations List */}
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle>Queue des attestations</CardTitle>
         </CardHeader>

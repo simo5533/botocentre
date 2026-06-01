@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils"
 
-export const MOBILE_BRAND_TAGLINE = "Le cerveau digitale de votre école"
+export const MOBILE_BRAND_TAGLINE = "Le cerveau digital de votre école"
 
 type MobileBrandBarProps = {
   className?: string

@@ -13,13 +13,18 @@ import {
   MessageSquare,
   User,
   Bot,
-  Search,
   Calendar,
-  X,
+  Filter,
 } from 'lucide-react'
 import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import {
+  PageHeader,
+  AdminFilterPanel,
+  AdminFilterField,
+  AdminSearchInput,
+} from '@/frontend/components/admin-ui'
 import {
   Select,
   SelectContent,
@@ -127,98 +132,73 @@ export default function AdminMessagesPage() {
 
   const content = (
     <>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="portal-title">Gestion des Messages</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Consultez les conversations avec l'assistant IA
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Gestion des Messages"
+        subtitle="Consultez les conversations avec l'assistant IA"
+      />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Conversations</p>
-                <p className="text-2xl font-bold">{stats.totalConversations}</p>
-              </div>
-              <MessageSquare className="w-8 h-8 text-slate-400" />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+        <Card className="admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
+          <CardContent className="flex items-center justify-between p-4">
+            <div>
+              <p className="text-sm text-slate-500">Conversations</p>
+              <p className="text-2xl font-bold text-blue-700">{stats.totalConversations}</p>
             </div>
+            <MessageSquare className="w-8 h-8 text-blue-300" />
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-slate-600">Moyenne messages</p>
-                <p className="text-2xl font-bold">{stats.averageMessagesPerConversation}</p>
-              </div>
-              <MessageSquare className="w-8 h-8 text-slate-400" />
+        <Card className="admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
+          <CardContent className="flex items-center justify-between p-4">
+            <div>
+              <p className="text-sm text-slate-500">Moyenne messages</p>
+              <p className="text-2xl font-bold text-blue-700">{stats.averageMessagesPerConversation}</p>
             </div>
+            <MessageSquare className="w-8 h-8 text-blue-300" />
           </CardContent>
         </Card>
       </div>
 
-      {/* Filters */}
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                placeholder="Rechercher dans les messages..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-                className="pl-10"
-              />
-            </div>
-            <Select value={senderFilter || 'all'} onValueChange={(v) => {
-              setSenderFilter(v)
-              setPage(1)
-            }}>
-              <SelectTrigger>
+      <AdminFilterPanel
+        onReset={() => {
+          setSearch('')
+          setSenderFilter('all')
+          setStudentFilter('')
+          setPage(1)
+        }}
+      >
+        <AdminSearchInput
+          value={search}
+          onChange={(v) => { setSearch(v); setPage(1) }}
+          placeholder="Rechercher dans les messages..."
+        />
+        <AdminFilterField label="Expéditeur">
+          <Select value={senderFilter || 'all'} onValueChange={(v) => { setSenderFilter(v); setPage(1) }}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-blue-600" />
                 <SelectValue placeholder="Expéditeur" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous</SelectItem>
-                <SelectItem value="USER">Étudiant</SelectItem>
-                <SelectItem value="ASSISTANT">Assistant</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              type="text"
-              placeholder="ID Étudiant (optionnel)"
-              value={studentFilter}
-              onChange={(e) => {
-                setStudentFilter(e.target.value)
-                setPage(1)
-              }}
-            />
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch('')
-                setSenderFilter('all')
-                setStudentFilter('')
-                setPage(1)
-              }}
-            >
-              <X className="w-4 h-4 mr-2" />
-              Réinitialiser
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous</SelectItem>
+              <SelectItem value="USER">Étudiant</SelectItem>
+              <SelectItem value="ASSISTANT">Assistant</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="ID Étudiant (optionnel)">
+          <Input
+            type="text"
+            placeholder="ex. 42"
+            value={studentFilter}
+            onChange={(e) => { setStudentFilter(e.target.value); setPage(1) }}
+            className="admin-filter-input"
+          />
+        </AdminFilterField>
+      </AdminFilterPanel>
 
-      {/* Messages List */}
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle>Messages</CardTitle>
         </CardHeader>

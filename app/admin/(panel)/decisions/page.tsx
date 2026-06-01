@@ -11,6 +11,7 @@ import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
 import { Input } from "@/frontend/components/ui/input"
+import { PageHeader } from "@/frontend/components/admin-ui"
 
 interface DecisionRow {
   id: number
@@ -137,21 +138,16 @@ export default function AdminDecisionsPage() {
   }, [])
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="portal-title flex items-center gap-2">
-          <GraduationCap className="w-7 h-7" />
-          Décisions de fin d&apos;année
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Calculez les décisions (passage / redoublement) et l&apos;orientation assignée selon les notes (matière responsable par filière). Les étudiants voient ensuite leur orientation sur le dashboard.
-        </p>
-        <div className="mt-3 rounded-lg bg-slate-100 border border-slate-200 p-3 text-sm text-slate-700">
-          <strong>Contrainte – Choix de filière obligatoire</strong> : à certains niveaux, une filière cible doit être assignée en cas de passage&nbsp;: après <strong>3ème année collège</strong> (choix du Tronc commun), après <strong>Tronc commun</strong> (choix de la 1ère Bac), après <strong>1ère Bac</strong> (choix de la 2ème Bac). Le système assigne automatiquement l&apos;option selon la meilleure note dans la matière responsable.
-        </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Décisions de fin d'année"
+        subtitle="Calculez les décisions (passage / redoublement) et l'orientation assignée selon les notes."
+      />
+      <div className="rounded-lg bg-slate-100 border border-slate-200 p-3 text-sm text-slate-700">
+        <strong>Contrainte – Choix de filière obligatoire</strong> : à certains niveaux, une filière cible doit être assignée en cas de passage&nbsp;: après <strong>3ème année collège</strong> (choix du Tronc commun), après <strong>Tronc commun</strong> (choix de la 1ère Bac), après <strong>1ère Bac</strong> (choix de la 2ème Bac). Le système assigne automatiquement l&apos;option selon la meilleure note dans la matière responsable.
       </div>
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Calculator className="w-5 h-5" />

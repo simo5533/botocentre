@@ -32,7 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/
 import { Label } from '@/frontend/components/ui/label'
 import { Textarea } from '@/frontend/components/ui/textarea'
 import { Badge } from '@/frontend/components/ui/badge'
-import { PageHeader } from '@/frontend/components/admin-ui/PageHeader'
+import { PageHeader, AdminFilterPanel, AdminFilterField, AdminSearchInput } from '@/frontend/components/admin-ui'
 
 interface KnowledgeDocument {
   id: number
@@ -134,12 +134,15 @@ export default function AdminKBPage() {
       <PageHeader
         title="Knowledge Base"
         subtitle="Gérez les documents FAQ et la base de connaissances de l'assistant."
-        actions={
-          <Button className="w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Nouveau document
-          </Button>
-        }
+        actionCards={[
+          {
+            title: "Nouveau document",
+            description: "Ajouter une entrée à la base de connaissances",
+            icon: Plus,
+            variant: "primary",
+            onClick: () => setIsCreateDialogOpen(true),
+          },
+        ]}
       />
 
       {/* Stats */}
@@ -159,55 +162,35 @@ export default function AdminKBPage() {
         ))}
       </div>
 
-      {/* Filters */}
-      <Card className="mb-4 sm:mb-6 overflow-visible">
-        <CardContent className="p-3 sm:p-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="relative sm:col-span-2 lg:col-span-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                placeholder="Rechercher…"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-                className="pl-10 w-full bg-white"
-              />
-            </div>
-            <Select value={categoryFilter} onValueChange={(v) => {
-              setCategoryFilter(v)
-              setPage(1)
-            }}>
-              <SelectTrigger className="w-full bg-white">
+      <AdminFilterPanel
+        onReset={() => {
+          setSearch('')
+          setCategoryFilter('all')
+          setPage(1)
+        }}
+      >
+        <AdminSearchInput value={search} onChange={(v) => { setSearch(v); setPage(1) }} />
+        <AdminFilterField label="Catégorie">
+          <Select value={categoryFilter} onValueChange={(v) => { setCategoryFilter(v); setPage(1) }}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <FileText className="h-4 w-4 text-blue-600" />
                 <SelectValue placeholder="Catégorie" />
-              </SelectTrigger>
-              <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
-                <SelectItem value="all">Toutes les catégories</SelectItem>
-                <SelectItem value="faq">FAQ</SelectItem>
-                <SelectItem value="procedure">Procédure</SelectItem>
-                <SelectItem value="regulation">Réglementation</SelectItem>
-                <SelectItem value="guide">Guide</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              className="w-full"
-              onClick={() => {
-                setSearch('')
-                setCategoryFilter('all')
-                setPage(1)
-              }}
-            >
-              <X className="w-4 h-4 mr-2" />
-              Réinitialiser
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+              </div>
+            </SelectTrigger>
+            <SelectContent position="popper" className="z-[350] max-h-[min(16rem,50vh)]">
+              <SelectItem value="all">Toutes les catégories</SelectItem>
+              <SelectItem value="faq">FAQ</SelectItem>
+              <SelectItem value="procedure">Procédure</SelectItem>
+              <SelectItem value="regulation">Réglementation</SelectItem>
+              <SelectItem value="guide">Guide</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+      </AdminFilterPanel>
 
       {/* Documents List */}
-      <Card>
+      <Card className="admin-data-card overflow-visible">
         <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
           <CardTitle className="text-base sm:text-lg">Documents</CardTitle>
         </CardHeader>

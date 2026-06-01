@@ -11,7 +11,6 @@ import { NIVEAUX, TOUTES_ANNEES, ANNEE_PAR_NIVEAU, type Niveau } from '@/lib/sch
 // import { useRouter } from 'next/navigation' // Unused for now
 import { motion } from 'framer-motion'
 import {
-  Search,
   Plus,
   Edit,
   Trash2,
@@ -20,10 +19,18 @@ import {
   Loader2,
   UserPlus,
   ImageIcon,
+  GraduationCap,
+  Layers,
 } from 'lucide-react'
 import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import {
+  PageHeader,
+  AdminFilterPanel,
+  AdminFilterField,
+  AdminSearchInput,
+} from '@/frontend/components/admin-ui'
 import {
   Select,
   SelectContent,
@@ -299,20 +306,18 @@ export default function AdminStudentsPage() {
 
   const content = (
     <>
-      {/* Header */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="portal-title">Gestion des Étudiants</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Gérez les comptes étudiants et leurs informations
-          </p>
-        </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
-          <Button
-            variant="outline"
-            className="h-auto min-h-9 w-full whitespace-normal py-2 text-left sm:w-auto sm:text-center"
-            disabled={autoAssignLoading}
-            onClick={async () => {
+      {/* Header + actions — maquette */}
+      <PageHeader
+        title="Gestion des Étudiants"
+        subtitle="Gérez les comptes étudiants et leurs informations"
+        actionCards={[
+          {
+            title: "Remplir les classes (étudiants inscrits)",
+            description: "Importer et affecter automatiquement",
+            icon: UserPlus,
+            loading: autoAssignLoading,
+            disabled: autoAssignLoading,
+            onClick: async () => {
               setAutoAssignMessage(null)
               setAutoAssignLoading(true)
               try {
@@ -336,25 +341,23 @@ export default function AdminStudentsPage() {
               } finally {
                 setAutoAssignLoading(false)
               }
-            }}
-          >
-            {autoAssignLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <UserPlus className="w-4 h-4 mr-2" />}
-            Remplir les classes (étudiants inscrits)
-          </Button>
-          <Button
-            variant="outline"
-            className="h-auto min-h-9 w-full whitespace-normal py-2 sm:w-auto"
-            onClick={() => setGenerateDialogOpen(true)}
-          >
-            <Users className="w-4 h-4 mr-2 shrink-0" />
-            Générer des étudiants
-          </Button>
-          <Button className="w-full sm:w-auto" onClick={() => setIsCreateDialogOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Nouvel étudiant
-          </Button>
-        </div>
-      </div>
+            },
+          },
+          {
+            title: "Générer des étudiants",
+            description: "Créer et générer en lot",
+            icon: Users,
+            onClick: () => setGenerateDialogOpen(true),
+          },
+          {
+            title: "Nouvel étudiant",
+            description: "Créer un compte étudiant",
+            icon: Plus,
+            variant: "primary",
+            onClick: () => setIsCreateDialogOpen(true),
+          },
+        ]}
+      />
       {autoAssignMessage && (
         <p className={`text-sm mb-4 ${autoAssignMessage.type === 'error' ? 'text-red-600' : 'text-blue-600'}`}>
           {autoAssignMessage.text}
@@ -456,86 +459,81 @@ export default function AdminStudentsPage() {
         </div>
       )}
 
-      {/* Filters */}
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                placeholder="Rechercher..."
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-                className="pl-10"
-              />
-            </div>
-            <Select value={filiereFilter || 'all'} onValueChange={(v) => {
-              setFiliereFilter(v)
-              setAnneeFilter('all')
-              setPage(1)
-            }}>
-              <SelectTrigger>
+      {/* Filtres — glassmorphism maquette */}
+      <AdminFilterPanel
+        onReset={() => {
+          setSearch('')
+          setFiliereFilter('all')
+          setAnneeFilter('all')
+          setClassFilter('all')
+          setPage(1)
+        }}
+      >
+        <AdminSearchInput value={search} onChange={(v) => { setSearch(v); setPage(1) }} />
+        <AdminFilterField label="Niveau">
+          <Select value={filiereFilter || 'all'} onValueChange={(v) => {
+            setFiliereFilter(v)
+            setAnneeFilter('all')
+            setPage(1)
+          }}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="h-4 w-4 text-blue-600" />
                 <SelectValue placeholder="Niveau" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les niveaux</SelectItem>
-                {NIVEAUX.map((n) => (
-                  <SelectItem key={n} value={n}>{n}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={anneeFilter || 'all'} onValueChange={(v) => {
-              setAnneeFilter(v)
-              setPage(1)
-            }}>
-              <SelectTrigger>
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les niveaux</SelectItem>
+              {NIVEAUX.map((n) => (
+                <SelectItem key={n} value={n}>{n}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Classe">
+          <Select value={anneeFilter || 'all'} onValueChange={(v) => {
+            setAnneeFilter(v)
+            setPage(1)
+          }}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-blue-600" />
                 <SelectValue placeholder={filiereFilter && filiereFilter !== 'all' ? 'Classe (du niveau)' : 'Classe'} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Toutes les classes</SelectItem>
-                {(filiereFilter && filiereFilter !== 'all' ? ANNEE_PAR_NIVEAU[filiereFilter as Niveau] : TOUTES_ANNEES).map((a) => (
-                  <SelectItem key={a} value={a}>{a}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={classFilter || 'all'} onValueChange={(v) => {
-              setClassFilter(v)
-              setPage(1)
-            }}>
-              <SelectTrigger>
-                <SelectValue placeholder="Classe" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Toutes les classes</SelectItem>
-                {classesSchoolCycle.map((c) => (
-                  <SelectItem key={c.id} value={String(c.id)}>
-                    {formatClasseOptionLabel(c)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setSearch('')
-                setFiliereFilter('all')
-                setAnneeFilter('all')
-                setClassFilter('all')
-                setPage(1)
-              }}
-            >
-              <X className="w-4 h-4 mr-2" />
-              Réinitialiser
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Toutes les classes</SelectItem>
+              {(filiereFilter && filiereFilter !== 'all' ? ANNEE_PAR_NIVEAU[filiereFilter as Niveau] : TOUTES_ANNEES).map((a) => (
+                <SelectItem key={a} value={a}>{a}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Groupe">
+          <Select value={classFilter || 'all'} onValueChange={(v) => {
+            setClassFilter(v)
+            setPage(1)
+          }}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-blue-600" />
+                <SelectValue placeholder="Groupe" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les groupes</SelectItem>
+              {classesSchoolCycle.map((c) => (
+                <SelectItem key={c.id} value={String(c.id)}>
+                  {formatClasseOptionLabel(c)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+      </AdminFilterPanel>
 
-      {/* Students Table */}
-      <Card>
+      {/* Liste étudiants */}
+      <Card className="admin-data-card border-0 shadow-none">
         <CardHeader>
           <CardTitle>Liste des étudiants</CardTitle>
         </CardHeader>

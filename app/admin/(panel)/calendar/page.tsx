@@ -15,6 +15,7 @@ import { Badge } from "@/frontend/components/ui/badge"
 import { Textarea } from "@/frontend/components/ui/textarea"
 import { LostFoundPhotoField } from "@/frontend/components/lost-found/LostFoundPhotoField"
 import { formatPriceLabel } from "@/lib/calendar/format-event"
+import { PageHeader } from "@/frontend/components/admin-ui"
 
 interface CalendarEvent {
   id: number
@@ -215,21 +216,22 @@ export default function AdminCalendarPage() {
   const dialogWidth = form.type === "excursion" ? "36rem" : "28rem"
 
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="portal-title">Calendrier académique</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Gérez les dates importantes, les semestres et les excursions affichées aux étudiants
-          </p>
-        </div>
-        <Button onClick={openCreate}>
-          <Plus className="w-4 h-4 mr-2" />
-          Nouvel événement
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Calendrier académique"
+        subtitle="Gérez les dates importantes, les semestres et les excursions affichées aux étudiants"
+        actionCards={[
+          {
+            title: "Nouvel événement",
+            description: "Ajouter une date au calendrier",
+            icon: Plus,
+            variant: "primary",
+            onClick: openCreate,
+          },
+        ]}
+      />
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CalendarIcon className="w-5 h-5" />

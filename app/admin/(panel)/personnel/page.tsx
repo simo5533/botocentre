@@ -278,16 +278,19 @@ export default function AdminPersonnelPage() {
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Gestion du personnel"
-        subtitle="Secrétaires et professeurs. Chaque professeur dispose d'un calendrier (emploi du temps) : les séances ajoutées dans la page Classes avec ce professeur assigné y apparaissent automatiquement."
-        actions={
-          <Button onClick={handleOpenDialog}>
-            <Plus className="w-4 h-4 mr-2" />
-            Ajouter un membre du personnel
-          </Button>
-        }
+        subtitle="Secrétaires et professeurs. Chaque professeur dispose d'un calendrier (emploi du temps)."
+        actionCards={[
+          {
+            title: "Ajouter un membre du personnel",
+            description: "Créer un compte secrétaire, professeur ou chauffeur",
+            icon: Plus,
+            variant: "primary",
+            onClick: handleOpenDialog,
+          },
+        ]}
       />
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <UserCog className="w-5 h-5" />

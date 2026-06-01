@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/frontend/components/ui/select"
 import { TOUTES_ANNEES, NIVEAUX, ANNEE_PAR_NIVEAU, type Niveau } from "@/lib/school-levels"
+import { PageHeader } from "@/frontend/components/admin-ui"
 
 const ANNEES = TOUTES_ANNEES
 const FILTER_NONE = "__aucun__"
@@ -208,16 +209,12 @@ export default function AdminBulletinPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="portal-title flex items-center gap-2">
-          <FileCheck className="w-7 h-7" />
-          Bulletin
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Consultez les notes par classe et validez-les pour les rendre visibles aux étudiants et parents.
-        </p>
-        <details className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+    <div className="space-y-6">
+      <PageHeader
+        title="Bulletin"
+        subtitle="Consultez les notes par classe et validez-les pour les rendre visibles aux étudiants et parents."
+      />
+      <details className="rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm text-slate-700 shadow-sm">
           <summary className="cursor-pointer font-medium">Comment ça marche (semestre 1, semestre 2, bulletin)</summary>
           <ul className="mt-2 list-inside list-disc space-y-1">
             <li><strong>Semestre 1 (S1)</strong> et <strong>Semestre 2 (S2)</strong> : chaque note en base est rattachée à S1 ou S2.</li>
@@ -227,9 +224,8 @@ export default function AdminBulletinPage() {
             <li><strong>Fin d&apos;année</strong> : affichage de la note globale (S1 + S2) ; la validation se fait par semestre (S1 ou S2).</li>
           </ul>
         </details>
-      </div>
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <FileSpreadsheet className="w-5 h-5" />

@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/frontend/components/ui/select'
 import { Badge } from '@/frontend/components/ui/badge'
+import { PageHeader, AdminFilterPanel, AdminFilterField, AdminSearchInput } from '@/frontend/components/admin-ui'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
 
@@ -136,107 +137,81 @@ export default function AdminAuditLogsPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="portal-title">Logs d'Audit</h1>
-          <p className="text-muted-foreground mt-1">
-            Historique des actions pour sécurité et conformité
+    <div className="space-y-6">
+      <PageHeader
+        title="Logs d'Audit"
+        subtitle="Historique des actions pour sécurité et conformité"
+      />
+
+      <AdminFilterPanel>
+        <AdminFilterField label="Type d'acteur">
+          <Select value={actorTypeFilter || 'all'} onValueChange={setActorTypeFilter}>
+            <SelectTrigger className="admin-filter-select">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous</SelectItem>
+              <SelectItem value="ADMIN">Admin</SelectItem>
+              <SelectItem value="STUDENT">Étudiant</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Action">
+          <AdminSearchInput
+            value={actionFilter}
+            onChange={setActionFilter}
+            placeholder="Rechercher une action..."
+          />
+        </AdminFilterField>
+        <AdminFilterField label="Statut">
+          <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
+            <SelectTrigger className="admin-filter-select">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous</SelectItem>
+              <SelectItem value="SUCCESS">Succès</SelectItem>
+              <SelectItem value="ERROR">Erreur</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Type d'entité">
+          <Input
+            placeholder="Ex: STUDENT, ATTESTATION..."
+            value={entityTypeFilter}
+            onChange={(e) => setEntityTypeFilter(e.target.value)}
+            className="admin-filter-input"
+          />
+        </AdminFilterField>
+        <AdminFilterField label="Semestre">
+          <Select value={semesterFilter || 'all'} onValueChange={setSemesterFilter}>
+            <SelectTrigger className="admin-filter-select">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous</SelectItem>
+              <SelectItem value="1">Semestre 1</SelectItem>
+              <SelectItem value="2">Semestre 2</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Date de rentrée">
+          <Input
+            type="date"
+            value={rentreeDate}
+            onChange={(e) => setRentreeDate(e.target.value)}
+            className="admin-filter-input"
+            title="Utilisée avec le semestre pour filtrer (ex. 2024-09-01)"
+          />
+        </AdminFilterField>
+        {(semesterFilter !== 'all' && !rentreeDate) && (
+          <p className="text-sm text-amber-600">
+            Indiquez la date de rentrée pour filtrer par semestre (ex. 1er septembre).
           </p>
-        </div>
-      </div>
+        )}
+      </AdminFilterPanel>
 
-      {/* Filters */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Filter className="h-5 w-5" />
-            Filtres
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">Type d'acteur</label>
-              <Select value={actorTypeFilter || 'all'} onValueChange={setActorTypeFilter}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="ADMIN">Admin</SelectItem>
-                  <SelectItem value="STUDENT">Étudiant</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Action</label>
-              <Input
-                placeholder="Rechercher une action..."
-                value={actionFilter}
-                onChange={(e) => setActionFilter(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Statut</label>
-              <Select value={statusFilter || 'all'} onValueChange={setStatusFilter}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="SUCCESS">Succès</SelectItem>
-                  <SelectItem value="ERROR">Erreur</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Type d'entité</label>
-              <Input
-                placeholder="Ex: STUDENT, ATTESTATION..."
-                value={entityTypeFilter}
-                onChange={(e) => setEntityTypeFilter(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Semestre</label>
-              <Select value={semesterFilter || 'all'} onValueChange={setSemesterFilter}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="1">Semestre 1</SelectItem>
-                  <SelectItem value="2">Semestre 2</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">Date de rentrée</label>
-              <Input
-                type="date"
-                value={rentreeDate}
-                onChange={(e) => setRentreeDate(e.target.value)}
-                title="Utilisée avec le semestre pour filtrer (ex. 2024-09-01)"
-              />
-            </div>
-          </div>
-          {(semesterFilter !== 'all' && !rentreeDate) && (
-            <p className="text-sm text-amber-600 mt-2">
-              Indiquez la date de rentrée pour filtrer par semestre (ex. 1er septembre).
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Logs Table */}
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle>Logs d'Audit</CardTitle>
         </CardHeader>

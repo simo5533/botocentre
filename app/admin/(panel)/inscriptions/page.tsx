@@ -13,6 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/fro
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
+import { PageHeader } from "@/frontend/components/admin-ui"
 import {
   ENROLLMENT_STATUS,
   ENROLLMENT_STATUS_LABEL,
@@ -164,16 +165,11 @@ export default function AdminInscriptionsPage() {
     : []
 
   return (
-    <div className="space-y-6 p-4 sm:p-6">
-      <div>
-        <h1 className="text-2xl font-bold flex items-center gap-2">
-          <UserPlus className="h-7 w-7 text-[#2563EB]" />
-          Demandes d&apos;inscription
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Vérifiez les demandes envoyées depuis la page publique d&apos;inscription, puis acceptez ou refusez.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Demandes d'inscription"
+        subtitle="Vérifiez les demandes envoyées depuis la page publique d'inscription, puis acceptez ou refusez."
+      />
 
       {message && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">{message}</div>

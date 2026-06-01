@@ -5,6 +5,7 @@ import { Users, CalendarDays, Megaphone, PartyPopper } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
+import { PageHeader } from "@/frontend/components/admin-ui"
 
 type ParentItem = { id: number; firstName: string | null; lastName: string | null; email: string }
 type Member = { id: number; role: string; parent: ParentItem }
@@ -156,11 +157,11 @@ export default function AdminParentAssociationPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="portal-title">Association des parents d'élèves</h1>
-        <p className="text-sm text-slate-600 mt-1">Gestion des membres, réunions, événements et communication.</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Association des parents d'élèves"
+        subtitle="Gestion des membres, réunions, événements et communication."
+      />
 
       {status && <div className="text-sm rounded border border-slate-200 bg-slate-50 px-3 py-2">{status}</div>}
 

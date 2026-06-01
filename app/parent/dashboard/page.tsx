@@ -1,8 +1,9 @@
 "use client"
 
+import Link from "next/link"
+import Image from "next/image"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
 import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus, PackageSearch, Compass } from "lucide-react"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
@@ -158,26 +159,34 @@ export default function ParentDashboardPage() {
 
   return (
     <div className="min-h-dvh">
-      <header className="portal-mobile-header-glass safe-top sticky top-0 z-10">
-        <div className="portal-page-header mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="shrink-0 rounded-xl bg-blue-100 p-2.5">
-              <Users className="h-6 w-6 text-blue-600" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="portal-title">Espace parent</h1>
-              <p className="portal-title-sub truncate">{parent.parent.email}</p>
-            </div>
+      <header className="admin-mobile-header safe-top sticky top-0 z-10">
+        <div className="flex items-center gap-2 px-3 min-h-[52px] py-2 sm:px-4">
+          <div className="flex min-w-0 flex-1 items-center justify-center sm:justify-start">
+            <Link href="/parent/dashboard" className="flex flex-col items-center sm:flex-row sm:gap-3">
+              <Image
+                src="/botoschool-logo-wide-v1.png"
+                alt="BoToSchool"
+                width={480}
+                height={144}
+                className="h-8 w-auto max-w-[148px] object-contain sm:h-9"
+              />
+              <span className="mt-0.5 text-[10px] font-medium text-slate-500 sm:mt-0 sm:text-xs">
+                L&apos;excellence en mouvement
+              </span>
+            </Link>
           </div>
-          <div className="portal-page-header-actions">
+          <div className="flex shrink-0 items-center gap-1">
+            <div className="admin-avatar-ring hidden sm:flex">
+              <Users className="h-4 w-4" />
+            </div>
             <Button
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="min-h-11 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 sm:min-h-9"
+              className="min-h-9 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50"
             >
-              <LogOut className="mr-1.5 h-4 w-4" />
-              Déconnexion
+              <LogOut className="h-4 w-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">Déconnexion</span>
             </Button>
           </div>
         </div>

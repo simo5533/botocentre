@@ -6,15 +6,18 @@
 
 "use client"
 
+import Link from "next/link"
+import Image from "next/image"
 import { memo, useState, useEffect, Suspense } from 'react'
 import { MobileBottomNav } from '@/frontend/components/mobile/MobileBottomNav'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageEnter } from '@/frontend/components/motion/PageEnter'
-import { Bell, Search, User, Menu, X } from 'lucide-react'
+import { Bell, Search, Menu, X, ChevronDown, Feather } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
+import { AdminConstellationSvg, AdminContentFeatherBg, AdminFeatherSvg } from '@/frontend/components/admin-v2/AdminFeatherDecor'
 import { SocialLinksBar } from '@/frontend/components/SocialLinksBar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
@@ -127,27 +130,33 @@ export const DashboardShell = memo(function DashboardShell({
   ]
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-slate-100 via-blue-50/50 to-indigo-50/40 dark:from-slate-950 dark:via-blue-950/30 dark:to-slate-950">
-      {/* Top Bar */}
-      <header
-        className={cn(
-          'portal-mobile-header-glass sticky top-0 z-40 safe-top',
-          'border-b border-blue-500/20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl',
-          'shadow-sm shadow-blue-500/5 lg:shadow-sm'
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 px-3 min-h-14 sm:px-4 lg:px-6 lg:min-h-16">
-          {/* Left: Menu + Title */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors lg:hidden"
-              aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            >
-              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-            <h1 className="portal-title-invert truncate">{title}</h1>
+    <div className="admin-shell-bg min-h-dvh dark:from-slate-950 dark:via-blue-950/30 dark:to-slate-950">
+      {/* Top Bar — style maquette BoToSchool */}
+      <header className="admin-mobile-header dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="flex items-center gap-2 px-3 min-h-[52px] py-2 sm:px-4 lg:min-h-16 lg:px-6">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
+            aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          >
+            {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+
+          <div className="flex min-w-0 flex-1 items-center justify-center lg:justify-start">
+            <Link href="/dashboard" className="flex flex-col items-center lg:flex-row lg:gap-3">
+              <Image
+                src="/botoschool-logo-wide-v1.png"
+                alt="BoToSchool"
+                width={480}
+                height={144}
+                className="h-8 w-auto max-w-[148px] object-contain sm:h-9 lg:hidden"
+              />
+              <h1 className="portal-title-invert hidden truncate lg:block">{title}</h1>
+              <span className="mt-0.5 text-[10px] font-medium text-slate-500 lg:hidden">
+                L&apos;excellence en mouvement
+              </span>
+            </Link>
           </div>
 
           {/* Center: Search */}
@@ -244,16 +253,13 @@ export const DashboardShell = memo(function DashboardShell({
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
-                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-1 rounded-full py-1 pl-1 pr-1.5 hover:bg-slate-50 dark:hover:bg-slate-800"
                   aria-label="Profile menu"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+                  <div className="admin-avatar-ring">
                     {student?.firstName?.[0] || 'U'}
                   </div>
-                  <span className="hidden md:block text-sm font-medium text-slate-900 dark:text-white">
-                    {student?.firstName} {student?.lastName}
-                  </span>
-                  <User className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                  <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -322,9 +328,12 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Main Content */}
       <main
         id="student-dashboard-main"
-        className="portal-mobile-main container mx-auto px-3 pt-3 sm:px-4 sm:py-6 lg:px-6 lg:pb-6"
+        className="portal-mobile-main relative container mx-auto px-3 pt-3 sm:px-4 sm:py-6 lg:px-6 lg:pb-6"
       >
-        <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
+        <AdminContentFeatherBg />
+        <div className="relative z-10">
+          <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
+        </div>
       </main>
 
       {/* Command Palette */}
@@ -351,22 +360,31 @@ export const DashboardShell = memo(function DashboardShell({
         animate={{ x: sidebarOpen ? 0 : '-100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 320 }}
         className={cn(
-          'portal-sidebar-dark portal-mobile-drawer portal-mobile-sheet-enter fixed inset-y-0 left-0 z-50 w-[min(92vw,20rem)] max-w-xs lg:hidden',
+          'admin-sidebar-panel portal-mobile-drawer fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20.5rem)] max-w-[328px] flex-col lg:hidden',
         )}
       >
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-            <p className="text-sm font-semibold text-white">Menu BoToSchool</p>
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              className="touch-target rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
-              aria-label="Fermer le menu"
-            >
-              <X className="h-5 w-5" />
-            </button>
+        <AdminFeatherSvg className="admin-sidebar-feather" />
+        <AdminConstellationSvg className="admin-sidebar-constellation" />
+        <div className="relative z-10 flex items-start justify-between gap-2 border-b border-white/10 px-4 py-4">
+          <div className="flex items-center gap-3">
+            <div className="admin-sidebar-header-icon">
+              <Feather className="h-5 w-5 text-white" strokeWidth={2} />
+            </div>
+            <div>
+              <p className="text-base font-bold text-white">Espace étudiant</p>
+              <p className="text-xs text-blue-200/75">Menu principal</p>
+            </div>
           </div>
-          <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="touch-target rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
+            aria-label="Fermer le menu"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
             {navItems.map((item, idx) => {
               const active = isNavActive(item.href)
               return (
@@ -378,8 +396,8 @@ export const DashboardShell = memo(function DashboardShell({
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.03 }}
                   className={cn(
-                    'portal-nav-item relative flex min-h-[48px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
-                    active && 'portal-nav-active',
+                    'admin-nav-link relative flex min-h-[48px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
+                    active && 'admin-nav-link-active',
                   )}
                 >
                   {item.label}
@@ -387,7 +405,6 @@ export const DashboardShell = memo(function DashboardShell({
               )
             })}
           </nav>
-        </div>
       </motion.aside>
 
       <Suspense fallback={null}>

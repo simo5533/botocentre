@@ -16,6 +16,7 @@ import {
   paymentMethodSelectOptions,
 } from "@/lib/payment-methods"
 import { PAYMENT_MOTIF_SUGGESTIONS } from "@/lib/payment-motifs"
+import { PageHeader, AdminFilterPanel, AdminFilterField, AdminSearchInput } from "@/frontend/components/admin-ui"
 
 type MonthRow = {
   id: number
@@ -233,62 +234,37 @@ export default function AdminPaymentsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="portal-title flex items-center gap-2">
-            <Banknote className="w-7 h-7 text-slate-700" />
-            Paiements & financement
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin, et une description liée au
-            paiement. Les montants vides sont préremplis avec le tarif de référence de la classe (page Classes). Chaque
-            enregistrement est conservé pour l’historique.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Paiements & financement"
+        subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif de référence de la classe."
+      />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Mois à traiter</CardTitle>
-          <CardDescription>
-            Choisissez le mois facturé, recherchez un élève, saisissez les montants puis validez.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
-          <div>
-            <Label htmlFor="yearMonth">Mois</Label>
-            <Input
-              id="yearMonth"
-              type="month"
-              value={yearMonth}
-              onChange={(e) => {
-                setYearMonth(e.target.value)
-                setPage(1)
-              }}
-              className="mt-1 w-44"
-            />
-          </div>
-          <div className="flex-1 min-w-[200px] max-w-md">
-            <Label htmlFor="q">Rechercher un élève</Label>
-            <div className="relative mt-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <Input
-                id="q"
-                className="pl-9"
-                placeholder="Nom, prénom ou email…"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
-                }}
-              />
-            </div>
-          </div>
-          <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => loadMonth()} disabled={loading}>
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Rafraîchir"}
-          </Button>
-        </CardContent>
-      </Card>
+      <AdminFilterPanel>
+        <AdminFilterField label="Mois à traiter">
+          <Input
+            id="yearMonth"
+            type="month"
+            value={yearMonth}
+            onChange={(e) => {
+              setYearMonth(e.target.value)
+              setPage(1)
+            }}
+            className="admin-filter-input max-w-xs"
+          />
+        </AdminFilterField>
+        <AdminSearchInput
+          value={search}
+          onChange={(v) => { setSearch(v); setPage(1) }}
+          placeholder="Nom, prénom ou email…"
+        />
+      </AdminFilterPanel>
+
+      <div className="flex justify-end">
+        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => loadMonth()} disabled={loading}>
+          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+          Rafraîchir
+        </Button>
+      </div>
 
       {error && (
         <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm">{error}</div>
@@ -297,7 +273,7 @@ export default function AdminPaymentsPage() {
         <div className="p-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-900 text-sm">{saveMessage}</div>
       )}
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader className="flex flex-col gap-4 space-y-0 pb-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1 space-y-1.5">
             <CardTitle>Élèves — {yearMonth}</CardTitle>
@@ -502,7 +478,7 @@ export default function AdminPaymentsPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <History className="w-5 h-5" />

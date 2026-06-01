@@ -6,11 +6,10 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import { ClipboardList, GraduationCap, CheckCircle, XCircle, AlertTriangle, X } from "lucide-react"
+import { ClipboardList, GraduationCap, CheckCircle, XCircle, AlertTriangle, Layers } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
-import { Label } from "@/frontend/components/ui/label"
 import {
   Select,
   SelectContent,
@@ -18,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/frontend/components/ui/select"
+import { PageHeader, AdminFilterPanel, AdminFilterField } from "@/frontend/components/admin-ui"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
 import { NIVEAUX, ANNEE_PAR_NIVEAU, type Niveau } from "@/lib/school-levels"
@@ -178,16 +178,11 @@ export default function AdminAbsencesPage() {
   }
 
   return (
-    <div className="space-y-6 p-6">
-      <div>
-        <h1 className="portal-title flex items-center gap-2">
-          <ClipboardList className="w-7 h-7" />
-          Gestion des absences
-        </h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Consultez les absences par classe et indiquez si elles sont justifiées ou non.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Gestion des absences"
+        subtitle="Consultez les absences par classe et indiquez si elles sont justifiées ou non."
+      />
 
       {absenceRules.length > 0 && studentsByRule.length > 0 && (
         <Card className="border-amber-200 bg-amber-50/50">
@@ -221,95 +216,87 @@ export default function AdminAbsencesPage() {
         </Card>
       )}
 
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <p className="text-sm font-medium text-slate-900 mb-3">Filtres</p>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:items-end">
-            <div className="space-y-2">
-              <Label htmlFor="abs-filtre-niveau">Niveau</Label>
-              <Select
-                value={filterNiveau ?? FILTER_NONE}
-                onValueChange={(v) => {
-                  if (v === FILTER_NONE) {
-                    resetFilters()
-                    return
-                  }
-                  setFilterNiveau(v as Niveau)
-                  setAnneeFilter(null)
-                  setClassFilter("")
-                }}
-              >
-                <SelectTrigger id="abs-filtre-niveau" className="w-full">
-                  <SelectValue placeholder="Choisir un niveau" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={FILTER_NONE}>Choisir un niveau</SelectItem>
-                  {NIVEAUX.map((n) => (
-                    <SelectItem key={n} value={n}>
-                      {n}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="abs-filtre-annee">Année (classe)</Label>
-              <Select
-                value={anneeFilter ?? FILTER_NONE}
-                disabled={!filterNiveau}
-                onValueChange={(v) => {
-                  if (v === FILTER_NONE) {
-                    setAnneeFilter(null)
-                    setClassFilter("")
-                    return
-                  }
-                  setAnneeFilter(v)
-                  setClassFilter("")
-                }}
-              >
-                <SelectTrigger id="abs-filtre-annee" className="w-full">
-                  <SelectValue placeholder="Choisir une année" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={FILTER_NONE}>Choisir une année</SelectItem>
-                  {(filterNiveau ? ANNEE_PAR_NIVEAU[filterNiveau] : []).map((a) => (
-                    <SelectItem key={a} value={a}>
-                      {a}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="abs-filtre-section">Section (optionnel)</Label>
-              <Select
-                value={classFilter || FILTER_NONE}
-                disabled={!filterNiveau || !anneeFilter}
-                onValueChange={(v) => setClassFilter(v === FILTER_NONE ? "" : v)}
-              >
-                <SelectTrigger id="abs-filtre-section" className="w-full">
-                  <SelectValue placeholder="Toutes les sections" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={FILTER_NONE}>Toutes les sections</SelectItem>
-                  {classesForSelect.map((c) => (
-                    <SelectItem key={c.id} value={String(c.id)}>
-                      {c.name}
-                      {c.annee ? ` · ${c.annee}` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="button" variant="outline" className="w-full lg:w-auto shrink-0" onClick={resetFilters}>
-              <X className="w-4 h-4 mr-2" />
-              Réinitialiser
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <AdminFilterPanel onReset={resetFilters}>
+        <AdminFilterField label="Niveau">
+          <Select
+            value={filterNiveau ?? FILTER_NONE}
+            onValueChange={(v) => {
+              if (v === FILTER_NONE) {
+                resetFilters()
+                return
+              }
+              setFilterNiveau(v as Niveau)
+              setAnneeFilter(null)
+              setClassFilter("")
+            }}
+          >
+            <SelectTrigger id="abs-filtre-niveau" className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="h-4 w-4 text-blue-600" />
+                <SelectValue placeholder="Choisir un niveau" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_NONE}>Choisir un niveau</SelectItem>
+              {NIVEAUX.map((n) => (
+                <SelectItem key={n} value={n}>{n}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Année (classe)">
+          <Select
+            value={anneeFilter ?? FILTER_NONE}
+            disabled={!filterNiveau}
+            onValueChange={(v) => {
+              if (v === FILTER_NONE) {
+                setAnneeFilter(null)
+                setClassFilter("")
+                return
+              }
+              setAnneeFilter(v)
+              setClassFilter("")
+            }}
+          >
+            <SelectTrigger id="abs-filtre-annee" className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-blue-600" />
+                <SelectValue placeholder="Choisir une année" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_NONE}>Choisir une année</SelectItem>
+              {(filterNiveau ? ANNEE_PAR_NIVEAU[filterNiveau] : []).map((a) => (
+                <SelectItem key={a} value={a}>{a}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Section (optionnel)">
+          <Select
+            value={classFilter || FILTER_NONE}
+            disabled={!filterNiveau || !anneeFilter}
+            onValueChange={(v) => setClassFilter(v === FILTER_NONE ? "" : v)}
+          >
+            <SelectTrigger id="abs-filtre-section" className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <ClipboardList className="h-4 w-4 text-blue-600" />
+                <SelectValue placeholder="Toutes les sections" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={FILTER_NONE}>Toutes les sections</SelectItem>
+              {classesForSelect.map((c) => (
+                <SelectItem key={c.id} value={String(c.id)}>
+                  {c.name}{c.annee ? ` · ${c.annee}` : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+      </AdminFilterPanel>
 
-      <Card>
+      <Card className="admin-data-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <GraduationCap className="w-5 h-5" />

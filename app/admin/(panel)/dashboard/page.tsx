@@ -1,26 +1,15 @@
 /**
- * Admin Dashboard Page
- * 
- * Main dashboard for administrators
- * 
- * Note: This is a client component. Dynamic rendering control is handled
- * by middleware which checks cookies on every request.
+ * Admin Dashboard — maquette « Tableau de bord IA »
  */
 
 "use client"
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
-import { 
-  Users, 
-  FileText, 
-  MessageSquare, 
-  Clock,
-  ChevronRight
-} from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
-import { KPICard } from '@/frontend/components/admin-v2/KPICard'
+import { useState, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { motion } from "framer-motion"
+import { KPICard } from "@/frontend/components/admin-v2/KPICard"
+import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
+import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 
 interface AdminStats {
   totalStudents: number
@@ -42,269 +31,122 @@ export default function AdminDashboardPage() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    // Fetch stats
-    fetch('/api/admin/stats', { credentials: 'include' })
+    fetch("/api/admin/stats", { credentials: "include" })
       .then(async (res) => {
         if (!res.ok) {
-          if (process.env.NODE_ENV !== 'production') {
-            console.error('[admin/dashboard] Stats fetch failed', { status: res.status })
-          }
-          // Don't redirect here - middleware will handle it
           setIsLoading(false)
           return
         }
         const data = await res.json()
-        if (data.success) {
-          setStats(data.data)
-        }
+        if (data.success) setStats(data.data)
       })
-      .catch((err) => {
-        if (process.env.NODE_ENV !== 'production') {
-          console.error('[admin/dashboard] Stats fetch error', err)
-        }
-        // Don't redirect here - middleware will handle it
-      })
+      .catch(() => {})
       .finally(() => setIsLoading(false))
   }, [])
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-slate-600">Chargement...</div>
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
+        <p className="text-sm text-slate-500">Chargement du tableau de bord…</p>
       </div>
     )
   }
 
   return (
-    <>
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <KPICard
-          title="Étudiants"
-          value={stats.totalStudents}
-          icon={Users}
-          iconColor="text-blue-600"
-          description="Total inscrits"
-        />
-        <KPICard
-          title="Attestations"
-          value={stats.totalAttestations}
-          icon={FileText}
-          iconColor="text-blue-600"
-          description="Total demandes"
-        />
-        <KPICard
-          title="En attente"
-          value={stats.pendingAttestations}
-          icon={Clock}
-          iconColor="text-amber-600"
-          description="À traiter"
-          change={{
-            value: stats.pendingAttestations > 0 ? 12 : 0,
-            label: 'vs hier',
-            trend: stats.pendingAttestations > 0 ? 'up' : 'neutral',
-          }}
-        />
-        <KPICard
-          title="Messages"
-          value={stats.totalMessages}
-          icon={MessageSquare}
-          iconColor="text-purple-600"
-          description="Total conversations"
-        />
-      </div>
+    <div className="mx-auto max-w-lg space-y-5 sm:max-w-2xl lg:max-w-4xl">
+      {/* Titre page — maquette */}
+      <motion.header
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35 }}
+      >
+        <h1 className="admin-dashboard-title">Tableau de bord IA</h1>
+        <p className="admin-dashboard-subtitle">Résumé intelligent de votre établissement</p>
+      </motion.header>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow border-slate-200/50 bg-white/80 backdrop-blur-sm" onClick={() => router.push('/admin/students')}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-600" />
-                Gérer les étudiants
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-slate-600">
-                Consulter, modifier et gérer les comptes étudiants
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
+      {/* Carte Assistant IA glassmorphism */}
+      <AdminAIAssistantCard onAnalyze={() => router.push("/admin/messages")} />
 
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow border-slate-200/50 bg-white/80 backdrop-blur-sm" onClick={() => router.push('/admin/attestations')}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
-                Gérer les attestations
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-slate-600">
-                Traiter et valider les demandes d'attestations
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
+      {/* 3 cartes KPI — exactement comme la maquette */}
+      <StaggerChildren className="flex flex-col gap-3">
+        <StaggerItem>
+          <KPICard
+            variant="blue"
+            title="Étudiants"
+            value={stats.totalStudents}
+            description="Total inscrits"
+            href="/admin/students"
+            index={0}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <KPICard
+            variant="purple"
+            title="Attestations"
+            value={stats.totalAttestations}
+            description="Total demandes"
+            href="/admin/attestations"
+            index={1}
+          />
+        </StaggerItem>
+        <StaggerItem>
+          <KPICard
+            variant="orange"
+            title="En attente"
+            value={stats.pendingAttestations}
+            change={{
+              value: stats.pendingAttestations > 0 ? 12 : 0,
+              label: "vs hier",
+            }}
+            statusLabel="À traiter"
+            href="/admin/attestations"
+            index={2}
+          />
+        </StaggerItem>
+      </StaggerChildren>
 
-        <motion.div
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <Card className="cursor-pointer hover:shadow-lg transition-shadow border-slate-200/50 bg-white/80 backdrop-blur-sm" onClick={() => router.push('/admin/messages')}>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="w-5 h-5 text-purple-600" />
-                Voir les messages
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-slate-600">
-                Consulter les conversations avec l'assistant IA
-              </p>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </div>
-
-      {/* Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        {/* Attestations Status Chart */}
-        <Card className="border-slate-200/50 bg-white/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle>Statut des Attestations</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {/* Simple bar chart using CSS */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">En cours</span>
-                  <span className="font-medium text-slate-900">{stats.pendingAttestations}</span>
-                </div>
-                <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                  <div
-                    className="bg-amber-500 h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${stats.totalAttestations > 0 ? (stats.pendingAttestations / stats.totalAttestations) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">Terminées</span>
-                  <span className="font-medium text-slate-900">{stats.completedAttestations}</span>
-                </div>
-                <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                  <div
-                    className="bg-blue-500 h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${stats.totalAttestations > 0 ? (stats.completedAttestations / stats.totalAttestations) * 100 : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
-              <div className="pt-2 border-t border-slate-200">
-                <div className="flex items-center justify-between text-sm font-medium">
-                  <span className="text-slate-600">Total</span>
-                  <span className="text-slate-900">{stats.totalAttestations}</span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Activity Overview */}
-        <Card className="border-slate-200/50 bg-white/80 backdrop-blur-sm">
-          <CardHeader>
-            <CardTitle>Vue d'ensemble</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-100">
-                <div className="flex items-center gap-3">
-                  <Users className="w-5 h-5 text-blue-600" />
-                  <div>
-                    <p className="text-sm font-medium text-blue-900">Étudiants</p>
-                    <p className="text-xs text-blue-700">Comptes actifs</p>
-                  </div>
-                </div>
-                <span className="text-2xl font-bold text-blue-600">{stats.totalStudents}</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-amber-50 border border-amber-100">
-                <div className="flex items-center gap-3">
-                  <Clock className="w-5 h-5 text-amber-600" />
-                  <div>
-                    <p className="text-sm font-medium text-amber-900">En attente</p>
-                    <p className="text-xs text-amber-700">Action requise</p>
-                  </div>
-                </div>
-                <span className="text-2xl font-bold text-amber-600">{stats.pendingAttestations}</span>
-              </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-100">
-                <div className="flex items-center gap-3">
-                  <MessageSquare className="w-5 h-5 text-blue-600" />
-                  <div>
-                    <p className="text-sm font-medium text-blue-900">Messages</p>
-                    <p className="text-xs text-blue-700">Conversations</p>
-                  </div>
-                </div>
-                <span className="text-2xl font-bold text-blue-600">{stats.totalMessages}</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Recent Activity */}
-      <Card className="border-slate-200/50 bg-white/80 backdrop-blur-sm">
-        <CardHeader>
-          <CardTitle>Activité récente</CardTitle>
-        </CardHeader>
-        <CardContent>
+      {/* Détail desktop uniquement */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.4 }}
+        className="hidden sm:block"
+      >
+        <div className="rounded-2xl border border-slate-100 bg-white/90 p-5 shadow-[0_8px_32px_rgba(37,99,235,0.08)]">
+          <h3 className="mb-4 text-sm font-semibold text-slate-900">Statut des attestations</h3>
           <div className="space-y-4">
-            <div className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer" onClick={() => router.push('/admin/students')}>
-              <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-slate-900">
-                  {stats.totalStudents} étudiant{stats.totalStudents > 1 ? 's' : ''} inscrit{stats.totalStudents > 1 ? 's' : ''}
-                </p>
-                <p className="text-xs text-slate-500">Total des comptes étudiants</p>
+            <div>
+              <div className="mb-1 flex justify-between text-sm">
+                <span className="text-slate-600">En cours</span>
+                <span className="font-medium">{stats.pendingAttestations}</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
+              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-orange-500 transition-all duration-500"
+                  style={{
+                    width: `${stats.totalAttestations > 0 ? (stats.pendingAttestations / stats.totalAttestations) * 100 : 0}%`,
+                  }}
+                />
+              </div>
             </div>
-            <div className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer" onClick={() => router.push('/admin/attestations')}>
-              <div className="w-2 h-2 rounded-full bg-amber-500"></div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-slate-900">
-                  {stats.pendingAttestations} attestation{stats.pendingAttestations > 1 ? 's' : ''} en attente
-                </p>
-                <p className="text-xs text-slate-500">Nécessitent votre attention</p>
+            <div>
+              <div className="mb-1 flex justify-between text-sm">
+                <span className="text-slate-600">Terminées</span>
+                <span className="font-medium">{stats.completedAttestations}</span>
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-            </div>
-            <div className="flex items-center gap-4 p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer" onClick={() => router.push('/admin/messages')}>
-              <div className="w-2 h-2 rounded-full bg-blue-500"></div>
-              <div className="flex-1">
-                <p className="text-sm font-medium text-slate-900">
-                  {stats.totalMessages} conversation{stats.totalMessages > 1 ? 's' : ''} active{stats.totalMessages > 1 ? 's' : ''}
-                </p>
-                <p className="text-xs text-slate-500">Avec l'assistant IA</p>
+              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                  style={{
+                    width: `${stats.totalAttestations > 0 ? (stats.completedAttestations / stats.totalAttestations) * 100 : 0}%`,
+                  }}
+                />
               </div>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
             </div>
           </div>
-        </CardContent>
-      </Card>
-    </>
+        </div>
+      </motion.div>
+    </div>
   )
 }
-

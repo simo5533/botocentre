@@ -20,6 +20,7 @@ import {
 } from "@/frontend/components/ui/dialog"
 import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
+import { PageHeader } from "@/frontend/components/admin-ui"
 import {
   Select,
   SelectContent,
@@ -688,43 +689,37 @@ export default function AdminClassesPage() {
 
   return (
     <>
-    <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="portal-title">Classes</h1>
-          <p className="text-sm text-slate-600 mt-1">
-            Créez des classes en choisissant un niveau et une classe (ex. Collège · 5ème), puis ajoutez des élèves (max par classe).
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            onClick={() => {
+    <div className="space-y-6">
+      <PageHeader
+        title="Classes"
+        subtitle="Créez des classes en choisissant un niveau et une classe, puis ajoutez des élèves (max par classe)."
+        actionCards={[
+          {
+            title: "Créer une classe",
+            description: "Nouveau groupe pédagogique",
+            icon: Plus,
+            variant: "primary",
+            onClick: () => {
               setCreateOpen(true)
               setCreateError("")
               setCreateFiliere("")
               setCreateAnnee("")
               setCreateCapacity(30)
-            }}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Créer une classe
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="border-red-200 text-red-700 hover:bg-red-50"
-            disabled={isLoading}
-            onClick={() => {
+            },
+          },
+          {
+            title: "Supprimer toutes les classes",
+            description: "Action irréversible — confirmation requise",
+            icon: Trash2,
+            disabled: isLoading,
+            onClick: () => {
               setDeleteAllError("")
               setDeleteAllPhrase("")
               setDeleteAllOpen(true)
-            }}
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Supprimer toutes les classes
-          </Button>
-        </div>
-      </div>
+            },
+          },
+        ]}
+      />
 
       <Dialog open={deleteAllOpen} onOpenChange={setDeleteAllOpen}>
         <DialogContent className="sm:max-w-md">

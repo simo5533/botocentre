@@ -1,10 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 import { Compass, Loader2, Plus, MessageSquare, CalendarClock } from "lucide-react"
-import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
-import { Button } from "@/frontend/components/ui/button"
+import { PageHeader, AdminFilterPanel, AdminFilterField } from "@/frontend/components/admin-ui"
 import { OrientationPostCard } from "@/frontend/components/orientation/OrientationPostCard"
 import { ORIENTATION_CATEGORIES } from "@/lib/orientation/constants"
 import {
@@ -37,45 +35,64 @@ export default function AdminOrientationPage() {
   }, [category, status])
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div className="space-y-6">
       <PageHeader
         title="Orientation & Concours"
         subtitle="Publiez concours, annonces, documents et réunions d'information pour les élèves et parents."
-        actions={
-          <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-            <Button asChild variant="outline" className="gap-2 w-full sm:w-auto">
-              <Link href="/admin/orientation/reunions"><CalendarClock className="w-4 h-4" />Réunions</Link>
-            </Button>
-            <Button asChild variant="outline" className="gap-2 w-full sm:w-auto">
-              <Link href="/admin/orientation/questions"><MessageSquare className="w-4 h-4" />Questions</Link>
-            </Button>
-            <Button asChild className="gap-2 w-full sm:w-auto">
-              <Link href="/admin/orientation/new"><Plus className="w-4 h-4" />Nouvelle publication</Link>
-            </Button>
-          </div>
-        }
+        actionCards={[
+          {
+            title: "Réunions d'information",
+            description: "Planifier et gérer les demandes",
+            icon: CalendarClock,
+            href: "/admin/orientation/reunions",
+          },
+          {
+            title: "Questions des élèves",
+            description: "Répondre aux questions reçues",
+            icon: MessageSquare,
+            href: "/admin/orientation/questions",
+          },
+          {
+            title: "Nouvelle publication",
+            description: "Concours, orientation ou document",
+            icon: Plus,
+            variant: "primary",
+            href: "/admin/orientation/new",
+          },
+        ]}
       />
 
-      <div className="flex flex-col sm:flex-row gap-3">
-        <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="w-full sm:w-48"><SelectValue placeholder="Catégorie" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">Toutes catégories</SelectItem>
-            {ORIENTATION_CATEGORIES.map((c) => (
-              <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={status} onValueChange={setStatus}>
-          <SelectTrigger className="w-full sm:w-40"><SelectValue placeholder="Statut" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">Tous statuts</SelectItem>
-            <SelectItem value="DRAFT">Brouillon</SelectItem>
-            <SelectItem value="PUBLISHED">Publié</SelectItem>
-            <SelectItem value="ARCHIVED">Archivé</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
+      <AdminFilterPanel>
+        <AdminFilterField label="Catégorie">
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="admin-filter-select">
+              <div className="flex items-center gap-2">
+                <Compass className="h-4 w-4 text-blue-600" />
+                <SelectValue placeholder="Catégorie" />
+              </div>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Toutes catégories</SelectItem>
+              {ORIENTATION_CATEGORIES.map((c) => (
+                <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+        <AdminFilterField label="Statut">
+          <Select value={status} onValueChange={setStatus}>
+            <SelectTrigger className="admin-filter-select">
+              <SelectValue placeholder="Statut" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Tous statuts</SelectItem>
+              <SelectItem value="DRAFT">Brouillon</SelectItem>
+              <SelectItem value="PUBLISHED">Publié</SelectItem>
+              <SelectItem value="ARCHIVED">Archivé</SelectItem>
+            </SelectContent>
+          </Select>
+        </AdminFilterField>
+      </AdminFilterPanel>
 
       {loading ? (
         <p className="flex items-center gap-2 text-slate-500"><Loader2 className="w-4 h-4 animate-spin" />Chargement…</p>
