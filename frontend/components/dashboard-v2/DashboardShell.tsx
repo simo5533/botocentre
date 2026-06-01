@@ -351,7 +351,7 @@ export const DashboardShell = memo(function DashboardShell({
         animate={{ x: sidebarOpen ? 0 : '-100%' }}
         transition={{ type: 'spring', damping: 28, stiffness: 320 }}
         className={cn(
-          'portal-mobile-drawer portal-mobile-sheet-enter fixed inset-y-0 left-0 z-50 w-[min(92vw,20rem)] max-w-xs lg:hidden',
+          'portal-sidebar-dark portal-mobile-drawer portal-mobile-sheet-enter fixed inset-y-0 left-0 z-50 w-[min(92vw,20rem)] max-w-xs lg:hidden',
         )}
       >
         <div className="flex h-full flex-col">

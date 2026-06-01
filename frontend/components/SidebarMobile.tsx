@@ -67,7 +67,7 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -100, opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="portal-mobile-drawer portal-mobile-sheet-enter fixed top-0 left-0 z-50 flex h-full w-[min(92vw,18rem)] max-w-xs flex-col overflow-hidden border-r border-white/10 shadow-2xl lg:hidden"
+              className="portal-sidebar-dark portal-mobile-drawer portal-mobile-sheet-enter fixed top-0 left-0 z-50 flex h-full w-[min(92vw,18rem)] max-w-xs flex-col overflow-hidden lg:hidden"
               role="navigation"
               aria-label="Menu de navigation mobile"
             >

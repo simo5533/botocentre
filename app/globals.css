@@ -358,7 +358,7 @@
 
   /** Conteneur de page secondaire */
   .portal-subpage {
-    @apply portal-mobile-main mx-auto w-full space-y-6 px-3 py-4 sm:px-6 sm:py-6 lg:pb-6;
+    @apply mx-auto w-full space-y-6 px-3 py-4 sm:px-6 sm:py-6 lg:pb-6;
   }
 
   .portal-section {
@@ -371,7 +371,8 @@
 
   /* ——— Mobile « app » professionnel (< lg) ——— */
   @media (max-width: 1023px) {
-    .portal-mobile-main {
+    .portal-mobile-main,
+    .portal-subpage {
       padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
     }
 
@@ -416,7 +417,7 @@
     }
 
     .portal-mobile-drawer {
-      @apply portal-sidebar-dark shadow-2xl;
+      @apply shadow-2xl;
     }
 
     .portal-mobile-sheet-enter {
