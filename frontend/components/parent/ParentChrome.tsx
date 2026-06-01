@@ -22,7 +22,7 @@ export function ParentChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       {showBar && (
-        <header className="sticky top-0 z-20 safe-top border-b border-blue-100/80 bg-white/90 shadow-sm backdrop-blur-md">
+        <header className="portal-mobile-header-glass sticky top-0 z-20 safe-top border-b border-blue-100/80 bg-white/90 shadow-sm backdrop-blur-md">
           <div className="portal-page-header mx-auto max-w-4xl px-3 py-2.5 sm:px-4">
             <div className="flex min-w-0 items-center gap-2">
               <div className="shrink-0 rounded-lg bg-blue-100 p-2">

@@ -21,7 +21,7 @@ import { logger } from "@/lib/logger"
 import {
   ASSISTANT_SITE_ALIGNMENT_RULES_FR,
   STUDENT_PORTAL_SITE_REFERENCE_FR,
-} from "@/ai/portal-site-knowledge"
+} from "@/ai/portal-guides"
 
 /**
  * Type d'utilisateur détecté
@@ -46,6 +46,7 @@ export type ChatIntent =
   | "STUDENT_INFO"
   | "ACADEMIC_ADVICE"
   | "HELP"
+  | "PORTAL_GUIDE"
   | "OTHER"
 
 /**
@@ -217,6 +218,15 @@ ADAPTATION AU CONTEXTE :
 - Ne mentionne JAMAIS "OpenAI", "GPT", "modèle de langage" ou "IA"
 - Ne sois JAMAIS vague ou évasif
 - Ne donne JAMAIS de fausses informations (si vraiment incertain, dis-le clairement)
+
+🛠️ OUTILS (function calling — à utiliser dès que pertinent)
+- **explainPortalFeature** : comment naviguer / faire une action sur le site (rubrique : attestations, notes, absences, orientation, transport, etc.).
+- **getPortalOverview** : présentation générale du portail BoToSchool.
+- **listPortalSections** : liste des menus disponibles.
+- **getStudentAbsencesSummary** / **getStudentGradesSummary** : données personnelles récentes.
+- **getAttestationStatus** / **createAttestationRequest** : suivre ou créer une attestation.
+- **searchFAQ** : procédures dans la base FAQ.
+- Après un guide : réponds en étapes numérotées claires ; n'affiche pas de JSON brut.
 
 ✅ PRINCIPE FONDAMENTAL
 Tu dois répondre à TOUTES les questions de manière utile, même si :
@@ -1135,11 +1145,28 @@ export function analyzeQuestionIntent(question: string): AnalyzedIntent {
     confidence = Math.min(0.7 + faqMatches * 0.1, 0.95)
   }
 
+  // Navigation portail / « comment ça marche »
+  if (
+    normalized.match(
+      /\b(portail|site|menu|dashboard|tableau de bord|ou trouver|où trouver|comment faire|comment ca marche|comment ça marche|cliquer|bouton|rubrique|section|naviguer|utiliser botoschool)\b/,
+    )
+  ) {
+    intent = "PORTAL_GUIDE"
+    confidence = 0.85
+    needsAction = true
+    keywords.push("portail")
+  }
+
   // Détection INFORMATION
   if (normalized.match(/\b(comment|quand|où|ou|pourquoi|combien|qui|quoi|koi)\b/)) {
     if (intent === "OTHER") {
       intent = "INFORMATION"
       confidence = 0.7
+    }
+    if (intent === "INFORMATION" && normalized.match(/\b(comment|ou|où)\b/)) {
+      intent = "PORTAL_GUIDE"
+      confidence = Math.max(confidence, 0.75)
+      needsAction = true
     }
     keywords.push("information")
   }

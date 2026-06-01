@@ -332,7 +332,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Main Content : défilement dans main (évite la page qui remonte en haut à l’ouverture des Select Radix). */}
       <div className="flex min-h-dvh flex-col lg:pl-64">
         {/* Topbar */}
-        <header className="sticky top-0 z-40 overflow-hidden bg-white border-b border-slate-200">
+        <header className="portal-mobile-header-glass sticky top-0 z-40 overflow-hidden border-b border-slate-200 bg-white">
           <div className="lg:hidden border-b border-slate-100 bg-[#EFF6FF]/70 px-3 py-2">
             <div className="flex items-center justify-between gap-2">
               <MobileBrandBar className="min-w-0 flex-1 text-left" />

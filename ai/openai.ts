@@ -14,7 +14,7 @@ import { env } from "@/lib/env"
 export const OPENAI_CONFIG = {
   model: "gpt-4o-mini" as const, // Can be upgraded to gpt-4o or gpt-4-turbo for better quality
   temperature: 0.3, // Slightly increased for more natural, thoughtful responses
-  max_tokens: 1200, // Increased for comprehensive answers (was 700)
+  max_tokens: 1500, // Guides portail + réponses détaillées
   top_p: 0.95, // Nucleus sampling for better quality
   frequency_penalty: 0.1, // Reduce repetition
   presence_penalty: 0.1, // Encourage diverse topics

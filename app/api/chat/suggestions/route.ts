@@ -5,23 +5,22 @@ import { getCached, setCached } from "@/lib/redis"
 import { withErrorHandling, logRequest } from "@/lib/api/api-middleware"
 
 const SUGGESTIONS = [
-  "Comment générer une attestation de scolarité ?",
-  "Quelles sont les étapes pour l'inscription ou la réinscription ?",
+  "Comment utiliser BoToSchool ? Montre-moi le portail",
+  "Où trouver mes notes sur le site ?",
+  "Comment demander une attestation étape par étape ?",
+  "Où voir mes absences ?",
+  "Comment marche Orientation & Concours ?",
+  "Où est le transport scolaire / le bus ?",
+  "Comment utiliser l'assistant sur le tableau de bord ?",
+  "Quelles sont les sections du menu élève ?",
   "Comment justifier une absence ?",
-  "Comment consulter ou contester mes notes ?",
-  "Où consulter le calendrier (examens, vacances) ?",
-  "Je suis enseignant, comment saisir les notes de mes classes ?",
-  "Quand sont les prochaines inscriptions ?",
-  "Comment obtenir un relevé de notes ?",
-  "Quels documents sont nécessaires pour la réinscription ?",
-  "Comment contacter le service scolarité ?",
+  "Où consulter le calendrier des examens ?",
 ] as const
 
 async function getSuggestionsHandler(req: NextRequest) {
   logRequest(req, "/api/chat/suggestions")
 
-  // Check cache first (suggestions are static, cache for 1 hour)
-  const cacheKey = "chat:suggestions"
+  const cacheKey = "chat:suggestions:v2"
   const cached = await getCached<{ suggestions: string[] }>(cacheKey)
 
   if (cached) {
@@ -30,11 +29,9 @@ async function getSuggestionsHandler(req: NextRequest) {
 
   const response = { suggestions: [...SUGGESTIONS] }
 
-  // Cache for 1 hour (3600 seconds)
   await setCached(cacheKey, response, 3600)
 
   return successResponse(response)
 }
 
 export const GET = withErrorHandling(getSuggestionsHandler, "/api/chat/suggestions")
-

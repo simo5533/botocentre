@@ -39,7 +39,7 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-50 p-3 bg-white border border-blue-200 rounded-xl text-slate-900 shadow-lg min-h-[44px] min-w-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+        className="portal-mobile-header-glass lg:hidden fixed top-4 left-4 z-50 min-h-[44px] min-w-[44px] rounded-xl border border-blue-200/80 p-3 text-slate-900 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 safe-top"
         aria-label="Ouvrir le menu de navigation"
         aria-expanded={isOpen}
         tabIndex={0}
@@ -67,14 +67,14 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: -100, opacity: 0 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="fixed top-0 left-0 h-full w-72 bg-white border-r border-blue-200 flex-col z-50 shadow-xl overflow-hidden lg:hidden"
+              className="portal-mobile-drawer portal-mobile-sheet-enter fixed top-0 left-0 z-50 flex h-full w-[min(92vw,18rem)] max-w-xs flex-col overflow-hidden border-r border-white/10 shadow-2xl lg:hidden"
               role="navigation"
               aria-label="Menu de navigation mobile"
             >
               {/* Header with close button */}
-              <div className="p-6 border-b border-blue-100 flex items-center justify-between">
+              <div className="flex items-center justify-between border-b border-white/10 p-5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative shrink-0 rounded-xl border border-blue-100 bg-white p-1.5 shadow-sm">
+                  <div className="relative shrink-0 rounded-xl border border-white/20 bg-white/10 p-1.5 shadow-sm">
                     <Image
                       src="/botoschool-logo-wide-v1.png"
                       alt="BoToSchool"
@@ -84,8 +84,8 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
                     />
                   </div>
                   <div className="min-w-0">
-                    <h2 className="truncate font-bold text-slate-900 text-sm">BoToSchool</h2>
-                    <p className="text-xs text-slate-600">Portail scolaire</p>
+                    <h2 className="truncate text-sm font-bold text-white">BoToSchool</h2>
+                    <p className="text-xs text-slate-400">Portail scolaire</p>
                   </div>
                 </div>
                 <Button
@@ -125,26 +125,22 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
                       animate={{ x: 0, opacity: 1 }}
                       transition={{ delay: idx * 0.05 }}
                       whileTap={{ scale: 0.98 }}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
-                        isActive
-                          ? "border border-blue-200 bg-blue-100 text-blue-900 shadow-sm"
-                          : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+                      className={`portal-nav-item flex min-h-[44px] w-full items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
+                        isActive ? "portal-nav-active" : ""
                       }`}
                       aria-label={`Aller à la section ${item.label}`}
                       aria-current={isActive ? "page" : undefined}
                       role="tab"
                       tabIndex={0}
                     >
-                      <Icon className={`w-5 h-5 ${isActive ? "text-blue-600" : "text-slate-500"}`} />
+                      <Icon className="h-5 w-5 shrink-0" />
                       {item.section === "class" ? (
                         <MessagesClasseNavLabel
                           isActive={isActive}
-                          className={`text-sm font-semibold flex flex-wrap items-center gap-x-0.5 ${
-                            isActive ? "text-blue-900" : "text-slate-700 hover:text-blue-700"
-                          }`}
+                          className="flex flex-wrap items-center gap-x-0.5 text-sm font-semibold"
                         />
                       ) : (
-                        <span className={`text-sm font-semibold ${isActive ? "text-blue-900" : "text-slate-700"}`}>
+                        <span className="text-sm font-semibold">
                           {item.label}
                         </span>
                       )}

@@ -63,7 +63,10 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
+        />
         <meta name="theme-color" content="#2563EB" />
       </head>
       <body className="min-h-dvh bg-transparent font-sans antialiased text-slate-900">

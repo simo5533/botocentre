@@ -113,8 +113,8 @@ export function ChatAssistant({
                   id: "welcome",
                   sender: "assistant",
                   text: name
-                    ? `Bonjour ${name} 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?`
-                    : "Bonjour 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?",
+                    ? `Bonjour ${name} 👋 Je suis votre assistant BoToSchool. Je peux vous expliquer **comment utiliser le portail** (notes, absences, attestations, orientation…) et répondre à vos questions scolarité. Demandez par exemple : « Comment télécharger mon attestation ? » ou « Où voir mes notes ? »`
+                    : "Bonjour 👋 Je suis votre assistant BoToSchool. Je vous guide sur le portail (menu, étapes, attestations, notes…) et la scolarité. Exemple : « Comment ça marche ? » ou « Où sont mes absences ? »",
                 },
               ])
             }
@@ -125,8 +125,8 @@ export function ChatAssistant({
                 id: "welcome",
                 sender: "assistant",
                 text: name
-                  ? `Bonjour ${name} 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?`
-                  : "Bonjour 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?",
+                  ? `Bonjour ${name} 👋 Je suis votre assistant BoToSchool. Je vous explique **comment utiliser le portail** (notes, absences, attestations…) et je réponds à vos questions. Ex. : « Où voir mes notes ? »`
+                  : "Bonjour 👋 Assistant BoToSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
               },
             ])
           }
@@ -138,8 +138,8 @@ export function ChatAssistant({
               id: "welcome",
               sender: "assistant",
               text: name
-                ? `Bonjour ${name} 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?`
-                : "Bonjour 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?",
+                ? `Bonjour ${name} 👋 Je suis votre assistant BoToSchool. Je vous explique **comment utiliser le portail** (notes, absences, attestations…) et je réponds à vos questions. Ex. : « Où voir mes notes ? »`
+                : "Bonjour 👋 Assistant BoToSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
             },
           ])
         }
@@ -149,7 +149,7 @@ export function ChatAssistant({
           {
             id: "welcome",
             sender: "assistant",
-            text: "Bonjour 👋 Je suis votre Assistant Scolarité. Comment puis-je vous aider aujourd'hui ?",
+            text: "Bonjour 👋 Assistant BoToSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
           },
         ])
         setHistoryLoaded(true)
@@ -445,7 +445,7 @@ export function ChatAssistant({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <Card className="flex flex-col h-[500px] border-blue-200/50 shadow-lg">
+        <Card className="portal-mobile-chat flex h-[min(520px,72vh)] flex-col border-blue-200/50 shadow-lg sm:h-[500px]">
           {/* Header */}
           <CardHeader className="flex flex-row items-center justify-between border-b border-blue-100 pb-4">
             <div className="flex items-center gap-3">
@@ -537,7 +537,7 @@ export function ChatAssistant({
                     whileTap={{ scale: 0.95 }}
                     onClick={() => handleSuggestionClick(suggestion)}
                     disabled={isLoading}
-                    className="text-xs px-3 py-1.5 bg-white border border-blue-200 rounded-full text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
+                    className="portal-mobile-chip max-w-full text-left disabled:opacity-50"
                   >
                     {suggestion}
                   </motion.button>
@@ -731,7 +731,7 @@ export function ChatAssistant({
                       whileTap={{ scale: 0.95 }}
                       onClick={() => handleSuggestionClick(suggestion)}
                       disabled={isLoading}
-                      className="text-xs px-3 py-1.5 bg-white border border-blue-200 rounded-full text-blue-700 hover:bg-blue-50 transition-colors disabled:opacity-50"
+                      className="portal-mobile-chip max-w-full text-left disabled:opacity-50"
                     >
                       {suggestion}
                     </motion.button>

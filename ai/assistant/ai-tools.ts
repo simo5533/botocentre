@@ -7,6 +7,12 @@
 
 import { prisma } from '@/lib/db'
 import { logger } from '@/lib/logger'
+import type { PortalFeatureKey } from '@/ai/portal-guides'
+import {
+  getPortalGuideForFeature,
+  formatGuideForAssistant,
+  resolvePortalFeatureKey,
+} from '@/ai/portal-guides'
 // import { NotFoundError } from './errors' // Unused for now
 
 export interface ToolDefinition {
@@ -330,6 +336,261 @@ export async function executeSearchFAQ(query: string): Promise<ToolResult> {
   }
 }
 
+const PORTAL_FEATURE_KEYS = new Set([
+  'overview',
+  'attestations',
+  'absences',
+  'notes',
+  'documents',
+  'inscriptions',
+  'calendar',
+  'class_messages',
+  'orientation',
+  'canteen',
+  'transport',
+  'objets_perdus',
+  'support',
+  'assistant',
+  'settings',
+  'login',
+])
+
+const PORTAL_FEATURE_ENUM = [
+  'overview',
+  'attestations',
+  'absences',
+  'notes',
+  'documents',
+  'inscriptions',
+  'calendar',
+  'class_messages',
+  'orientation',
+  'canteen',
+  'transport',
+  'objets_perdus',
+  'support',
+  'assistant',
+  'settings',
+  'login',
+] as const
+
+export const explainPortalFeatureTool: ToolDefinition = {
+  name: 'explainPortalFeature',
+  description:
+    "Explique pas à pas comment utiliser une rubrique du portail élève BoToSchool (menu, URL, étapes). À utiliser quand l'étudiant demande comment faire ou où aller sur le site.",
+  parameters: {
+    type: 'object',
+    properties: {
+      feature: {
+        type: 'string',
+        description: 'Rubrique du portail',
+        enum: [...PORTAL_FEATURE_ENUM],
+      },
+      question: {
+        type: 'string',
+        description: 'Question originale de l\'élève (pour contexte)',
+      },
+    },
+    required: ['feature'],
+  },
+}
+
+export const getPortalOverviewTool: ToolDefinition = {
+  name: 'getPortalOverview',
+  description:
+    "Vue d'ensemble du portail BoToSchool : connexion, menu, services principaux. Pour « comment ça marche » ou première visite.",
+  parameters: { type: 'object', properties: {} },
+}
+
+export const listPortalSectionsTool: ToolDefinition = {
+  name: 'listPortalSections',
+  description: 'Liste toutes les sections du menu élève avec une courte description.',
+  parameters: { type: 'object', properties: {} },
+}
+
+export const getStudentAbsencesSummaryTool: ToolDefinition = {
+  name: 'getStudentAbsencesSummary',
+  description:
+    "Résumé des absences de l'étudiant connecté (récentes, justifiées ou non). Utiliser quand il demande ses absences.",
+  parameters: {
+    type: 'object',
+    properties: {
+      studentId: { type: 'number', description: "ID de l'étudiant" },
+      limit: { type: 'number', description: 'Nombre max (défaut 8)' },
+    },
+    required: ['studentId'],
+  },
+}
+
+export const getStudentGradesSummaryTool: ToolDefinition = {
+  name: 'getStudentGradesSummary',
+  description:
+    "Résumé des notes validées de l'étudiant (modules, moyennes). Utiliser quand il demande ses notes ou bulletin.",
+  parameters: {
+    type: 'object',
+    properties: {
+      studentId: { type: 'number', description: "ID de l'étudiant" },
+    },
+    required: ['studentId'],
+  },
+}
+
+export async function executeExplainPortalFeature(
+  feature: string,
+  question?: string,
+): Promise<ToolResult> {
+  try {
+    let key = feature as PortalFeatureKey
+    if (!PORTAL_FEATURE_KEYS.has(key) && question) {
+      const resolved = resolvePortalFeatureKey(question)
+      if (resolved) key = resolved
+    }
+    if (!PORTAL_FEATURE_KEYS.has(key)) {
+      return { success: false, error: `Rubrique inconnue: ${feature}` }
+    }
+
+    const guide = getPortalGuideForFeature(key)
+    return {
+      success: true,
+      data: {
+        feature: key,
+        title: guide.title,
+        menuLabel: guide.menuLabel,
+        path: guide.path,
+        formattedGuide: formatGuideForAssistant(guide),
+        steps: guide.steps,
+      },
+    }
+  } catch (error) {
+    logger.error('[AI Tools] explainPortalFeature', error)
+    return { success: false, error: 'Guide portail indisponible' }
+  }
+}
+
+export async function executeGetPortalOverview(): Promise<ToolResult> {
+  try {
+    const { getPortalOverviewText } = await import('@/ai/portal-guides')
+    return { success: true, data: { overview: getPortalOverviewText() } }
+  } catch (error) {
+    logger.error('[AI Tools] getPortalOverview', error)
+    return { success: false, error: 'Vue d\'ensemble indisponible' }
+  }
+}
+
+export async function executeListPortalSections(): Promise<ToolResult> {
+  try {
+    const { PORTAL_FEATURE_GUIDES } = await import('@/ai/portal-guides')
+    const sections = Object.values(PORTAL_FEATURE_GUIDES).map((g) => ({
+      key: g.key,
+      menuLabel: g.menuLabel,
+      path: g.path,
+      summary: g.summary,
+    }))
+    return { success: true, data: { sections } }
+  } catch (error) {
+    logger.error('[AI Tools] listPortalSections', error)
+    return { success: false, error: 'Liste des sections indisponible' }
+  }
+}
+
+export async function executeGetStudentAbsencesSummary(
+  studentId: number,
+  requestingStudentId: number,
+  limit = 8,
+): Promise<ToolResult> {
+  try {
+    if (studentId !== requestingStudentId) {
+      return { success: false, error: "Accès refusé aux absences d'un autre élève" }
+    }
+
+    const absences = await prisma.classAbsence.findMany({
+      where: { studentId },
+      orderBy: [{ date: 'desc' }, { createdAt: 'desc' }],
+      take: Math.min(limit, 15),
+      include: {
+        slot: { select: { subject: true, startTime: true, endTime: true } },
+      },
+    })
+
+    const total = await prisma.classAbsence.count({ where: { studentId } })
+    const unjustified = await prisma.classAbsence.count({
+      where: { studentId, NOT: { justified: true } },
+    })
+
+    return {
+      success: true,
+      data: {
+        total,
+        unjustifiedCount: unjustified,
+        recent: absences.map((a) => ({
+          date: a.date,
+          subject: a.slot?.subject ?? '—',
+          time: a.slot ? `${a.slot.startTime}-${a.slot.endTime}` : '',
+          justified: a.justified,
+          menuHint: 'Menu « Absences » ou /dashboard?section=absences',
+        })),
+      },
+    }
+  } catch (error) {
+    logger.error('[AI Tools] getStudentAbsencesSummary', error)
+    return { success: false, error: 'Impossible de charger les absences' }
+  }
+}
+
+export async function executeGetStudentGradesSummary(
+  studentId: number,
+  requestingStudentId: number,
+): Promise<ToolResult> {
+  try {
+    if (studentId !== requestingStudentId) {
+      return { success: false, error: "Accès refusé aux notes d'un autre élève" }
+    }
+
+    const grades = await prisma.studentGrade.findMany({
+      where: { studentId, validatedAt: { not: null } },
+      select: { moduleName: true, value: true },
+      orderBy: { moduleName: 'asc' },
+    })
+
+    if (grades.length === 0) {
+      return {
+        success: true,
+        data: {
+          hasGrades: false,
+          message:
+            'Aucune note validée pour le moment. Consultez « Mes notes » sur le portail lorsque l\'administration les publie.',
+          menuHint: '/dashboard?section=notes',
+        },
+      }
+    }
+
+    const byModule: Record<string, number[]> = {}
+    for (const g of grades) {
+      if (!byModule[g.moduleName]) byModule[g.moduleName] = []
+      byModule[g.moduleName].push(g.value)
+    }
+
+    const modules = Object.entries(byModule).map(([name, vals]) => ({
+      moduleName: name,
+      average: Math.round((vals.reduce((s, v) => s + v, 0) / vals.length) * 100) / 100,
+      count: vals.length,
+    }))
+
+    return {
+      success: true,
+      data: {
+        hasGrades: true,
+        moduleCount: modules.length,
+        modules: modules.slice(0, 12),
+        menuHint: '/dashboard?section=notes',
+      },
+    }
+  } catch (error) {
+    logger.error('[AI Tools] getStudentGradesSummary', error)
+    return { success: false, error: 'Impossible de charger les notes' }
+  }
+}
+
 /**
  * All available tools
  */
@@ -338,6 +599,11 @@ export const availableTools: ToolDefinition[] = [
   getAttestationStatusTool,
   createAttestationRequestTool,
   searchFAQTool,
+  explainPortalFeatureTool,
+  getPortalOverviewTool,
+  listPortalSectionsTool,
+  getStudentAbsencesSummaryTool,
+  getStudentGradesSummaryTool,
 ]
 
 /**
@@ -362,6 +628,25 @@ export async function executeTool(
 
       case 'searchFAQ':
         return await executeSearchFAQ(args.query)
+
+      case 'explainPortalFeature':
+        return await executeExplainPortalFeature(args.feature, args.question)
+
+      case 'getPortalOverview':
+        return await executeGetPortalOverview()
+
+      case 'listPortalSections':
+        return await executeListPortalSections()
+
+      case 'getStudentAbsencesSummary':
+        return await executeGetStudentAbsencesSummary(
+          args.studentId,
+          requestingStudentId,
+          args.limit,
+        )
+
+      case 'getStudentGradesSummary':
+        return await executeGetStudentGradesSummary(args.studentId, requestingStudentId)
 
       default:
         return {

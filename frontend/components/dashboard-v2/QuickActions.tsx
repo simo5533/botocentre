@@ -29,7 +29,7 @@ export const QuickActions = memo(function QuickActions({
 
   if (isLoading) {
     return (
-      <div className={cn('grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4', className)}>
+      <div className={cn('grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5', className)}>
         {[...Array(5)].map((_, i) => (
           <div
             key={i}
@@ -55,7 +55,7 @@ export const QuickActions = memo(function QuickActions({
   }
 
   return (
-    <div className={cn('grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4', className)}>
+    <div className={cn('grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5', className)}>
       {actions.map((action, index) => (
         <motion.button
           key={action.id}
@@ -66,8 +66,7 @@ export const QuickActions = memo(function QuickActions({
           whileTap={{ scale: 0.98 }}
           onClick={() => handleClick(action)}
           className={cn(
-            'relative rounded-xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-            'backdrop-blur-xl p-4 shadow-md shadow-blue-500/5',
+            'portal-card relative p-4 dark:bg-slate-900/70',
             'flex flex-col items-center justify-center gap-2',
             'transition-all duration-300',
             'hover:border-blue-500/40 hover:shadow-lg hover:shadow-blue-500/10',

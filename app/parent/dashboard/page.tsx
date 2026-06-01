@@ -158,7 +158,7 @@ export default function ParentDashboardPage() {
 
   return (
     <div className="min-h-dvh">
-      <header className="safe-top sticky top-0 z-10 border-b border-blue-100/80 bg-white/95 shadow-md shadow-blue-900/5 backdrop-blur-xl">
+      <header className="portal-mobile-header-glass safe-top sticky top-0 z-10">
         <div className="portal-page-header mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="shrink-0 rounded-xl bg-blue-100 p-2.5">
@@ -215,7 +215,7 @@ export default function ParentDashboardPage() {
         </div>
       )}
 
-      <main className="mx-auto max-w-4xl space-y-6 p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6">
+      <main className="portal-mobile-main mx-auto max-w-4xl space-y-6 p-3 sm:p-6 lg:pb-6">
         <PageEnter>
         <section>
           <div className="portal-hero relative z-10 mb-6 animate-portal-fade-up">

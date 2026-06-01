@@ -6,7 +6,8 @@
 
 "use client"
 
-import { memo, useState, useEffect } from 'react'
+import { memo, useState, useEffect, Suspense } from 'react'
+import { MobileBottomNav } from '@/frontend/components/mobile/MobileBottomNav'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageEnter } from '@/frontend/components/motion/PageEnter'
@@ -130,9 +131,9 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Top Bar */}
       <header
         className={cn(
-          'sticky top-0 z-40 border-b border-blue-500/20 safe-top',
-          'bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl',
-          'shadow-sm shadow-blue-500/5'
+          'portal-mobile-header-glass sticky top-0 z-40 safe-top',
+          'border-b border-blue-500/20 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl',
+          'shadow-sm shadow-blue-500/5 lg:shadow-sm'
         )}
       >
         <div className="flex items-center justify-between gap-2 px-3 min-h-14 sm:px-4 lg:px-6 lg:min-h-16">
@@ -150,6 +151,14 @@ export const DashboardShell = memo(function DashboardShell({
           </div>
 
           {/* Center: Search */}
+          <button
+            type="button"
+            onClick={() => setCommandPaletteOpen(true)}
+            className="touch-target rounded-xl border border-blue-200/60 bg-blue-50/50 text-blue-700 md:hidden"
+            aria-label="Rechercher"
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <div className="hidden md:flex flex-1 max-w-md mx-8">
             <button
               onClick={() => setCommandPaletteOpen(true)}
@@ -170,7 +179,7 @@ export const DashboardShell = memo(function DashboardShell({
 
           {/* Right: Social + Notifications + Profile */}
           <div className="flex items-center gap-2">
-            <SocialLinksBar className="flex shrink-0 mr-1" iconClassName="h-4 w-4" />
+            <SocialLinksBar className="mr-1 hidden shrink-0 sm:flex" iconClassName="h-4 w-4" />
 
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
@@ -313,7 +322,7 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Main Content */}
       <main
         id="student-dashboard-main"
-        className="container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
+        className="portal-mobile-main container mx-auto px-3 pt-3 sm:px-4 sm:py-6 lg:px-6 lg:pb-6"
       >
         <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
       </main>
@@ -337,56 +346,53 @@ export const DashboardShell = memo(function DashboardShell({
         )}
       </AnimatePresence>
 
-      <aside
+      <motion.aside
+        initial={false}
+        animate={{ x: sidebarOpen ? 0 : '-100%' }}
+        transition={{ type: 'spring', damping: 28, stiffness: 320 }}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-[min(88vw,18rem)] max-w-xs',
-          'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl',
-          'border-r border-blue-500/20 shadow-2xl shadow-blue-900/10',
-          'transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          'portal-mobile-drawer portal-mobile-sheet-enter fixed inset-y-0 left-0 z-50 w-[min(92vw,20rem)] max-w-xs lg:hidden',
         )}
       >
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-blue-500/15 px-4 py-3">
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">Navigation</p>
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <p className="text-sm font-semibold text-white">Menu BoToSchool</p>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="touch-target rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="touch-target rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
               aria-label="Fermer le menu"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
           <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
-            {navItems.map((item) => {
+            {navItems.map((item, idx) => {
               const active = isNavActive(item.href)
               return (
-                <a
+                <motion.a
                   key={item.id}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.03 }}
                   className={cn(
-                    'relative flex min-h-[44px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
-                    active
-                      ? 'border border-blue-200/90 bg-gradient-to-r from-blue-50 to-blue-100/80 text-blue-900 dark:from-blue-950/50 dark:to-blue-900/30 dark:text-blue-100'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    'portal-nav-item relative flex min-h-[48px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
+                    active && 'portal-nav-active',
                   )}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="student-nav-active"
-                      className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600"
-                      aria-hidden
-                    />
-                  )}
                   {item.label}
-                </a>
+                </motion.a>
               )
             })}
           </nav>
         </div>
-      </aside>
+      </motion.aside>
+
+      <Suspense fallback={null}>
+        <MobileBottomNav onOpenMenu={() => setSidebarOpen(true)} />
+      </Suspense>
     </div>
   )
 })

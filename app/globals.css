@@ -213,6 +213,15 @@
     @apply relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-6 text-white shadow-xl shadow-blue-600/30 sm:p-8;
   }
 
+  .portal-hero::before {
+    content: "";
+    @apply pointer-events-none absolute inset-0 opacity-[0.12];
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
   .portal-hero::after {
     content: "";
     @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
@@ -349,7 +358,7 @@
 
   /** Conteneur de page secondaire */
   .portal-subpage {
-    @apply mx-auto w-full space-y-6 px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6;
+    @apply portal-mobile-main mx-auto w-full space-y-6 px-3 py-4 sm:px-6 sm:py-6 lg:pb-6;
   }
 
   .portal-section {
@@ -358,6 +367,120 @@
 
   .portal-back-link {
     @apply -ml-1 inline-flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50/90 hover:text-blue-800 active:scale-[0.98];
+  }
+
+  /* ——— Mobile « app » professionnel (< lg) ——— */
+  @media (max-width: 1023px) {
+    .portal-mobile-main {
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .portal-mobile-page {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    .portal-mobile-dock {
+      @apply fixed bottom-0 left-0 right-0 z-50 px-3 pt-2;
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    .portal-mobile-dock-inner {
+      @apply relative mx-auto flex max-w-lg items-stretch justify-around gap-0.5 rounded-2xl border border-blue-200/50 bg-gradient-to-b from-white/95 to-blue-50/40 p-1 shadow-[0_-8px_40px_rgba(37,99,235,0.18),0_8px_32px_rgba(15,23,42,0.1)] backdrop-blur-2xl;
+    }
+
+    .portal-mobile-dock-inner::before {
+      content: "";
+      @apply pointer-events-none absolute inset-0 rounded-2xl opacity-60;
+      background: linear-gradient(
+        135deg,
+        rgba(59, 130, 246, 0.12) 0%,
+        transparent 45%,
+        rgba(99, 102, 241, 0.08) 100%
+      );
+    }
+
+    .portal-mobile-dock-item {
+      @apply relative flex min-h-[52px] min-w-[3.25rem] flex-1 flex-col items-center justify-center rounded-xl text-slate-500 transition-colors duration-200 active:scale-95;
+    }
+
+    .portal-mobile-dock-item-active {
+      @apply text-blue-700;
+    }
+
+    .portal-mobile-dock-pill {
+      @apply absolute inset-1 rounded-lg bg-gradient-to-b from-blue-100/90 to-blue-50/50;
+    }
+
+    .portal-mobile-header-glass {
+      @apply border-b border-blue-100/70 bg-white/80 shadow-[0_4px_24px_rgba(37,99,235,0.08)] backdrop-blur-2xl;
+    }
+
+    .portal-mobile-drawer {
+      @apply portal-sidebar-dark shadow-2xl;
+    }
+
+    .portal-mobile-sheet-enter {
+      animation: portal-sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .portal-hero {
+      @apply rounded-2xl p-5 shadow-lg shadow-blue-700/25;
+    }
+
+    .portal-service-card {
+      @apply active:scale-[0.98] active:shadow-md;
+    }
+
+    .portal-service-card::before {
+      @apply opacity-80;
+    }
+
+    .portal-card {
+      @apply rounded-xl shadow-[0_4px_20px_rgba(37,99,235,0.1)];
+    }
+
+    .portal-mobile-chip {
+      @apply inline-flex shrink-0 items-center rounded-full border border-blue-200/70 bg-white/90 px-3 py-2 text-xs font-medium text-blue-800 shadow-sm transition-all active:scale-95 active:bg-blue-50;
+    }
+
+    .portal-mobile-chat {
+      @apply min-h-[min(72vh,560px)] rounded-2xl border-blue-200/60 shadow-[0_12px_48px_rgba(37,99,235,0.12)];
+    }
+
+    .portal-mobile-fab-glow {
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 8px 24px rgba(37, 99, 235, 0.35);
+    }
+  }
+
+  @keyframes portal-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateX(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes portal-shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+
+  .portal-shimmer-line {
+    background: linear-gradient(
+      90deg,
+      rgba(226, 232, 240, 0.4) 0%,
+      rgba(219, 234, 254, 0.9) 50%,
+      rgba(226, 232, 240, 0.4) 100%
+    );
+    background-size: 200% 100%;
+    animation: portal-shimmer 2.5s ease-in-out infinite;
   }
 
   /** Accent titre hero */
