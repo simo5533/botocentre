@@ -1,8 +1,8 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import Link from "next/link"
-import { ArrowLeft, Users, CalendarDays, PartyPopper, Plus } from "lucide-react"
+import { Users, CalendarDays, PartyPopper, Plus } from "lucide-react"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -94,20 +94,13 @@ export default function ParentAssociationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <main className="max-w-5xl mx-auto p-6 space-y-6">
-        <div className="flex items-center gap-3">
-          <Link href="/parent/dashboard" className="text-sm text-slate-600 hover:text-blue-600 inline-flex items-center gap-1">
-            <ArrowLeft className="w-4 h-4" /> Retour
-          </Link>
-        </div>
-
-        <div>
-          <h1 className="portal-title">Association des parents d'élèves</h1>
-          <p className="text-sm text-slate-600 mt-1">Consultation, participation et gestion selon votre rôle.</p>
-        </div>
-
-        {status && <div className="text-sm rounded border border-slate-200 bg-white px-3 py-2">{status}</div>}
+    <PortalSubpage
+      title="Association des parents d'élèves"
+      subtitle="Consultation, participation et gestion selon votre rôle."
+      backHref="/parent/dashboard"
+      leading={<Users className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
+    >
+        {status && <div className="rounded-xl border border-blue-100/60 bg-white/90 px-3 py-2 text-sm shadow-sm">{status}</div>}
 
         {!data?.association ? (
           <Card><CardContent className="py-8 text-sm text-slate-500">Aucune association disponible pour votre compte.</CardContent></Card>
@@ -178,7 +171,6 @@ export default function ParentAssociationPage() {
             </Card>
           </>
         )}
-      </main>
-    </div>
+    </PortalSubpage>
   )
 }

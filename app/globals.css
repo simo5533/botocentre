@@ -291,6 +291,34 @@
   .portal-page-header-actions > a {
     @apply flex-1 sm:flex-initial;
   }
+
+  /** Fond de portail (complète PortalThemeBackground) */
+  .portal-shell-bg {
+    @apply min-h-dvh bg-gradient-to-br from-slate-50/80 via-blue-50/30 to-slate-100/90;
+  }
+
+  /** Conteneur de page secondaire */
+  .portal-subpage {
+    @apply mx-auto w-full space-y-6 px-3 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-6;
+  }
+
+  .portal-section {
+    @apply space-y-4 sm:space-y-6;
+  }
+
+  .portal-back-link {
+    @apply -ml-1 inline-flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium text-blue-700 transition-colors hover:bg-blue-50/90 hover:text-blue-800 active:scale-[0.98];
+  }
+
+  /** Accent titre hero */
+  .portal-gradient-text {
+    @apply bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 bg-clip-text text-transparent;
+  }
+
+  /** Bandeau décoratif en haut de carte */
+  .portal-card-accent {
+    @apply h-1 w-full shrink-0 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-500;
+  }
 }
 
 @layer base {

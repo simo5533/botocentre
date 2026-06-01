@@ -1,11 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { ArrowLeft, Loader2 } from "lucide-react"
-import { Button } from "@/frontend/components/ui/button"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
+import { Loader2 } from "lucide-react"
 
 export default function ParentOrientationReunionsPage() {
   const [rows, setRows] = useState<Array<Record<string, unknown>>>([])
@@ -19,35 +18,43 @@ export default function ParentOrientationReunionsPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-3xl mx-auto p-4 md:p-6 space-y-6">
-        <Button asChild variant="ghost" size="sm" className="gap-2 -ml-2">
-          <Link href="/parent/orientation"><ArrowLeft className="w-4 h-4" />Retour</Link>
-        </Button>
-        <h1 className="text-2xl font-bold">Réunions orientation</h1>
-        {loading ? (
-          <p className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Chargement…</p>
-        ) : rows.length === 0 ? (
-          <p className="text-slate-500">Aucune demande de réunion.</p>
-        ) : (
-          rows.map((m) => (
-            <Card key={String(m.id)}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-base flex flex-wrap gap-2 items-center">
-                  {String(m.subject)}
-                  <Badge variant="outline">{String(m.status)}</Badge>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-sm text-slate-600 space-y-1">
-                <p>{String(m.studentName)}</p>
-                {m.meetingLink && <a href={String(m.meetingLink)} className="text-blue-600">Lien réunion</a>}
-                {m.meetingLocation && <p>Lieu : {String(m.meetingLocation)}</p>}
-                {m.adminResponse && <p className="text-slate-800">{String(m.adminResponse)}</p>}
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
-    </div>
+    <PortalSubpage
+      title="Réunions orientation"
+      subtitle="Suivi des demandes de réunion pour vos enfants."
+      backHref="/parent/orientation"
+      maxWidth="4xl"
+    >
+      {loading ? (
+        <p className="flex items-center gap-2 text-slate-500">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Chargement…
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-slate-200 bg-white/80 p-8 text-center text-slate-500">
+          Aucune demande de réunion.
+        </p>
+      ) : (
+        rows.map((m) => (
+          <Card key={String(m.id)}>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex flex-wrap items-center gap-2 text-base">
+                {String(m.subject)}
+                <Badge variant="outline">{String(m.status)}</Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1 text-sm text-slate-600">
+              <p>{String(m.studentName)}</p>
+              {m.meetingLink ? (
+                <a href={String(m.meetingLink)} className="text-blue-600 hover:underline">
+                  Lien réunion
+                </a>
+              ) : null}
+              {m.meetingLocation ? <p>Lieu : {String(m.meetingLocation)}</p> : null}
+              {m.adminResponse ? <p className="text-slate-800">{String(m.adminResponse)}</p> : null}
+            </CardContent>
+          </Card>
+        ))
+      )}
+    </PortalSubpage>
   )
 }

@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { Bus, Loader2, ArrowLeft } from "lucide-react"
-import { Button } from "@/frontend/components/ui/button"
+import { Bus, Loader2 } from "lucide-react"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
 import {
@@ -84,30 +83,20 @@ export default function ParentTransportPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 max-w-4xl mx-auto space-y-4">
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" asChild>
-          <Link href="/parent/dashboard">
-            <ArrowLeft className="h-4 w-4 mr-1" /> Tableau de bord
-          </Link>
-        </Button>
-      </div>
-
-      <h1 className="text-2xl font-bold flex items-center gap-2">
-        <Bus className="h-7 w-7 text-blue-600" />
-        Transport scolaire
-      </h1>
-      <p className="text-sm text-slate-600">
-        Carte : position du bus (chauffeur) uniquement. Votre position n&apos;est jamais collectée.
-      </p>
-
+    <PortalSubpage
+      title="Transport scolaire"
+      subtitle="Carte : position du bus (chauffeur) uniquement. Votre position n'est jamais collectée."
+      backHref="/parent/dashboard"
+      maxWidth="4xl"
+      leading={<Bus className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
+    >
       {activeTrips.length > 0 && selectedTrip && (
         <Card className="border-blue-100 shadow-sm overflow-hidden">
           <CardHeader className="pb-2">
@@ -184,6 +173,6 @@ export default function ParentTransportPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PortalSubpage>
   )
 }

@@ -157,7 +157,7 @@ export default function ParentDashboardPage() {
   const displayName = [parent.parent.firstName, parent.parent.lastName].filter(Boolean).join(" ") || parent.parent.email
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50">
+    <div className="min-h-dvh">
       <header className="sticky top-0 z-10 safe-top border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
         <div className="portal-page-header mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">

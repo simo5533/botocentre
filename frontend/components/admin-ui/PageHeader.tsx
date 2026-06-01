@@ -10,7 +10,7 @@ import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 interface PageHeaderProps {
-  title: string
+  title: React.ReactNode
   subtitle?: React.ReactNode
   actions?: React.ReactNode
   className?: string
@@ -28,7 +28,7 @@ export function PageHeader({ title, subtitle, actions, className }: PageHeaderPr
       )}
     >
       <div className="min-w-0">
-        <h1 className="portal-title text-xl sm:text-2xl">{title}</h1>
+        <h1 className="portal-title flex flex-wrap items-center gap-2 text-xl sm:text-2xl">{title}</h1>
         {subtitle && <p className="text-sm text-slate-600 mt-1">{subtitle}</p>}
       </div>
       {actions && (

@@ -1,15 +1,16 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 import { Compass, Loader2 } from "lucide-react"
-import { Button } from "@/frontend/components/ui/button"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { OrientationPostCard } from "@/frontend/components/orientation/OrientationPostCard"
 
 export default function ProfOrientationPage() {
   const [posts, setPosts] = useState<Array<Parameters<typeof OrientationPostCard>[0]["post"]>>([])
-  const [questions, setQuestions] = useState<Array<{ id: number; studentName: string; postTitle: string; question: string }>>([])
+  const [questions, setQuestions] = useState<
+    Array<{ id: number; studentName: string; postTitle: string; question: string }>
+  >([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -25,42 +26,48 @@ export default function ProfOrientationPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 md:p-6 max-w-5xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold flex items-center gap-2">
-        <Compass className="w-7 h-7" /> Orientation & Concours
-      </h1>
+    <PortalSubpage
+      title="Orientation & Concours"
+      subtitle="Annonces visibles et questions des élèves."
+      backHref="/prof/dashboard"
+      leading={<Compass className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
+    >
       {loading ? (
-        <p className="flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Chargement…</p>
+        <p className="flex items-center gap-2 text-slate-500">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Chargement…
+        </p>
       ) : (
         <>
-          <section>
-            <h2 className="font-semibold mb-3">Annonces visibles</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+          <section className="space-y-3">
+            <h2 className="portal-widget-heading">Annonces visibles</h2>
+            <div className="portal-mobile-grid">
               {posts.map((p) => (
                 <OrientationPostCard key={p.id} post={p} href={`#post-${p.id}`} />
               ))}
             </div>
           </section>
-          <section>
-            <h2 className="font-semibold mb-3">Questions ouvertes des élèves</h2>
+          <section className="space-y-3">
+            <h2 className="portal-widget-heading">Questions ouvertes des élèves</h2>
             {questions.length === 0 ? (
-              <p className="text-slate-500">Aucune question ouverte.</p>
+              <p className="rounded-2xl border border-dashed border-slate-200 bg-white/80 p-6 text-center text-slate-500">
+                Aucune question ouverte.
+              </p>
             ) : (
               questions.map((q) => (
-                <Card key={q.id} className="mb-3">
+                <Card key={q.id}>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm">{q.studentName} — {q.postTitle}</CardTitle>
+                    <CardTitle className="text-sm font-semibold">
+                      {q.studentName} — {q.postTitle}
+                    </CardTitle>
                   </CardHeader>
-                  <CardContent className="text-sm">{q.question}</CardContent>
+                  <CardContent className="text-sm text-slate-700">{q.question}</CardContent>
                 </Card>
               ))
             )}
           </section>
         </>
       )}
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/prof/dashboard">← Retour</Link>
-      </Button>
-    </div>
+    </PortalSubpage>
   )
 }

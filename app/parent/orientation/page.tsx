@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Compass, Loader2 } from "lucide-react"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { OrientationPostCard } from "@/frontend/components/orientation/OrientationPostCard"
 import {
@@ -47,50 +48,48 @@ export default function ParentOrientationPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <div className="max-w-5xl mx-auto p-4 md:p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Compass className="w-7 h-7 text-blue-600" />
-              Orientation & Concours
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">Annonces et concours concernant votre enfant.</p>
-          </div>
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <Link href="/parent/orientation/reunions">Suivi des réunions</Link>
-          </Button>
-        </div>
-
-        {children.length > 1 && childId && (
-          <Select value={String(childId)} onValueChange={(v) => load(Number(v))}>
-            <SelectTrigger className="w-full sm:w-64"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              {children.map((c) => (
-                <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
-
-        {loading ? (
-          <p className="flex items-center gap-2 text-slate-500"><Loader2 className="w-4 h-4 animate-spin" />Chargement…</p>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {posts.map((post) => (
-              <OrientationPostCard
-                key={post.id}
-                post={post}
-                href={`/parent/orientation/${post.id}?childId=${childId}`}
-              />
-            ))}
-          </div>
-        )}
-
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/parent/dashboard">← Retour</Link>
+    <PortalSubpage
+      title="Orientation & Concours"
+      subtitle="Annonces et concours concernant votre enfant."
+      backHref="/parent/dashboard"
+      leading={<Compass className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
+      actions={
+        <Button asChild variant="outline">
+          <Link href="/parent/orientation/reunions">Suivi des réunions</Link>
         </Button>
-      </div>
-    </div>
+      }
+    >
+      {children.length > 1 && childId && (
+        <Select value={String(childId)} onValueChange={(v) => load(Number(v))}>
+          <SelectTrigger className="w-full sm:w-64">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {children.map((c) => (
+              <SelectItem key={c.id} value={String(c.id)}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
+
+      {loading ? (
+        <p className="flex items-center gap-2 text-slate-500">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Chargement…
+        </p>
+      ) : (
+        <div className="portal-mobile-grid">
+          {posts.map((post) => (
+            <OrientationPostCard
+              key={post.id}
+              post={post}
+              href={`/parent/orientation/${post.id}?childId=${childId}`}
+            />
+          ))}
+        </div>
+      )}
+    </PortalSubpage>
   )
 }

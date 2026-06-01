@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { Bus, Loader2, LogOut, Play, Pause, Square, MapPin } from "lucide-react"
+import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
@@ -203,18 +204,20 @@ export default function DriverTransportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 max-w-lg mx-auto space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold flex items-center gap-2 text-amber-900">
-          <Bus className="h-6 w-6" /> Chauffeur
-        </h1>
-        <Button variant="ghost" size="sm" onClick={logout}>
-          <LogOut className="h-4 w-4 mr-1" /> Déconnexion
+    <PortalSubpage
+      title="Transport en direct"
+      subtitle="Partagez la position GPS du bus pendant le trajet."
+      maxWidth="lg"
+      leading={<Bus className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
+      actions={
+        <Button variant="outline" size="sm" onClick={logout} className="min-h-10">
+          <LogOut className="mr-1.5 h-4 w-4" />
+          Déconnexion
         </Button>
-      </div>
-
+      }
+    >
       {statusMsg && (
-        <p className="text-sm rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-amber-900">{statusMsg}</p>
+        <p className="rounded-xl border border-blue-100/60 bg-blue-50/80 px-3 py-2 text-sm text-blue-900">{statusMsg}</p>
       )}
 
       {activeTrip ? (
@@ -285,7 +288,7 @@ export default function DriverTransportPage() {
                   <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
                   J&apos;accepte le partage de la position GPS du bus pendant ce trajet.
                 </label>
-                <Button className="w-full bg-amber-600 hover:bg-amber-700" onClick={startTrip} disabled={busy}>
+                <Button className="w-full" onClick={startTrip} disabled={busy}>
                   <Play className="h-4 w-4 mr-2" /> Démarrer
                 </Button>
               </>
@@ -293,6 +296,6 @@ export default function DriverTransportPage() {
           </CardContent>
         </Card>
       )}
-    </div>
+    </PortalSubpage>
   )
 }

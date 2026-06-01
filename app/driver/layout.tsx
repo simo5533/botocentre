@@ -1,3 +1,3 @@
 export default function DriverLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return <div className="portal-shell-bg min-h-dvh">{children}</div>
 }

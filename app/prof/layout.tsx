@@ -1,3 +1,9 @@
+import { ProfChrome } from "@/frontend/components/prof/ProfChrome"
+
 export default function ProfLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>
+  return (
+    <div className="portal-shell-bg min-h-dvh">
+      <ProfChrome>{children}</ProfChrome>
+    </div>
+  )
 }
