@@ -23,7 +23,7 @@ export function Navbar() {
       initial={{ y: -20, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="sticky top-0 z-40 bg-white/80 backdrop-blur-sm border-b border-blue-200/50 shadow-sm"
+      className="sticky top-0 z-40 border-b border-blue-200/60 bg-white/95 shadow-md shadow-blue-900/5 backdrop-blur-xl"
       role="navigation"
       aria-label="Barre de navigation principale"
     >

@@ -126,7 +126,7 @@ export const DashboardShell = memo(function DashboardShell({
   ]
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
+    <div className="min-h-dvh bg-gradient-to-br from-slate-100 via-blue-50/50 to-indigo-50/40 dark:from-slate-950 dark:via-blue-950/30 dark:to-slate-950">
       {/* Top Bar */}
       <header
         className={cn(

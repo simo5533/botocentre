@@ -177,17 +177,67 @@
     @apply space-y-4 p-0 sm:space-y-6;
   }
 
-  /** Cartes interactives — lift + ombre au survol / appui mobile */
+  /** Cartes interactives — style digital visible (dégradé + ombre bleue) */
   .portal-card {
-    @apply rounded-2xl border border-blue-100/60 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
+    @apply rounded-2xl border border-blue-200/80 bg-gradient-to-br from-white via-white to-blue-50/50 shadow-[0_8px_32px_rgba(37,99,235,0.12),0_2px_8px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
   }
 
   .portal-card:hover {
-    @apply -translate-y-0.5 border-blue-200/80 shadow-[0_16px_40px_rgba(37,99,235,0.12)];
+    @apply -translate-y-1 border-blue-300/90 shadow-[0_20px_48px_rgba(37,99,235,0.18),0_4px_12px_rgba(15,23,42,0.06)];
   }
 
   .portal-card:active {
     @apply scale-[0.99] translate-y-0;
+  }
+
+  /** Tuiles services (parent / accueil) */
+  .portal-service-card {
+    @apply relative overflow-hidden rounded-2xl border border-blue-100/70 bg-gradient-to-br from-white to-blue-50/30 shadow-[0_6px_28px_rgba(37,99,235,0.1)] transition-all duration-300;
+  }
+
+  .portal-service-card::before {
+    content: "";
+    @apply pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-500 opacity-0 transition-opacity duration-300;
+  }
+
+  .portal-service-card:hover {
+    @apply -translate-y-1 border-blue-300/80 shadow-[0_16px_40px_rgba(37,99,235,0.16)];
+  }
+
+  .portal-service-card:hover::before {
+    @apply opacity-100;
+  }
+
+  /** Bandeau d’accueil */
+  .portal-hero {
+    @apply relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-6 text-white shadow-xl shadow-blue-600/30 sm:p-8;
+  }
+
+  .portal-hero::after {
+    content: "";
+    @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
+  }
+
+  /** Sidebar sombre premium */
+  .portal-sidebar-dark {
+    @apply bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900 text-slate-200 border-r border-white/10 shadow-xl shadow-slate-900/20;
+  }
+
+  .portal-sidebar-dark .portal-nav-active {
+    @apply bg-gradient-to-r from-blue-600/90 to-blue-500/80 text-white shadow-lg shadow-blue-900/40 border border-blue-400/30;
+  }
+
+  .portal-sidebar-dark .portal-nav-item {
+    @apply text-slate-300 hover:bg-white/10 hover:text-white;
+  }
+
+  .portal-sidebar-dark .portal-nav-item span,
+  .portal-sidebar-dark .portal-nav-item svg {
+    @apply text-inherit;
+  }
+
+  .portal-sidebar-dark .portal-nav-active span {
+    @apply text-white;
   }
 
   /** Grille mobile type « app » */

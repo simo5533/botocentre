@@ -221,15 +221,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Sidebar */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 w-[min(85vw,16rem)] max-w-xs bg-white/95 backdrop-blur-xl border-r border-slate-200/80
-          shadow-2xl shadow-blue-900/10 transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
-          lg:w-64 lg:shadow-none lg:bg-white
+          portal-sidebar-dark fixed inset-y-0 left-0 z-50 w-[min(85vw,16rem)] max-w-xs
+          transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+          lg:w-64
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0
         `}
       >
         <div className="flex flex-col h-full">
-          <div className="flex h-14 lg:h-20 w-full shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-2 lg:px-1.5">
+          <div className="flex h-14 lg:h-20 w-full shrink-0 items-center justify-between gap-1.5 border-b border-white/10 px-2 lg:px-1.5">
             <div className="min-w-0 flex-1 flex h-full items-center overflow-hidden py-1 lg:py-0">
               <Image
                 src="/botoschool-logo-wide-v1.png"
@@ -268,21 +268,17 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                     prefetch
                     onClick={() => setSidebarOpen(false)}
                     className={`
-                      group relative w-full flex items-center gap-3 px-3 py-3 min-h-[44px] rounded-xl text-sm font-medium
+                      portal-nav-item group relative flex w-full min-h-[44px] items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium
                       transition-all duration-200 active:scale-[0.98]
-                      ${
-                        isActive
-                          ? 'border border-blue-200/90 bg-gradient-to-r from-blue-50 to-blue-100/80 text-blue-900 shadow-sm'
-                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:pl-4'
-                      }
+                      ${isActive ? 'portal-nav-active' : ''}
                     `}
                   >
-                    <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-blue-600' : ''}`} />
+                    <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-blue-200/80'}`} />
                     <span className="leading-snug">{item.name}</span>
                     {isActive && (
                       <motion.span
                         layoutId="admin-nav-active"
-                        className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600"
+                        className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-white"
                         aria-hidden
                       />
                     )}
@@ -294,16 +290,16 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
           {/* Admin Info */}
           {admin && (
-            <div className="p-4 border-t border-slate-200">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                  <Shield className="w-5 h-5 text-blue-600" />
+            <div className="border-t border-white/10 p-4">
+              <div className="mb-3 flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/30 ring-2 ring-blue-400/40">
+                  <Shield className="h-5 w-5 text-blue-100" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-900 truncate">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-white">
                     {admin.firstName} {admin.lastName}
                   </p>
-                  <p className="text-xs text-slate-500 truncate">{admin.email}</p>
+                  <p className="truncate text-xs text-slate-400">{admin.email}</p>
                 </div>
               </div>
               <Button

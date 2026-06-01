@@ -158,7 +158,7 @@ export default function ParentDashboardPage() {
 
   return (
     <div className="min-h-dvh">
-      <header className="sticky top-0 z-10 safe-top border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
+      <header className="safe-top sticky top-0 z-10 border-b border-blue-100/80 bg-white/95 shadow-md shadow-blue-900/5 backdrop-blur-xl">
         <div className="portal-page-header mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <div className="shrink-0 rounded-xl bg-blue-100 p-2.5">
@@ -218,13 +218,19 @@ export default function ParentDashboardPage() {
       <main className="mx-auto max-w-4xl space-y-6 p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6">
         <PageEnter>
         <section>
-          <p className="animate-portal-fade-up mb-4 text-slate-600">
-            Bonjour{displayName ? ` ${displayName}` : ""}, voici les informations concernant vos enfants.
-          </p>
+          <div className="portal-hero relative z-10 mb-6 animate-portal-fade-up">
+            <p className="text-sm font-medium text-blue-100">Espace parent · BoToSchool</p>
+            <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
+              Bonjour{displayName ? ` ${displayName}` : ""}
+            </h2>
+            <p className="mt-2 max-w-lg text-sm text-blue-100/90 sm:text-base">
+              Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
+            </p>
+          </div>
           <StaggerChildren className="portal-mobile-grid">
             <StaggerItem>
               <a href="#notes-enfants" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-amber-100 p-3 text-amber-600 transition-colors group-hover:bg-amber-200/80">
                       <FileCheck className="h-6 w-6" />
@@ -239,7 +245,7 @@ export default function ParentDashboardPage() {
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/absences" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
                       <ClipboardList className="h-6 w-6" />
@@ -254,7 +260,7 @@ export default function ParentDashboardPage() {
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/communication" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-rose-100 p-3 text-rose-600 transition-colors group-hover:bg-rose-200/80">
                       <MailWarning className="h-6 w-6" />
@@ -269,7 +275,7 @@ export default function ParentDashboardPage() {
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/orientation" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-violet-100 p-3 text-violet-700 transition-colors group-hover:bg-violet-200/80">
                       <Compass className="h-6 w-6" />
@@ -284,7 +290,7 @@ export default function ParentDashboardPage() {
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/transport" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-emerald-100 p-3 text-emerald-600 transition-colors group-hover:bg-emerald-200/80">
                       <Bus className="h-6 w-6" />
@@ -299,7 +305,7 @@ export default function ParentDashboardPage() {
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/association" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
                       <Users className="h-6 w-6" />
@@ -314,7 +320,7 @@ export default function ParentDashboardPage() {
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/objets-perdus" className="block h-full">
-                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
                   <CardContent className="flex items-center gap-4 p-4">
                     <div className="rounded-xl bg-amber-100 p-3 text-amber-700 transition-colors group-hover:bg-amber-200/80">
                       <PackageSearch className="h-6 w-6" />
