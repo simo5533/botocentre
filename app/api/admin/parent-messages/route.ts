@@ -1,5 +1,5 @@
 /**
- * Liste des réclamations parents et rapports professeur (admin).
+ * Liste des communications parents et rapports professeur (admin).
  */
 
 import { type NextRequest } from "next/server"

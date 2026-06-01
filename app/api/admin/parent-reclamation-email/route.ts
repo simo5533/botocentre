@@ -1,5 +1,5 @@
 /**
- * Admin : envoyer une réclamation / message officiel au parent par e-mail (Gmail ou Resend).
+ * Admin : envoyer une communication officielle au parent par e-mail (Gmail ou Resend).
  */
 
 import { type NextRequest } from "next/server"

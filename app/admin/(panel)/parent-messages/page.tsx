@@ -1,5 +1,5 @@
 /**
- * Réclamations parents et rapports professeur (e-mail + historique).
+ * Communication parents et rapports professeur (e-mail + historique).
  */
 
 "use client"
@@ -109,7 +109,7 @@ export default function AdminParentMessagesPage() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
-        title="Réclamations & rapports"
+        title="Communication & rapports"
         subtitle="Consultez les messages des parents et les comptes rendus des professeurs. Envoyez un e-mail au parent d'un élève depuis le formulaire ci-dessous."
       />
 
@@ -193,14 +193,14 @@ export default function AdminParentMessagesPage() {
             <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
               <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
                 <MessageSquare className="w-5 h-5 shrink-0 text-slate-600" />
-                Réclamations parents
+                Communications parents
               </CardTitle>
               <CardDescription className="text-xs sm:text-sm">Dernières demandes reçues.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 px-4 pb-4 sm:px-6 sm:pb-6 max-h-[70vh] overflow-y-auto">
               {complaints.length === 0 ? (
                 <p className="text-sm text-slate-500 rounded-lg border border-dashed border-slate-200 p-4 text-center">
-                  Aucune réclamation.
+                  Aucun message.
                 </p>
               ) : (
                 complaints.map((c) => (

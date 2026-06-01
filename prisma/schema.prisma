@@ -336,7 +336,7 @@ model ParentNotification {
   @@map("parent_notifications")
 }
 
-/// Réclamation déposée par un parent (e-mail à l'équipe + accusé au parent)
+/// Message de communication déposé par un parent (e-mail à l'équipe + accusé au parent)
 model ParentComplaint {
   id        Int      @id @default(autoincrement())
   parentId  Int

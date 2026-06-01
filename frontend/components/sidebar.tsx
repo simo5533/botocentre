@@ -34,18 +34,18 @@ const menuItems: Array<{
   href?: string
 }> = [
   { label: "Tableau de bord", icon: LayoutDashboard, section: "overview" },
-  { label: "Attestations", icon: FileText, section: "attestations" },
-  { label: "Absences", icon: ClipboardList, section: "absences" },
   { label: "Mes notes", icon: FileCheck, section: "notes" },
+  { label: "Absences", icon: ClipboardList, section: "absences" },
+  { label: "Messages de la classe", icon: Users, section: "class" },
+  { label: "Calendrier", icon: Calendar, section: "calendar" },
+  { label: "Orientation & Concours", icon: Compass, section: "overview", href: "/dashboard/orientation" },
+  { label: "Attestations", icon: FileText, section: "attestations" },
   { label: "Documents", icon: FolderOpen, section: "documents" },
   { label: "Inscriptions", icon: PenTool, section: "inscriptions" },
-  { label: "Calendrier", icon: Calendar, section: "calendar" },
-  { label: "Messages de la classe", icon: Users, section: "class" },
-  { label: "Support", icon: MessageCircle, section: "support" },
   { label: "Cantine", icon: UtensilsCrossed, section: "canteen" },
   { label: "Transport", icon: Bus, section: "overview", href: "/dashboard/transport" },
-  { label: "Orientation & Concours", icon: Compass, section: "overview", href: "/dashboard/orientation" },
   { label: "Objets perdus", icon: PackageSearch, section: "overview", href: "/dashboard/objets-perdus" },
+  { label: "Support", icon: MessageCircle, section: "support" },
 ]
 
 export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {

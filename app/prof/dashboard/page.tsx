@@ -803,7 +803,7 @@ export default function ProfDashboardPage() {
         <section>
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <Mail className="w-5 h-5 text-amber-600" />
-            Réclamation / message au parent (e-mail)
+            Communication avec le parent (e-mail)
           </h2>
           <Card className="rounded-xl border-slate-200/80 shadow-sm">
             <CardHeader>

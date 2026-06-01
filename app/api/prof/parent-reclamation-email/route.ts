@@ -1,5 +1,5 @@
 /**
- * Professeur : envoyer une réclamation / message au parent par e-mail (Gmail ou Resend).
+ * Professeur : envoyer une communication au parent par e-mail (Gmail ou Resend).
  * L'élève doit être dans une classe où le prof a un créneau.
  */
 

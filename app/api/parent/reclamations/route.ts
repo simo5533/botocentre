@@ -1,5 +1,5 @@
 /**
- * Réclamation parent : enregistrement + e-mail équipe + accusé au parent.
+ * Communication parent : enregistrement + e-mail équipe + accusé au parent.
  */
 
 import { type NextRequest } from "next/server"
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
     const studentLabel = `${student.firstName} ${student.lastName}`.trim()
     const adminEmails = await getSchoolRecipientEmails()
     const textSchool = [
-      `Nouvelle réclamation parent`,
+      `Nouveau message parent (communication)`,
       ``,
       `Parent : ${parent.email}`,
       `Élève : ${studentLabel} (id ${student.id})`,
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     if (adminEmails.length > 0) {
       schoolMail = await sendEmail({
         to: adminEmails,
-        subject: `[Portail] Réclamation — ${complaint.subject}`,
+        subject: `[Portail] Communication — ${complaint.subject}`,
         text: textSchool,
       })
     }
@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     const textParent = [
       `Bonjour,`,
       ``,
-      `Nous avons bien reçu votre réclamation concernant ${studentLabel}.`,
+      `Nous avons bien reçu votre message concernant ${studentLabel}.`,
       `Objet : ${complaint.subject}`,
       ``,
       `Référence interne : #${complaint.id}`,
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
 
     await notifyAllAdmins({
       type: "reclamation",
-      title: `Réclamation parent — ${studentLabel}`,
+      title: `Communication parent — ${studentLabel}`,
       message: complaint.subject,
       linkUrl: "/admin/parent-messages",
       entityType: "ParentComplaint",

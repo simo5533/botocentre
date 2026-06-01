@@ -1,5 +1,5 @@
 /**
- * Destinataires « école » pour alertes (réclamations, rapports prof).
+ * Destinataires « école » pour alertes (communication parents, rapports prof).
  * SCHOOL_MAIL_TO : e-mails séparés par des virgules. Sinon : tous les admins actifs.
  */
 

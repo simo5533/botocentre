@@ -69,28 +69,37 @@ interface AdminShellProps {
   }
 }
 
+/**
+ * Ordre du menu : importance métier (quotidien → pédagogie → familles → services → admin).
+ */
 const navigation = [
   { name: 'Dashboard', href: '/admin/dashboard', icon: Shield },
+  // Effectifs & structure
   { name: 'Étudiants', href: '/admin/students', icon: Users },
   { name: 'Inscriptions', href: '/admin/inscriptions', icon: UserPlus },
-  { name: 'Paiements', href: '/admin/payments', icon: Banknote },
   { name: 'Classes', href: '/admin/classes', icon: GraduationCap },
   { name: 'Archives effectifs', href: '/admin/archives', icon: Archive },
+  // Suivi scolaire quotidien
   { name: 'Gestion des absences', href: '/admin/absences', icon: ClipboardList },
   { name: 'Bulletin', href: '/admin/bulletin', icon: FileCheck },
-  { name: 'MASSAR', href: '/admin/massar', icon: Link2 },
+  { name: 'Paiements', href: '/admin/payments', icon: Banknote },
+  // Échanges avec les familles
+  { name: 'Communication & rapports', href: '/admin/parent-messages', icon: Mail },
+  { name: 'Association Parents', href: '/admin/association-parents', icon: Users },
+  // Parcours & documents scolaires
+  { name: 'Modules par année', href: '/admin/modules-par-annee', icon: Library },
   { name: 'Décisions', href: '/admin/decisions', icon: ClipboardCheck },
   { name: 'Orientation & Concours', href: '/admin/orientation', icon: Compass },
-  { name: 'Personnel', href: '/admin/personnel', icon: UserCog },
-  { name: 'Modules par année', href: '/admin/modules-par-annee', icon: Library },
   { name: 'Attestations', href: '/admin/attestations', icon: FileText },
+  { name: 'MASSAR', href: '/admin/massar', icon: Link2 },
+  // Vie scolaire & planning
+  { name: 'Calendrier', href: '/admin/calendar', icon: Calendar },
+  { name: 'Cantine', href: '/admin/canteen', icon: UtensilsCrossed },
   { name: 'Transport', href: '/admin/transport', icon: Bus },
   { name: 'Transport live', href: '/admin/transport-live', icon: Bus },
-  { name: 'Cantine', href: '/admin/canteen', icon: UtensilsCrossed },
-  { name: 'Association Parents', href: '/admin/association-parents', icon: Users },
-  { name: 'Réclamations & rapports', href: '/admin/parent-messages', icon: Mail },
   { name: 'Objets perdus', href: '/admin/objets-perdus', icon: PackageSearch },
-  { name: 'Calendrier', href: '/admin/calendar', icon: Calendar },
+  // Administration système
+  { name: 'Personnel', href: '/admin/personnel', icon: UserCog },
   { name: 'Knowledge Base', href: '/admin/kb', icon: BookOpen },
   { name: 'Audit Logs', href: '/admin/audit-logs', icon: FileSearch },
   { name: 'Paramètres', href: '/admin/settings', icon: ParametresIcon },

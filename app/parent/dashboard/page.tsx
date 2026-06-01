@@ -217,6 +217,19 @@ export default function ParentDashboardPage() {
             Bonjour{displayName ? ` ${displayName}` : ""}, voici les informations concernant vos enfants.
           </p>
           <div className="flex flex-wrap gap-3">
+            <a href="#notes-enfants" className="block">
+              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-amber-100 text-amber-600 group-hover:bg-amber-200/80 transition-colors">
+                    <FileCheck className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-900">Notes</p>
+                    <p className="text-sm text-slate-500">Bulletin des enfants (notes validées)</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </a>
             <Link href="/parent/absences" className="block">
               <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
                 <CardContent className="p-4 flex items-center gap-4">
@@ -226,6 +239,19 @@ export default function ParentDashboardPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-slate-900">Absences</p>
                     <p className="text-sm text-slate-500">Détail par enfant, justifiées / non justifiées</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/parent/communication" className="block">
+              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-rose-100 text-rose-600 group-hover:bg-rose-200/80 transition-colors">
+                    <MailWarning className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-900">Communication</p>
+                    <p className="text-sm text-slate-500">Échanger avec l&apos;école (e-mail + accusé de réception)</p>
                   </div>
                 </CardContent>
               </Card>
@@ -243,45 +269,6 @@ export default function ParentDashboardPage() {
                 </CardContent>
               </Card>
             </Link>
-            <Link href="/parent/objets-perdus" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-amber-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-amber-100 text-amber-700 group-hover:bg-amber-200/80 transition-colors">
-                    <PackageSearch className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Objets perdus</p>
-                    <p className="text-sm text-slate-500">Signaler ou consulter les objets trouvés</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/parent/reclamation" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-rose-100 text-rose-600 group-hover:bg-rose-200/80 transition-colors">
-                    <MailWarning className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Réclamation</p>
-                    <p className="text-sm text-slate-500">Message à l&apos;école (e-mail + accusé de réception)</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <a href="#notes-enfants" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-amber-100 text-amber-600 group-hover:bg-amber-200/80 transition-colors">
-                    <FileCheck className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Notes</p>
-                    <p className="text-sm text-slate-500">Bulletin des enfants (notes validées)</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </a>
             <Link href="/parent/transport" className="block">
               <Card className="w-full min-w-[280px] hover:shadow-md hover:border-emerald-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
                 <CardContent className="p-4 flex items-center gap-4">
@@ -304,6 +291,19 @@ export default function ParentDashboardPage() {
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-slate-900">Association des parents</p>
                     <p className="text-sm text-slate-500">Réunions, événements et participation</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/parent/objets-perdus" className="block">
+              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-amber-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <div className="p-3 rounded-xl bg-amber-100 text-amber-700 group-hover:bg-amber-200/80 transition-colors">
+                    <PackageSearch className="w-6 h-6" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-slate-900">Objets perdus</p>
+                    <p className="text-sm text-slate-500">Signaler ou consulter les objets trouvés</p>
                   </div>
                 </CardContent>
               </Card>
