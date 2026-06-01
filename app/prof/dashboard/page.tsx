@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail } from "lucide-react"
+import Link from "next/link"
+import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Compass } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -459,6 +460,9 @@ export default function ProfDashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="gap-1 hidden sm:inline-flex">
+              <Link href="/prof/orientation"><Compass className="w-4 h-4" />Orientation</Link>
+            </Button>
             <DropdownMenu open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="relative rounded-lg">

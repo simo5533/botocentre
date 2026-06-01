@@ -39,6 +39,7 @@ import {
   PackageSearch,
   Link2,
   UserPlus,
+  Compass,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 // Input not used directly - CommandInput is used instead
@@ -79,6 +80,7 @@ const navigation = [
   { name: 'Bulletin', href: '/admin/bulletin', icon: FileCheck },
   { name: 'MASSAR', href: '/admin/massar', icon: Link2 },
   { name: 'Décisions', href: '/admin/decisions', icon: ClipboardCheck },
+  { name: 'Orientation & Concours', href: '/admin/orientation', icon: Compass },
   { name: 'Personnel', href: '/admin/personnel', icon: UserCog },
   { name: 'Modules par année', href: '/admin/modules-par-annee', icon: Library },
   { name: 'Attestations', href: '/admin/attestations', icon: FileText },

@@ -16,6 +16,7 @@ import {
   Bus,
   UtensilsCrossed,
   PackageSearch,
+  Compass,
 } from "lucide-react"
 import type { DashboardSection } from "@/lib/types"
 import { MessagesClasseNavLabel } from "./MessagesClasseNavLabel"
@@ -43,6 +44,7 @@ const menuItems: Array<{
   { label: "Support", icon: MessageCircle, section: "support" },
   { label: "Cantine", icon: UtensilsCrossed, section: "canteen" },
   { label: "Transport", icon: Bus, section: "overview", href: "/dashboard/transport" },
+  { label: "Orientation & Concours", icon: Compass, section: "overview", href: "/dashboard/orientation" },
   { label: "Objets perdus", icon: PackageSearch, section: "overview", href: "/dashboard/objets-perdus" },
 ]
 

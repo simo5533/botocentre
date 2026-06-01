@@ -100,6 +100,23 @@ function getOpenAiClient(): OpenAI {
   return new OpenAI({ apiKey: key })
 }
 
+function toOpenAiUserError(error: unknown): Error {
+  if (error && typeof error === "object" && "status" in error) {
+    const status = (error as { status?: number }).status
+    const message = (error as { message?: string }).message ?? ""
+    if (status === 429 || /quota|rate limit/i.test(message)) {
+      return new Error(
+        "Quota OpenAI épuisé. Vérifiez votre facturation sur platform.openai.com (Billing → crédits ou limite de dépense), puis réessayez.",
+      )
+    }
+    if (status === 401) {
+      return new Error("Clé OpenAI invalide. Vérifiez OPENAI_API_KEY dans vos variables d'environnement.")
+    }
+  }
+  if (error instanceof Error) return error
+  return new Error("Erreur lors de l'appel OpenAI")
+}
+
 function getPdfCoApiKey(): string {
   const key = process.env.PDF_CO_API_KEY?.trim()
   if (!key) {
@@ -193,18 +210,23 @@ export function findParsedSheetsJson(input: unknown): { sheets: Array<{ name?: s
 export async function extractBulletinStructureFromOcr(ocrJson: unknown): Promise<{ sheets: Array<{ name?: string; rows?: Record<string, string>[] }> }> {
   const openai = getOpenAiClient()
 
-  const completion = await openai.chat.completions.create({
-    model: EXTRACTION_MODEL,
-    temperature: 0,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: EXTRACTION_INSTRUCTIONS },
-      {
-        role: "user",
-        content: `Voici le contenu OCR/JSON du bulletin scolaire à extraire.\nAnalyse-le et retourne uniquement le JSON final au format imposé dans les instructions.\n\nDonnées source :\n${JSON.stringify(ocrJson)}`,
-      },
-    ],
-  })
+  let completion
+  try {
+    completion = await openai.chat.completions.create({
+      model: EXTRACTION_MODEL,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: EXTRACTION_INSTRUCTIONS },
+        {
+          role: "user",
+          content: `Voici le contenu OCR/JSON du bulletin scolaire à extraire.\nAnalyse-le et retourne uniquement le JSON final au format imposé dans les instructions.\n\nDonnées source :\n${JSON.stringify(ocrJson)}`,
+        },
+      ],
+    })
+  } catch (e) {
+    throw toOpenAiUserError(e)
+  }
 
   const content = completion.choices[0]?.message?.content
   if (!content) throw new Error("Réponse OpenAI vide")

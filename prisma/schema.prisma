@@ -85,6 +85,11 @@ model Student {
   routeStudents         RouteStudent[]
   lostFoundItems        LostFoundItem[]
   massarSyncQueue       MassarSyncQueue[]
+  orientationReadStatuses          OrientationReadStatus[]
+  orientationUnderstandingStatuses OrientationUnderstandingStatus[]
+  orientationQuestions             OrientationQuestion[]
+  orientationMeetingRequests       OrientationMeetingRequest[]
+  orientationNotifications         OrientationNotification[] @relation("OrientationNotifStudent")
 
   @@index([email])
   @@index([codeMassar])
@@ -224,6 +229,9 @@ model Parent {
   notificationTokens          ParentNotificationToken[]
   transportNotifications      TransportNotification[]
   lostFoundItems              LostFoundItem[]
+  orientationQuestions        OrientationQuestion[]
+  orientationMeetingRequests  OrientationMeetingRequest[]
+  orientationNotifications    OrientationNotification[] @relation("OrientationNotifParent")
 
   @@index([email])
   @@map("parents")
@@ -535,6 +543,9 @@ model Admin {
   monthlyPaymentsRecorded StudentMonthlyPaymentEntry[] @relation("AdminMonthlyPayments")
   professorReports  ProfessorStudentReport[]
   busTransportsAsDriver BusTransport[]     @relation("BusTransportDriver")
+  orientationPostsAuthored OrientationPost[] @relation("OrientationPostAuthor")
+  orientationQuestionsAnswered OrientationQuestion[] @relation("OrientationQuestionAnsweredBy")
+  orientationMeetingRequestsHandled OrientationMeetingRequest[] @relation("OrientationMeetingHandledBy")
   transportTripsAsDriver TransportTrip[]   @relation("TransportTripDriver")
   lostFoundItemsRegistered LostFoundItem[] @relation("LostFoundRegisteredBy")
   enrollmentRequestsReviewed StudentEnrollmentRequest[] @relation("EnrollmentReviewedBy")
@@ -1119,4 +1130,179 @@ model TransportNotification {
   @@index([parentId])
   @@index([createdAt])
   @@map("transport_notifications")
+}
+
+// ============================================================================
+// ORIENTATION & CONCOURS
+// ============================================================================
+
+model OrientationPost {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String    @db.Text
+  /// CONCOURS | EXAMEN | ORIENTATION_SCOLAIRE | INSCRIPTION | REUNION_INFO | DOCUMENT | ANNONCE | RESULTAT
+  category    String
+  /// Primaire | Collège | Lycée — null = tous niveaux
+  targetNiveau String?
+  /// Années scolaires ciblées (JSON string[]). Vide/null = toutes les années du niveau.
+  targetAnnees Json?
+  publishedAt DateTime?
+  deadlineAt  DateTime?
+  /// DRAFT | PUBLISHED | ARCHIVED
+  status      String    @default("DRAFT")
+  externalLink String?
+  visibilityStudents Boolean @default(true)
+  visibilityParents  Boolean @default(true)
+  visibilityTeachers Boolean @default(false)
+  /// Question de vérification de compréhension (bonus)
+  comprehensionQuestion String?
+  authorId    Int
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  author       Admin @relation("OrientationPostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  attachments  OrientationAttachment[]
+  readStatuses OrientationReadStatus[]
+  understandingStatuses OrientationUnderstandingStatus[]
+  questions    OrientationQuestion[]
+  meetingRequests OrientationMeetingRequest[]
+  notifications OrientationNotification[]
+
+  @@index([status])
+  @@index([category])
+  @@index([targetNiveau])
+  @@index([publishedAt])
+  @@index([deadlineAt])
+  @@map("orientation_posts")
+}
+
+model OrientationAttachment {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  fileName  String
+  fileUrl   String   @db.Text
+  mimeType  String?
+  createdAt DateTime @default(now())
+
+  post OrientationPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@map("orientation_attachments")
+}
+
+model OrientationReadStatus {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  studentId Int
+  readAt    DateTime @default(now())
+
+  post    OrientationPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  student Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, studentId])
+  @@index([studentId])
+  @@map("orientation_read_statuses")
+}
+
+model OrientationUnderstandingStatus {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  studentId Int
+  /// UNDERSTOOD | NOT_UNDERSTOOD | NEEDS_HELP
+  status    String
+  /// WRITTEN_EXPLANATION | MEETING | INFORM_PARENTS
+  helpType  String?
+  message   String?  @db.Text
+  /// OUI | NON | BESOIN_AIDE — réponse à comprehensionQuestion
+  comprehensionAnswer String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post    OrientationPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  student Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, studentId])
+  @@index([studentId])
+  @@index([status])
+  @@map("orientation_understanding_statuses")
+}
+
+model OrientationQuestion {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  studentId Int
+  parentId  Int?
+  question  String   @db.Text
+  answer    String?  @db.Text
+  answeredByAdminId Int?
+  /// OPEN | ANSWERED | CLOSED
+  status    String   @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post       OrientationPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  student    Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parent     Parent?         @relation(fields: [parentId], references: [id], onDelete: SetNull)
+  answeredBy Admin?          @relation("OrientationQuestionAnsweredBy", fields: [answeredByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([postId])
+  @@index([studentId])
+  @@index([status])
+  @@map("orientation_questions")
+}
+
+model OrientationMeetingRequest {
+  id        Int      @id @default(autoincrement())
+  postId    Int?
+  studentId Int
+  parentId  Int?
+  /// ADMIN | CONSEILLER | PROF_PRINCIPAL
+  requestedWith String
+  subject   String
+  message   String   @db.Text
+  proposedAvailability String? @db.Text
+  /// PENDING | ACCEPTED | REJECTED | COMPLETED
+  status    String   @default("PENDING")
+  confirmedAt DateTime?
+  meetingLink String?
+  meetingLocation String?
+  adminResponse String? @db.Text
+  handledByAdminId Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post     OrientationPost? @relation(fields: [postId], references: [id], onDelete: SetNull)
+  student  Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  parent   Parent?          @relation(fields: [parentId], references: [id], onDelete: SetNull)
+  handledBy Admin?         @relation("OrientationMeetingHandledBy", fields: [handledByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([studentId])
+  @@index([parentId])
+  @@index([status])
+  @@map("orientation_meeting_requests")
+}
+
+model OrientationNotification {
+  id        Int       @id @default(autoincrement())
+  postId    Int?
+  /// STUDENT | PARENT | ADMIN | TEACHER
+  targetRole String
+  targetStudentId Int?
+  targetParentId  Int?
+  targetAdminId   Int?
+  type      String
+  title     String
+  message   String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  post    OrientationPost? @relation(fields: [postId], references: [id], onDelete: SetNull)
+  student Student?         @relation("OrientationNotifStudent", fields: [targetStudentId], references: [id], onDelete: Cascade)
+  parent  Parent?          @relation("OrientationNotifParent", fields: [targetParentId], references: [id], onDelete: Cascade)
+
+  @@index([targetStudentId])
+  @@index([targetParentId])
+  @@index([targetAdminId])
+  @@index([readAt])
+  @@map("orientation_notifications")
 }

@@ -5,7 +5,7 @@
 import { prisma } from "../db"
 import { logger } from "../logger"
 
-export type StudentNotificationType = "bulletin" | "emploi" | "absence" | "message" | "autre"
+export type StudentNotificationType = "bulletin" | "emploi" | "absence" | "message" | "orientation" | "autre"
 
 export interface NotifyStudentsParams {
   type: StudentNotificationType
