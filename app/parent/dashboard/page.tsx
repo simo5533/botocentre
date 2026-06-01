@@ -4,6 +4,8 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus, PackageSearch, Compass } from "lucide-react"
+import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
+import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -155,27 +157,29 @@ export default function ParentDashboardPage() {
   const displayName = [parent.parent.firstName, parent.parent.lastName].filter(Boolean).join(" ") || parent.parent.email
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50">
-      <header className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-sm">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-blue-100">
-              <Users className="w-6 h-6 text-blue-600" />
+    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/20 to-slate-50">
+      <header className="sticky top-0 z-10 safe-top border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md">
+        <div className="portal-page-header mx-auto max-w-4xl px-3 py-3 sm:px-4 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="shrink-0 rounded-xl bg-blue-100 p-2.5">
+              <Users className="h-6 w-6 text-blue-600" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="portal-title">Espace parent</h1>
-              <p className="portal-title-sub">{parent.parent.email}</p>
+              <p className="portal-title-sub truncate">{parent.parent.email}</p>
             </div>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleLogout}
-            className="rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-          >
-            <LogOut className="w-4 h-4 mr-1.5" />
-            Déconnexion
-          </Button>
+          <div className="portal-page-header-actions">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleLogout}
+              className="min-h-11 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 sm:min-h-9"
+            >
+              <LogOut className="mr-1.5 h-4 w-4" />
+              Déconnexion
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -211,104 +215,119 @@ export default function ParentDashboardPage() {
         </div>
       )}
 
-      <main className="max-w-4xl mx-auto p-6 space-y-6">
+      <main className="mx-auto max-w-4xl space-y-6 p-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-6">
+        <PageEnter>
         <section>
-          <p className="text-slate-600 mb-4">
+          <p className="animate-portal-fade-up mb-4 text-slate-600">
             Bonjour{displayName ? ` ${displayName}` : ""}, voici les informations concernant vos enfants.
           </p>
-          <div className="flex flex-wrap gap-3">
-            <a href="#notes-enfants" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-amber-100 text-amber-600 group-hover:bg-amber-200/80 transition-colors">
-                    <FileCheck className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Notes</p>
-                    <p className="text-sm text-slate-500">Bulletin des enfants (notes validées)</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </a>
-            <Link href="/parent/absences" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-blue-100 text-blue-600 group-hover:bg-blue-200/80 transition-colors">
-                    <ClipboardList className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Absences</p>
-                    <p className="text-sm text-slate-500">Détail par enfant, justifiées / non justifiées</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/parent/communication" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-rose-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-rose-100 text-rose-600 group-hover:bg-rose-200/80 transition-colors">
-                    <MailWarning className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Communication</p>
-                    <p className="text-sm text-slate-500">Échanger avec l&apos;école (e-mail + accusé de réception)</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/parent/orientation" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-violet-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-violet-100 text-violet-700 group-hover:bg-violet-200/80 transition-colors">
-                    <Compass className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Orientation & Concours</p>
-                    <p className="text-sm text-slate-500">Concours, inscriptions et réunions d&apos;information</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/parent/transport" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-emerald-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-emerald-100 text-emerald-600 group-hover:bg-emerald-200/80 transition-colors">
-                    <Bus className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Transport scolaire</p>
-                    <p className="text-sm text-slate-500">Suivi du bus en temps réel</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/parent/association" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-blue-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-blue-100 text-blue-600 group-hover:bg-blue-200/80 transition-colors">
-                    <Users className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Association des parents</p>
-                    <p className="text-sm text-slate-500">Réunions, événements et participation</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            <Link href="/parent/objets-perdus" className="block">
-              <Card className="w-full min-w-[280px] hover:shadow-md hover:border-amber-200 transition-all duration-200 cursor-pointer border-slate-200/80 rounded-xl overflow-hidden group">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div className="p-3 rounded-xl bg-amber-100 text-amber-700 group-hover:bg-amber-200/80 transition-colors">
-                    <PackageSearch className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-slate-900">Objets perdus</p>
-                    <p className="text-sm text-slate-500">Signaler ou consulter les objets trouvés</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          </div>
+          <StaggerChildren className="portal-mobile-grid">
+            <StaggerItem>
+              <a href="#notes-enfants" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-amber-100 p-3 text-amber-600 transition-colors group-hover:bg-amber-200/80">
+                      <FileCheck className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Notes</p>
+                      <p className="text-sm text-slate-500">Bulletin des enfants (notes validées)</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </a>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/parent/absences" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
+                      <ClipboardList className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Absences</p>
+                      <p className="text-sm text-slate-500">Détail par enfant, justifiées / non justifiées</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/parent/communication" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-rose-100 p-3 text-rose-600 transition-colors group-hover:bg-rose-200/80">
+                      <MailWarning className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Communication</p>
+                      <p className="text-sm text-slate-500">Échanger avec l&apos;école (e-mail + accusé de réception)</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/parent/orientation" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-violet-100 p-3 text-violet-700 transition-colors group-hover:bg-violet-200/80">
+                      <Compass className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Orientation & Concours</p>
+                      <p className="text-sm text-slate-500">Concours, inscriptions et réunions d&apos;information</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/parent/transport" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-emerald-100 p-3 text-emerald-600 transition-colors group-hover:bg-emerald-200/80">
+                      <Bus className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Transport scolaire</p>
+                      <p className="text-sm text-slate-500">Suivi du bus en temps réel</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/parent/association" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
+                      <Users className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Association des parents</p>
+                      <p className="text-sm text-slate-500">Réunions, événements et participation</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </StaggerItem>
+            <StaggerItem>
+              <Link href="/parent/objets-perdus" className="block h-full">
+                <Card className="h-full w-full min-w-0 cursor-pointer overflow-hidden group">
+                  <CardContent className="flex items-center gap-4 p-4">
+                    <div className="rounded-xl bg-amber-100 p-3 text-amber-700 transition-colors group-hover:bg-amber-200/80">
+                      <PackageSearch className="h-6 w-6" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-slate-900">Objets perdus</p>
+                      <p className="text-sm text-slate-500">Signaler ou consulter les objets trouvés</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </StaggerItem>
+          </StaggerChildren>
         </section>
 
         <Card className="rounded-xl border-slate-200/80 shadow-sm overflow-hidden">
@@ -555,6 +574,7 @@ export default function ParentDashboardPage() {
             </CardContent>
           </Card>
         )}
+        </PageEnter>
       </main>
     </div>
   )

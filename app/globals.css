@@ -176,6 +176,121 @@
   #admin-panel-main > div.space-y-6.p-6 {
     @apply space-y-4 p-0 sm:space-y-6;
   }
+
+  /** Cartes interactives — lift + ombre au survol / appui mobile */
+  .portal-card {
+    @apply rounded-2xl border border-blue-100/60 bg-white/90 shadow-[0_8px_30px_rgba(15,23,42,0.06)] backdrop-blur-sm transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
+  }
+
+  .portal-card:hover {
+    @apply -translate-y-0.5 border-blue-200/80 shadow-[0_16px_40px_rgba(37,99,235,0.12)];
+  }
+
+  .portal-card:active {
+    @apply scale-[0.99] translate-y-0;
+  }
+
+  /** Grille mobile type « app » */
+  .portal-mobile-stack {
+    @apply flex flex-col gap-3 sm:gap-4;
+  }
+
+  .portal-mobile-grid {
+    @apply grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3;
+  }
+
+  /** Boutons / liens tactiles (min 44px recommandé Apple HIG) */
+  .touch-target {
+    @apply min-h-11 min-w-11 inline-flex items-center justify-center;
+  }
+
+  /** Safe area iPhone */
+  .safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .safe-top {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  /** Entrée CSS légère (sans JS) */
+  @keyframes portal-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-portal-fade-up {
+    animation: portal-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-portal-fade-up-delay-1 {
+    animation-delay: 0.06s;
+  }
+
+  .animate-portal-fade-up-delay-2 {
+    animation-delay: 0.12s;
+  }
+
+  .animate-portal-fade-up-delay-3 {
+    animation-delay: 0.18s;
+  }
+
+  /** Pulsation douce pour badges / notifications */
+  @keyframes portal-pulse-soft {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.05);
+    }
+  }
+
+  .animate-pulse-soft {
+    animation: portal-pulse-soft 2s ease-in-out infinite;
+  }
+
+  /** Réduction des animations si demandé par l’OS */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-portal-fade-up,
+    .animate-portal-fade-up-delay-1,
+    .animate-portal-fade-up-delay-2,
+    .animate-portal-fade-up-delay-3,
+    .animate-pulse-soft {
+      animation: none !important;
+    }
+
+    .portal-card:hover {
+      transform: none;
+    }
+  }
+
+  /** Scroll fluide zones navigation mobile */
+  .portal-scroll-y {
+    @apply overflow-y-auto overscroll-y-contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /** En-têtes espaces parent / prof — empilement mobile */
+  .portal-page-header {
+    @apply flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .portal-page-header-actions {
+    @apply flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end;
+  }
+
+  .portal-page-header-actions > button,
+  .portal-page-header-actions > a {
+    @apply flex-1 sm:flex-initial;
+  }
 }
 
 @layer base {

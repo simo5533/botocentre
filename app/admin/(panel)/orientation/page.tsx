@@ -85,7 +85,7 @@ export default function AdminOrientationPage() {
           Aucune publication. Créez votre première annonce.
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="portal-mobile-grid animate-portal-fade-up">
           {posts.map((post) => (
             <OrientationPostCard
               key={post.id}

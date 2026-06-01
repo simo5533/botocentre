@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { motion } from "framer-motion"
 import { Calendar, Clock, ExternalLink, ChevronRight } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
@@ -31,7 +32,8 @@ export function OrientationPostCard({ post, href, showStatus }: Props) {
   const excerpt = post.description.replace(/\s+/g, " ").slice(0, 160)
   return (
     <Link href={href} className="block group">
-      <Card className="h-full transition-shadow hover:shadow-md border-slate-200">
+      <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2 }}>
+      <Card className="h-full border-slate-200/80">
         <CardHeader className="pb-2 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <OrientationCategoryBadge category={post.category} label={post.categoryLabel} />
@@ -76,6 +78,7 @@ export function OrientationPostCard({ post, href, showStatus }: Props) {
           </span>
         </CardContent>
       </Card>
+      </motion.div>
     </Link>
   )
 }

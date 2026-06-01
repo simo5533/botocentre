@@ -61,7 +61,7 @@ export default function StudentOrientationPage() {
           ) : posts.length === 0 ? (
             <p className="text-slate-500 rounded-xl border bg-white p-8 text-center">Aucune annonce pour le moment.</p>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="portal-mobile-grid animate-portal-fade-up">
               {posts.map((post) => (
                 <OrientationPostCard key={post.id} post={post} href={`/dashboard/orientation/${post.id}`} />
               ))}

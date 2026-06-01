@@ -1,11 +1,12 @@
-/**
- * Pas d’animation sur changement de route : avec l’App Router, un fade (opacity 0)
- * pouvait laisser la zone vide sans rechargement.
- */
+"use client"
+
+import { PageEnter } from "@/frontend/components/motion/PageEnter"
+
 interface PageTransitionProps {
   children: React.ReactNode
 }
 
+/** Animation d’entrée douce (y + opacity partielle, jamais opacity 0 total). */
 export function PageTransition({ children }: PageTransitionProps) {
-  return <>{children}</>
+  return <PageEnter>{children}</PageEnter>
 }

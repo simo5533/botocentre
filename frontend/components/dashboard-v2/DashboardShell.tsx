@@ -7,8 +7,9 @@
 "use client"
 
 import { memo, useState, useEffect } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { motion } from 'framer-motion'
+import { useRouter, useSearchParams, usePathname } from 'next/navigation'
+import { motion, AnimatePresence } from 'framer-motion'
+import { PageEnter } from '@/frontend/components/motion/PageEnter'
 import { Bell, Search, User, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
@@ -30,6 +31,7 @@ export const DashboardShell = memo(function DashboardShell({
   breadcrumbs,
 }: DashboardShellProps) {
   const router = useRouter()
+  const pathname = usePathname()
   const searchParams = useSearchParams()
   const { student } = useAuth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -41,6 +43,29 @@ export const DashboardShell = memo(function DashboardShell({
   const [notifError, setNotifError] = useState<string | null>(null)
 
   const section = searchParams.get('section') || 'overview'
+
+  useEffect(() => {
+    setSidebarOpen(false)
+  }, [pathname, section])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const prev = document.body.style.overflow
+    if (sidebarOpen) document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev || ''
+    }
+  }, [sidebarOpen])
+
+  const isNavActive = (href: string) => {
+    if (href.includes('?')) {
+      const [path, query] = href.split('?')
+      const params = new URLSearchParams(query)
+      const wanted = params.get('section')
+      return pathname === path && (wanted ? section === wanted : true)
+    }
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
 
   const fetchNotifications = async () => {
     setNotifError(null)
@@ -101,25 +126,27 @@ export const DashboardShell = memo(function DashboardShell({
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
+    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
       {/* Top Bar */}
       <header
         className={cn(
-          'sticky top-0 z-40 border-b border-blue-500/20',
-          'bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl',
+          'sticky top-0 z-40 border-b border-blue-500/20 safe-top',
+          'bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl',
           'shadow-sm shadow-blue-500/5'
         )}
       >
-        <div className="flex items-center justify-between px-4 lg:px-6 h-16">
+        <div className="flex items-center justify-between gap-2 px-3 min-h-14 sm:px-4 lg:px-6 lg:min-h-16">
           {/* Left: Menu + Title */}
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
             <button
+              type="button"
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors lg:hidden"
+              aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             >
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
-            <h1 className="portal-title-invert">{title}</h1>
+            <h1 className="portal-title-invert truncate">{title}</h1>
           </div>
 
           {/* Center: Search */}
@@ -148,7 +175,8 @@ export const DashboardShell = memo(function DashboardShell({
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
                 <button
-                  className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
+                  type="button"
+                  className="touch-target rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
                   aria-label="Notifications"
                 >
                   <Bell className="w-5 h-5 text-slate-600 dark:text-slate-400" />
@@ -283,8 +311,11 @@ export const DashboardShell = memo(function DashboardShell({
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 lg:px-6 py-6">
-        {children}
+      <main
+        id="student-dashboard-main"
+        className="container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
+      >
+        <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
       </main>
 
       {/* Command Palette */}
@@ -293,37 +324,69 @@ export const DashboardShell = memo(function DashboardShell({
         onOpenChange={setCommandPaletteOpen}
       />
 
-      {/* Mobile Sidebar */}
-      {sidebarOpen && (
-        <motion.div
-          initial={{ x: -300 }}
-          animate={{ x: 0 }}
-          exit={{ x: -300 }}
-          className={cn(
-            'fixed inset-y-0 left-0 w-64 z-50',
-            'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl',
-            'border-r border-blue-500/20 shadow-xl',
-            'lg:hidden'
-          )}
-        >
-          <nav className="p-4 space-y-2">
-            {navItems.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                className={cn(
-                  'block px-4 py-2 rounded-lg transition-colors',
-                  section === item.id
-                    ? 'bg-blue-100 text-blue-900 dark:bg-blue-950/50 dark:text-blue-100 font-medium'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-                )}
-              >
-                {item.label}
-              </a>
-            ))}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+            aria-hidden
+          />
+        )}
+      </AnimatePresence>
+
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 w-[min(88vw,18rem)] max-w-xs',
+          'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl',
+          'border-r border-blue-500/20 shadow-2xl shadow-blue-900/10',
+          'transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        )}
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between border-b border-blue-500/15 px-4 py-3">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">Navigation</p>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="touch-target rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Fermer le menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
+            {navItems.map((item) => {
+              const active = isNavActive(item.href)
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={cn(
+                    'relative flex min-h-[44px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
+                    active
+                      ? 'border border-blue-200/90 bg-gradient-to-r from-blue-50 to-blue-100/80 text-blue-900 dark:from-blue-950/50 dark:to-blue-900/30 dark:text-blue-100'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="student-nav-active"
+                      className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600"
+                      aria-hidden
+                    />
+                  )}
+                  {item.label}
+                </a>
+              )
+            })}
           </nav>
-        </motion.div>
-      )}
+        </div>
+      </aside>
     </div>
   )
 })

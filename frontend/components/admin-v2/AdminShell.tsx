@@ -58,6 +58,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { MobileBrandBar } from '@/frontend/components/MobileBrandBar'
 import { SocialLinksBar } from '@/frontend/components/SocialLinksBar'
+import { PageEnter } from '@/frontend/components/motion/PageEnter'
 
 interface AdminShellProps {
   children: React.ReactNode
@@ -216,11 +217,13 @@ export function AdminShell({ children, admin }: AdminShellProps) {
   }
 
   return (
-    <div className="min-h-dvh bg-slate-50/25 backdrop-blur-[1px]">
+    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50">
       {/* Sidebar */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out
+          fixed inset-y-0 left-0 z-50 w-[min(85vw,16rem)] max-w-xs bg-white/95 backdrop-blur-xl border-r border-slate-200/80
+          shadow-2xl shadow-blue-900/10 transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+          lg:w-64 lg:shadow-none lg:bg-white
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0
         `}
@@ -249,32 +252,42 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-            {navItems.map((item) => {
+          <nav className="portal-scroll-y flex-1 p-3 space-y-0.5 sm:p-4 safe-bottom">
+            {navItems.map((item, idx) => {
               const Icon = item.icon
               const isActive = pathname === item.href
               return (
-                <Link
+                <motion.div
                   key={item.href}
-                  href={item.href}
-                  prefetch
-                  onClick={() => setSidebarOpen(false)}
-                  className={`
-                    group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium
-                    transition-colors transition-transform duration-200 hover:translate-x-0.5
-                    ${
-                      isActive
-                        ? 'border border-blue-200 bg-blue-100 text-blue-900'
-                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                    }
-                  `}
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: Math.min(idx * 0.02, 0.4), duration: 0.25 }}
                 >
-                  <Icon className="w-5 h-5" />
-                  <span>{item.name}</span>
-                  {isActive && (
-                    <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-blue-600" aria-hidden />
-                  )}
-                </Link>
+                  <Link
+                    href={item.href}
+                    prefetch
+                    onClick={() => setSidebarOpen(false)}
+                    className={`
+                      group relative w-full flex items-center gap-3 px-3 py-3 min-h-[44px] rounded-xl text-sm font-medium
+                      transition-all duration-200 active:scale-[0.98]
+                      ${
+                        isActive
+                          ? 'border border-blue-200/90 bg-gradient-to-r from-blue-50 to-blue-100/80 text-blue-900 shadow-sm'
+                          : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 hover:pl-4'
+                      }
+                    `}
+                  >
+                    <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-blue-600' : ''}`} />
+                    <span className="leading-snug">{item.name}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="admin-nav-active"
+                        className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600"
+                        aria-hidden
+                      />
+                    )}
+                  </Link>
+                </motion.div>
               )
             })}
           </nav>
@@ -314,7 +327,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+            className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -435,11 +448,10 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
         {/* key=pathname : force le remontage du segment page (évite un contenu “figé” sans F5) */}
         <main
-          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-4 lg:p-6"
-          key={pathname}
+          className="portal-scroll-y flex-1 min-h-0 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"
           id="admin-panel-main"
         >
-          {children}
+          <PageEnter key={pathname}>{children}</PageEnter>
         </main>
       </div>
 
