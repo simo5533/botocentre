@@ -6,6 +6,7 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
+import { AdminDashboardHero } from "@/frontend/components/admin-v2/AdminDashboardHero"
 import { KPICard } from "@/frontend/components/admin-v2/KPICard"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
 import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
