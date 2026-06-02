@@ -12,6 +12,7 @@ import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
 import { MobileBrandBar } from "@/frontend/components/MobileBrandBar"
+import { LoginFeatherBackground } from "@/app/LoginFeatherBackground"
 
 type PortalRole = "student" | "parent" | "admin" | "prof"
 
@@ -156,8 +157,10 @@ export default function LoginPage() {
           : "Email administrateur"
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-3 pt-20 pb-8 sm:p-4 sm:py-10 relative overflow-hidden bg-transparent">
-      <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-sky-50/25 to-sky-100/20" />
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-transparent p-3 pb-8 pt-20 sm:p-4 sm:py-10">
+      <LoginFeatherBackground />
+
+      <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-sky-50/30 pointer-events-none" />
 
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div

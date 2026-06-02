@@ -17,9 +17,7 @@
   --blue-900: #1E3A8A;
   
   /* Design Tokens */
-  --bg-body:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(240, 247, 255, 0.2) 50%, rgba(255, 255, 255, 0.28) 100%),
-    url("/portal-feather-bg.png");
+  --bg-body: linear-gradient(165deg, #f5f9ff 0%, #eef6ff 45%, #f8fbff 100%);
   --bg-surface: rgba(255, 255, 255, 0.65);
   --bg-elevated: rgba(255, 255, 255, 0.85);
   --bg-glass: rgba(255, 255, 255, 0.7);
@@ -938,7 +936,45 @@
   }
 
   .portal-theme-bg {
-    background-color: #eef5ff;
+    background-color: #eef6ff;
+  }
+
+  .portal-theme-sky {
+    background: linear-gradient(
+      165deg,
+      #eef6ff 0%,
+      #f5f9ff 42%,
+      #f8fbff 68%,
+      #e8f2fc 100%
+    );
+  }
+
+  .login-feather-bg {
+    z-index: 0;
+  }
+
+  .login-feather-sky {
+    background: linear-gradient(180deg, #f0f7ff 0%, #e8f2fc 55%, #f5f9ff 100%);
+  }
+
+  .login-feather-img {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: min(125vw, 56rem);
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%);
+    object-fit: contain;
+    opacity: 1;
+    filter: drop-shadow(0 12px 32px rgba(147, 197, 253, 0.2));
+  }
+
+  @media (min-width: 640px) {
+    .login-feather-img {
+      top: 44%;
+      width: min(95vw, 62rem);
+    }
   }
 
   #admin-panel-main [data-slot="card"],
