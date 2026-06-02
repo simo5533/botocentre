@@ -2,13 +2,15 @@
 
 import { motion } from "framer-motion"
 import { Bot, Sparkles, ChevronRight } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface AdminAIAssistantCardProps {
-  onAnalyze?: () => void
+  onOpenGuide?: () => void
+  guideOpen?: boolean
 }
 
 /** Carte Assistant IA — glassmorphism maquette Tableau de bord IA */
-export function AdminAIAssistantCard({ onAnalyze }: AdminAIAssistantCardProps) {
+export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistantCardProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 14 }}
@@ -30,19 +32,20 @@ export function AdminAIAssistantCard({ onAnalyze }: AdminAIAssistantCardProps) {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-blue-700 sm:text-base">Assistant IA BotoSchool</p>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
-            Vos données, nos algorithmes, des décisions éclairées.
+            Guide interactif : apprenez à utiliser chaque rubrique du panneau admin.
           </p>
         </div>
 
         {/* Bouton Analyser — contour bleu */}
         <button
           type="button"
-          onClick={onAnalyze}
+          onClick={onOpenGuide}
           className="admin-analyser-btn-outline self-start xs:shrink-0 xs:self-center"
+          aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />
-          Analyser
-          <ChevronRight className="h-4 w-4" />
+          {guideOpen ? "Masquer" : "Guide admin"}
+          <ChevronRight className={cn("h-4 w-4 transition-transform", guideOpen && "rotate-90")} />
         </button>
       </div>
     </motion.div>

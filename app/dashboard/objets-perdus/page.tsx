@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PackageSearch, Loader2, Send } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeft, Loader2, PackageSearch, Send } from "lucide-react"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -108,25 +108,28 @@ export default function StudentObjetsPerdusPage() {
 
   return (
     <ProtectedRoute>
-      <PortalSubpage
-        title="Objets perdus"
-        subtitle="Signalez un objet perdu ou consultez les objets trouvés à l'école."
-        backHref="/dashboard"
-        backLabel="Retour au tableau de bord"
-        leading={
-          <span className="inline-flex rounded-lg bg-amber-100 p-1.5">
-            <PackageSearch className="h-5 w-5 text-amber-600" />
-          </span>
-        }
-        maxWidth="4xl"
-      >
+      <div className="min-h-screen bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15 p-4 sm:p-6">
+        <div className="max-w-2xl mx-auto space-y-4">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center text-sm text-blue-700 hover:underline"
+          >
+            <ArrowLeft className="w-4 h-4 mr-1" />
+            Retour au tableau de bord
+          </Link>
+
+          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
+            <PackageSearch className="h-7 w-7 text-amber-600" />
+            Objets perdus
+          </h1>
+
           {loading ? (
             <div className="flex justify-center py-16">
               <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
             </div>
           ) : (
             <>
-              <Card className="admin-data-card">
+              <Card className="border-amber-100 bg-white/90">
                 <CardHeader>
                   <CardTitle>J&apos;ai perdu un objet</CardTitle>
                   <CardDescription>
@@ -247,7 +250,8 @@ export default function StudentObjetsPerdusPage() {
               )}
             </>
           )}
-      </PortalSubpage>
+        </div>
+      </div>
     </ProtectedRoute>
   )
 }

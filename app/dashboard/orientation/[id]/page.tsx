@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { CheckCircle, HelpCircle, CalendarPlus, Loader2, Download, ExternalLink } from "lucide-react"
+import { ArrowLeft, CheckCircle, HelpCircle, CalendarPlus, Loader2, Download, ExternalLink } from "lucide-react"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Textarea } from "@/frontend/components/ui/textarea"
@@ -83,14 +82,16 @@ export default function StudentOrientationDetailPage() {
 
   return (
     <ProtectedRoute>
-      <PortalSubpage
-        title={String(post.title)}
-        backHref="/dashboard/orientation"
-        maxWidth="4xl"
-      >
+      <div className="min-h-screen bg-slate-50">
+        <div className="max-w-3xl mx-auto p-4 md:p-6 space-y-6">
+          <Button asChild variant="ghost" size="sm" className="gap-2 -ml-2">
+            <Link href="/dashboard/orientation"><ArrowLeft className="w-4 h-4" />Retour</Link>
+          </Button>
+
           <Card>
             <CardHeader className="space-y-3">
               <OrientationCategoryBadge category={String(post.category)} label={String(post.categoryLabel)} />
+              <CardTitle className="text-xl">{String(post.title)}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="prose prose-sm max-w-none whitespace-pre-wrap text-slate-700">{String(post.description)}</div>
@@ -207,7 +208,8 @@ export default function StudentOrientationDetailPage() {
               await postAction({ action: "understand", status: "NOT_UNDERSTOOD", helpType, message: msg })
             }}
           />
-      </PortalSubpage>
+        </div>
+      </div>
     </ProtectedRoute>
   )
 }

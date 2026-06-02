@@ -5,10 +5,10 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { KPICard } from "@/frontend/components/admin-v2/KPICard"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
+import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 
 interface AdminStats {
@@ -20,7 +20,7 @@ interface AdminStats {
 }
 
 export default function AdminDashboardPage() {
-  const router = useRouter()
+  const [chatOpen, setChatOpen] = useState(false)
   const [stats, setStats] = useState<AdminStats>({
     totalStudents: 0,
     totalAttestations: 0,
@@ -66,7 +66,12 @@ export default function AdminDashboardPage() {
       </motion.header>
 
       {/* Carte Assistant IA glassmorphism */}
-      <AdminAIAssistantCard onAnalyze={() => router.push("/admin/messages")} />
+      <AdminAIAssistantCard
+        guideOpen={chatOpen}
+        onOpenGuide={() => setChatOpen((v) => !v)}
+      />
+
+      <AdminChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} />
 
       {/* 3 cartes KPI — exactement comme la maquette */}
       <StaggerChildren className="flex flex-col gap-3">

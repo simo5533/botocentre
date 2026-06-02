@@ -5,8 +5,7 @@
  */
 
 export function isDashboardV2Enabled(): boolean {
-  if (process.env.NEXT_PUBLIC_DASHBOARD_V2 === 'false') return false
-  return true
+  return process.env.NEXT_PUBLIC_DASHBOARD_V2 === 'true'
 }
 
 export function isChatProUIEnabled(): boolean {

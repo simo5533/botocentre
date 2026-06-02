@@ -6,18 +6,14 @@
 
 "use client"
 
-import Link from "next/link"
-import Image from "next/image"
-import { memo, useState, useEffect, Suspense } from 'react'
-import { MobileBottomNav } from '@/frontend/components/mobile/MobileBottomNav'
+import { memo, useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageEnter } from '@/frontend/components/motion/PageEnter'
-import { Bell, Search, Menu, X, ChevronDown, Feather } from 'lucide-react'
+import { Bell, Search, User, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
-import { AdminConstellationSvg, AdminContentFeatherBg, AdminFeatherSvg } from '@/frontend/components/admin-v2/AdminFeatherDecor'
 import { SocialLinksBar } from '@/frontend/components/SocialLinksBar'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
@@ -130,44 +126,30 @@ export const DashboardShell = memo(function DashboardShell({
   ]
 
   return (
-    <div className="admin-shell-bg min-h-dvh dark:from-slate-950 dark:via-blue-950/30 dark:to-slate-950">
-      {/* Top Bar — style maquette BoToSchool */}
-      <header className="admin-mobile-header dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="flex items-center gap-2 px-3 min-h-[52px] py-2 sm:px-4 lg:min-h-16 lg:px-6">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
-            aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-          >
-            {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-
-          <div className="flex min-w-0 flex-1 items-center justify-center lg:justify-start">
-            <Link href="/dashboard" className="flex flex-col items-center lg:flex-row lg:gap-3">
-              <Image
-                src="/botoschool-logo-wide-v1.png"
-                alt="BoToSchool"
-                width={480}
-                height={144}
-                className="h-8 w-auto max-w-[148px] object-contain sm:h-9 lg:hidden"
-              />
-              <h1 className="portal-title-invert hidden truncate lg:block">{title}</h1>
-              <span className="mt-0.5 text-[10px] font-medium text-slate-500 lg:hidden">
-                L&apos;excellence en mouvement
-              </span>
-            </Link>
+    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
+      {/* Top Bar */}
+      <header
+        className={cn(
+          'sticky top-0 z-40 border-b border-blue-500/20 safe-top',
+          'bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl',
+          'shadow-sm shadow-blue-500/5'
+        )}
+      >
+        <div className="flex items-center justify-between gap-2 px-3 min-h-14 sm:px-4 lg:px-6 lg:min-h-16">
+          {/* Left: Menu + Title */}
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors lg:hidden"
+              aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            >
+              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+            <h1 className="portal-title-invert truncate">{title}</h1>
           </div>
 
           {/* Center: Search */}
-          <button
-            type="button"
-            onClick={() => setCommandPaletteOpen(true)}
-            className="touch-target rounded-xl border border-blue-200/60 bg-blue-50/50 text-blue-700 md:hidden"
-            aria-label="Rechercher"
-          >
-            <Search className="h-5 w-5" />
-          </button>
           <div className="hidden md:flex flex-1 max-w-md mx-8">
             <button
               onClick={() => setCommandPaletteOpen(true)}
@@ -188,7 +170,7 @@ export const DashboardShell = memo(function DashboardShell({
 
           {/* Right: Social + Notifications + Profile */}
           <div className="flex items-center gap-2">
-            <SocialLinksBar className="mr-1 hidden shrink-0 sm:flex" iconClassName="h-4 w-4" />
+            <SocialLinksBar className="flex shrink-0 mr-1" iconClassName="h-4 w-4" />
 
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
@@ -253,13 +235,16 @@ export const DashboardShell = memo(function DashboardShell({
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
-                  className="flex items-center gap-1 rounded-full py-1 pl-1 pr-1.5 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                   aria-label="Profile menu"
                 >
-                  <div className="admin-avatar-ring">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
                     {student?.firstName?.[0] || 'U'}
                   </div>
-                  <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
+                  <span className="hidden md:block text-sm font-medium text-slate-900 dark:text-white">
+                    {student?.firstName} {student?.lastName}
+                  </span>
+                  <User className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -328,12 +313,9 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Main Content */}
       <main
         id="student-dashboard-main"
-        className="portal-mobile-main relative container mx-auto px-3 pt-3 sm:px-4 sm:py-6 lg:px-6 lg:pb-6"
+        className="container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
       >
-        <AdminContentFeatherBg />
-        <div className="relative z-10">
-          <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
-        </div>
+        <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
       </main>
 
       {/* Command Palette */}
@@ -355,61 +337,56 @@ export const DashboardShell = memo(function DashboardShell({
         )}
       </AnimatePresence>
 
-      <motion.aside
-        initial={false}
-        animate={{ x: sidebarOpen ? 0 : '-100%' }}
-        transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+      <aside
         className={cn(
-          'admin-sidebar-panel portal-mobile-drawer fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20.5rem)] max-w-[328px] flex-col lg:hidden',
+          'fixed inset-y-0 left-0 z-50 w-[min(88vw,18rem)] max-w-xs',
+          'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl',
+          'border-r border-blue-500/20 shadow-2xl shadow-blue-900/10',
+          'transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <AdminFeatherSvg className="admin-sidebar-feather" />
-        <AdminConstellationSvg className="admin-sidebar-constellation" />
-        <div className="relative z-10 flex items-start justify-between gap-2 border-b border-white/10 px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="admin-sidebar-header-icon">
-              <Feather className="h-5 w-5 text-white" strokeWidth={2} />
-            </div>
-            <div>
-              <p className="text-base font-bold text-white">Espace étudiant</p>
-              <p className="text-xs text-blue-200/75">Menu principal</p>
-            </div>
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between border-b border-blue-500/15 px-4 py-3">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white">Navigation</p>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="touch-target rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Fermer le menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="touch-target rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
-            aria-label="Fermer le menu"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
-            {navItems.map((item, idx) => {
+          <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
+            {navItems.map((item) => {
               const active = isNavActive(item.href)
               return (
-                <motion.a
+                <a
                   key={item.id}
                   href={item.href}
                   onClick={() => setSidebarOpen(false)}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.03 }}
                   className={cn(
-                    'admin-nav-link relative flex min-h-[48px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
-                    active && 'admin-nav-link-active',
+                    'relative flex min-h-[44px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
+                    active
+                      ? 'border border-blue-200/90 bg-gradient-to-r from-blue-50 to-blue-100/80 text-blue-900 dark:from-blue-950/50 dark:to-blue-900/30 dark:text-blue-100'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   )}
                 >
+                  {active && (
+                    <motion.span
+                      layoutId="student-nav-active"
+                      className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600"
+                      aria-hidden
+                    />
+                  )}
                   {item.label}
-                </motion.a>
+                </a>
               )
             })}
           </nav>
-      </motion.aside>
-
-      <Suspense fallback={null}>
-        <MobileBottomNav onOpenMenu={() => setSidebarOpen(true)} />
-      </Suspense>
+        </div>
+      </aside>
     </div>
   )
 })

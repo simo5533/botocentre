@@ -58,7 +58,7 @@ const CanteenSectionLazy = dynamic(
 )
 
 export default function DashboardPage() {
-  // Dashboard moderne activé par défaut (désactiver avec NEXT_PUBLIC_DASHBOARD_V2=false)
+  // Feature flag: Use V2 dashboard if enabled
   const useV2 = isDashboardV2Enabled()
 
   const [activeSection, setActiveSection] = useState<DashboardSection>("overview")
