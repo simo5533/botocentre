@@ -10,7 +10,6 @@ export function PortalThemeBackground() {
         alt=""
         className="portal-feather-img"
         decoding="async"
-        fetchPriority="low"
       />
       <div className="portal-theme-vignette absolute inset-0" aria-hidden />
     </div>
