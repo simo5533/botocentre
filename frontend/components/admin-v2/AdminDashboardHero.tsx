@@ -2,17 +2,10 @@
 
 import { Sparkles } from "lucide-react"
 
-/** En-tête hero — maquette Tableau de bord IA */
+/** En-tête hero — maquette Tableau de bord IA (plume = fond global uniquement) */
 export function AdminDashboardHero() {
   return (
     <header className="admin-dashboard-hero relative">
-      <img
-        src="/portal-feather-bg.png"
-        alt=""
-        className="admin-dashboard-hero-feather pointer-events-none"
-        aria-hidden
-        decoding="async"
-      />
       <div className="relative z-10">
         <p className="admin-dashboard-badge">
           <Sparkles className="h-3.5 w-3.5 text-blue-500" aria-hidden />

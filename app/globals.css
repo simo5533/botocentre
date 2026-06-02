@@ -665,20 +665,7 @@
 
   .admin-dashboard-hero {
     @apply relative overflow-visible pb-1 pt-1;
-    min-height: 7.5rem;
-  }
-
-  .admin-dashboard-hero-feather {
-    position: absolute;
-    right: -12%;
-    top: -2.5rem;
-    width: min(72vw, 16rem);
-    height: auto;
-    max-height: 14rem;
-    object-fit: contain;
-    object-position: right top;
-    opacity: 0.88;
-    filter: drop-shadow(0 12px 28px rgba(147, 197, 253, 0.35));
+    min-height: 5.5rem;
   }
 
   .admin-dashboard-badge {
@@ -1077,8 +1064,8 @@
     min-height: 100%;
     transform: translate(-50%, -50%);
     object-fit: cover;
-    object-position: right top;
-    opacity: 0.42;
+    object-position: center 22%;
+    opacity: 0.38;
   }
 
   .login-feather-img {

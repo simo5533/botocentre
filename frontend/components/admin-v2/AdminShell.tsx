@@ -360,11 +360,11 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                 alt="BoToSchool"
                 width={360}
                 height={108}
-                className="mx-auto h-6 w-auto max-w-[110px] object-contain"
+                className="mx-auto h-9 w-auto max-w-[148px] object-contain sm:h-10 sm:max-w-[168px]"
                 priority
               />
               <MobileBrandBar
-                className="mt-0.5 text-center text-[9px] leading-tight text-blue-600"
+                className="mt-0.5 text-center text-[10px] leading-tight text-blue-600 sm:text-xs"
                 as="span"
               />
             </Link>
