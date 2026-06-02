@@ -34,7 +34,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-blue-700 sm:text-base">Assistant IA BotoSchool</p>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
-            Guide interactif : apprenez à utiliser chaque rubrique du panneau admin.
+            Vos données, nos algorithmes, des décisions éclairées
           </p>
         </div>
 

@@ -7,7 +7,10 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { KPICard } from "@/frontend/components/admin-v2/KPICard"
-import { AdminDashboardTitleDecor } from "@/frontend/components/admin-v2/KPICardDecor"
+import {
+  AdminDashboardPageBg,
+  AdminDashboardTitleDecor,
+} from "@/frontend/components/admin-v2/KPICardDecor"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
 import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
@@ -55,7 +58,9 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 sm:max-w-2xl lg:max-w-4xl">
+    <>
+      <AdminDashboardPageBg />
+      <div className="relative z-[2] mx-auto max-w-lg space-y-5 sm:max-w-2xl lg:max-w-4xl">
       {/* Titre page — maquette */}
       <motion.header
         initial={{ opacity: 0, y: 10 }}
@@ -159,6 +164,7 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       </motion.div>
-    </div>
+      </div>
+    </>
   )
 }
