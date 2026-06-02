@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { Users, CalendarDays, PartyPopper, Plus } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -94,7 +94,7 @@ export default function ParentAssociationPage() {
   }
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Association des parents d'élèves"
       subtitle="Consultation, participation et gestion selon votre rôle."
       backHref="/parent/dashboard"
@@ -171,6 +171,6 @@ export default function ParentAssociationPage() {
             </Card>
           </>
         )}
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

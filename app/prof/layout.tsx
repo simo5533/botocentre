@@ -1,12 +1,5 @@
-import { ProfChrome } from "@/frontend/components/prof/ProfChrome"
-import { ProfMobileBar } from "@/frontend/components/mobile/ProfMobileBar"
-import { PortalPageShell } from "@/frontend/components/portal/PortalPageShell"
+import { ProfShell } from "@/frontend/components/prof/ProfShell"
 
 export default function ProfLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <PortalPageShell>
-      <ProfChrome>{children}</ProfChrome>
-      <ProfMobileBar />
-    </PortalPageShell>
-  )
+  return <ProfShell>{children}</ProfShell>
 }

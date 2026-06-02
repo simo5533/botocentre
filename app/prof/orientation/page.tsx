@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Compass, Loader2 } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { OrientationPostCard } from "@/frontend/components/orientation/OrientationPostCard"
 
@@ -26,7 +26,7 @@ export default function ProfOrientationPage() {
   }, [])
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Orientation & Concours"
       subtitle="Annonces visibles et questions des élèves."
       backHref="/prof/dashboard"
@@ -50,12 +50,12 @@ export default function ProfOrientationPage() {
           <section className="space-y-3">
             <h2 className="portal-widget-heading">Questions ouvertes des élèves</h2>
             {questions.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-slate-200/80 bg-white/60 p-6 text-center text-slate-500 admin-data-card">
+              <p className="rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center text-slate-500">
                 Aucune question ouverte.
               </p>
             ) : (
               questions.map((q) => (
-                <Card key={q.id} className="admin-data-card">
+                <Card key={q.id} className="rounded-xl border-slate-200/80 shadow-sm">
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-semibold">
                       {q.studentName} — {q.postTitle}
@@ -68,6 +68,6 @@ export default function ProfOrientationPage() {
           </section>
         </>
       )}
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

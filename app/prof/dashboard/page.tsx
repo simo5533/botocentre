@@ -2,10 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { GraduationCap, LogOut, CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Compass } from "lucide-react"
+import { CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Sparkles } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { Checkbox } from "@/frontend/components/ui/checkbox"
@@ -428,12 +427,6 @@ export default function ProfDashboardPage() {
     }
   }
 
-  const handleLogout = () => {
-    fetch("/api/prof/auth/logout", { method: "POST", credentials: "include" }).then(() =>
-      router.replace("/prof/login")
-    )
-  }
-
   if (loading || !prof) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center">
@@ -446,29 +439,35 @@ export default function ProfDashboardPage() {
   const displayName = [prof.firstName, prof.lastName].filter(Boolean).join(" ") || prof.email
 
   return (
-    <div className="min-h-dvh">
+    <>
       <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
-      <header className="admin-mobile-header sticky top-0 z-20 safe-top">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-100">
-              <GraduationCap className="w-6 h-6 text-amber-600" />
-            </div>
+      <div className="space-y-8">
+        <Card className="relative overflow-hidden border-blue-200/50">
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-white to-blue-50/30" />
+          <CardContent className="relative flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
             <div>
-              <h1 className="admin-page-title text-lg">Espace professeur</h1>
-              <p className="admin-page-subtitle">{displayName}</p>
+              <div className="mb-4 flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
+                  <Sparkles className="h-6 w-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-600">Tableau de bord</p>
+                  <p className="text-xs text-slate-500">Espace professeur</p>
+                </div>
+              </div>
+              <CardTitle className="text-2xl font-bold text-slate-900 md:text-3xl">
+                Bienvenue, <span className="text-blue-600">{displayName}</span>
+              </CardTitle>
+              <CardDescription className="mt-2 max-w-2xl text-base">
+                Gérez vos classes, notes, absences et emploi du temps.
+              </CardDescription>
             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="gap-1 hidden sm:inline-flex">
-              <Link href="/prof/orientation"><Compass className="w-4 h-4" />Orientation</Link>
-            </Button>
             <DropdownMenu open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative rounded-lg">
-                  <Bell className="w-5 h-5" />
+                <Button variant="outline" size="icon" className="relative rounded-lg">
+                  <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-500 rounded-full">
+                    <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
                   )}
@@ -482,7 +481,7 @@ export default function ProfDashboardPage() {
                 <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
                   <span className="font-medium text-slate-900">Notifications</span>
                   {unreadCount > 0 && (
-                    <button type="button" onClick={markAllNotifRead} className="text-xs text-amber-600 hover:underline">
+                    <button type="button" onClick={markAllNotifRead} className="text-xs text-blue-600 hover:underline">
                       Tout marquer lu
                     </button>
                   )}
@@ -500,25 +499,19 @@ export default function ProfDashboardPage() {
                         key={n.id}
                         type="button"
                         onClick={() => openNotif(n)}
-                        className={`w-full text-left px-3 py-2.5 text-sm hover:bg-slate-50 border-b border-slate-100 last:border-0 ${!n.readAt ? "bg-amber-50/50" : ""}`}
+                        className={`w-full border-b border-slate-100 px-3 py-2.5 text-left text-sm last:border-0 hover:bg-slate-50 ${!n.readAt ? "bg-blue-50/50" : ""}`}
                       >
-                        <p className="font-medium text-slate-900 truncate">{n.title}</p>
-                        {n.message && <p className="text-xs text-slate-500 mt-0.5 line-clamp-2">{n.message}</p>}
+                        <p className="truncate font-medium text-slate-900">{n.title}</p>
+                        {n.message && <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{n.message}</p>}
                       </button>
                     ))}
                   </div>
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="outline" size="sm" onClick={handleLogout} className="rounded-lg">
-              <LogOut className="w-4 h-4 mr-1.5" />
-              Déconnexion
-            </Button>
-          </div>
-        </div>
-      </header>
+          </CardContent>
+        </Card>
 
-      <main className="portal-subpage mx-auto max-w-4xl space-y-6 px-4 pb-24 pt-6 sm:px-6 sm:pb-8">
         <section>
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-600" />
@@ -1065,7 +1058,7 @@ export default function ProfDashboardPage() {
             </div>
           </div>
         </dialog>
-      </main>
-    </div>
+      </div>
+    </>
   )
 }

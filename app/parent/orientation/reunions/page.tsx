@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
 import { Loader2 } from "lucide-react"
@@ -18,11 +18,10 @@ export default function ParentOrientationReunionsPage() {
   }, [])
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Réunions orientation"
       subtitle="Suivi des demandes de réunion pour vos enfants."
       backHref="/parent/orientation"
-      maxWidth="4xl"
     >
       {loading ? (
         <p className="flex items-center gap-2 text-slate-500">
@@ -55,6 +54,6 @@ export default function ParentOrientationReunionsPage() {
           </Card>
         ))
       )}
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

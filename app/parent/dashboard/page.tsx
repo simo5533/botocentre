@@ -1,10 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Users, CalendarClock, MessageSquare, LogOut, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus, PackageSearch, Compass } from "lucide-react"
+import { Users, CalendarClock, MessageSquare, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus, PackageSearch, Compass, Sparkles } from "lucide-react"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
@@ -138,13 +137,6 @@ export default function ParentDashboardPage() {
       .then((d) => { if (d.success) setNotifications((prev) => ({ ...prev, unreadCount: 0, list: prev.list.map((n) => ({ ...n, readAt: n.readAt ?? new Date().toISOString() })) })) })
   }
 
-  const handleLogout = () => {
-    if (typeof window !== "undefined") sessionStorage.removeItem("parent-token")
-    fetch("/api/parent/auth/logout", { method: "POST", credentials: "include" }).then(() =>
-      router.replace("/parent/login")
-    )
-  }
-
   if (loading || !parent) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center">
@@ -158,43 +150,10 @@ export default function ParentDashboardPage() {
   const displayName = [parent.parent.firstName, parent.parent.lastName].filter(Boolean).join(" ") || parent.parent.email
 
   return (
-    <div className="min-h-dvh">
-      <header className="admin-mobile-header safe-top sticky top-0 z-10">
-        <div className="flex items-center gap-2 px-3 min-h-[52px] py-2 sm:px-4">
-          <div className="flex min-w-0 flex-1 items-center justify-center sm:justify-start">
-            <Link href="/parent/dashboard" className="flex flex-col items-center sm:flex-row sm:gap-3">
-              <Image
-                src="/botoschool-logo-wide-v1.png"
-                alt="BoToSchool"
-                width={480}
-                height={144}
-                className="h-8 w-auto max-w-[148px] object-contain sm:h-9"
-              />
-              <span className="mt-0.5 text-[10px] font-medium text-slate-500 sm:mt-0 sm:text-xs">
-                L&apos;excellence en mouvement
-              </span>
-            </Link>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <div className="admin-avatar-ring hidden sm:flex">
-              <Users className="h-4 w-4" />
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleLogout}
-              className="min-h-9 rounded-lg border-slate-200 text-slate-600 hover:bg-slate-50"
-            >
-              <LogOut className="h-4 w-4 sm:mr-1.5" />
-              <span className="hidden sm:inline">Déconnexion</span>
-            </Button>
-          </div>
-        </div>
-      </header>
-
+    <>
       {notifications.unreadCount > 0 && (
-        <div className="bg-amber-50 border-b border-amber-200/80">
-          <div className="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-xl border border-amber-200/80 bg-amber-50">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
             <div className="flex items-center gap-2">
               <Bell className="w-5 h-5 text-amber-600 shrink-0" />
               <p className="text-sm text-amber-900">
@@ -224,19 +183,30 @@ export default function ParentDashboardPage() {
         </div>
       )}
 
-      <main className="portal-mobile-main mx-auto max-w-4xl space-y-6 p-3 sm:p-6 lg:pb-6">
-        <PageEnter>
-        <section>
-          <div className="portal-hero relative z-10 mb-6 animate-portal-fade-up">
-            <p className="text-sm font-medium text-blue-100">Espace parent · BoToSchool</p>
-            <h2 className="mt-1 text-2xl font-bold sm:text-3xl">
-              Bonjour{displayName ? ` ${displayName}` : ""}
-            </h2>
-            <p className="mt-2 max-w-lg text-sm text-blue-100/90 sm:text-base">
-              Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
-            </p>
-          </div>
-          <StaggerChildren className="portal-mobile-grid">
+      <PageEnter className="space-y-8">
+        <section className="space-y-6">
+          <Card className="relative overflow-hidden border-blue-200/50">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-white to-blue-50/30" />
+            <CardContent className="relative p-6 md:p-8">
+              <div className="mb-4 flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
+                  <Sparkles className="h-6 w-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-600">Tableau de bord</p>
+                  <p className="text-xs text-slate-500">Espace parent</p>
+                </div>
+              </div>
+              <CardTitle className="mb-2 text-2xl font-bold text-slate-900 md:text-3xl">
+                Bienvenue{displayName ? `, ` : ""}
+                {displayName && <span className="text-blue-600">{displayName}</span>}
+              </CardTitle>
+              <CardDescription className="max-w-2xl text-base text-slate-600">
+                Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
+              </CardDescription>
+            </CardContent>
+          </Card>
+          <StaggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StaggerItem>
               <a href="#notes-enfants" className="block h-full">
                 <Card className="portal-service-card group h-full w-full min-w-0 cursor-pointer">
@@ -589,8 +559,7 @@ export default function ParentDashboardPage() {
             </CardContent>
           </Card>
         )}
-        </PageEnter>
-      </main>
-    </div>
+      </PageEnter>
+    </>
   )
 }

@@ -4,8 +4,11 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { ClipboardList, Loader2, CheckCircle2, XCircle, MinusCircle } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
-import { AdminFilterField, AdminFilterPanel } from "@/frontend/components/admin-ui"
+import { Label } from "@/frontend/components/ui/label"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
+
+const selectClass = "mt-1 h-9 w-full max-w-xs rounded-lg border border-slate-200 bg-white px-3 text-sm"
+const cardClass = "rounded-xl border-slate-200/80 shadow-sm"
 
 const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
 
@@ -101,7 +104,7 @@ export default function ParentAbsencesPage() {
   }
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Absences"
       subtitle="Consultez les absences de vos enfants et leur statut de justification."
       backHref="/parent/dashboard"
@@ -111,15 +114,15 @@ export default function ParentAbsencesPage() {
           <ClipboardList className="h-5 w-5 text-blue-600" />
         </span>
       }
-      maxWidth="4xl"
     >
       {students.length > 0 && (
-        <AdminFilterPanel>
-          <AdminFilterField label="Enfant">
+        <Card className={cardClass}>
+          <CardContent className="pt-4">
+            <Label className="text-sm font-medium text-slate-700">Enfant</Label>
             <select
               value={selectedStudentId}
               onChange={(e) => setSelectedStudentId(e.target.value)}
-              className="admin-filter-input w-full max-w-xs"
+              className={selectClass}
             >
               <option value="all">Tous les enfants</option>
               {students.map((s) => (
@@ -129,31 +132,31 @@ export default function ParentAbsencesPage() {
                 </option>
               ))}
             </select>
-          </AdminFilterField>
-        </AdminFilterPanel>
+          </CardContent>
+        </Card>
       )}
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <Card className="admin-data-card">
+        <Card className={cardClass}>
           <CardContent className="pt-4 pb-4">
             <p className="text-sm text-slate-500">Total</p>
             <p className="mt-0.5 text-2xl font-bold text-slate-900">{total}</p>
             <p className="text-xs text-slate-400">absence{total !== 1 ? "s" : ""}</p>
           </CardContent>
         </Card>
-        <Card className="admin-data-card">
+        <Card className={cardClass}>
           <CardContent className="pt-4 pb-4">
             <p className="text-sm text-slate-500">Justifiées</p>
             <p className="mt-0.5 text-2xl font-bold text-blue-600">{justifiedCount}</p>
           </CardContent>
         </Card>
-        <Card className="admin-data-card">
+        <Card className={cardClass}>
           <CardContent className="pt-4 pb-4">
             <p className="text-sm text-slate-500">Non justifiées</p>
             <p className="mt-0.5 text-2xl font-bold text-red-600">{unjustifiedCount}</p>
           </CardContent>
         </Card>
-        <Card className="admin-data-card">
+        <Card className={cardClass}>
           <CardContent className="pt-4 pb-4">
             <p className="text-sm text-slate-500">Non renseigné</p>
             <p className="mt-0.5 text-2xl font-bold text-slate-500">{unknownCount}</p>
@@ -161,7 +164,7 @@ export default function ParentAbsencesPage() {
         </Card>
       </div>
 
-      <Card className="admin-data-card overflow-hidden">
+      <Card className={`${cardClass} overflow-hidden`}>
         <CardHeader className="pb-2">
           <CardTitle className="flex items-center gap-2 text-lg">
             <span className="rounded-lg bg-blue-100 p-1.5">
@@ -235,6 +238,6 @@ export default function ParentAbsencesPage() {
           )}
         </CardContent>
       </Card>
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

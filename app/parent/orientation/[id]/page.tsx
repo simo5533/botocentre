@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Loader2, Download, ExternalLink } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/frontend/components/ui/card"
 import { OrientationCategoryBadge } from "@/frontend/components/orientation/OrientationCategoryBadge"
@@ -27,20 +27,20 @@ export default function ParentOrientationDetailPage() {
 
   if (loading) {
     return (
-      <p className="portal-subpage flex items-center gap-2 text-slate-500">
+      <p className="flex items-center gap-2 text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin" />
         Chargement…
       </p>
     )
   }
   if (!post) {
-    return <p className="portal-subpage text-slate-500">Annonce introuvable.</p>
+    return <p className="text-slate-500">Annonce introuvable.</p>
   }
 
   const attachments = (post.attachments as { fileName: string; fileUrl: string }[]) ?? []
 
   return (
-    <PortalSubpage title={String(post.title)} backHref="/parent/orientation" maxWidth="4xl">
+    <PortalPageContent title={String(post.title)} backHref="/parent/orientation">
       <Card>
         <CardHeader className="space-y-3">
           <OrientationCategoryBadge category={String(post.category)} label={String(post.categoryLabel)} />
@@ -77,6 +77,6 @@ export default function ParentOrientationDetailPage() {
       <Button asChild>
         <Link href="/parent/orientation/reunions">Demander / suivre une réunion</Link>
       </Button>
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

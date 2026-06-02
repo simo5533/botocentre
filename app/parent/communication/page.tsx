@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2, Send } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -90,14 +90,13 @@ export default function ParentCommunicationPage() {
   }
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Communication"
       subtitle="Votre message est transmis à l'équipe scolaire par e-mail. Vous recevez un accusé de réception sur votre adresse de connexion parent."
       backHref="/parent/dashboard"
       backLabel="Retour au tableau de bord"
-      maxWidth="lg"
     >
-      <Card className="admin-data-card">
+      <Card className="rounded-xl border-slate-200/80 shadow-sm">
         <CardHeader>
           <CardTitle>Nouveau message</CardTitle>
           <CardDescription>Contactez l&apos;établissement pour toute question ou demande.</CardDescription>
@@ -111,7 +110,7 @@ export default function ParentCommunicationPage() {
             <div>
               <Label>Enfant concerné</Label>
               <select
-                className="admin-filter-input mt-1 w-full"
+                className="mt-1 h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm"
                 value={studentId}
                 onChange={(e) => setStudentId(e.target.value)}
                 required
@@ -126,7 +125,7 @@ export default function ParentCommunicationPage() {
             </div>
             <div>
               <Label htmlFor="subj">Objet</Label>
-              <Input id="subj" value={subject} onChange={(e) => setSubject(e.target.value)} required maxLength={300} className="mt-1 admin-filter-input" />
+              <Input id="subj" value={subject} onChange={(e) => setSubject(e.target.value)} required maxLength={300} className="mt-1" />
             </div>
             <div>
               <Label htmlFor="msg">Message</Label>
@@ -136,7 +135,7 @@ export default function ParentCommunicationPage() {
                 onChange={(e) => setMessage(e.target.value)}
                 required
                 rows={6}
-                className="admin-filter-input mt-1 w-full min-h-[140px] resize-y"
+                className="mt-1 w-full min-h-[140px] resize-y rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
               />
             </div>
             <Button type="submit" disabled={sending || children.length === 0} className="gap-2">
@@ -146,6 +145,6 @@ export default function ParentCommunicationPage() {
           </form>
         </CardContent>
       </Card>
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

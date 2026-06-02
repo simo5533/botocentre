@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Compass, Loader2 } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Button } from "@/frontend/components/ui/button"
 import { OrientationPostCard } from "@/frontend/components/orientation/OrientationPostCard"
 import {
@@ -48,7 +48,7 @@ export default function ParentOrientationPage() {
   }, [])
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Orientation & Concours"
       subtitle="Annonces et concours concernant votre enfant."
       backHref="/parent/dashboard"
@@ -90,6 +90,6 @@ export default function ParentOrientationPage() {
           ))}
         </div>
       )}
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Loader2, PackageSearch, Send } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -151,19 +151,18 @@ export default function ParentObjetsPerdusPage() {
   }
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Objets perdus"
       subtitle="Signalez un objet manquant ou consultez les objets trouvés à l'école."
       backHref="/parent/dashboard"
       backLabel="Tableau de bord"
       leading={
-        <span className="inline-flex rounded-lg bg-amber-100 p-1.5">
-          <PackageSearch className="h-5 w-5 text-amber-600" />
+        <span className="inline-flex rounded-lg bg-blue-100 p-1.5">
+          <PackageSearch className="h-5 w-5 text-blue-600" />
         </span>
       }
-      maxWidth="4xl"
     >
-      <Card className="admin-data-card">
+      <Card className="rounded-xl border-slate-200/80 shadow-sm">
         <CardHeader>
           <CardTitle>Signaler un objet perdu</CardTitle>
           <CardDescription>Décrivez l&apos;objet manquant. Consultez aussi la liste des objets trouvés à l&apos;école.</CardDescription>
@@ -279,6 +278,6 @@ export default function ParentObjetsPerdusPage() {
           </CardContent>
         </Card>
       )}
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }

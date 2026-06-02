@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { Bus, Loader2 } from "lucide-react"
-import { PortalSubpage } from "@/frontend/components/portal/PortalSubpage"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
 import {
@@ -90,11 +90,10 @@ export default function ParentTransportPage() {
   }
 
   return (
-    <PortalSubpage
+    <PortalPageContent
       title="Transport scolaire"
       subtitle="Carte : position du bus (chauffeur) uniquement. Votre position n'est jamais collectée."
       backHref="/parent/dashboard"
-      maxWidth="4xl"
       leading={<Bus className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
     >
       {activeTrips.length > 0 && selectedTrip && (
@@ -173,6 +172,6 @@ export default function ParentTransportPage() {
           </CardContent>
         </Card>
       )}
-    </PortalSubpage>
+    </PortalPageContent>
   )
 }
