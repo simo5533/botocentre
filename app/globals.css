@@ -17,7 +17,9 @@
   --blue-900: #1E3A8A;
   
   /* Design Tokens */
-  --bg-body: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 45%, #F8FAFC 100%);
+  --bg-body:
+    linear-gradient(165deg, rgba(248, 250, 252, 0.9) 0%, rgba(239, 246, 255, 0.86) 45%, rgba(248, 250, 252, 0.92) 100%),
+    url("/portal-theme-bg.svg");
   --bg-surface: rgba(255, 255, 255, 0.65);
   --bg-elevated: rgba(255, 255, 255, 0.85);
   --bg-glass: rgba(255, 255, 255, 0.7);
@@ -354,7 +356,10 @@
   /** Fond de portail (complète PortalThemeBackground) */
   .portal-shell-bg {
     @apply relative min-h-dvh;
-    background: linear-gradient(165deg, #f8fafc 0%, #eff6ff 42%, #e8f0fe 100%);
+    background: var(--bg-body);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
   }
 
   /** Cartes dans les espaces portail — même rendu que admin-data-card */
@@ -506,7 +511,10 @@
   /* ——— Admin BoToSchool — maquette mobile ——— */
   .admin-shell-bg {
     @apply relative min-h-dvh;
-    background: linear-gradient(165deg, #f8fafc 0%, #eff6ff 42%, #e8f0fe 100%);
+    background: var(--bg-body);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
   }
 
   .admin-mobile-header {
@@ -889,6 +897,9 @@
 
   body {
     background: var(--bg-body);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     background-attachment: fixed;
     color: var(--text-main);
     font-family: var(--font-sans);

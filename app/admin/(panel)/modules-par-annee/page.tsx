@@ -6,7 +6,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { BookOpen, Save, Loader2 } from "lucide-react"
+import { BookOpen, Save, Loader2, GraduationCap, ChevronRight, BarChart3, CalendarDays, Clock3 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
@@ -226,25 +226,29 @@ export default function AdminModulesParAnneePage() {
       ) : (
         <div className="grid gap-4 sm:gap-6 md:grid-cols-1">
           {ANNEES.map(({ key, label }) => (
-            <Card key={key}>
+            <Card key={key} className="admin-data-card overflow-hidden rounded-3xl border-slate-100/90">
               <CardHeader className="px-4 pb-3 pt-4 sm:px-6">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <CardTitle className="text-base sm:text-lg">{label}</CardTitle>
-                    <CardDescription className="mt-1.5 text-xs sm:text-sm">
-                      Seules les matières dont au moins un prof a coché le cycle de cette classe sont listées. Cochez les modules, coefficient (bulletin), séances/semaine et durée par séance (h) pour la génération auto de l&apos;emploi du temps.
-                    </CardDescription>
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="inline-flex max-w-full items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2 text-white shadow-[0_6px_18px_rgba(37,99,235,0.35)]">
+                        <GraduationCap className="h-4 w-4 shrink-0" />
+                        <CardTitle className="truncate text-base font-semibold sm:text-lg">{label}</CardTitle>
+                      </div>
+                      <CardDescription className="mt-3 text-xs sm:text-sm">
+                        Seules les matières dont au moins un prof a coché le cycle de cette classe sont listées. Cochez les modules, coefficient (bulletin), séances/semaine et durée par séance (h) pour la génération auto de l&apos;emploi du temps.
+                      </CardDescription>
+                    </div>
                   </div>
                   <Button
-                    size="sm"
-                    className="w-full shrink-0 sm:w-auto"
+                    className="h-12 w-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-base font-semibold text-white shadow-[0_8px_26px_rgba(37,99,235,0.35)] hover:from-blue-700 hover:to-blue-600"
                     onClick={() => saveAnnee(key)}
                     disabled={savingAnnee === key}
                   >
                     {savingAnnee === key ? (
-                      <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : (
-                      <Save className="w-4 h-4 mr-2" />
+                      <Save className="mr-2 h-4 w-4" />
                     )}
                     Enregistrer
                   </Button>
@@ -257,30 +261,31 @@ export default function AdminModulesParAnneePage() {
                     <span className="font-medium">{getNiveauForAnnee(key) ?? "ce niveau"}</span> dans Personnel.
                   </p>
                 ) : (
-                <div className="space-y-2 sm:space-y-3">
-                  {modulesForClasse(key).map((moduleName) => (
-                    <div
-                      key={moduleName}
-                      className="rounded-lg border border-slate-100 bg-slate-50/50 p-3 sm:p-3.5"
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <Checkbox
-                          id={`${key}-${moduleName}`}
-                          className="mt-0.5"
-                          checked={isSelected(key, moduleName)}
-                          onCheckedChange={() => toggleModule(key, moduleName)}
-                        />
-                        <Label
-                          htmlFor={`${key}-${moduleName}`}
-                          className="min-w-0 flex-1 cursor-pointer text-sm font-medium leading-snug text-slate-700"
-                        >
-                          {moduleName}
-                        </Label>
-                      </div>
-                      {isSelected(key, moduleName) && (
-                        <div className="mt-3 grid grid-cols-1 gap-2 border-t border-slate-100 pt-3 sm:grid-cols-3">
-                          <div className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-white px-2.5 py-2 sm:flex-col sm:items-stretch sm:justify-start sm:gap-1">
-                            <Label htmlFor={`coef-${key}-${moduleName}`} className="text-xs text-slate-500 shrink-0">
+                  <div className="space-y-2.5 sm:space-y-3">
+                    {modulesForClasse(key).map((moduleName) => (
+                      <div
+                        key={moduleName}
+                        className="rounded-2xl border border-slate-100 bg-white p-3 shadow-[0_4px_16px_rgba(15,23,42,0.06)]"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Checkbox
+                            id={`${key}-${moduleName}`}
+                            className="h-6 w-6 rounded-md border-blue-300"
+                            checked={isSelected(key, moduleName)}
+                            onCheckedChange={() => toggleModule(key, moduleName)}
+                          />
+                          <Label
+                            htmlFor={`${key}-${moduleName}`}
+                            className="min-w-0 flex-1 cursor-pointer text-base font-semibold leading-snug text-slate-800"
+                          >
+                            {moduleName}
+                          </Label>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                        </div>
+                        <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/50 px-2.5 py-2">
+                            <BarChart3 className="h-4 w-4 text-blue-600" />
+                            <Label htmlFor={`coef-${key}-${moduleName}`} className="text-xs text-slate-500">
                               Coef.
                             </Label>
                             <Input
@@ -288,52 +293,59 @@ export default function AdminModulesParAnneePage() {
                               type="number"
                               min={1}
                               max={20}
-                              className="h-9 w-20 sm:w-full"
-                              value={getCoefficient(key, moduleName)}
+                              className="h-7 w-16 border-0 bg-transparent px-1 text-right shadow-none"
+                              value={isSelected(key, moduleName) ? getCoefficient(key, moduleName) : ""}
+                              placeholder="—"
+                              disabled={!isSelected(key, moduleName)}
                               onChange={(e) =>
                                 setCoefficient(key, moduleName, Number(e.target.value))
                               }
                             />
                           </div>
-                          <div className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-white px-2.5 py-2 sm:flex-col sm:items-stretch sm:justify-start sm:gap-1">
-                            <Label htmlFor={`heures-${key}-${moduleName}`} className="text-xs text-slate-500 shrink-0">
-                              Fois/semaine
+                          <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/50 px-2.5 py-2">
+                            <CalendarDays className="h-4 w-4 text-blue-600" />
+                            <Label htmlFor={`heures-${key}-${moduleName}`} className="text-xs text-slate-500">
+                              Séances / sem.
                             </Label>
                             <Input
                               id={`heures-${key}-${moduleName}`}
                               type="number"
                               min={1}
                               max={20}
-                              className="h-9 w-20 sm:w-full"
-                              value={getHeures(key, moduleName)}
+                              className="h-7 w-16 border-0 bg-transparent px-1 text-right shadow-none"
+                              value={isSelected(key, moduleName) ? getHeures(key, moduleName) : ""}
+                              placeholder="—"
+                              disabled={!isSelected(key, moduleName)}
                               onChange={(e) =>
                                 setHeures(key, moduleName, Number(e.target.value))
                               }
-                              title="Nombre de séances par semaine (ex. 2 = lundi et mercredi)"
+                              title="Nombre de séances par semaine"
                             />
                           </div>
-                          <div className="flex items-center justify-between gap-2 rounded-md border border-slate-100 bg-white px-2.5 py-2 sm:flex-col sm:items-stretch sm:justify-start sm:gap-1">
-                            <Label htmlFor={`duree-${key}-${moduleName}`} className="text-xs text-slate-500 shrink-0">
-                              H/séance
+                          <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/50 px-2.5 py-2">
+                            <Clock3 className="h-4 w-4 text-blue-600" />
+                            <Label htmlFor={`duree-${key}-${moduleName}`} className="text-xs text-slate-500">
+                              Durée (h)
                             </Label>
                             <Input
                               id={`duree-${key}-${moduleName}`}
                               type="number"
                               min={1}
                               max={4}
-                              className="h-9 w-20 sm:w-full"
-                              value={getDureeSeance(key, moduleName)}
+                              className="h-7 w-16 border-0 bg-transparent px-1 text-right shadow-none"
+                              value={isSelected(key, moduleName) ? getDureeSeance(key, moduleName) : ""}
+                              placeholder="—"
+                              disabled={!isSelected(key, moduleName)}
                               onChange={(e) =>
                                 setDureeSeance(key, moduleName, Number(e.target.value))
                               }
-                              title="Durée de chaque séance en heures (ex. 2 = 2 h par séance)"
+                              title="Durée de chaque séance en heures"
                             />
                           </div>
                         </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </CardContent>
             </Card>

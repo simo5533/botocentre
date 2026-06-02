@@ -301,7 +301,147 @@ export default function AdminPaymentsPage() {
             <p className="text-sm text-slate-500 py-8 text-center">Aucun élève pour cette recherche.</p>
           ) : (
             <>
-              <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              <div className="space-y-3 md:hidden">
+                {rows.map((r) => (
+                  <Card key={r.id} className="overflow-hidden rounded-xl border border-slate-200/90 shadow-sm">
+                    <CardContent className="space-y-4 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-slate-900">
+                            {r.firstName} {r.lastName}
+                          </div>
+                          <div className="truncate text-xs text-slate-500">{r.email}</div>
+                          <div className="mt-1 text-xs text-slate-500">
+                            {r.classe?.name ?? "—"} · {r.filiere} · {r.annee}
+                          </div>
+                          {r.classe?.referenceMonthlyFee ? (
+                            <div className="mt-1 text-xs text-slate-500">
+                              Réf. classe : {formatDh(r.classe.referenceMonthlyFee)}
+                            </div>
+                          ) : null}
+                        </div>
+                        <div className="text-right text-xs text-slate-500">
+                          {r.latestPayment.createdAt
+                            ? new Date(r.latestPayment.createdAt).toLocaleDateString("fr-FR")
+                            : "Aucune saisie"}
+                          {r.latestPayment.amount ? (
+                            <div className="mt-1 font-medium text-slate-800">
+                              Dernier : {formatDh(r.latestPayment.amount)}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-600">Montant (DH)</Label>
+                          <Input
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0"
+                            className="h-9"
+                            value={amountDraft[r.id] ?? ""}
+                            onChange={(e) =>
+                              setAmountDraft((prev) => ({
+                                ...prev,
+                                [r.id]: e.target.value,
+                              }))
+                            }
+                            aria-label={`Montant pour ${r.firstName} ${r.lastName}`}
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-600">Remise (DH)</Label>
+                          <Input
+                            type="text"
+                            inputMode="decimal"
+                            placeholder="0"
+                            className="h-9"
+                            value={remiseDraft[r.id] ?? ""}
+                            onChange={(e) =>
+                              setRemiseDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                            }
+                            aria-label={`Remise pour ${r.firstName} ${r.lastName}`}
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-600">Motif</Label>
+                          <Input
+                            type="text"
+                            list="payment-motifs"
+                            placeholder="ex. Bourse…"
+                            className="h-9"
+                            value={motifDraft[r.id] ?? ""}
+                            onChange={(e) =>
+                              setMotifDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                            }
+                            aria-label={`Motif pour ${r.firstName} ${r.lastName}`}
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-xs text-slate-600">Règlement</Label>
+                          <select
+                            className="h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm"
+                            value={methodDraft[r.id] ?? "CASH"}
+                            onChange={(e) =>
+                              setMethodDraft((prev) => ({
+                                ...prev,
+                                [r.id]: e.target.value as PaymentMethodCode,
+                              }))
+                            }
+                            aria-label={`Mode de règlement pour ${r.firstName} ${r.lastName}`}
+                          >
+                            {paymentMethodSelectOptions().map((opt) => (
+                              <option key={opt.value} value={opt.value}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-xs text-slate-600">Description</Label>
+                        <Input
+                          type="text"
+                          placeholder="Commentaire…"
+                          className="h-9"
+                          value={descriptionDraft[r.id] ?? ""}
+                          onChange={(e) =>
+                            setDescriptionDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                          }
+                          aria-label={`Description pour ${r.firstName} ${r.lastName}`}
+                        />
+                      </div>
+
+                      {(r.latestPayment.paymentMethod ||
+                        r.latestPayment.remise ||
+                        r.latestPayment.motif ||
+                        r.latestPayment.description ||
+                        r.latestPayment.note) && (
+                        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                          {r.latestPayment.paymentMethod ? (
+                            <div>Mode : {paymentMethodLabel(r.latestPayment.paymentMethod)}</div>
+                          ) : null}
+                          {r.latestPayment.remise ? (
+                            <div className="text-emerald-700">Remise : {formatDh(r.latestPayment.remise)}</div>
+                          ) : null}
+                          {r.latestPayment.motif ? <div>Motif : {r.latestPayment.motif}</div> : null}
+                          {(r.latestPayment.description ?? r.latestPayment.note) ? (
+                            <div className="line-clamp-2">{r.latestPayment.description ?? r.latestPayment.note}</div>
+                          ) : null}
+                        </div>
+                      )}
+
+                      <div className="text-right text-xs text-slate-500">
+                        {r.latestPayment.entryCount} ligne(s) d&apos;historique
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto rounded-lg border border-slate-200 md:block">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50">
@@ -440,12 +580,12 @@ export default function AdminPaymentsPage() {
                     ))}
                   </tbody>
                 </table>
-                <datalist id="payment-motifs">
-                  {PAYMENT_MOTIF_SUGGESTIONS.map((m) => (
-                    <option key={m} value={m} />
-                  ))}
-                </datalist>
               </div>
+              <datalist id="payment-motifs">
+                {PAYMENT_MOTIF_SUGGESTIONS.map((m) => (
+                  <option key={m} value={m} />
+                ))}
+              </datalist>
               {totalPages > 1 && (
                 <div className="flex items-center justify-between mt-4 text-sm text-slate-600">
                   <span>
