@@ -583,24 +583,24 @@
 
   .admin-kpi-card-feather {
     position: absolute;
-    right: -12%;
-    top: -30%;
-    width: 70%;
-    height: 160%;
+    right: -20%;
+    top: -40%;
+    width: 95%;
+    height: 200%;
     background-image: url("/portal-feather-bg.png");
     background-repeat: no-repeat;
     background-size: cover;
-    background-position: 72% 22%;
-    opacity: 0.32;
-    -webkit-mask-image: linear-gradient(to left, #000 25%, transparent 88%);
-    mask-image: linear-gradient(to left, #000 25%, transparent 88%);
+    background-position: 68% 18%;
+    opacity: 0.38;
+    -webkit-mask-image: linear-gradient(to left, #000 22%, transparent 90%);
+    mask-image: linear-gradient(to left, #000 22%, transparent 90%);
   }
 
   .admin-kpi-card-feather-ai {
-    right: -18%;
-    top: -35%;
-    width: 75%;
-    opacity: 0.22;
+    right: -24%;
+    top: -45%;
+    width: 100%;
+    opacity: 0.28;
   }
 
   .admin-kpi-card-constellation {
@@ -991,23 +991,32 @@
 
   .portal-feather-img {
     position: absolute;
-    right: -4%;
-    top: -2%;
-    width: min(82vw, 28rem);
-    max-height: 70vh;
-    height: auto;
-    object-fit: contain;
-    object-position: right top;
-    opacity: 0.9;
-    filter: drop-shadow(0 16px 40px rgba(147, 197, 253, 0.22));
+    right: -22%;
+    top: -6%;
+    width: min(155vw, 56rem);
+    min-width: 22rem;
+    height: min(105vh, 920px);
+    max-height: none;
+    object-fit: cover;
+    object-position: 68% 18%;
+    opacity: 0.95;
+    filter: drop-shadow(0 20px 48px rgba(147, 197, 253, 0.28));
+  }
+
+  @media (min-width: 640px) {
+    .portal-feather-img {
+      right: -14%;
+      width: min(95vw, 62rem);
+      height: min(100vh, 980px);
+    }
   }
 
   .portal-theme-vignette {
     background: linear-gradient(
       to right,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.12) 42%,
-      transparent 72%
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(255, 255, 255, 0.06) 38%,
+      transparent 58%
     );
   }
 
