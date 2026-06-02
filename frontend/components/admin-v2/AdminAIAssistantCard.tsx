@@ -20,9 +20,8 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
       className="admin-ai-glass-card"
     >
       <AdminAICardDecor />
-      <span className="admin-kpi-stripe relative z-10 bg-blue-600" aria-hidden />
 
-      <div className="relative z-10 flex flex-1 flex-col gap-3 xs:flex-row xs:items-center sm:gap-4">
+      <div className="relative z-10 flex flex-col gap-3 xs:flex-row xs:items-center sm:gap-4">
         <div className="relative shrink-0">
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-tl h-3.5 w-3.5 text-blue-400" />
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-br h-3 w-3 text-indigo-400" />

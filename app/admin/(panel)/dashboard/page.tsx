@@ -7,10 +7,6 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { KPICard } from "@/frontend/components/admin-v2/KPICard"
-import {
-  AdminDashboardPageBg,
-  AdminDashboardTitleDecor,
-} from "@/frontend/components/admin-v2/KPICardDecor"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
 import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
@@ -58,21 +54,16 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <>
-      <AdminDashboardPageBg />
-      <div className="relative z-[2] mx-auto max-w-lg space-y-5 sm:max-w-2xl lg:max-w-4xl">
-      {/* Titre page — maquette */}
+    <div className="mx-auto max-w-lg space-y-5 sm:max-w-2xl lg:max-w-4xl">
       <motion.header
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative pb-2"
       >
-        <AdminDashboardTitleDecor />
-        <h1 className="admin-dashboard-title relative z-10">
+        <h1 className="admin-dashboard-title">
           Tableau de bord <span className="text-blue-600">IA</span>
         </h1>
-        <p className="admin-dashboard-subtitle relative z-10">
+        <p className="admin-dashboard-subtitle">
           Résumé intelligent de votre établissement
         </p>
       </motion.header>
@@ -164,7 +155,6 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       </motion.div>
-      </div>
-    </>
+    </div>
   )
 }

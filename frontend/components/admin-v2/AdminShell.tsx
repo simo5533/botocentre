@@ -351,15 +351,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                   alt="BoToSchool"
                   width={360}
                   height={108}
-                  className="h-7 w-auto max-w-[120px] object-contain brightness-0 invert"
+                  className="h-7 w-auto max-w-[120px] object-contain"
                   priority
                 />
               </Link>
               <span className="admin-header-divider" aria-hidden />
-              <MobileBrandBar
-                className="min-w-0 text-left text-[10px] leading-snug text-white/80"
-                as="span"
-              />
+              <MobileBrandBar className="min-w-0 text-left text-[10px] leading-snug" as="span" />
             </div>
             <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="shrink-0" />
           </div>
@@ -372,7 +369,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               onClick={() => setSidebarOpen(true)}
               aria-label="Ouvrir le menu"
             >
-              <Menu className="h-5 w-5 text-white" />
+              <Menu className="h-5 w-5 text-slate-700" />
             </Button>
 
             <div className="hidden min-w-0 flex-1 items-center lg:flex lg:justify-start">
@@ -430,7 +427,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               >
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label="Notifications">
-                    <Bell className="h-5 w-5 text-white" />
+                    <Bell className="h-5 w-5 text-slate-600" />
                     {unreadCount > 0 && (
                       <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
                         {unreadCount > 99 ? "99+" : unreadCount}

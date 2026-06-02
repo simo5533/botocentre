@@ -511,29 +511,8 @@
   }
 
   .admin-mobile-header {
-    @apply sticky top-0 z-40 border-b border-blue-400/30 shadow-[0_4px_24px_rgba(5,25,55,0.35)];
+    @apply sticky top-0 z-40 border-b border-slate-100/90 bg-white shadow-[0_2px_20px_rgba(15,23,42,0.07)];
     padding-top: max(0.5rem, env(safe-area-inset-top));
-    background: linear-gradient(180deg, #0c1a33 0%, #051937 55%, #0a2348 100%);
-  }
-
-  .admin-mobile-header::after {
-    content: "";
-    @apply pointer-events-none absolute bottom-0 left-0 right-0 h-px;
-    background: linear-gradient(90deg, transparent, rgba(96, 165, 250, 0.65), transparent);
-    box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
-  }
-
-  .admin-mobile-header .admin-header-brand-row {
-    @apply border-blue-400/20;
-  }
-
-  .admin-mobile-header button,
-  .admin-mobile-header .text-slate-700 {
-    @apply text-white;
-  }
-
-  .admin-mobile-header .admin-header-divider {
-    @apply bg-blue-400/35;
   }
 
   .admin-sidebar-panel {
@@ -580,10 +559,7 @@
   }
 
   .admin-kpi-card-v2 {
-    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-white/60 py-4 pl-0 pr-4 shadow-[0_8px_28px_rgba(37,99,235,0.1),0_2px_8px_rgba(15,23,42,0.05)] transition-all duration-300 sm:gap-4 sm:py-5 sm:pr-5;
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-slate-100/90 bg-white py-4 pl-0 pr-4 shadow-[0_8px_28px_rgba(37,99,235,0.08),0_2px_6px_rgba(15,23,42,0.04)] transition-all duration-300 sm:gap-4 sm:py-5 sm:pr-5;
   }
 
   .admin-kpi-card-blue {
@@ -602,68 +578,16 @@
     z-index: 0;
   }
 
-  .admin-kpi-decor-photo {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right center;
-    opacity: 1;
+  .admin-kpi-decor-blue {
+    background: linear-gradient(135deg, transparent 55%, rgba(219, 234, 254, 0.35) 100%);
   }
 
-  .admin-kpi-decor-wash {
-    @apply absolute inset-0;
-    background: linear-gradient(
-      to right,
-      rgba(255, 255, 255, 0.94) 0%,
-      rgba(255, 255, 255, 0.72) 48%,
-      rgba(255, 255, 255, 0.12) 100%
-    );
+  .admin-kpi-decor-purple {
+    background: linear-gradient(135deg, transparent 50%, rgba(237, 233, 254, 0.4) 100%);
   }
 
-  .admin-dashboard-page-bg {
-    pointer-events: none;
-  }
-
-  .admin-page-sky-img {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: auto;
-    min-height: 28vh;
-    object-fit: cover;
-    object-position: top center;
-    opacity: 0.95;
-  }
-
-  .admin-page-feather-img {
-    position: absolute;
-    right: -2%;
-    top: 6rem;
-    width: min(72vw, 22rem);
-    height: auto;
-    object-fit: contain;
-    object-position: right top;
-    opacity: 0.92;
-    filter: drop-shadow(0 12px 32px rgba(147, 197, 253, 0.25));
-  }
-
-  .admin-dashboard-title-decor {
-    z-index: 0;
-  }
-
-  .admin-dashboard-hero-feather {
-    position: absolute;
-    right: -0.25rem;
-    top: -3rem;
-    width: min(52vw, 11rem);
-    height: auto;
-    object-fit: contain;
-    object-position: right top;
-    opacity: 0.95;
-    filter: drop-shadow(0 8px 24px rgba(147, 197, 253, 0.3));
+  .admin-kpi-decor-orange {
+    background: linear-gradient(135deg, transparent 50%, rgba(255, 237, 213, 0.45) 100%);
   }
 
   .admin-kpi-stripe {
@@ -696,14 +620,21 @@
   }
 
   .admin-ai-glass-card {
-    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-blue-100/70 py-4 pl-0 pr-4 shadow-[0_10px_40px_rgba(37,99,235,0.12)] sm:gap-4 sm:py-5 sm:pr-5;
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    @apply relative overflow-hidden rounded-3xl border border-blue-100/80 bg-white p-4 shadow-[0_10px_40px_rgba(37,99,235,0.1)] sm:p-5;
   }
 
   .admin-ai-card-decor {
     z-index: 0;
+  }
+
+  .admin-ai-card-gradient {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      135deg,
+      rgba(219, 234, 254, 0.35) 0%,
+      transparent 55%,
+      rgba(199, 210, 254, 0.15) 100%
+    );
   }
 
 
