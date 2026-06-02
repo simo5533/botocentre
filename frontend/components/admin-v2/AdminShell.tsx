@@ -62,7 +62,6 @@ import { MobileBrandBar } from "@/frontend/components/MobileBrandBar"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import {
   AdminConstellationSvg,
-  AdminContentFeatherBg,
   AdminFeatherSvg,
 } from "@/frontend/components/admin-v2/AdminFeatherDecor"
 import { cn } from "@/lib/utils"
@@ -520,7 +519,6 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           className="relative flex-1 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"
           id="admin-panel-main"
         >
-          <AdminContentFeatherBg />
           <div className="relative z-10">
             <PageEnter key={pathname}>{children}</PageEnter>
           </div>
