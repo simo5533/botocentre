@@ -157,33 +157,8 @@ export default function LoginPage() {
           : "Email administrateur"
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-transparent p-3 pb-8 pt-20 sm:p-4 sm:py-10">
+    <div className="relative z-10 flex min-h-screen min-h-dvh flex-col items-center justify-center p-3 pb-8 pt-20 sm:p-4 sm:py-10">
       <LoginFeatherBackground />
-
-      <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-sky-50/30 pointer-events-none" />
-
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          animate={{
-            scale: [1, 1.1, 1],
-            opacity: [0.06, 0.12, 0.06],
-            x: [0, 100, 0],
-            y: [0, 50, 0],
-          }}
-          transition={{ duration: 20, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-          className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl bg-[#2563EB]/25"
-        />
-        <motion.div
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.04, 0.1, 0.04],
-            x: [0, -80, 0],
-            y: [0, -60, 0],
-          }}
-          transition={{ duration: 25, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut", delay: 2 }}
-          className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-3xl bg-[#1D4ED8]/20"
-        />
-      </div>
 
       <div className="absolute top-3 left-0 right-0 z-20 flex justify-center px-3 sm:top-4 sm:px-4 pointer-events-none">
         <div className="pointer-events-auto w-full max-w-lg flex flex-col items-center gap-1.5 rounded-2xl border border-white/80 bg-white/90 px-3 py-2 shadow-sm backdrop-blur-sm sm:w-auto sm:flex-row sm:gap-0 sm:rounded-full sm:py-1.5">

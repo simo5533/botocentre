@@ -1,10 +1,9 @@
 /**
- * Plume décorative — uniquement page /login
+ * Plume décorative — uniquement page /login (plein écran)
  */
 export function LoginFeatherBackground() {
   return (
-    <div className="login-feather-bg pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-      <div className="login-feather-sky absolute inset-0" />
+    <div className="login-feather-bg pointer-events-none fixed inset-0 z-0" aria-hidden>
       <img
         src="/login-feather-bg.png"
         alt=""

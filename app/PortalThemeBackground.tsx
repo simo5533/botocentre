@@ -20,7 +20,7 @@ function isPreLoginPath(pathname: string | null): boolean {
 }
 
 /**
- * Fond plume verticale — toutes les pages après connexion (dashboard, admin, etc.)
+ * Fond plume verticale — plein écran après connexion
  */
 export function PortalThemeBackground() {
   const pathname = usePathname()
@@ -37,7 +37,6 @@ export function PortalThemeBackground() {
         className="portal-feather-img"
         decoding="async"
       />
-      <div className="portal-theme-vignette absolute inset-0" aria-hidden />
     </div>
   )
 }
