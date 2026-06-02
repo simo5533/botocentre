@@ -341,51 +341,140 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
       {/* Contenu principal */}
       <div className="flex min-h-dvh flex-col lg:pl-64 lg:min-h-screen">
-        {/* Header — 2 lignes mobile (maquette services) */}
+        {/* Header mobile — maquette : menu | logo centre | cloche + avatar */}
         <header className="admin-mobile-header">
-          <div className="admin-header-brand-row lg:hidden">
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
-              <Link href="/admin/dashboard" className="shrink-0">
-                <Image
-                  src="/botoschool-logo-wide-v1.png"
-                  alt="BoToSchool"
-                  width={360}
-                  height={108}
-                  className="h-7 w-auto max-w-[120px] object-contain"
-                  priority
-                />
-              </Link>
-              <span className="admin-header-divider" aria-hidden />
-              <MobileBrandBar className="min-w-0 text-left text-[10px] leading-snug" as="span" />
-            </div>
-            <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="shrink-0" />
-          </div>
-
-          <div className="flex items-center gap-2 px-3 min-h-[48px] py-2 sm:px-4 lg:min-h-14">
+          <div className="admin-mobile-nav-row lg:hidden">
             <Button
               variant="ghost"
               size="icon"
-              className="h-10 w-10 shrink-0 lg:hidden"
+              className="h-10 w-10 shrink-0"
               onClick={() => setSidebarOpen(true)}
               aria-label="Ouvrir le menu"
             >
               <Menu className="h-5 w-5 text-slate-700" />
             </Button>
 
-            <div className="hidden min-w-0 flex-1 items-center lg:flex lg:justify-start">
-              <Link href="/admin/dashboard" className="flex items-center gap-3">
-                <Image
-                  src="/botoschool-logo-wide-v1.png"
-                  alt="BoToSchool"
-                  width={480}
-                  height={144}
-                  className="h-9 w-auto max-w-[160px] object-contain"
-                  priority
-                />
-              </Link>
-            </div>
+            <Link href="/admin/dashboard" className="admin-mobile-nav-brand min-w-0 flex-1">
+              <Image
+                src="/botoschool-logo-wide-v1.png"
+                alt="BoToSchool"
+                width={360}
+                height={108}
+                className="mx-auto h-6 w-auto max-w-[110px] object-contain"
+                priority
+              />
+              <MobileBrandBar
+                className="mt-0.5 text-center text-[9px] leading-tight text-blue-600"
+                as="span"
+              />
+            </Link>
 
-            {/* Fil d'Ariane desktop */}
+            <div className="flex shrink-0 items-center gap-0.5">
+              <DropdownMenu
+                open={notifOpen}
+                onOpenChange={(open) => {
+                  setNotifOpen(open)
+                  if (open) fetchNotifications()
+                }}
+              >
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label="Notifications">
+                    <Bell className="h-5 w-5 text-slate-600" />
+                    {unreadCount > 0 && (
+                      <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                        {unreadCount > 99 ? "99+" : unreadCount}
+                      </span>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="w-[min(calc(100vw-1.5rem),20rem)] max-h-[min(70vh,24rem)] overflow-hidden border-slate-200 bg-white p-0 shadow-xl"
+                >
+                  <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
+                    <span className="font-medium text-slate-900">Notifications</span>
+                    {unreadCount > 0 && (
+                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={markAllNotificationsRead}>
+                        Tout marquer lu
+                      </Button>
+                    )}
+                  </div>
+                  {notifLoading ? (
+                    <div className="px-3 py-6 text-center text-sm text-slate-500">Chargement…</div>
+                  ) : notifError ? (
+                    <div className="px-3 py-6 text-center text-sm text-amber-600">{notifError}</div>
+                  ) : notifications.length === 0 ? (
+                    <div className="px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
+                  ) : (
+                    <div className="max-h-[min(60vh,20rem)] overflow-y-auto py-1">
+                      {notifications.slice(0, 15).map((n) => (
+                        <button
+                          key={n.id}
+                          type="button"
+                          onClick={() => openNotification(n)}
+                          className={cn(
+                            "w-full border-b border-slate-100 px-3 py-2.5 text-left text-sm last:border-0 hover:bg-slate-50",
+                            !n.readAt && "bg-blue-50/50",
+                          )}
+                        >
+                          <p className="truncate font-medium text-slate-900">{n.title}</p>
+                          {n.message && (
+                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{n.message}</p>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="rounded-full p-0.5 transition-colors hover:bg-slate-50"
+                    aria-label="Menu profil"
+                  >
+                    <div className="admin-avatar-ring">{adminInitials.slice(0, 2)}</div>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  {admin && (
+                    <div className="border-b border-slate-100 px-3 py-2.5">
+                      <p className="truncate text-sm font-medium text-slate-900">
+                        {admin.firstName} {admin.lastName}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">{admin.email}</p>
+                    </div>
+                  )}
+                  <DropdownMenuItem onClick={() => router.push("/admin/settings")}>
+                    <ParametresIcon className="mr-2 h-4 w-4" />
+                    Paramètres
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Déconnexion
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+
+          {/* Header desktop */}
+          <div className="hidden items-center gap-2 px-3 min-h-[48px] py-2 sm:px-4 lg:flex lg:min-h-14">
+            <Link href="/admin/dashboard" className="flex items-center gap-3">
+              <Image
+                src="/botoschool-logo-wide-v1.png"
+                alt="BoToSchool"
+                width={480}
+                height={144}
+                className="h-9 w-auto max-w-[160px] object-contain"
+                priority
+              />
+            </Link>
+
             <nav className="mx-4 hidden min-w-0 flex-1 items-center gap-2 text-sm text-slate-600 xl:flex">
               {navItems
                 .filter((item) => pathname.startsWith(item.href))
@@ -403,9 +492,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                 ))}
             </nav>
 
-            <div className="flex-1 lg:hidden" aria-hidden />
-
-            <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
               <Button
                 variant="ghost"
                 size="icon"

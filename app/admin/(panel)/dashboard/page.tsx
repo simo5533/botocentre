@@ -54,19 +54,8 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg space-y-5 sm:max-w-2xl lg:max-w-4xl">
-      <motion.header
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-      >
-        <h1 className="admin-dashboard-title">
-          Tableau de bord <span className="text-blue-600">IA</span>
-        </h1>
-        <p className="admin-dashboard-subtitle">
-          Résumé intelligent de votre établissement
-        </p>
-      </motion.header>
+    <div className="admin-dashboard-page mx-auto max-w-lg space-y-4 sm:max-w-2xl sm:space-y-5 lg:max-w-4xl">
+      <AdminDashboardHero />
 
       {/* Carte Assistant IA glassmorphism */}
       <AdminAIAssistantCard

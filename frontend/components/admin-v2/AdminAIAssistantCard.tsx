@@ -10,7 +10,6 @@ interface AdminAIAssistantCardProps {
   guideOpen?: boolean
 }
 
-/** Carte Assistant IA — glassmorphism maquette Tableau de bord IA */
 export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistantCardProps) {
   return (
     <motion.div
@@ -20,7 +19,6 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
       className="admin-ai-glass-card"
     >
       <AdminAICardDecor />
-
       <div className="relative z-10 flex flex-col gap-3 xs:flex-row xs:items-center sm:gap-4">
         <div className="relative shrink-0">
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-tl h-3.5 w-3.5 text-blue-400" />
@@ -29,14 +27,12 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
             <Bot className="h-7 w-7 text-blue-600" strokeWidth={1.75} />
           </div>
         </div>
-
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-blue-700 sm:text-base">Assistant IA BotoSchool</p>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
             Vos données, nos algorithmes, des décisions éclairées
           </p>
         </div>
-
         <button
           type="button"
           onClick={onOpenGuide}
@@ -44,7 +40,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
           aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />
-          {guideOpen ? "Masquer" : "Analyser"}
+          <span>{guideOpen ? "Masquer" : "Analyser"}</span>
           <ChevronRight className={cn("h-4 w-4 transition-transform", guideOpen && "rotate-90")} />
         </button>
       </div>

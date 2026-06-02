@@ -84,7 +84,7 @@ export function KPICard({
 
       <div className="relative z-10 min-w-0 flex-1 py-0.5">
         <p className="text-sm font-medium text-slate-500">{title}</p>
-        <p className="mt-0.5 text-3xl font-bold tracking-tight text-blue-700 sm:text-[2rem]">{value}</p>
+        <p className="mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem] admin-kpi-value">{value}</p>
         {change && (
           <p className="mt-0.5 text-xs text-slate-500">
             <span className="font-semibold text-slate-600">{change.value}%</span> {change.label}
