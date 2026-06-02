@@ -17,11 +17,12 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="admin-ai-glass-card"
+      className="admin-ai-glass-card flex items-center gap-3 py-4 pl-0 pr-4 sm:gap-4 sm:py-5 sm:pr-5"
     >
       <AdminAICardDecor />
+      <span className="admin-kpi-stripe relative z-10 bg-blue-600" aria-hidden />
 
-      <div className="relative z-10 flex flex-col gap-3 xs:flex-row xs:items-center sm:gap-4">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-3 xs:flex-row xs:items-center">
         <div className="relative shrink-0">
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-tl h-3.5 w-3.5 text-blue-400" />
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-br h-3 w-3 text-indigo-400" />
@@ -40,11 +41,11 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
         <button
           type="button"
           onClick={onOpenGuide}
-          className="admin-analyser-btn-outline relative z-10 self-start xs:shrink-0 xs:self-center"
+          className="admin-analyser-btn-outline shrink-0 self-start xs:self-center"
           aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />
-          {guideOpen ? "Masquer" : "Analyser"}
+          <span>{guideOpen ? "Masquer" : "Analyser"}</span>
           <ChevronRight className={cn("h-4 w-4 transition-transform", guideOpen && "rotate-90")} />
         </button>
       </div>
