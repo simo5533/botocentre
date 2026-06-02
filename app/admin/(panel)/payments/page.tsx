@@ -5,7 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Banknote, Loader2, Save, History, Users } from "lucide-react"
+import { ChevronDown, ChevronRight, History, Loader2, Save, UserCircle2, Users, Wallet } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -81,6 +81,7 @@ export default function AdminPaymentsPage() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [history, setHistory] = useState<HistoryRow[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
+  const [expandedStudentId, setExpandedStudentId] = useState<number | null>(null)
 
   const loadMonth = useCallback(async () => {
     setLoading(true)
@@ -308,135 +309,157 @@ export default function AdminPaymentsPage() {
           ) : (
             <>
               <div className="space-y-3">
+                <div className="grid grid-cols-12 gap-2 px-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+                  <span className="col-span-6">Élève</span>
+                  <span className="col-span-3 text-center">Classe</span>
+                  <span className="col-span-2 text-center">Montant</span>
+                  <span className="col-span-1" />
+                </div>
                 {rows.map((r) => (
                   <Card key={r.id} className="overflow-hidden rounded-xl border border-slate-200/90 shadow-sm">
                     <CardContent className="space-y-4 p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="font-semibold text-slate-900">
-                            {r.firstName} {r.lastName}
-                          </div>
-                          <div className="truncate text-xs text-slate-500">{r.email}</div>
-                          <div className="mt-1 text-xs text-slate-500">
-                            {r.classe?.name ?? "—"} · {r.filiere} · {r.annee}
-                          </div>
-                          {r.classe?.referenceMonthlyFee ? (
-                            <div className="mt-1 text-xs text-slate-500">
-                              Réf. classe : {formatDh(r.classe.referenceMonthlyFee)}
+                      <button
+                        type="button"
+                        onClick={() => setExpandedStudentId((prev) => (prev === r.id ? null : r.id))}
+                        className="grid w-full grid-cols-12 items-center gap-2 text-left"
+                        aria-expanded={expandedStudentId === r.id}
+                      >
+                        <div className="col-span-6 flex min-w-0 items-center gap-3">
+                          <UserCircle2 className="h-9 w-9 shrink-0 text-blue-300" />
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-slate-900">
+                              {r.firstName} {r.lastName}
                             </div>
-                          ) : null}
+                            <div className="truncate text-xs text-slate-500">{r.email}</div>
+                          </div>
                         </div>
-                        <div className="text-right text-xs text-slate-500">
-                          {r.latestPayment.createdAt
-                            ? new Date(r.latestPayment.createdAt).toLocaleDateString("fr-FR")
-                            : "Aucune saisie"}
-                          {r.latestPayment.amount ? (
-                            <div className="mt-1 font-medium text-slate-800">
-                              Dernier : {formatDh(r.latestPayment.amount)}
+                        <div className="col-span-3 text-center">
+                          <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                            {r.classe?.name ?? "—"}
+                          </span>
+                        </div>
+                        <div className="col-span-2 text-center">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                            <Wallet className="h-3.5 w-3.5" />
+                            {(amountDraft[r.id] ?? "").trim() ? `${amountDraft[r.id]} DH` : "À définir"}
+                          </span>
+                        </div>
+                        <div className="col-span-1 flex justify-end text-slate-400">
+                          {expandedStudentId === r.id ? (
+                            <ChevronDown className="h-5 w-5" />
+                          ) : (
+                            <ChevronRight className="h-5 w-5" />
+                          )}
+                        </div>
+                      </button>
+
+                      {expandedStudentId === r.id && (
+                        <>
+                          <div className="text-xs text-slate-500">
+                            {r.filiere} · {r.annee}
+                            {r.classe?.referenceMonthlyFee ? ` · Réf. classe : ${formatDh(r.classe.referenceMonthlyFee)}` : ""}
+                          </div>
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-slate-600">Montant (DH)</Label>
+                              <Input
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="0"
+                                className="h-9"
+                                value={amountDraft[r.id] ?? ""}
+                                onChange={(e) =>
+                                  setAmountDraft((prev) => ({
+                                    ...prev,
+                                    [r.id]: e.target.value,
+                                  }))
+                                }
+                                aria-label={`Montant pour ${r.firstName} ${r.lastName}`}
+                              />
                             </div>
-                          ) : null}
-                        </div>
-                      </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-slate-600">Remise (DH)</Label>
+                              <Input
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="0"
+                                className="h-9"
+                                value={remiseDraft[r.id] ?? ""}
+                                onChange={(e) =>
+                                  setRemiseDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                                }
+                                aria-label={`Remise pour ${r.firstName} ${r.lastName}`}
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-slate-600">Motif</Label>
+                              <Input
+                                type="text"
+                                list="payment-motifs"
+                                placeholder="ex. Bourse…"
+                                className="h-9"
+                                value={motifDraft[r.id] ?? ""}
+                                onChange={(e) =>
+                                  setMotifDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                                }
+                                aria-label={`Motif pour ${r.firstName} ${r.lastName}`}
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <Label className="text-xs text-slate-600">Règlement</Label>
+                              <select
+                                className="h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm"
+                                value={methodDraft[r.id] ?? "CASH"}
+                                onChange={(e) =>
+                                  setMethodDraft((prev) => ({
+                                    ...prev,
+                                    [r.id]: e.target.value as PaymentMethodCode,
+                                  }))
+                                }
+                                aria-label={`Mode de règlement pour ${r.firstName} ${r.lastName}`}
+                              >
+                                {paymentMethodSelectOptions().map((opt) => (
+                                  <option key={opt.value} value={opt.value}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                          </div>
 
-                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                          <Label className="text-xs text-slate-600">Montant (DH)</Label>
-                          <Input
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="0"
-                            className="h-9"
-                            value={amountDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setAmountDraft((prev) => ({
-                                ...prev,
-                                [r.id]: e.target.value,
-                              }))
-                            }
-                            aria-label={`Montant pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label className="text-xs text-slate-600">Remise (DH)</Label>
-                          <Input
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="0"
-                            className="h-9"
-                            value={remiseDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setRemiseDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
-                            }
-                            aria-label={`Remise pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label className="text-xs text-slate-600">Motif</Label>
-                          <Input
-                            type="text"
-                            list="payment-motifs"
-                            placeholder="ex. Bourse…"
-                            className="h-9"
-                            value={motifDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setMotifDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
-                            }
-                            aria-label={`Motif pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <Label className="text-xs text-slate-600">Règlement</Label>
-                          <select
-                            className="h-9 w-full rounded-md border border-slate-200 bg-white px-2 text-sm"
-                            value={methodDraft[r.id] ?? "CASH"}
-                            onChange={(e) =>
-                              setMethodDraft((prev) => ({
-                                ...prev,
-                                [r.id]: e.target.value as PaymentMethodCode,
-                              }))
-                            }
-                            aria-label={`Mode de règlement pour ${r.firstName} ${r.lastName}`}
-                          >
-                            {paymentMethodSelectOptions().map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-xs text-slate-600">Description</Label>
+                            <Input
+                              type="text"
+                              placeholder="Commentaire…"
+                              className="h-9"
+                              value={descriptionDraft[r.id] ?? ""}
+                              onChange={(e) =>
+                                setDescriptionDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
+                              }
+                              aria-label={`Description pour ${r.firstName} ${r.lastName}`}
+                            />
+                          </div>
 
-                      <div className="space-y-1.5">
-                        <Label className="text-xs text-slate-600">Description</Label>
-                        <Input
-                          type="text"
-                          placeholder="Commentaire…"
-                          className="h-9"
-                          value={descriptionDraft[r.id] ?? ""}
-                          onChange={(e) =>
-                            setDescriptionDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
-                          }
-                          aria-label={`Description pour ${r.firstName} ${r.lastName}`}
-                        />
-                      </div>
-
-                      {(r.latestPayment.paymentMethod ||
-                        r.latestPayment.remise ||
-                        r.latestPayment.motif ||
-                        r.latestPayment.description ||
-                        r.latestPayment.note) && (
-                        <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                          {r.latestPayment.paymentMethod ? (
-                            <div>Mode : {paymentMethodLabel(r.latestPayment.paymentMethod)}</div>
-                          ) : null}
-                          {r.latestPayment.remise ? (
-                            <div className="text-emerald-700">Remise : {formatDh(r.latestPayment.remise)}</div>
-                          ) : null}
-                          {r.latestPayment.motif ? <div>Motif : {r.latestPayment.motif}</div> : null}
-                          {(r.latestPayment.description ?? r.latestPayment.note) ? (
-                            <div className="line-clamp-2">{r.latestPayment.description ?? r.latestPayment.note}</div>
-                          ) : null}
-                        </div>
+                          {(r.latestPayment.paymentMethod ||
+                            r.latestPayment.remise ||
+                            r.latestPayment.motif ||
+                            r.latestPayment.description ||
+                            r.latestPayment.note) && (
+                            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                              {r.latestPayment.paymentMethod ? (
+                                <div>Mode : {paymentMethodLabel(r.latestPayment.paymentMethod)}</div>
+                              ) : null}
+                              {r.latestPayment.remise ? (
+                                <div className="text-emerald-700">Remise : {formatDh(r.latestPayment.remise)}</div>
+                              ) : null}
+                              {r.latestPayment.motif ? <div>Motif : {r.latestPayment.motif}</div> : null}
+                              {(r.latestPayment.description ?? r.latestPayment.note) ? (
+                                <div className="line-clamp-2">{r.latestPayment.description ?? r.latestPayment.note}</div>
+                              ) : null}
+                            </div>
+                          )}
+                        </>
                       )}
 
                       <div className="text-right text-xs text-slate-500">

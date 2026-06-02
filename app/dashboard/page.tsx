@@ -13,6 +13,14 @@ import dynamic from "next/dynamic"
 import type { DashboardSection } from "@/lib/types"
 import { isDashboardV2Enabled } from "@/lib/featureFlags"
 import { DashboardV2 } from "@/frontend/components/dashboard-v2/DashboardV2"
+import {
+  LayoutDashboard,
+  FileCheck,
+  ClipboardList,
+  Calendar,
+  FileText,
+  MessageCircle,
+} from "lucide-react"
 
 // Lazy load heavy sections for code splitting
 const AttestationsSectionLazy = dynamic(
@@ -88,6 +96,14 @@ export default function DashboardPage() {
   const handleOpenFullscreen = () => setIsChatFullscreen(true)
   const handleCloseFullscreen = () => setIsChatFullscreen(false)
   const handleChangeSection = (section: DashboardSection) => setActiveSection(section)
+  const mobileNavItems: Array<{ key: DashboardSection; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+    { key: "overview", label: "Dashboard", icon: LayoutDashboard },
+    { key: "notes", label: "Notes", icon: FileCheck },
+    { key: "absences", label: "Absences", icon: ClipboardList },
+    { key: "calendar", label: "Calendrier", icon: Calendar },
+    { key: "attestations", label: "Attestations", icon: FileText },
+    { key: "support", label: "Support", icon: MessageCircle },
+  ]
 
   // Render V2 dashboard if enabled
   // Keep mobile on V1 layout for reliability and performance.
@@ -114,6 +130,28 @@ export default function DashboardPage() {
           {/* Main Scrollable Content */}
           <main id="main-content" className="flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto p-6 lg:p-8 space-y-8">
+              <div className="flex gap-2 overflow-x-auto rounded-2xl border border-blue-100/80 bg-white/80 p-2 lg:hidden">
+                {mobileNavItems.map((item) => {
+                  const Icon = item.icon
+                  const active = activeSection === item.key
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => handleChangeSection(item.key)}
+                      className={`flex min-w-[88px] shrink-0 flex-col items-center gap-1 rounded-xl px-3 py-2 text-xs font-medium transition ${
+                        active
+                          ? "bg-blue-600 text-white shadow-md"
+                          : "bg-blue-50/70 text-blue-800 hover:bg-blue-100"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span>{item.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+
               {/* Hero Welcome Section */}
               {activeSection === "overview" && (
                 <motion.div
