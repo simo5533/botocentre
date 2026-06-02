@@ -5,7 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { Banknote, Loader2, Save, Search, History } from "lucide-react"
+import { Banknote, Loader2, Save, History, Users } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -273,21 +273,27 @@ export default function AdminPaymentsPage() {
         <div className="p-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-900 text-sm">{saveMessage}</div>
       )}
 
-      <Card className="admin-data-card">
-        <CardHeader className="flex flex-col gap-4 space-y-0 pb-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <CardTitle>Élèves — {yearMonth}</CardTitle>
-            <CardDescription>
-              Dernière saisie affichée ; un nouvel enregistrement ajoute une ligne d’historique (les montants précédents restent consultables).
-            </CardDescription>
+      <Card className="admin-data-card overflow-hidden">
+        <CardHeader className="space-y-4 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Users className="h-5 w-5 text-blue-600" />
+              Liste des élèves
+            </CardTitle>
+            <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+              {rows.length} élève{rows.length !== 1 ? "s" : ""}
+            </span>
           </div>
+          <CardDescription>
+            Mois {yearMonth} — montants préremplis (tarif classe ou dernière saisie). Modifiez puis enregistrez.
+          </CardDescription>
           <Button
             type="button"
-            className="w-full shrink-0 sm:w-auto"
+            className="h-12 w-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-base font-semibold text-white shadow-[0_8px_26px_rgba(37,99,235,0.35)] hover:from-blue-700 hover:to-blue-600"
             onClick={handleSave}
             disabled={saving || loading || pendingEntries.length === 0}
           >
-            {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Enregistrer les montants
           </Button>
         </CardHeader>
@@ -301,7 +307,7 @@ export default function AdminPaymentsPage() {
             <p className="text-sm text-slate-500 py-8 text-center">Aucun élève pour cette recherche.</p>
           ) : (
             <>
-              <div className="space-y-3 lg:hidden">
+              <div className="space-y-3">
                 {rows.map((r) => (
                   <Card key={r.id} className="overflow-hidden rounded-xl border border-slate-200/90 shadow-sm">
                     <CardContent className="space-y-4 p-4">
@@ -439,147 +445,6 @@ export default function AdminPaymentsPage() {
                     </CardContent>
                   </Card>
                 ))}
-              </div>
-
-              <div className="hidden overflow-x-auto rounded-lg border border-slate-200 lg:block">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50">
-                      <th className="text-left p-3 font-medium text-slate-700">Élève</th>
-                      <th className="text-left p-3 font-medium text-slate-700">Classe</th>
-                      <th className="text-left p-3 font-medium text-slate-700 w-28">Montant (DH)</th>
-                      <th className="text-left p-3 font-medium text-slate-700 w-24">Remise (DH)</th>
-                      <th className="text-left p-3 font-medium text-slate-700 min-w-[7rem]">Motif</th>
-                      <th className="text-left p-3 font-medium text-slate-700 min-w-[10rem]">Description</th>
-                      <th className="text-left p-3 font-medium text-slate-700 min-w-[9rem]">Règlement</th>
-                      <th className="text-left p-3 font-medium text-slate-700">Dernière saisie</th>
-                      <th className="text-right p-3 font-medium text-slate-700">Historique</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r) => (
-                      <tr key={r.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50/80">
-                        <td className="p-3">
-                          <div className="font-medium text-slate-900">
-                            {r.firstName} {r.lastName}
-                          </div>
-                          <div className="text-xs text-slate-500 truncate max-w-[220px]">{r.email}</div>
-                        </td>
-                        <td className="p-3 text-slate-600">
-                          {r.classe?.name ?? "—"}
-                          <div className="text-xs text-slate-400">
-                            {r.filiere} · {r.annee}
-                          </div>
-                          {r.classe?.referenceMonthlyFee ? (
-                            <div className="text-xs text-slate-500 mt-0.5">
-                              Réf. classe : {formatDh(r.classe.referenceMonthlyFee)}
-                            </div>
-                          ) : null}
-                        </td>
-                        <td className="p-3">
-                          <Input
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="0"
-                            className="h-9"
-                            value={amountDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setAmountDraft((prev) => ({
-                                ...prev,
-                                [r.id]: e.target.value,
-                              }))
-                            }
-                            aria-label={`Montant pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </td>
-                        <td className="p-3">
-                          <Input
-                            type="text"
-                            inputMode="decimal"
-                            placeholder="0"
-                            className="h-9"
-                            value={remiseDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setRemiseDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
-                            }
-                            aria-label={`Remise pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </td>
-                        <td className="p-3">
-                          <Input
-                            type="text"
-                            list="payment-motifs"
-                            placeholder="ex. Bourse…"
-                            className="h-9"
-                            value={motifDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setMotifDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
-                            }
-                            aria-label={`Motif pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </td>
-                        <td className="p-3">
-                          <Input
-                            type="text"
-                            placeholder="Commentaire…"
-                            className="h-9 min-w-[8rem]"
-                            value={descriptionDraft[r.id] ?? ""}
-                            onChange={(e) =>
-                              setDescriptionDraft((prev) => ({ ...prev, [r.id]: e.target.value }))
-                            }
-                            aria-label={`Description pour ${r.firstName} ${r.lastName}`}
-                          />
-                        </td>
-                        <td className="p-3">
-                          <select
-                            className="h-9 w-full max-w-[11rem] rounded-md border border-slate-200 bg-white px-2 text-sm"
-                            value={methodDraft[r.id] ?? "CASH"}
-                            onChange={(e) =>
-                              setMethodDraft((prev) => ({
-                                ...prev,
-                                [r.id]: e.target.value as PaymentMethodCode,
-                              }))
-                            }
-                            aria-label={`Mode de règlement pour ${r.firstName} ${r.lastName}`}
-                          >
-                            {paymentMethodSelectOptions().map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td className="p-3 text-slate-600 text-xs">
-                          {r.latestPayment.createdAt
-                            ? new Date(r.latestPayment.createdAt).toLocaleString("fr-FR")
-                            : "—"}
-                          {r.latestPayment.amount ? (
-                            <div className="text-slate-800 mt-0.5">Dernier : {formatDh(r.latestPayment.amount)}</div>
-                          ) : null}
-                          {r.latestPayment.paymentMethod ? (
-                            <div className="text-slate-700 mt-0.5">
-                              Mode : {paymentMethodLabel(r.latestPayment.paymentMethod)}
-                            </div>
-                          ) : null}
-                          {r.latestPayment.remise ? (
-                            <div className="text-emerald-700 mt-0.5">
-                              Remise : {formatDh(r.latestPayment.remise)}
-                            </div>
-                          ) : null}
-                          {r.latestPayment.motif ? (
-                            <div className="text-slate-600 mt-0.5">Motif : {r.latestPayment.motif}</div>
-                          ) : null}
-                          {(r.latestPayment.description ?? r.latestPayment.note) ? (
-                            <div className="text-slate-500 mt-0.5 line-clamp-2">
-                              {r.latestPayment.description ?? r.latestPayment.note}
-                            </div>
-                          ) : null}
-                        </td>
-                        <td className="p-3 text-right text-slate-600">{r.latestPayment.entryCount} ligne(s)</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
               </div>
               <datalist id="payment-motifs">
                 {PAYMENT_MOTIF_SUGGESTIONS.map((m) => (

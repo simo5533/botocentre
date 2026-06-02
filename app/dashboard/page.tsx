@@ -60,9 +60,19 @@ const CanteenSectionLazy = dynamic(
 export default function DashboardPage() {
   // Feature flag: Use V2 dashboard if enabled
   const useV2 = isDashboardV2Enabled()
+  const [isMobile, setIsMobile] = useState(false)
 
   const [activeSection, setActiveSection] = useState<DashboardSection>("overview")
   const [isChatFullscreen, setIsChatFullscreen] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const media = window.matchMedia("(max-width: 1023px)")
+    const apply = () => setIsMobile(media.matches)
+    apply()
+    media.addEventListener("change", apply)
+    return () => media.removeEventListener("change", apply)
+  }, [])
 
   useEffect(() => {
     if (!isChatFullscreen) return
@@ -80,7 +90,8 @@ export default function DashboardPage() {
   const handleChangeSection = (section: DashboardSection) => setActiveSection(section)
 
   // Render V2 dashboard if enabled
-  if (useV2) {
+  // Keep mobile on V1 layout for reliability and performance.
+  if (useV2 && !isMobile) {
     return (
       <ProtectedRoute>
         <DashboardV2 />

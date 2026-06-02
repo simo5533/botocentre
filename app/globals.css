@@ -356,11 +356,7 @@
 
   /** Fond de portail (complète PortalThemeBackground) */
   .portal-shell-bg {
-    @apply relative min-h-dvh;
-    background: var(--bg-body);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    @apply relative min-h-dvh bg-transparent;
   }
 
   /** Cartes dans les espaces portail — même rendu que admin-data-card */
@@ -511,11 +507,7 @@
 
   /* ——— Admin BoToSchool — maquette mobile ——— */
   .admin-shell-bg {
-    @apply relative min-h-dvh;
-    background: var(--bg-body);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    @apply relative min-h-dvh bg-transparent;
   }
 
   .admin-mobile-header {
@@ -892,16 +884,13 @@
 
   html {
     scroll-behavior: smooth;
-    /* Optimisation: Précharger les ressources critiques */
     font-display: swap;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
-    background: var(--bg-body);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    background: transparent;
     color: var(--text-main);
     font-family: var(--font-sans);
     font-feature-settings: "kern" 1, "liga" 1;
@@ -909,26 +898,20 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
-    /* Optimisation: Réduire les reflows */
-    contain: layout style paint;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  @media (max-width: 1023px) {
-    body {
-      background-attachment: scroll;
-      contain: none;
-    }
+  .portal-theme-bg {
+    background: linear-gradient(165deg, #f7faff 0%, #edf4ff 50%, #eaf2ff 100%);
   }
-  
-  /* Subtle blue haze overlay */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at top left, rgba(37, 99, 235, 0.06) 0%, transparent 50%),
-                radial-gradient(ellipse at bottom right, rgba(29, 78, 216, 0.04) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
+
+  #admin-panel-main [data-slot="card"],
+  #admin-panel-main .admin-data-card {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   /* OPTIMIZATION: Professional heading hierarchy */

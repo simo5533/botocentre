@@ -1,41 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F7FAFF"/>
-      <stop offset="50%" stop-color="#EDF4FF"/>
-      <stop offset="100%" stop-color="#EAF2FF"/>
+      <stop offset="0%" stop-color="#F8FBFF"/>
+      <stop offset="55%" stop-color="#E8F2FF"/>
+      <stop offset="100%" stop-color="#DCE9FF"/>
     </linearGradient>
-    <linearGradient id="featherStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E6EEFF"/>
-      <stop offset="55%" stop-color="#CFE0FF"/>
-      <stop offset="100%" stop-color="#AFCBFF"/>
+    <linearGradient id="feather" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4E4FF"/>
+      <stop offset="50%" stop-color="#B8D4FF"/>
+      <stop offset="100%" stop-color="#9FC2FF"/>
     </linearGradient>
-    <radialGradient id="glow" cx="78%" cy="44%" r="0.48">
-      <stop offset="0%" stop-color="#DDE9FF" stop-opacity="0.65"/>
-      <stop offset="100%" stop-color="#DDE9FF" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="10"/>
-    </filter>
   </defs>
-
   <rect width="100%" height="100%" fill="url(#bg)"/>
-  <rect width="100%" height="100%" fill="url(#glow)"/>
-
-  <g opacity="0.38">
-    <path d="M1240 140 C1490 290 1600 520 1450 770 C1340 950 1070 1020 850 900 C1030 760 1190 560 1240 140 Z"
-      fill="none" stroke="url(#featherStroke)" stroke-width="8"/>
-    <path d="M980 860 C1130 700 1260 520 1320 260" fill="none" stroke="#B9CFFF" stroke-opacity="0.65" stroke-width="9"/>
-    <path d="M1110 760 C1210 640 1290 500 1330 360" fill="none" stroke="#C8DAFF" stroke-width="4" stroke-opacity="0.7"/>
-    <path d="M1060 810 C1170 690 1240 560 1280 430" fill="none" stroke="#D2E2FF" stroke-width="3" stroke-opacity="0.72"/>
-    <path d="M1175 680 C1250 580 1300 470 1335 380" fill="none" stroke="#D7E6FF" stroke-width="3" stroke-opacity="0.68"/>
+  <g opacity="0.55" transform="translate(520 40) scale(1.05)">
+    <path d="M760 80 C980 220 1120 420 1040 680 C980 880 760 980 560 860 C720 700 820 480 760 80 Z" fill="none" stroke="url(#feather)" stroke-width="14"/>
+    <path d="M520 820 C660 660 760 480 820 240" fill="none" stroke="#A8C8FF" stroke-width="16" stroke-linecap="round"/>
+    <path d="M640 700 C740 580 820 440 860 300" fill="none" stroke="#B9D4FF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M600 760 C710 640 780 510 820 380" fill="none" stroke="#C5DCFF" stroke-width="5" stroke-linecap="round"/>
+    <path d="M700 620 C780 520 840 410 870 320" fill="none" stroke="#D0E4FF" stroke-width="5" stroke-linecap="round"/>
   </g>
-
-  <g opacity="0.18" filter="url(#soft)">
-    <circle cx="1420" cy="330" r="10" fill="#CDE0FF"/>
-    <circle cx="1490" cy="400" r="8" fill="#C4D9FF"/>
-    <circle cx="1360" cy="520" r="9" fill="#CFE2FF"/>
-    <circle cx="1290" cy="620" r="7" fill="#D9E8FF"/>
-    <circle cx="1220" cy="710" r="8" fill="#CDE0FF"/>
+  <g opacity="0.35">
+    <circle cx="1500" cy="280" r="12" fill="#B9D4FF"/>
+    <circle cx="1580" cy="380" r="9" fill="#A8C8FF"/>
+    <circle cx="1420" cy="500" r="10" fill="#C5DCFF"/>
+    <circle cx="1320" cy="640" r="8" fill="#D4E4FF"/>
   </g>
 </svg>

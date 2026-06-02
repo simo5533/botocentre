@@ -341,7 +341,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       </AnimatePresence>
 
       {/* Contenu principal */}
-      <div className="flex min-h-dvh flex-col lg:pl-64">
+      <div className="flex min-h-dvh flex-col lg:pl-64 lg:min-h-screen">
         {/* Header — 2 lignes mobile (maquette services) */}
         <header className="admin-mobile-header">
           <div className="admin-header-brand-row lg:hidden">
@@ -517,7 +517,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         </header>
 
         <main
-          className="portal-scroll-y relative flex-1 min-h-0 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"
+          className="relative flex-1 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"
           id="admin-panel-main"
         >
           <AdminContentFeatherBg />
