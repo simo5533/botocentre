@@ -337,6 +337,7 @@
   .portal-scroll-y {
     @apply overflow-y-auto overscroll-y-contain;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
   }
 
   /** En-têtes espaces parent / prof — empilement mobile */
@@ -910,6 +911,13 @@
     min-height: 100vh;
     /* Optimisation: Réduire les reflows */
     contain: layout style paint;
+  }
+
+  @media (max-width: 1023px) {
+    body {
+      background-attachment: scroll;
+      contain: none;
+    }
   }
   
   /* Subtle blue haze overlay */

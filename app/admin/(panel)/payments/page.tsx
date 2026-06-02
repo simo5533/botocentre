@@ -301,7 +301,7 @@ export default function AdminPaymentsPage() {
             <p className="text-sm text-slate-500 py-8 text-center">Aucun élève pour cette recherche.</p>
           ) : (
             <>
-              <div className="space-y-3 md:hidden">
+              <div className="space-y-3 lg:hidden">
                 {rows.map((r) => (
                   <Card key={r.id} className="overflow-hidden rounded-xl border border-slate-200/90 shadow-sm">
                     <CardContent className="space-y-4 p-4">
@@ -441,7 +441,7 @@ export default function AdminPaymentsPage() {
                 ))}
               </div>
 
-              <div className="hidden overflow-x-auto rounded-lg border border-slate-200 md:block">
+              <div className="hidden overflow-x-auto rounded-lg border border-slate-200 lg:block">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50">
