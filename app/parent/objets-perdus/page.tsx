@@ -145,7 +145,7 @@ export default function ParentObjetsPerdusPage() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     )
   }
@@ -157,12 +157,13 @@ export default function ParentObjetsPerdusPage() {
       backHref="/parent/dashboard"
       backLabel="Tableau de bord"
       leading={
-        <span className="inline-flex rounded-lg bg-blue-100 p-1.5">
+        <span className="inline-flex rounded-xl bg-blue-100 p-2">
           <PackageSearch className="h-5 w-5 text-blue-600" />
         </span>
       }
+      className="portal-section max-w-2xl"
     >
-      <Card className="rounded-xl border-slate-200/80 shadow-sm">
+      <Card className="admin-data-card border-0">
         <CardHeader>
           <CardTitle>Signaler un objet perdu</CardTitle>
           <CardDescription>Décrivez l&apos;objet manquant. Consultez aussi la liste des objets trouvés à l&apos;école.</CardDescription>
@@ -226,15 +227,15 @@ export default function ParentObjetsPerdusPage() {
               <Input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
             </div>
             <LostFoundPhotoField value={photoDraft} onChange={setPhotoDraft} disabled={sending} />
-            <Button type="submit" disabled={sending} className="bg-amber-600 hover:bg-amber-700">
-              {sending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Send className="h-4 w-4 mr-2" />}
+            <Button type="submit" disabled={sending} className="admin-btn-primary h-11 w-full sm:w-auto sm:px-8">
+              {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
               Envoyer le signalement
             </Button>
           </form>
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="admin-data-card border-0">
         <CardHeader>
           <CardTitle className="text-lg">Objets trouvés à l&apos;école</CardTitle>
           <CardDescription>Si vous reconnaissez un objet, contactez la vie scolaire.</CardDescription>
@@ -244,7 +245,10 @@ export default function ParentObjetsPerdusPage() {
             <p className="text-sm text-slate-500">Aucun objet en attente pour le moment.</p>
           ) : (
             foundItems.map((f) => (
-              <div key={f.id} className="rounded-lg border border-slate-200 bg-white p-3 text-sm flex gap-3">
+              <div
+                key={f.id}
+                className="flex gap-3 rounded-2xl border border-slate-100 bg-white p-3 text-sm shadow-sm"
+              >
                 <LostFoundPhotoThumb imageUrl={f.imageUrl} className="h-16 w-16 shrink-0" />
                 <div className="min-w-0">
                 <p className="font-medium text-slate-900">{f.title}</p>
@@ -261,7 +265,7 @@ export default function ParentObjetsPerdusPage() {
       </Card>
 
       {myReports.length > 0 && (
-        <Card>
+        <Card className="admin-data-card border-0">
           <CardHeader>
             <CardTitle className="text-lg">Mes signalements</CardTitle>
           </CardHeader>

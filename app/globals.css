@@ -797,6 +797,38 @@
   .admin-data-card {
     @apply overflow-hidden rounded-3xl border border-slate-100/90 bg-white/95 shadow-[0_8px_28px_rgba(37,99,235,0.08)];
   }
+
+  .admin-class-section-header {
+    @apply flex items-center gap-2.5 bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-3.5 text-base font-semibold text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12)] sm:px-5 sm:text-lg;
+  }
+
+  .admin-class-section-hint {
+    @apply text-xs leading-relaxed text-slate-500 sm:text-sm;
+  }
+
+  .admin-class-section-footer {
+    @apply border-t border-slate-100/90 bg-slate-50/50 px-4 py-3 sm:px-5;
+  }
+
+  .admin-module-row {
+    @apply rounded-2xl border border-slate-100 bg-white p-3 shadow-[0_4px_16px_rgba(15,23,42,0.05)] sm:p-3.5;
+  }
+
+  .admin-module-field {
+    @apply flex min-h-[42px] items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/40 px-2.5 py-1.5;
+  }
+
+  .admin-empty-state {
+    @apply flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 px-4 py-8 text-center;
+  }
+
+  .admin-lost-found-row {
+    @apply admin-data-card rounded-2xl p-4 transition-shadow hover:shadow-[0_10px_32px_rgba(37,99,235,0.1)];
+  }
+
+  .admin-btn-primary {
+    @apply h-11 w-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-[0_8px_26px_rgba(37,99,235,0.35)] hover:from-blue-700 hover:to-blue-600 sm:h-12 sm:text-base;
+  }
 }
 
 @layer base {
@@ -936,7 +968,25 @@
   }
 
   .portal-theme-bg {
-    background-color: #eef6ff;
+    background-color: #2563eb;
+  }
+
+  .portal-feather-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  .portal-theme-vignette {
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.08) 0%,
+      transparent 35%,
+      rgba(255, 255, 255, 0.05) 100%
+    );
   }
 
   .portal-theme-sky {

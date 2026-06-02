@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
-import { ArrowLeft, Loader2, PackageSearch, Send } from "lucide-react"
+import { Loader2, PackageSearch, Send } from "lucide-react"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
+import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -35,6 +35,8 @@ const STATUS_LABEL: Record<string, string> = {
   RETURNED: "Retrouvé / rendu",
   ARCHIVED: "Clôturé",
 }
+
+const cardClass = "admin-data-card border-0 shadow-[0_8px_28px_rgba(37,99,235,0.08)]"
 
 export default function StudentObjetsPerdusPage() {
   const [loading, setLoading] = useState(true)
@@ -108,28 +110,25 @@ export default function StudentObjetsPerdusPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15 p-4 sm:p-6">
-        <div className="max-w-2xl mx-auto space-y-4">
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center text-sm text-blue-700 hover:underline"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Retour au tableau de bord
-          </Link>
-
-          <h1 className="text-2xl font-bold flex items-center gap-2 text-slate-900">
-            <PackageSearch className="h-7 w-7 text-amber-600" />
-            Objets perdus
-          </h1>
-
+      <div className="portal-subpage portal-section max-w-2xl">
+        <PortalPageContent
+          title="Objets perdus"
+          subtitle="Signalez un objet manquant ou consultez les objets trouvés à l'école."
+          backHref="/dashboard"
+          backLabel="Tableau de bord"
+          leading={
+            <span className="inline-flex rounded-xl bg-blue-100 p-2">
+              <PackageSearch className="h-5 w-5 text-blue-600" />
+            </span>
+          }
+        >
           {loading ? (
             <div className="flex justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
             </div>
           ) : (
             <>
-              <Card className="border-amber-100 bg-white/90">
+              <Card className={cardClass}>
                 <CardHeader>
                   <CardTitle>J&apos;ai perdu un objet</CardTitle>
                   <CardDescription>
@@ -140,13 +139,14 @@ export default function StudentObjetsPerdusPage() {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     {error && <p className="text-sm text-red-600">{error}</p>}
                     {success && (
-                      <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-md p-3">
+                      <p className="rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-700">
                         {success}
                       </p>
                     )}
                     <div>
                       <Label>Objet (titre court)</Label>
                       <Input
+                        className="mt-1 border-slate-200"
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="ex. Casque, montre, cartable…"
@@ -156,7 +156,7 @@ export default function StudentObjetsPerdusPage() {
                     <div>
                       <Label>Description</Label>
                       <textarea
-                        className="mt-1 w-full min-h-[90px] rounded-md border border-slate-200 px-3 py-2 text-sm"
+                        className="mt-1 w-full min-h-[90px] rounded-xl border border-slate-200 px-3 py-2 text-sm"
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         placeholder="Couleur, marque, où vous l'avez vu pour la dernière fois…"
@@ -167,7 +167,7 @@ export default function StudentObjetsPerdusPage() {
                       <div>
                         <Label>Catégorie</Label>
                         <select
-                          className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                          className="mt-1 flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                           value={category}
                           onChange={(e) => setCategory(e.target.value)}
                         >
@@ -181,7 +181,7 @@ export default function StudentObjetsPerdusPage() {
                       </div>
                       <div>
                         <Label>Lieu de perte (si connu)</Label>
-                        <Input value={location} onChange={(e) => setLocation(e.target.value)} />
+                        <Input className="mt-1" value={location} onChange={(e) => setLocation(e.target.value)} />
                       </div>
                     </div>
                     <div>
@@ -189,11 +189,11 @@ export default function StudentObjetsPerdusPage() {
                       <Input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
                     </div>
                     <LostFoundPhotoField value={photoDraft} onChange={setPhotoDraft} disabled={sending} />
-                    <Button type="submit" disabled={sending} className="bg-amber-600 hover:bg-amber-700">
+                    <Button type="submit" disabled={sending} className="admin-btn-primary h-11 w-full sm:w-auto sm:px-8">
                       {sending ? (
-                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       ) : (
-                        <Send className="h-4 w-4 mr-2" />
+                        <Send className="mr-2 h-4 w-4" />
                       )}
                       Signaler la perte
                     </Button>
@@ -201,7 +201,7 @@ export default function StudentObjetsPerdusPage() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-white/90">
+              <Card className={cardClass}>
                 <CardHeader>
                   <CardTitle className="text-lg">Objets trouvés à l&apos;école</CardTitle>
                   <CardDescription>
@@ -213,16 +213,19 @@ export default function StudentObjetsPerdusPage() {
                     <p className="text-sm text-slate-500">Aucun objet en attente pour le moment.</p>
                   ) : (
                     foundItems.map((f) => (
-                      <div key={f.id} className="rounded-lg border border-slate-200 p-3 text-sm flex gap-3">
-                        <LostFoundPhotoThumb imageUrl={f.imageUrl} className="h-16 w-16 shrink-0" />
+                      <div
+                        key={f.id}
+                        className="flex gap-3 rounded-2xl border border-slate-100 bg-white p-3 text-sm shadow-sm"
+                      >
+                        <LostFoundPhotoThumb imageUrl={f.imageUrl} className="h-16 w-16 shrink-0 rounded-xl" />
                         <div className="min-w-0">
-                        <p className="font-medium text-slate-900">{f.title}</p>
-                        {f.description && <p className="text-slate-600 mt-1">{f.description}</p>}
-                        <p className="text-xs text-slate-500 mt-2">
-                          {[f.category, f.location].filter(Boolean).join(" · ")}
-                          {f.foundDate &&
-                            ` · trouvé le ${new Date(f.foundDate).toLocaleDateString("fr-FR")}`}
-                        </p>
+                          <p className="font-medium text-slate-900">{f.title}</p>
+                          {f.description && <p className="mt-1 text-slate-600">{f.description}</p>}
+                          <p className="mt-2 text-xs text-slate-500">
+                            {[f.category, f.location].filter(Boolean).join(" · ")}
+                            {f.foundDate &&
+                              ` · trouvé le ${new Date(f.foundDate).toLocaleDateString("fr-FR")}`}
+                          </p>
                         </div>
                       </div>
                     ))
@@ -231,13 +234,13 @@ export default function StudentObjetsPerdusPage() {
               </Card>
 
               {myReports.length > 0 && (
-                <Card className="bg-white/90">
+                <Card className={cardClass}>
                   <CardHeader>
                     <CardTitle className="text-lg">Mes signalements</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
                     {myReports.map((r) => (
-                      <div key={r.id} className="text-sm border-b border-slate-100 pb-2 last:border-0">
+                      <div key={r.id} className="border-b border-slate-100 pb-2 text-sm last:border-0">
                         <p className="font-medium">{r.title}</p>
                         <p className="text-xs text-slate-500">
                           {STATUS_LABEL[r.status] ?? r.status} —{" "}
@@ -250,7 +253,7 @@ export default function StudentObjetsPerdusPage() {
               )}
             </>
           )}
-        </div>
+        </PortalPageContent>
       </div>
     </ProtectedRoute>
   )

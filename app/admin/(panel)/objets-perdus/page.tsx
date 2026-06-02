@@ -109,17 +109,21 @@ export default function AdminObjetsPerdusPage() {
   }
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 max-w-5xl">
+    <div className="space-y-6">
       <PageHeader
         title={
-          <>
-            <PackageSearch className="inline h-7 w-7 text-amber-600" aria-hidden />
+          <span className="inline-flex items-center gap-2">
+            <PackageSearch className="h-7 w-7 text-blue-600" aria-hidden />
             Objets perdus
-          </>
+          </span>
         }
-        subtitle="Déclarations des parents et objets trouvés à l'école."
+        subtitle="Déclarations des parents, élèves et objets trouvés à l'école."
         actions={
-          <Button type="button" onClick={() => setShowForm((v) => !v)} className="bg-amber-600 hover:bg-amber-700">
+          <Button
+            type="button"
+            onClick={() => setShowForm((v) => !v)}
+            className="admin-btn-primary h-11 w-full sm:w-auto sm:px-6"
+          >
             <Plus className="mr-2 h-4 w-4" />
             Enregistrer un objet trouvé
           </Button>
@@ -127,33 +131,46 @@ export default function AdminObjetsPerdusPage() {
       />
 
       {showForm && (
-        <Card className="admin-data-card border-amber-100">
-          <CardHeader>
-            <CardTitle className="text-lg">Nouvel enregistrement</CardTitle>
+        <Card className="admin-data-card">
+          <CardHeader className="border-b border-slate-100 pb-4">
+            <CardTitle className="text-lg text-slate-900">Nouvel enregistrement</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex gap-4 text-sm">
+          <CardContent className="space-y-3 pt-4">
+            <div className="flex flex-wrap gap-4 text-sm">
               <label className="flex items-center gap-2">
-                <input type="radio" checked={form.kind === "FOUND"} onChange={() => setForm((f) => ({ ...f, kind: "FOUND" }))} />
+                <input
+                  type="radio"
+                  checked={form.kind === "FOUND"}
+                  onChange={() => setForm((f) => ({ ...f, kind: "FOUND" }))}
+                />
                 Objet trouvé
               </label>
               <label className="flex items-center gap-2">
-                <input type="radio" checked={form.kind === "LOST"} onChange={() => setForm((f) => ({ ...f, kind: "LOST" }))} />
+                <input
+                  type="radio"
+                  checked={form.kind === "LOST"}
+                  onChange={() => setForm((f) => ({ ...f, kind: "LOST" }))}
+                />
                 Signalement perdu
               </label>
             </div>
-            <Input placeholder="Titre (ex. Sac bleu)" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} />
+            <Input
+              placeholder="Titre (ex. Sac bleu)"
+              className="admin-filter-input"
+              value={form.title}
+              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            />
             <textarea
-              className="w-full min-h-[80px] rounded-md border border-slate-200 px-3 py-2 text-sm"
+              className="admin-filter-input min-h-[80px] w-full resize-y"
               placeholder="Description"
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
             />
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label className="text-xs">Catégorie</Label>
+                <Label className="text-xs text-slate-500">Catégorie</Label>
                 <select
-                  className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
+                  className="admin-filter-input mt-1 w-full"
                   value={form.category}
                   onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                 >
@@ -166,22 +183,31 @@ export default function AdminObjetsPerdusPage() {
                 </select>
               </div>
               <div>
-                <Label className="text-xs">Lieu</Label>
-                <Input value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} />
+                <Label className="text-xs text-slate-500">Lieu</Label>
+                <Input
+                  className="admin-filter-input mt-1"
+                  value={form.location}
+                  onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                />
               </div>
             </div>
             {form.kind === "FOUND" && (
               <div>
-                <Label className="text-xs">Date de trouvaille</Label>
-                <Input type="date" value={form.foundDate} onChange={(e) => setForm((f) => ({ ...f, foundDate: e.target.value }))} />
+                <Label className="text-xs text-slate-500">Date de trouvaille</Label>
+                <Input
+                  type="date"
+                  className="admin-filter-input mt-1 max-w-xs"
+                  value={form.foundDate}
+                  onChange={(e) => setForm((f) => ({ ...f, foundDate: e.target.value }))}
+                />
               </div>
             )}
             <LostFoundPhotoField value={photoDraft} onChange={setPhotoDraft} disabled={saving} />
-            <div className="flex gap-2">
-              <Button type="button" onClick={createItem} disabled={saving}>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button type="button" className="admin-btn-primary sm:flex-1" onClick={createItem} disabled={saving}>
                 Enregistrer
               </Button>
-              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+              <Button type="button" variant="outline" className="rounded-full" onClick={() => setShowForm(false)}>
                 Annuler
               </Button>
             </div>
@@ -219,44 +245,70 @@ export default function AdminObjetsPerdusPage() {
 
       {loading ? (
         <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
         </div>
       ) : items.length === 0 ? (
-        <p className="text-sm text-slate-500 text-center py-8">Aucun élément pour ces filtres.</p>
+        <div className="admin-empty-state">
+          <PackageSearch className="mb-2 h-8 w-8 text-slate-300" />
+          <p className="text-sm text-slate-500">Aucun élément pour ces filtres.</p>
+        </div>
       ) : (
         <ul className="space-y-3">
           {items.map((item) => (
-            <li key={item.id} className="admin-data-card rounded-xl p-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div className="flex gap-3 min-w-0 flex-1">
-                  <LostFoundPhotoThumb imageUrl={item.imageUrl} className="h-20 w-20 shrink-0" />
+            <li key={item.id} className="admin-lost-found-row">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-1 gap-3">
+                  <LostFoundPhotoThumb imageUrl={item.imageUrl} className="h-20 w-20 shrink-0 rounded-xl" />
                   <div className="min-w-0">
-                  <div className="flex flex-wrap gap-2 text-xs mb-1">
-                    <span className={`rounded px-2 py-0.5 ${item.kind === "FOUND" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
-                      {item.kind === "FOUND" ? "Trouvé" : "Perdu"}
-                    </span>
-                    <span className="rounded bg-slate-100 px-2 py-0.5">{STATUS_LABEL[item.status] ?? item.status}</span>
-                  </div>
-                  <p className="font-semibold">{item.title}</p>
-                  {item.description && <p className="text-sm text-slate-600 mt-1">{item.description}</p>}
-                  {item.student && (
-                    <p className="text-xs text-slate-500 mt-1">
-                      Élève : {item.student.firstName} {item.student.lastName}
-                      {item.parent ? " (signalement parent ou élève)" : " (signalement élève)"}
+                    <div className="mb-1.5 flex flex-wrap gap-2 text-xs">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-medium ${
+                          item.kind === "FOUND"
+                            ? "bg-emerald-100 text-emerald-800"
+                            : "bg-blue-100 text-blue-800"
+                        }`}
+                      >
+                        {item.kind === "FOUND" ? "Trouvé" : "Perdu"}
+                      </span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-600">
+                        {STATUS_LABEL[item.status] ?? item.status}
+                      </span>
+                    </div>
+                    <p className="font-semibold text-slate-900">{item.title}</p>
+                    {item.description && <p className="mt-1 text-sm text-slate-600">{item.description}</p>}
+                    {item.student && (
+                      <p className="mt-1 text-xs text-slate-500">
+                        Élève : {item.student.firstName} {item.student.lastName}
+                      </p>
+                    )}
+                    {item.parent && <p className="text-xs text-slate-500">Parent : {item.parent.email}</p>}
+                    <p className="mt-2 text-xs text-slate-400">
+                      {new Date(item.createdAt).toLocaleString("fr-FR")}
                     </p>
-                  )}
-                  {item.parent && <p className="text-xs text-slate-500">Parent : {item.parent.email}</p>}
-                  <p className="text-xs text-slate-400 mt-2">{new Date(item.createdAt).toLocaleString("fr-FR")}</p>
                   </div>
                 </div>
                 {item.status === "OPEN" && (
-                  <div className="flex flex-col gap-1 shrink-0">
-                    <Button type="button" size="sm" variant="outline" disabled={saving} onClick={() => updateStatus(item.id, "RETURNED")}>
-                      <CheckCircle2 className="h-4 w-4 mr-1" />
+                  <div className="flex shrink-0 flex-col gap-1.5">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full border-blue-200 text-blue-700"
+                      disabled={saving}
+                      onClick={() => updateStatus(item.id, "RETURNED")}
+                    >
+                      <CheckCircle2 className="mr-1 h-4 w-4" />
                       Restitué
                     </Button>
-                    <Button type="button" size="sm" variant="ghost" disabled={saving} onClick={() => updateStatus(item.id, "ARCHIVED")}>
-                      <Archive className="h-4 w-4 mr-1" />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="rounded-full"
+                      disabled={saving}
+                      onClick={() => updateStatus(item.id, "ARCHIVED")}
+                    >
+                      <Archive className="mr-1 h-4 w-4" />
                       Archiver
                     </Button>
                   </div>
