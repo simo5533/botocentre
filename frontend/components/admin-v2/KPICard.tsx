@@ -1,36 +1,40 @@
 /**
- * KPI Card — maquette « Tableau de bord IA » (bande colorée + icône + chevron)
+ * KPI Card — maquette « Tableau de bord IA » (bande colorée + fond plume/constellation + chevron)
  */
 
 "use client"
 
 import { motion } from "framer-motion"
 import { ChevronRight, Clock, FileText, LucideIcon, Users } from "lucide-react"
+import { KPICardDecor } from "@/frontend/components/admin-v2/KPICardDecor"
 import { cn } from "@/lib/utils"
 
 export type KPICardVariant = "blue" | "purple" | "orange"
 
 const VARIANT_STYLES: Record<
   KPICardVariant,
-  { stripe: string; iconBg: string; iconColor: string; defaultIcon: LucideIcon }
+  { stripe: string; iconBg: string; iconColor: string; defaultIcon: LucideIcon; card: string }
 > = {
   blue: {
     stripe: "bg-blue-600",
     iconBg: "bg-blue-50",
     iconColor: "text-blue-600",
     defaultIcon: Users,
+    card: "admin-kpi-card-blue",
   },
   purple: {
     stripe: "bg-violet-600",
     iconBg: "bg-violet-50",
     iconColor: "text-violet-600",
     defaultIcon: FileText,
+    card: "admin-kpi-card-purple",
   },
   orange: {
     stripe: "bg-orange-500",
     iconBg: "bg-orange-50",
     iconColor: "text-orange-500",
     defaultIcon: Clock,
+    card: "admin-kpi-card-orange",
   },
 }
 
@@ -70,13 +74,15 @@ export function KPICard({
 
   const inner = (
     <>
-      <span className={cn("admin-kpi-stripe", styles.stripe)} aria-hidden />
+      <KPICardDecor variant={variant} />
 
-      <div className={cn("admin-kpi-icon-box", styles.iconBg)}>
+      <span className={cn("admin-kpi-stripe relative z-10", styles.stripe)} aria-hidden />
+
+      <div className={cn("admin-kpi-icon-box relative z-10", styles.iconBg)}>
         <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", styles.iconColor)} strokeWidth={2} />
       </div>
 
-      <div className="min-w-0 flex-1 py-0.5">
+      <div className="relative z-10 min-w-0 flex-1 py-0.5">
         <p className="text-sm font-medium text-slate-500">{title}</p>
         <p className="mt-0.5 text-3xl font-bold tracking-tight text-blue-700 sm:text-[2rem]">{value}</p>
         {change && (
@@ -95,11 +101,18 @@ export function KPICard({
         )}
       </div>
 
-      <ChevronRight className="h-5 w-5 shrink-0 text-slate-300" aria-hidden />
+      <span className="admin-kpi-chevron relative z-10" aria-hidden>
+        <ChevronRight className="h-4 w-4" />
+      </span>
     </>
   )
 
-  const cardClass = cn("admin-kpi-card-v2", interactive && "admin-kpi-card-interactive", className)
+  const cardClass = cn(
+    "admin-kpi-card-v2",
+    styles.card,
+    interactive && "admin-kpi-card-interactive",
+    className
+  )
 
   if (href) {
     return (

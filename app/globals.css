@@ -559,7 +559,98 @@
   }
 
   .admin-kpi-card-v2 {
-    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-slate-100/80 bg-white/95 py-4 pl-0 pr-4 shadow-[0_8px_28px_rgba(37,99,235,0.08),0_2px_6px_rgba(15,23,42,0.04)] backdrop-blur-sm transition-all duration-300 sm:gap-4 sm:py-5 sm:pr-5;
+    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-white/60 py-4 pl-0 pr-4 shadow-[0_8px_28px_rgba(37,99,235,0.1),0_2px_8px_rgba(15,23,42,0.05)] transition-all duration-300 sm:gap-4 sm:py-5 sm:pr-5;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .admin-kpi-card-blue {
+    border-color: rgba(191, 219, 254, 0.65);
+  }
+
+  .admin-kpi-card-purple {
+    border-color: rgba(221, 214, 254, 0.75);
+  }
+
+  .admin-kpi-card-orange {
+    border-color: rgba(254, 215, 170, 0.75);
+  }
+
+  .admin-kpi-decor {
+    z-index: 0;
+  }
+
+  .admin-kpi-feather-photo {
+    position: absolute;
+    right: -6%;
+    top: -18%;
+    height: 135%;
+    width: 58%;
+    object-fit: cover;
+    object-position: 72% 28%;
+    opacity: 0.48;
+    -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 94%);
+    mask-image: linear-gradient(to left, #000 38%, transparent 94%);
+  }
+
+  .admin-kpi-purple-glow {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      125deg,
+      rgba(237, 233, 254, 0.55) 0%,
+      rgba(255, 255, 255, 0.15) 45%,
+      rgba(221, 214, 254, 0.4) 100%
+    );
+  }
+
+  .admin-kpi-constellation-photo {
+    position: absolute;
+    right: -4%;
+    bottom: -8%;
+    height: 95%;
+    width: 62%;
+    object-fit: contain;
+    object-position: right center;
+    opacity: 0.9;
+  }
+
+  .admin-kpi-orange-glow {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      140deg,
+      rgba(255, 247, 237, 0.7) 0%,
+      rgba(255, 255, 255, 0.2) 50%,
+      rgba(254, 215, 170, 0.35) 100%
+    );
+  }
+
+  .admin-kpi-orange-waves-photo {
+    position: absolute;
+    right: -2%;
+    bottom: -12%;
+    height: 88%;
+    width: 58%;
+    object-fit: cover;
+    object-position: right bottom;
+    opacity: 0.75;
+  }
+
+  .admin-dashboard-title-decor {
+    z-index: 0;
+  }
+
+  .admin-dashboard-hero-feather {
+    position: absolute;
+    right: -0.5rem;
+    top: -2.75rem;
+    width: 8.5rem;
+    max-width: 42vw;
+    height: auto;
+    object-fit: contain;
+    object-position: right top;
+    opacity: 0.38;
+    filter: drop-shadow(0 8px 24px rgba(147, 197, 253, 0.35));
   }
 
   .admin-kpi-stripe {
@@ -576,7 +667,7 @@
   }
 
   .admin-kpi-chevron {
-    @apply ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400 transition-colors;
+    @apply ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-100 bg-white/90 text-slate-400 shadow-sm transition-colors;
   }
 
   .admin-kpi-card-interactive:hover .admin-kpi-chevron {
@@ -592,16 +683,24 @@
   }
 
   .admin-ai-glass-card {
-    @apply relative overflow-hidden rounded-3xl border border-blue-100/70 p-4 shadow-[0_10px_40px_rgba(37,99,235,0.1)] sm:p-5;
+    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-blue-100/70 py-4 pl-0 pr-4 shadow-[0_10px_40px_rgba(37,99,235,0.12)] sm:gap-4 sm:py-5 sm:pr-5;
     background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
-  .admin-ai-glass-card::before {
-    content: "";
-    @apply pointer-events-none absolute inset-0 rounded-3xl opacity-60;
-    background: linear-gradient(135deg, rgba(219, 234, 254, 0.5) 0%, transparent 55%, rgba(199, 210, 254, 0.2) 100%);
+  .admin-ai-card-decor {
+    z-index: 0;
+  }
+
+  .admin-ai-card-gradient {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      135deg,
+      rgba(219, 234, 254, 0.55) 0%,
+      rgba(255, 255, 255, 0.2) 48%,
+      rgba(199, 210, 254, 0.25) 100%
+    );
   }
 
   .admin-ai-robot-icon {

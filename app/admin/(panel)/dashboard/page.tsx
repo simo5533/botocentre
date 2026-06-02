@@ -7,6 +7,7 @@
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { KPICard } from "@/frontend/components/admin-v2/KPICard"
+import { AdminDashboardTitleDecor } from "@/frontend/components/admin-v2/KPICardDecor"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
 import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
@@ -60,9 +61,15 @@ export default function AdminDashboardPage() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
+        className="relative pb-2"
       >
-        <h1 className="admin-dashboard-title">Tableau de bord IA</h1>
-        <p className="admin-dashboard-subtitle">Résumé intelligent de votre établissement</p>
+        <AdminDashboardTitleDecor />
+        <h1 className="admin-dashboard-title relative z-10">
+          Tableau de bord <span className="text-blue-600">IA</span>
+        </h1>
+        <p className="admin-dashboard-subtitle relative z-10">
+          Résumé intelligent de votre établissement
+        </p>
       </motion.header>
 
       {/* Carte Assistant IA glassmorphism */}
