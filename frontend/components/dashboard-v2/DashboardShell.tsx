@@ -146,6 +146,14 @@ export const DashboardShell = memo(function DashboardShell({
             >
               {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors md:hidden"
+              aria-label="Ouvrir la recherche"
+            >
+              <Search className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+            </button>
             <h1 className="portal-title-invert truncate">{title}</h1>
           </div>
 
