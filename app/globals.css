@@ -188,8 +188,15 @@
     @apply space-y-4 p-0 sm:space-y-6;
   }
 
-  /** Cartes portail — plume horizontale automatique */
-  .portal-feather-card {
+  /** Cartes portail — plume horizontale automatique (sélecteurs groupés, pas de @apply entre classes custom) */
+  .portal-feather-card,
+  .portal-card,
+  .portal-service-card,
+  .portal-stats-card,
+  .admin-kpi-card-v2,
+  .admin-ai-glass-card,
+  #admin-panel-main [data-slot="card"],
+  #admin-panel-main .admin-data-card {
     position: relative;
     overflow: hidden;
     border-radius: 28px;
@@ -199,7 +206,14 @@
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
   }
 
-  .portal-feather-card::after {
+  .portal-feather-card::after,
+  .portal-card::after,
+  .portal-service-card::after,
+  .portal-stats-card::after,
+  .admin-kpi-card-v2::after,
+  .admin-ai-glass-card::after,
+  #admin-panel-main [data-slot="card"]::after,
+  #admin-panel-main .admin-data-card::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -213,12 +227,26 @@
   }
 
   @media (min-width: 640px) {
-    .portal-feather-card::after {
+    .portal-feather-card::after,
+    .portal-card::after,
+    .portal-service-card::after,
+    .portal-stats-card::after,
+    .admin-kpi-card-v2::after,
+    .admin-ai-glass-card::after,
+    #admin-panel-main [data-slot="card"]::after,
+    #admin-panel-main .admin-data-card::after {
       background-size: 220px auto;
     }
   }
 
-  .portal-feather-card > * {
+  .portal-feather-card > *,
+  .portal-card > *,
+  .portal-service-card > *,
+  .portal-stats-card > *,
+  .admin-kpi-card-v2 > *,
+  .admin-ai-glass-card > *,
+  #admin-panel-main [data-slot="card"] > *,
+  #admin-panel-main .admin-data-card > * {
     position: relative;
     z-index: 1;
   }
@@ -231,9 +259,9 @@
     box-shadow: 0 8px 24px rgba(11, 58, 103, 0.06);
   }
 
-  /** Cartes interactives — hérite de portal-feather-card */
   .portal-card {
-    @apply portal-feather-card backdrop-blur-md;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .portal-card:hover {
@@ -248,7 +276,7 @@
 
   /** Tuiles services (parent / accueil) */
   .portal-service-card {
-    @apply portal-feather-card relative cursor-pointer;
+    cursor: pointer;
   }
 
   .portal-service-card::before {
@@ -285,7 +313,8 @@
   }
 
   /** Sidebar / barre des services — plume verticale */
-  .services-sidebar {
+  .services-sidebar,
+  .portal-sidebar-dark {
     position: relative;
     overflow: hidden;
     background:
@@ -293,9 +322,11 @@
       url("/images/plume-sidebar-vertical.png") center / 90% auto no-repeat;
     border-right: 1px solid var(--botoschool-border);
     box-shadow: 4px 0 24px rgba(11, 58, 103, 0.06);
+    color: #102A43;
   }
 
-  .services-sidebar::before {
+  .services-sidebar::before,
+  .admin-sidebar-panel::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -304,41 +335,47 @@
     z-index: 0;
   }
 
-  .services-sidebar > * {
+  .services-sidebar > *,
+  .admin-sidebar-panel > * {
     position: relative;
     z-index: 1;
   }
 
-  .services-nav-link {
+  .services-nav-link,
+  .admin-nav-link {
     @apply relative flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200;
     color: var(--botoschool-text);
   }
 
-  .services-nav-link:hover {
+  .services-nav-link:hover,
+  .admin-nav-link:hover {
     @apply bg-white/70;
     color: var(--botoschool-blue);
   }
 
-  .services-nav-link-active {
+  .admin-nav-link:active {
+    transform: scale(0.98);
+  }
+
+  .services-nav-link-active,
+  .admin-nav-link-active {
     background: #ffffff;
     color: var(--botoschool-blue);
     border-left: 3px solid var(--botoschool-blue-ia);
     box-shadow: 0 6px 20px rgba(11, 58, 103, 0.08);
   }
 
-  .services-nav-link-active:hover {
+  .services-nav-link-active:hover,
+  .admin-nav-link-active:hover {
     background: #ffffff;
     color: var(--botoschool-blue);
   }
 
-  /** Sidebar sombre — conservée pour compat ; préférer services-sidebar */
-  .portal-sidebar-dark {
-    @apply services-sidebar text-[#102A43];
-  }
-
   .portal-sidebar-dark .portal-nav-active {
-    @apply services-nav-link-active text-[#0B3A67] shadow-md border-l-[3px] border-l-[#1D6FFF];
     background: #ffffff;
+    color: #0B3A67;
+    border-left: 3px solid #1D6FFF;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   }
 
   .portal-sidebar-dark .portal-nav-item {
@@ -630,8 +667,31 @@
   }
 
   .admin-sidebar-panel {
-    @apply services-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20.5rem)] max-w-[328px] flex-col overflow-hidden rounded-r-[1.75rem] lg:rounded-none lg:w-64 lg:max-w-none;
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: min(88vw, 20.5rem);
+    max-width: 328px;
+    overflow: hidden;
+    border-top-right-radius: 1.75rem;
+    border-bottom-right-radius: 1.75rem;
+    background:
+      linear-gradient(180deg, rgba(228, 240, 255, 0.96) 0%, rgba(214, 232, 255, 0.96) 100%),
+      url("/images/plume-sidebar-vertical.png") center / 90% auto no-repeat;
+    border-right: 1px solid var(--botoschool-border);
     box-shadow: 10px 0 48px rgba(11, 58, 103, 0.12);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 1024px) {
+    .admin-sidebar-panel {
+      border-radius: 0;
+      width: 16rem;
+      max-width: none;
+    }
   }
 
   .admin-sidebar-panel::after {
@@ -654,27 +714,15 @@
     @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D6FFF] to-[#0B3A67] shadow-lg;
   }
 
-  .admin-nav-link {
-    @apply services-nav-link active:scale-[0.98];
-  }
-
-  .admin-nav-link-active {
-    @apply services-nav-link-active;
-  }
-
-  .admin-nav-link-active:hover {
-    @apply services-nav-link-active;
-  }
-
   .admin-kpi-card {
     @apply relative flex w-full items-center gap-4 rounded-2xl border border-slate-100/90 bg-white p-4 shadow-[0_8px_32px_rgba(37,99,235,0.09),0_2px_8px_rgba(15,23,42,0.04)] transition-all duration-300 sm:p-5;
   }
 
   .admin-kpi-card-v2 {
-    @apply portal-feather-card relative flex w-full items-center gap-3 overflow-hidden py-4 pl-0 pr-4 sm:gap-4 sm:py-5 sm:pr-5;
+    @apply relative flex w-full items-center gap-3 overflow-hidden py-4 pl-0 pr-4 sm:gap-4 sm:py-5 sm:pr-5;
   }
 
-  .admin-kpi-card-v2.portal-feather-card::after {
+  .admin-kpi-card-v2::after {
     opacity: 0.18;
     background-size: 160px auto;
   }
@@ -777,7 +825,8 @@
   }
 
   /** Bannière admin premium — plume-banner-dark */
-  .admin-hero-banner {
+  .admin-hero-banner,
+  .admin-dashboard-hero {
     position: relative;
     overflow: hidden;
     border-radius: 0;
@@ -798,7 +847,8 @@
   }
 
   @media (min-width: 640px) {
-    .admin-hero-banner {
+    .admin-hero-banner,
+    .admin-dashboard-hero {
       border-radius: 28px;
       padding: 36px 42px;
       min-height: auto;
@@ -812,22 +862,35 @@
     }
   }
 
-  #admin-panel-main .admin-hero-banner {
+  #admin-panel-main .admin-hero-banner,
+  #admin-panel-main .admin-dashboard-hero {
     margin-left: -0.75rem;
     margin-right: -0.75rem;
     width: calc(100% + 1.5rem);
   }
 
   @media (min-width: 640px) {
-    #admin-panel-main .admin-hero-banner {
+    #admin-panel-main .admin-hero-banner,
+    #admin-panel-main .admin-dashboard-hero {
       margin-left: 0;
       margin-right: 0;
       width: 100%;
     }
   }
 
-  .portal-stats-card {
-    @apply portal-feather-card;
+  .admin-hero-badge,
+  .admin-dashboard-badge {
+    @apply mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm;
+  }
+
+  .admin-hero-title,
+  .admin-dashboard-title {
+    @apply text-[1.5rem] font-bold leading-tight tracking-tight sm:text-[1.85rem] lg:text-3xl;
+  }
+
+  .admin-hero-subtitle,
+  .admin-dashboard-subtitle {
+    @apply mt-1.5 text-sm text-blue-100/95 sm:text-base;
   }
 
   .admin-hero-banner-content {
@@ -835,18 +898,6 @@
     z-index: 1;
     min-width: 0;
     flex: 1;
-  }
-
-  .admin-hero-badge {
-    @apply mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm;
-  }
-
-  .admin-hero-title {
-    @apply text-[1.5rem] font-bold leading-tight tracking-tight sm:text-[1.85rem] lg:text-3xl;
-  }
-
-  .admin-hero-subtitle {
-    @apply mt-1.5 text-sm text-blue-100/95 sm:text-base;
   }
 
   .admin-hero-desc {
@@ -857,27 +908,11 @@
     @apply relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25;
   }
 
-  .admin-dashboard-hero {
-    @apply admin-hero-banner;
-  }
-
-  .admin-dashboard-badge {
-    @apply admin-hero-badge;
-  }
-
-  .admin-dashboard-title {
-    @apply admin-hero-title;
-  }
-
-  .admin-dashboard-subtitle {
-    @apply admin-hero-subtitle;
-  }
-
   .admin-ai-glass-card {
-    @apply portal-feather-card p-4 sm:p-5;
+    @apply p-4 sm:p-5;
   }
 
-  .admin-ai-glass-card.portal-feather-card::after {
+  .admin-ai-glass-card::after {
     opacity: 0.2;
   }
 
@@ -1261,11 +1296,6 @@
     object-fit: cover;
     object-position: center 45%;
     opacity: 0.95;
-  }
-
-  #admin-panel-main [data-slot="card"],
-  #admin-panel-main .admin-data-card {
-    @apply portal-feather-card;
   }
 
   /* OPTIMIZATION: Professional heading hierarchy */
