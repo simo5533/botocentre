@@ -118,7 +118,7 @@ export const DashboardShell = memo(function DashboardShell({
   }))
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
+    <div className="min-h-dvh bg-gradient-to-b from-[#F4F8FF] to-[#EAF4FF] dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
       {/* Top Bar */}
       <header
         className={cn(
@@ -341,11 +341,8 @@ export const DashboardShell = memo(function DashboardShell({
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-[min(88vw,18rem)] max-w-xs',
-          'bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl',
-          'border-r border-blue-500/20 shadow-2xl shadow-blue-900/10',
-          'transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          "fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20rem)] max-w-xs flex-col services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex h-full flex-col">

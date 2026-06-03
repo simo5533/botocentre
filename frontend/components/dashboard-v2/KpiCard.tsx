@@ -63,10 +63,8 @@ export const KpiCard = memo(function KpiCard({
       transition={{ duration: 0.3 }}
       whileHover={enableEffects ? { y: -2, scale: 1.02 } : {}}
       className={cn(
-        'relative rounded-2xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-        'backdrop-blur-xl p-6 shadow-lg shadow-blue-500/5',
-        'transition-all duration-300',
-        'hover:border-blue-500/30 hover:shadow-xl hover:shadow-blue-500/10',
+        'portal-feather-card relative p-6 transition-all duration-300',
+        'hover:-translate-y-0.5',
         className
       )}
     >

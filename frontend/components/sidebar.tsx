@@ -19,7 +19,7 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="portal-sidebar-dark hidden lg:flex w-64 flex-col h-screen sticky top-0"
+      className="services-sidebar portal-sidebar-dark hidden lg:flex w-64 flex-col h-screen sticky top-0"
       role="complementary"
       aria-label="Navigation latérale"
     >
@@ -28,10 +28,10 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="border-b border-white/10 p-6"
+        className="border-b border-[rgba(29,111,255,0.12)] p-6"
       >
         <div className="flex items-center gap-3">
-          <div className="relative rounded-xl border border-white/15 bg-white/10 p-2 shadow-inner shadow-black/20">
+          <div className="relative rounded-xl border border-[rgba(29,111,255,0.15)] bg-white/80 p-2 shadow-sm">
             <Image
               src="/botoschool-logo-wide-v1.png"
               alt="BoToSchool"
@@ -42,8 +42,8 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
             />
           </div>
           <div>
-            <h1 className="text-sm font-bold leading-tight text-white">Assistant</h1>
-            <p className="text-xs text-blue-200/90">Scolarité</p>
+            <h1 className="text-sm font-bold leading-tight text-[#102A43]">Assistant</h1>
+            <p className="text-xs text-[#64748B]">Scolarité</p>
           </div>
         </div>
       </motion.div>
@@ -53,8 +53,8 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
         {STUDENT_DASHBOARD_NAV.map((item, idx) => {
           const isActive = !item.href && activeSection === item.section
           const Icon = item.icon
-          const baseClass = `portal-nav-item w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
-            isActive ? "portal-nav-active" : ""
+          const baseClass = `portal-nav-item services-nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group relative ${
+            isActive ? "portal-nav-active services-nav-link-active" : ""
           }`
           if (item.href) {
             return (
@@ -70,8 +70,8 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
                   className={baseClass}
                   aria-label={`Aller à ${item.label}`}
                 >
-                  <Icon className="w-5 h-5 text-blue-200/80 group-hover:text-white" />
-                  <span className="text-sm font-semibold text-slate-200 group-hover:text-white">
+                  <Icon className="w-5 h-5 text-[#0B3A67]/70 group-hover:text-[#1D6FFF]" />
+                  <span className="text-sm font-semibold text-[#102A43] group-hover:text-[#0B3A67]">
                     {item.label}
                   </span>
                 </Link>
@@ -99,18 +99,18 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
               role="tab"
               tabIndex={0}
             >
-              <Icon className={`w-5 h-5 ${isActive ? "text-white" : "text-blue-200/80 group-hover:text-white"}`} />
+              <Icon className={`w-5 h-5 ${isActive ? "text-[#1D6FFF]" : "text-[#0B3A67]/70 group-hover:text-[#1D6FFF]"}`} />
               {item.section === "class" ? (
                 <MessagesClasseNavLabel isActive={isActive} />
               ) : (
-                <span className={`text-sm font-semibold ${isActive ? "text-white" : "text-slate-200 group-hover:text-white"}`}>
+                <span className={`text-sm font-semibold ${isActive ? "text-[#0B3A67]" : "text-[#102A43] group-hover:text-[#0B3A67]"}`}>
                   {item.label}
                 </span>
               )}
               {isActive && (
                 <motion.div
                   layoutId="activeIndicator"
-                  className="absolute right-2 h-1.5 w-1.5 rounded-full bg-white"
+                  className="absolute right-2 h-1.5 w-1.5 rounded-full bg-[#1D6FFF]"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 500, damping: 30 }}
@@ -122,9 +122,9 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="space-y-3 border-t border-white/10 p-4">
-        <SocialLinksBar className="[&_a]:text-blue-200 [&_a:hover]:text-white" />
-        <p className="text-center text-xs text-slate-400">
+      <div className="space-y-3 border-t border-[rgba(29,111,255,0.12)] p-4">
+        <SocialLinksBar className="[&_a]:text-[#0B3A67] [&_a:hover]:text-[#1D6FFF]" />
+        <p className="text-center text-xs text-[#64748B]">
           © {new Date().getFullYear()} BoToSchool
         </p>
       </div>

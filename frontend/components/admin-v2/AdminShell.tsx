@@ -57,13 +57,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
-import { MobileBrandBar } from "@/frontend/components/MobileBrandBar"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
-import {
-  AdminConstellationSvg,
-  AdminFeatherSvg,
-} from "@/frontend/components/admin-v2/AdminFeatherDecor"
+import { AdminConstellationSvg } from "@/frontend/components/admin-v2/AdminFeatherDecor"
 import { cn } from "@/lib/utils"
 
 interface AdminShellProps {
@@ -231,24 +226,24 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <AdminFeatherSvg className="admin-sidebar-feather" />
+        <div className="admin-sidebar-feather" aria-hidden />
         <AdminConstellationSvg className="admin-sidebar-constellation" />
 
-        {/* En-tête mobile — Administration / Menu principal */}
-        <div className="relative z-10 flex items-start justify-between gap-2 border-b border-white/10 px-4 py-4 lg:hidden">
+        {/* En-tête mobile */}
+        <div className="relative z-10 flex items-start justify-between gap-2 border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:hidden">
           <div className="flex items-center gap-3">
             <div className="admin-sidebar-header-icon">
               <Feather className="h-5 w-5 text-white" strokeWidth={2} />
             </div>
             <div>
-              <p className="text-base font-bold text-white">Administration</p>
-              <p className="text-xs text-blue-200/75">Menu principal</p>
+              <p className="text-base font-bold text-[#102A43]">Administration</p>
+              <p className="text-xs text-[#64748B]">Menu principal</p>
             </div>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="shrink-0 text-slate-300 hover:bg-white/10 hover:text-white"
+            className="shrink-0 text-[#64748B] hover:bg-white/80 hover:text-[#0B3A67]"
             onClick={() => setSidebarOpen(false)}
             aria-label="Fermer le menu"
           >
@@ -257,15 +252,18 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         </div>
 
         {/* Logo desktop */}
-        <div className="relative z-10 hidden border-b border-white/10 px-3 py-4 lg:block">
+        <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:block">
           <Image
             src="/botoschool-logo-wide-v1.png"
             alt="BoToSchool"
             width={960}
             height={288}
-            className="h-10 w-auto max-w-full object-contain object-left drop-shadow-sm"
+            className="h-11 w-auto max-w-full object-contain object-left"
             priority
           />
+          <p className="mt-1.5 text-[11px] font-medium leading-snug text-[#64748B]">
+            Le cerveau digital de votre école
+          </p>
         </div>
 
         {/* Navigation */}
@@ -289,7 +287,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                   <Icon
                     className={cn(
                       "h-5 w-5 shrink-0",
-                      isActive ? "text-white" : "text-blue-200/80",
+                      isActive ? "text-[#1D6FFF]" : "text-[#0B3A67]/70",
                     )}
                     strokeWidth={isActive ? 2.25 : 2}
                   />
@@ -302,20 +300,20 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
         {/* Profil admin — bas sidebar desktop */}
         {admin && (
-          <div className="relative z-10 hidden border-t border-white/10 p-4 lg:block">
+          <div className="relative z-10 hidden border-t border-[rgba(29,111,255,0.12)] p-4 lg:block">
             <div className="mb-3 flex items-center gap-3">
               <div className="admin-avatar-ring">{adminInitials.slice(0, 2)}</div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-white">
+                <p className="truncate text-sm font-medium text-[#102A43]">
                   {admin.firstName} {admin.lastName}
                 </p>
-                <p className="truncate text-xs text-slate-400">{admin.email}</p>
+                <p className="truncate text-xs text-[#64748B]">{admin.email}</p>
               </div>
             </div>
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-white/20 bg-white/5 text-white hover:bg-white/10"
+              className="w-full border-[rgba(29,111,255,0.2)] bg-white/80 text-[#0B3A67] hover:bg-white"
               onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
@@ -360,12 +358,8 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                 alt="BoToSchool"
                 width={360}
                 height={108}
-                className="mx-auto h-9 w-auto max-w-[148px] object-contain sm:h-10 sm:max-w-[168px]"
+                className="mx-auto h-10 w-auto max-w-[160px] object-contain sm:h-11 sm:max-w-[180px]"
                 priority
-              />
-              <MobileBrandBar
-                className="mt-0.5 text-center text-[10px] leading-tight text-blue-600 sm:text-xs"
-                as="span"
               />
             </Link>
 
@@ -463,17 +457,20 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </div>
 
           {/* Header desktop */}
-          <div className="hidden items-center gap-2 px-3 min-h-[48px] py-2 sm:px-4 lg:flex lg:min-h-14">
-            <Link href="/admin/dashboard" className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 px-4 min-h-[56px] py-2 lg:flex lg:min-h-[60px]">
+            <Link href="/admin/dashboard" className="flex shrink-0 items-center gap-3">
               <Image
                 src="/botoschool-logo-wide-v1.png"
                 alt="BoToSchool"
                 width={480}
                 height={144}
-                className="h-9 w-auto max-w-[160px] object-contain"
+                className="h-11 w-auto max-w-[200px] object-contain"
                 priority
               />
             </Link>
+            <p className="hidden max-w-[220px] border-l border-[rgba(29,111,255,0.15)] pl-3 text-xs font-medium leading-snug text-[#64748B] xl:block">
+              Le cerveau digital de votre école
+            </p>
 
             <nav className="mx-4 hidden min-w-0 flex-1 items-center gap-2 text-sm text-slate-600 xl:flex">
               {navItems
@@ -502,8 +499,6 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               >
                 <Search className="h-5 w-5" />
               </Button>
-
-              <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="mr-1 hidden lg:flex" />
 
               <DropdownMenu
                 open={notifOpen}

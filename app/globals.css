@@ -16,6 +16,17 @@
   --blue-800: #1E40AF;
   --blue-900: #1E3A8A;
   
+  /* BoToSchool — identité portail connecté */
+  --botoschool-blue: #0B3A67;
+  --botoschool-blue-deep: #082B50;
+  --botoschool-blue-ia: #1D6FFF;
+  --botoschool-blue-light: #EAF4FF;
+  --botoschool-bg: #F4F8FF;
+  --botoschool-gold: #F5B63B;
+  --botoschool-text: #102A43;
+  --botoschool-text-muted: #64748B;
+  --botoschool-border: rgba(29, 111, 255, 0.18);
+
   /* Design Tokens */
   --bg-body: transparent;
   --bg-surface: rgba(255, 255, 255, 0.65);
@@ -177,13 +188,58 @@
     @apply space-y-4 p-0 sm:space-y-6;
   }
 
-  /** Cartes interactives — style digital visible (dégradé + ombre bleue) */
+  /** Cartes portail — plume horizontale automatique */
+  .portal-feather-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.97), rgba(234, 244, 255, 0.9));
+    border: 1px solid rgba(29, 111, 255, 0.16);
+    box-shadow: 0 14px 36px rgba(11, 58, 103, 0.08);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+
+  .portal-feather-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: url("/images/plume-card-horizontal.png");
+    background-repeat: no-repeat;
+    background-position: right bottom;
+    background-size: 180px auto;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (min-width: 640px) {
+    .portal-feather-card::after {
+      background-size: 220px auto;
+    }
+  }
+
+  .portal-feather-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .portal-feather-card-no-feather::after {
+    display: none;
+  }
+
+  .portal-feather-card-flat {
+    box-shadow: 0 8px 24px rgba(11, 58, 103, 0.06);
+  }
+
+  /** Cartes interactives — hérite de portal-feather-card */
   .portal-card {
-    @apply rounded-2xl border border-blue-200/80 bg-gradient-to-br from-white via-white to-blue-50/50 shadow-[0_8px_32px_rgba(37,99,235,0.12),0_2px_8px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)];
+    @apply portal-feather-card backdrop-blur-md;
   }
 
   .portal-card:hover {
-    @apply -translate-y-1 border-blue-300/90 shadow-[0_20px_48px_rgba(37,99,235,0.18),0_4px_12px_rgba(15,23,42,0.06)];
+    @apply -translate-y-0.5;
+    box-shadow: 0 18px 44px rgba(11, 58, 103, 0.12);
+    border-color: rgba(29, 111, 255, 0.28);
   }
 
   .portal-card:active {
@@ -192,12 +248,13 @@
 
   /** Tuiles services (parent / accueil) */
   .portal-service-card {
-    @apply relative overflow-hidden rounded-2xl border border-blue-100/70 bg-gradient-to-br from-white to-blue-50/30 shadow-[0_6px_28px_rgba(37,99,235,0.1)] transition-all duration-300;
+    @apply portal-feather-card relative cursor-pointer;
   }
 
   .portal-service-card::before {
     content: "";
-    @apply pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-blue-600 to-indigo-500 opacity-0 transition-opacity duration-300;
+    @apply pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#1D6FFF] via-[#0B3A67] to-[#F5B63B] opacity-0 transition-opacity duration-300;
+    z-index: 2;
   }
 
   .portal-service-card:hover {
@@ -227,17 +284,65 @@
     @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
   }
 
-  /** Sidebar sombre premium */
+  /** Sidebar / barre des services — plume verticale */
+  .services-sidebar {
+    position: relative;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(228, 240, 255, 0.96) 0%, rgba(214, 232, 255, 0.96) 100%),
+      url("/images/plume-sidebar-vertical.png") center / 90% auto no-repeat;
+    border-right: 1px solid var(--botoschool-border);
+    box-shadow: 4px 0 24px rgba(11, 58, 103, 0.06);
+  }
+
+  .services-sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(234, 244, 255, 0.15) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .services-sidebar > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .services-nav-link {
+    @apply relative flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200;
+    color: var(--botoschool-text);
+  }
+
+  .services-nav-link:hover {
+    @apply bg-white/70;
+    color: var(--botoschool-blue);
+  }
+
+  .services-nav-link-active {
+    background: #ffffff;
+    color: var(--botoschool-blue);
+    border-left: 3px solid var(--botoschool-blue-ia);
+    box-shadow: 0 6px 20px rgba(11, 58, 103, 0.08);
+  }
+
+  .services-nav-link-active:hover {
+    background: #ffffff;
+    color: var(--botoschool-blue);
+  }
+
+  /** Sidebar sombre — conservée pour compat ; préférer services-sidebar */
   .portal-sidebar-dark {
-    @apply bg-gradient-to-b from-slate-900 via-blue-950 to-slate-900 text-slate-200 border-r border-white/10 shadow-xl shadow-slate-900/20;
+    @apply services-sidebar text-[#102A43];
   }
 
   .portal-sidebar-dark .portal-nav-active {
-    @apply bg-gradient-to-r from-blue-600/90 to-blue-500/80 text-white shadow-lg shadow-blue-900/40 border border-blue-400/30;
+    @apply services-nav-link-active text-[#0B3A67] shadow-md border-l-[3px] border-l-[#1D6FFF];
+    background: #ffffff;
   }
 
   .portal-sidebar-dark .portal-nav-item {
-    @apply text-slate-300 hover:bg-white/10 hover:text-white;
+    @apply text-[#102A43] hover:bg-white/70 hover:text-[#0B3A67];
   }
 
   .portal-sidebar-dark .portal-nav-item span,
@@ -246,7 +351,7 @@
   }
 
   .portal-sidebar-dark .portal-nav-active span {
-    @apply text-white;
+    @apply text-[#0B3A67];
   }
 
   /** Grille mobile type « app » */
@@ -509,12 +614,15 @@
   }
 
   .admin-mobile-header {
-    @apply sticky top-0 z-40 border-b border-slate-100/90 bg-white shadow-[0_2px_16px_rgba(15,23,42,0.06)];
-    padding-top: max(0.35rem, env(safe-area-inset-top));
+    @apply sticky top-0 z-40 border-b bg-white/95 backdrop-blur-xl;
+    border-color: var(--botoschool-border);
+    box-shadow: 0 2px 16px rgba(11, 58, 103, 0.06);
+    padding-top: max(0.25rem, env(safe-area-inset-top));
+    max-height: 88px;
   }
 
   .admin-mobile-nav-row {
-    @apply flex items-center gap-1 px-2 py-2 sm:px-3;
+    @apply flex min-h-[56px] max-h-[72px] items-center gap-1 px-2 py-1.5 sm:px-3;
   }
 
   .admin-mobile-nav-brand {
@@ -522,42 +630,40 @@
   }
 
   .admin-sidebar-panel {
-    @apply fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20.5rem)] max-w-[328px] flex-col overflow-hidden rounded-r-[1.75rem];
-    background: linear-gradient(175deg, #0c1a33 0%, #051937 42%, #0a2348 100%);
-    box-shadow: 10px 0 48px rgba(5, 25, 55, 0.5);
+    @apply services-sidebar fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20.5rem)] max-w-[328px] flex-col overflow-hidden rounded-r-[1.75rem] lg:rounded-none lg:w-64 lg:max-w-none;
+    box-shadow: 10px 0 48px rgba(11, 58, 103, 0.12);
   }
 
   .admin-sidebar-panel::after {
     content: "";
-    @apply pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent;
+    @apply pointer-events-none absolute inset-y-0 right-0 w-px;
+    background: linear-gradient(to bottom, transparent, rgba(29, 111, 255, 0.12), transparent);
+    z-index: 2;
   }
 
   .admin-sidebar-feather {
-    @apply pointer-events-none absolute -right-6 bottom-16 h-64 w-28 text-blue-400/20;
+    @apply pointer-events-none absolute right-0 top-1/2 h-[85%] w-[70%] -translate-y-1/2 opacity-[0.22];
+    background: url("/images/plume-sidebar-vertical.png") center / contain no-repeat;
   }
 
   .admin-sidebar-constellation {
-    @apply pointer-events-none absolute bottom-0 left-0 right-0 h-28 opacity-80;
+    @apply pointer-events-none absolute bottom-0 left-0 right-0 h-20 opacity-40;
   }
 
   .admin-sidebar-header-icon {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 shadow-lg shadow-blue-900/40;
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D6FFF] to-[#0B3A67] shadow-lg;
   }
 
   .admin-nav-link {
-    @apply relative flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-300 transition-all duration-200 active:scale-[0.98];
-  }
-
-  .admin-nav-link:hover {
-    @apply bg-white/10 text-white;
+    @apply services-nav-link active:scale-[0.98];
   }
 
   .admin-nav-link-active {
-    @apply bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-[0_4px_20px_rgba(37,99,235,0.45)] border border-blue-400/25;
+    @apply services-nav-link-active;
   }
 
   .admin-nav-link-active:hover {
-    @apply from-blue-600 to-blue-500 text-white;
+    @apply services-nav-link-active;
   }
 
   .admin-kpi-card {
@@ -565,8 +671,12 @@
   }
 
   .admin-kpi-card-v2 {
-    @apply relative flex w-full items-center gap-3 overflow-hidden rounded-3xl border border-white/80 py-4 pl-0 pr-4 shadow-[0_8px_32px_rgba(37,99,235,0.1),0_2px_8px_rgba(15,23,42,0.04)] backdrop-blur-md transition-all duration-300 sm:gap-4 sm:py-5 sm:pr-5;
-    background: rgba(255, 255, 255, 0.82);
+    @apply portal-feather-card relative flex w-full items-center gap-3 overflow-hidden py-4 pl-0 pr-4 sm:gap-4 sm:py-5 sm:pr-5;
+  }
+
+  .admin-kpi-card-v2.portal-feather-card::after {
+    opacity: 0.18;
+    background-size: 160px auto;
   }
 
   .admin-kpi-card-blue {
@@ -591,17 +701,16 @@
 
   .admin-kpi-card-feather {
     position: absolute;
-    right: -18%;
-    top: -35%;
-    width: 72%;
-    height: 170%;
-    background-image: url("/portal-feather-bg.png");
+    right: -8%;
+    bottom: -15%;
+    width: 55%;
+    height: 130%;
+    background-image: url("/images/plume-card-horizontal.png");
     background-repeat: no-repeat;
-    background-size: cover;
-    background-position: 68% 20%;
-    opacity: 0.28;
-    -webkit-mask-image: linear-gradient(to left, #000 20%, transparent 88%);
-    mask-image: linear-gradient(to left, #000 20%, transparent 88%);
+    background-size: contain;
+    background-position: right bottom;
+    opacity: 0.22;
+    pointer-events: none;
   }
 
   .admin-kpi-card-constellation {
@@ -660,29 +769,116 @@
   }
 
   .admin-dashboard-page {
-    @apply relative;
+    @apply relative px-5 sm:px-6;
+  }
+
+  .portal-page-wrapper {
+    @apply mx-auto w-full max-w-lg space-y-[18px] px-5 pb-6 sm:max-w-2xl sm:space-y-5 sm:px-6 lg:max-w-4xl;
+  }
+
+  /** Bannière admin premium — plume-banner-dark */
+  .admin-hero-banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0;
+    min-height: 190px;
+    max-height: 240px;
+    padding: 26px 22px;
+    color: #ffffff;
+    background:
+      linear-gradient(135deg, rgba(8, 43, 80, 0.94), rgba(29, 111, 255, 0.66)),
+      url("/images/plume-banner-dark.png");
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: cover;
+    box-shadow: 0 20px 50px rgba(8, 43, 80, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .admin-hero-banner {
+      border-radius: 28px;
+      padding: 36px 42px;
+      min-height: auto;
+      max-height: none;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      margin-left: 0;
+      margin-right: 0;
+      width: 100%;
+    }
+  }
+
+  #admin-panel-main .admin-hero-banner {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    width: calc(100% + 1.5rem);
+  }
+
+  @media (min-width: 640px) {
+    #admin-panel-main .admin-hero-banner {
+      margin-left: 0;
+      margin-right: 0;
+      width: 100%;
+    }
+  }
+
+  .portal-stats-card {
+    @apply portal-feather-card;
+  }
+
+  .admin-hero-banner-content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .admin-hero-badge {
+    @apply mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm;
+  }
+
+  .admin-hero-title {
+    @apply text-[1.5rem] font-bold leading-tight tracking-tight sm:text-[1.85rem] lg:text-3xl;
+  }
+
+  .admin-hero-subtitle {
+    @apply mt-1.5 text-sm text-blue-100/95 sm:text-base;
+  }
+
+  .admin-hero-desc {
+    @apply mt-2 max-w-xl text-sm text-blue-100/80;
+  }
+
+  .admin-hero-cta {
+    @apply relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25;
   }
 
   .admin-dashboard-hero {
-    @apply relative overflow-visible pb-1 pt-1;
-    min-height: 5.5rem;
+    @apply admin-hero-banner;
   }
 
   .admin-dashboard-badge {
-    @apply mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/80 bg-white/90 px-3 py-1 text-[11px] font-semibold text-blue-700 shadow-sm backdrop-blur-sm;
+    @apply admin-hero-badge;
   }
 
   .admin-dashboard-title {
-    @apply text-[1.65rem] font-bold leading-tight tracking-tight text-[#0c1a33] sm:text-3xl;
+    @apply admin-hero-title;
   }
 
   .admin-dashboard-subtitle {
-    @apply mt-1 text-sm text-slate-500;
+    @apply admin-hero-subtitle;
   }
 
   .admin-ai-glass-card {
-    @apply relative overflow-hidden rounded-3xl border border-white/80 p-4 shadow-[0_10px_40px_rgba(37,99,235,0.11)] backdrop-blur-md sm:p-5;
-    background: rgba(255, 255, 255, 0.82);
+    @apply portal-feather-card p-4 sm:p-5;
+  }
+
+  .admin-ai-glass-card.portal-feather-card::after {
+    opacity: 0.2;
   }
 
   .admin-ai-card-decor {
@@ -1046,14 +1242,13 @@
   }
 
   .portal-theme-bg {
-    background: linear-gradient(180deg, #eef6ff 0%, #f5f9ff 35%, #f8fbff 70%, #ffffff 100%);
+    background: linear-gradient(180deg, #F4F8FF 0%, #EAF4FF 100%);
   }
 
   .login-feather-bg {
     background-color: #eef6ff;
   }
 
-  .portal-feather-img,
   .login-feather-img {
     position: absolute;
     top: 50%;
@@ -1064,20 +1259,13 @@
     min-height: 100%;
     transform: translate(-50%, -50%);
     object-fit: cover;
-    object-position: center 22%;
-    opacity: 0.38;
-  }
-
-  .login-feather-img {
     object-position: center 45%;
     opacity: 0.95;
   }
 
   #admin-panel-main [data-slot="card"],
   #admin-panel-main .admin-data-card {
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    @apply portal-feather-card;
   }
 
   /* OPTIMIZATION: Professional heading hierarchy */

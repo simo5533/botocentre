@@ -20,7 +20,7 @@ function isPreLoginPath(pathname: string | null): boolean {
 }
 
 /**
- * Fond plume verticale — plein écran après connexion
+ * Fond portail connecté — dégradé bleu clair uniquement (plumes sur bannière, sidebar, cards).
  */
 export function PortalThemeBackground() {
   const pathname = usePathname()
@@ -29,14 +29,5 @@ export function PortalThemeBackground() {
     return null
   }
 
-  return (
-    <div className="portal-theme-bg pointer-events-none fixed inset-0 z-0" aria-hidden>
-      <img
-        src="/portal-feather-bg.png"
-        alt=""
-        className="portal-feather-img"
-        decoding="async"
-      />
-    </div>
-  )
+  return <div className="portal-theme-bg pointer-events-none fixed inset-0 z-0" aria-hidden />
 }
