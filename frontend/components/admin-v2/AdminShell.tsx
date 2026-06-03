@@ -226,7 +226,6 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="admin-sidebar-feather" aria-hidden />
         <AdminConstellationSvg className="admin-sidebar-constellation" />
 
         {/* En-tête mobile */}

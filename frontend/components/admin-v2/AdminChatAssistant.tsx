@@ -132,7 +132,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
           className={cn("overflow-hidden", className)}
           aria-label="Assistant IA guide admin"
         >
-          <div className="admin-data-card mt-3 flex max-h-[min(70vh,520px)] flex-col overflow-hidden rounded-2xl border border-blue-100/60">
+          <div className="admin-data-card portal-feather-card-no-feather mt-3 flex max-h-[min(70vh,520px)] flex-col overflow-hidden rounded-2xl border border-blue-100/60">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-3">
               <div className="flex items-center gap-2">
                 <div className="admin-ai-robot-icon scale-75">

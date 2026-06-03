@@ -188,15 +188,14 @@
     @apply space-y-4 p-0 sm:space-y-6;
   }
 
-  /** Cartes portail — plume horizontale automatique (sélecteurs groupés, pas de @apply entre classes custom) */
+  /** Cartes portail connecté — plume discrète coin inférieur droit (pas de bloc PNG visible) */
   .portal-feather-card,
   .portal-card,
   .portal-service-card,
   .portal-stats-card,
   .admin-kpi-card-v2,
   .admin-ai-glass-card,
-  #admin-panel-main [data-slot="card"],
-  #admin-panel-main .admin-data-card {
+  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather) {
     position: relative;
     overflow: hidden;
     border-radius: 28px;
@@ -212,18 +211,19 @@
   .portal-stats-card::after,
   .admin-kpi-card-v2::after,
   .admin-ai-glass-card::after,
-  #admin-panel-main [data-slot="card"]::after,
-  #admin-panel-main .admin-data-card::after {
+  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather)::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background-image: url("/images/plume-card-horizontal.png");
-    background-repeat: no-repeat;
-    background-position: right bottom;
-    background-size: 180px auto;
-    opacity: 0.22;
+    right: -4%;
+    bottom: -8%;
+    width: min(46%, 210px);
+    height: min(68%, 250px);
+    background: url("/images/plume-card-horizontal.png") 100% 100% / contain no-repeat;
+    opacity: 0.14;
     pointer-events: none;
     z-index: 0;
+    -webkit-mask-image: linear-gradient(to left top, #000 0%, #000 32%, transparent 76%);
+    mask-image: linear-gradient(to left top, #000 0%, #000 32%, transparent 76%);
   }
 
   @media (min-width: 640px) {
@@ -233,9 +233,10 @@
     .portal-stats-card::after,
     .admin-kpi-card-v2::after,
     .admin-ai-glass-card::after,
-    #admin-panel-main [data-slot="card"]::after,
-    #admin-panel-main .admin-data-card::after {
-      background-size: 220px auto;
+    #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather)::after {
+      width: min(50%, 240px);
+      height: min(72%, 280px);
+      opacity: 0.16;
     }
   }
 
@@ -245,14 +246,14 @@
   .portal-stats-card > *,
   .admin-kpi-card-v2 > *,
   .admin-ai-glass-card > *,
-  #admin-panel-main [data-slot="card"] > *,
-  #admin-panel-main .admin-data-card > * {
+  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather) > * {
     position: relative;
     z-index: 1;
   }
 
-  .portal-feather-card-no-feather::after {
-    display: none;
+  .portal-feather-card-no-feather::after,
+  #admin-panel-main .portal-feather-card-no-feather::after {
+    display: none !important;
   }
 
   .portal-feather-card-flat {
@@ -312,17 +313,33 @@
     @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
   }
 
-  /** Sidebar / barre des services — plume verticale */
+  /** Sidebar / barre des services — dégradé + plume très légère */
   .services-sidebar,
   .portal-sidebar-dark {
     position: relative;
     overflow: hidden;
-    background:
-      linear-gradient(180deg, rgba(228, 240, 255, 0.96) 0%, rgba(214, 232, 255, 0.96) 100%),
-      url("/images/plume-sidebar-vertical.png") center / 90% auto no-repeat;
+    background: linear-gradient(180deg, rgba(228, 240, 255, 0.98) 0%, rgba(214, 232, 255, 0.96) 100%);
     border-right: 1px solid var(--botoschool-border);
     box-shadow: 4px 0 24px rgba(11, 58, 103, 0.06);
     color: #102A43;
+  }
+
+  .services-sidebar::after,
+  .portal-sidebar-dark::after,
+  .admin-sidebar-panel::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 85%;
+    height: 88%;
+    transform: translate(-50%, -50%);
+    background: url("/images/plume-sidebar-vertical.png") center / contain no-repeat;
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 0%, transparent 74%);
+    mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, #000 0%, transparent 74%);
   }
 
   .services-sidebar::before,
@@ -678,9 +695,7 @@
     overflow: hidden;
     border-top-right-radius: 1.75rem;
     border-bottom-right-radius: 1.75rem;
-    background:
-      linear-gradient(180deg, rgba(228, 240, 255, 0.96) 0%, rgba(214, 232, 255, 0.96) 100%),
-      url("/images/plume-sidebar-vertical.png") center / 90% auto no-repeat;
+    background: linear-gradient(180deg, rgba(228, 240, 255, 0.98) 0%, rgba(214, 232, 255, 0.96) 100%);
     border-right: 1px solid var(--botoschool-border);
     box-shadow: 10px 0 48px rgba(11, 58, 103, 0.12);
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -694,16 +709,8 @@
     }
   }
 
-  .admin-sidebar-panel::after {
-    content: "";
-    @apply pointer-events-none absolute inset-y-0 right-0 w-px;
-    background: linear-gradient(to bottom, transparent, rgba(29, 111, 255, 0.12), transparent);
-    z-index: 2;
-  }
-
   .admin-sidebar-feather {
-    @apply pointer-events-none absolute right-0 top-1/2 h-[85%] w-[70%] -translate-y-1/2 opacity-[0.22];
-    background: url("/images/plume-sidebar-vertical.png") center / contain no-repeat;
+    display: none;
   }
 
   .admin-sidebar-constellation {
@@ -723,8 +730,9 @@
   }
 
   .admin-kpi-card-v2::after {
-    opacity: 0.18;
-    background-size: 160px auto;
+    opacity: 0.12;
+    width: min(44%, 190px);
+    height: min(64%, 230px);
   }
 
   .admin-kpi-card-blue {
@@ -824,7 +832,7 @@
     @apply mx-auto w-full max-w-lg space-y-[18px] px-5 pb-6 sm:max-w-2xl sm:space-y-5 sm:px-6 lg:max-w-4xl;
   }
 
-  /** Bannière admin premium — plume-banner-dark */
+  /** Bannière admin premium */
   .admin-hero-banner,
   .admin-dashboard-hero {
     position: relative;
@@ -834,16 +842,27 @@
     max-height: 240px;
     padding: 26px 22px;
     color: #ffffff;
-    background:
-      linear-gradient(135deg, rgba(8, 43, 80, 0.94), rgba(29, 111, 255, 0.66)),
-      url("/images/plume-banner-dark.png");
-    background-repeat: no-repeat;
-    background-position: right center;
-    background-size: cover;
+    background: linear-gradient(135deg, rgba(8, 43, 80, 0.96), rgba(29, 111, 255, 0.72));
     box-shadow: 0 20px 50px rgba(8, 43, 80, 0.18);
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  .admin-hero-banner::after,
+  .admin-dashboard-hero::after {
+    content: "";
+    position: absolute;
+    right: -2%;
+    top: 0;
+    bottom: 0;
+    width: min(42%, 280px);
+    background: url("/images/plume-banner-dark.png") right center / contain no-repeat;
+    opacity: 0.28;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 88%);
+    mask-image: linear-gradient(to left, #000 10%, transparent 88%);
   }
 
   @media (min-width: 640px) {
@@ -893,6 +912,12 @@
     @apply mt-1.5 text-sm text-blue-100/95 sm:text-base;
   }
 
+  .admin-hero-banner-content,
+  .admin-hero-cta {
+    position: relative;
+    z-index: 1;
+  }
+
   .admin-hero-banner-content {
     position: relative;
     z-index: 1;
@@ -913,7 +938,7 @@
   }
 
   .admin-ai-glass-card::after {
-    opacity: 0.2;
+    opacity: 0.12;
   }
 
   .admin-ai-card-decor {

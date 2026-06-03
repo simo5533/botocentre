@@ -173,7 +173,7 @@ export default function LoginPage() {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-lg relative z-10"
       >
-        <Card className="border-[#2563EB]/20 shadow-lg bg-white/95 backdrop-blur-sm">
+        <Card className="portal-feather-card-no-feather border-[#2563EB]/20 shadow-lg bg-white/95 backdrop-blur-sm">
           <CardHeader className="text-center space-y-6 pb-8">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}

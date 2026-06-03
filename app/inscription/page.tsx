@@ -88,7 +88,7 @@ export default function InscriptionPage() {
   if (success) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-4">
-        <Card className="portal-card admin-data-card w-full max-w-md border-blue-100/80">
+        <Card className="w-full max-w-md border-blue-100/80 bg-white/95 shadow-lg">
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
             <h1 className="portal-title text-xl">Demande enregistrée</h1>
