@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
 import { SocialLinksBar } from '@/frontend/components/SocialLinksBar'
+import { STUDENT_DASHBOARD_NAV, studentNavHref } from '@/lib/student-dashboard-nav'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
 type StudentNotif = { id: number; type: string; title: string; message: string | null; linkUrl: string | null; readAt: string | null; createdAt: string }
@@ -110,20 +111,11 @@ export const DashboardShell = memo(function DashboardShell({
     setNotifOpen(false)
   }
 
-  const navItems = [
-    { id: 'overview', label: 'Vue d\'ensemble', href: '/dashboard' },
-    { id: 'notes', label: 'Mes notes', href: '/dashboard?section=notes' },
-    { id: 'absences', label: 'Absences', href: '/dashboard?section=absences' },
-    { id: 'calendar', label: 'Calendrier', href: '/dashboard?section=calendar' },
-    { id: 'orientation', label: 'Orientation & Concours', href: '/dashboard/orientation' },
-    { id: 'attestations', label: 'Attestations', href: '/dashboard?section=attestations' },
-    { id: 'documents', label: 'Documents', href: '/dashboard?section=documents' },
-    { id: 'canteen', label: 'Cantine', href: '/dashboard?section=canteen' },
-    { id: 'transport', label: 'Transport', href: '/dashboard/transport' },
-    { id: 'objets-perdus', label: 'Objets perdus', href: '/dashboard/objets-perdus' },
-    { id: 'chat', label: 'Assistant', href: '/dashboard?section=chat' },
-    { id: 'support', label: 'Support', href: '/dashboard?section=support' },
-  ]
+  const navItems = STUDENT_DASHBOARD_NAV.map((entry) => ({
+    id: entry.id,
+    label: entry.label,
+    href: studentNavHref(entry),
+  }))
 
   return (
     <div className="min-h-dvh bg-gradient-to-br from-slate-50 via-blue-50/30 to-slate-50 dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
