@@ -176,10 +176,8 @@ export const DashboardShell = memo(function DashboardShell({
             </button>
           </div>
 
-          {/* Right: Social + Notifications + Profile */}
+          {/* Right: Notifications + Profile */}
           <div className="flex items-center gap-2">
-            <SocialLinksBar className="flex shrink-0 mr-1" iconClassName="h-4 w-4" />
-
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
                 <button
@@ -276,6 +274,10 @@ export const DashboardShell = memo(function DashboardShell({
                   >
                     Paramètres
                   </DropdownMenu.Item>
+                  <div className="px-3 py-2">
+                    <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">Réseaux sociaux</p>
+                    <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="justify-start" />
+                  </div>
                   <DropdownMenu.Separator className="my-1 h-px bg-slate-200 dark:bg-slate-700" />
                   <DropdownMenu.Item
                     className="px-3 py-2 rounded-md hover:bg-red-500/10 cursor-pointer text-sm text-red-600 dark:text-red-400"
@@ -393,6 +395,10 @@ export const DashboardShell = memo(function DashboardShell({
               )
             })}
           </nav>
+          <div className="space-y-2 border-t border-blue-500/15 p-4 safe-bottom">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Réseaux sociaux</p>
+            <SocialLinksBar className="justify-start" iconClassName="h-4 w-4" />
+          </div>
         </div>
       </aside>
     </div>

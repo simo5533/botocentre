@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { Sidebar } from "@/frontend/components/sidebar"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
 import { Navbar } from "@/frontend/components/navbar"
+import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
 import { HeroCard, StatsRow, AttestationPanel, OrientationCard } from "@/frontend/components/dashboard"
 import { ChatAssistant } from "@/frontend/components/chat-core"
 import { isChatProUIEnabled } from "@/lib/chat-pro/featureFlags"
@@ -150,6 +151,11 @@ export default function DashboardPage() {
                     </button>
                   )
                 })}
+              </div>
+
+              <div className="flex flex-col items-center gap-2 rounded-2xl border border-blue-100/80 bg-white/80 p-4 lg:hidden">
+                <p className="text-xs font-medium text-slate-500">Réseaux sociaux</p>
+                <SocialLinksBar iconClassName="h-4 w-4" />
               </div>
 
               {/* Hero Welcome Section */}

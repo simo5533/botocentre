@@ -7,8 +7,6 @@ import { LogOut, User, Search, Sparkles } from "lucide-react"
 import Image from "next/image"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
-
 export function Navbar() {
   const { student, logout } = useAuth()
   const router = useRouter()
@@ -67,10 +65,8 @@ export function Navbar() {
           </div>
         </motion.div>
 
-        {/* Right: Social + User & Actions */}
+        {/* Right: User & Actions */}
         <div className="flex items-center gap-3">
-          <SocialLinksBar className="flex shrink-0" iconClassName="h-4 w-4" />
-
           {/* User Info */}
           <div className="text-right hidden lg:block">
             <p className="text-sm font-semibold text-slate-900">
