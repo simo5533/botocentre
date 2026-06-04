@@ -39,6 +39,19 @@ export function PortalFeatherCard({
 
   const panelSize = variant === "ai" ? "ai" : variant === "vertical" ? "service" : "kpi"
 
+  const fullFeatherClass =
+    variant === "ai"
+      ? "admin-ai-card-split"
+      : kpiTone === "blue"
+        ? "admin-kpi-card-blue"
+        : kpiTone === "purple"
+          ? "admin-kpi-card-purple"
+          : kpiTone === "orange"
+            ? "admin-kpi-card-orange"
+            : serviceTone
+              ? `portal-service-card-tone-${serviceTone}`
+              : "admin-kpi-card-purple"
+
   if (noFeather || !withFeatherPanel) {
     return (
       <div className={cn("portal-feather-card portal-feather-card-no-feather", className)} {...props}>
@@ -48,7 +61,7 @@ export function PortalFeatherCard({
   }
 
   return (
-    <div className={cn("portal-feather-card portal-card-split-layout", className)} {...props}>
+    <div className={cn("portal-feather-card portal-card-split-layout", fullFeatherClass, className)} {...props}>
       <div className="admin-kpi-card-body min-w-0 flex-1">{children}</div>
       <PortalCardFeatherPanel tone={tone} size={panelSize} />
     </div>

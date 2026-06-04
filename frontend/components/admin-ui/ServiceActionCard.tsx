@@ -42,7 +42,7 @@ export function ServiceActionCard({
 
   const cardClass = cn(
     "admin-service-action",
-    !isPrimary && "portal-feather-card portal-card-split-layout",
+    !isPrimary && "portal-feather-card portal-card-split-layout portal-service-card-tone-blue",
     isPrimary && "admin-service-action-primary portal-feather-card-no-feather flex items-center gap-3 py-3 pl-0 pr-4 sm:pr-5",
     interactive && "admin-service-action-interactive cursor-pointer",
     (disabled || loading) && "pointer-events-none opacity-70",
