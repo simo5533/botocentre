@@ -16,7 +16,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="admin-ai-glass-card"
+      className="portal-feather-card portal-feather-card-ai admin-ai-glass-card"
     >
       <AdminAICardDecor />
       <div className="relative z-10 flex flex-col gap-3 xs:flex-row xs:items-center sm:gap-4">
@@ -36,7 +36,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
         <button
           type="button"
           onClick={onOpenGuide}
-          className="admin-analyser-btn-outline relative z-10 self-start xs:shrink-0 xs:self-center"
+          className="admin-analyser-btn-outline arrow-button relative z-[2] self-start xs:shrink-0 xs:self-center"
           aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />

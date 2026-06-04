@@ -19,7 +19,7 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="services-sidebar portal-sidebar-dark hidden lg:flex w-64 flex-col h-screen sticky top-0"
+      className="services-sidebar portal-feather-sidebar portal-sidebar-dark hidden lg:flex w-64 flex-col h-screen sticky top-0"
       role="complementary"
       aria-label="Navigation latérale"
     >

@@ -223,7 +223,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Sidebar — slide mobile ; fixe desktop */}
       <aside
         className={cn(
-          "admin-sidebar-panel transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "admin-sidebar-panel portal-feather-sidebar transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           "lg:rounded-none lg:w-64 lg:max-w-none lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}

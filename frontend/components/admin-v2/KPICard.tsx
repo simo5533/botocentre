@@ -1,11 +1,12 @@
 /**
- * KPI Card — maquette « Tableau de bord IA » (bande colorée + fond plume/constellation + chevron)
+ * KPI Card — stats horizontales (plume sur le conteneur carte uniquement)
  */
 
 "use client"
 
 import { motion } from "framer-motion"
 import { ChevronRight, Clock, FileText, LucideIcon, Users } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { KPICardDecor } from "@/frontend/components/admin-v2/KPICardDecor"
 import { cn } from "@/lib/utils"
 
@@ -68,31 +69,35 @@ export function KPICard({
   className,
   index = 0,
 }: KPICardProps) {
+  const router = useRouter()
   const styles = VARIANT_STYLES[variant]
   const Icon = icon ?? styles.defaultIcon
   const interactive = Boolean(href || onClick)
+
+  const handleActivate = () => {
+    if (href) router.push(href)
+    else onClick?.()
+  }
 
   const inner = (
     <>
       <KPICardDecor variant={variant} />
 
-      <span className={cn("admin-kpi-stripe relative z-10", styles.stripe)} aria-hidden />
+      <span className={cn("admin-kpi-stripe", styles.stripe)} aria-hidden />
 
-      <div className={cn("admin-kpi-icon-box relative z-10", styles.iconBg)}>
+      <div className={cn("admin-kpi-icon-box", styles.iconBg)}>
         <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", styles.iconColor)} strokeWidth={2} />
       </div>
 
-      <div className="relative z-10 min-w-0 flex-1 py-0.5">
+      <div className="min-w-0 flex-1 py-0.5">
         <p className="text-sm font-medium text-slate-500">{title}</p>
-        <p className="mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem] admin-kpi-value">{value}</p>
+        <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem]">{value}</p>
         {change && (
           <p className="mt-0.5 text-xs text-slate-500">
             <span className="font-semibold text-slate-600">{change.value}%</span> {change.label}
           </p>
         )}
-        {description && !change && (
-          <p className="mt-0.5 text-xs text-slate-500">{description}</p>
-        )}
+        {description && !change && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
         {statusLabel && (
           <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-600">
             <span className="admin-status-dot bg-orange-500" aria-hidden />
@@ -101,42 +106,38 @@ export function KPICard({
         )}
       </div>
 
-      <span className="admin-kpi-chevron relative z-10" aria-hidden>
-        <ChevronRight className="h-4 w-4" />
-      </span>
+      {interactive && (
+        <span className="admin-kpi-chevron arrow-button" aria-hidden>
+          <ChevronRight className="h-4 w-4" />
+        </span>
+      )}
     </>
   )
-
-  const cardClass = cn(
-    "admin-kpi-card-v2",
-    styles.card,
-    interactive && "admin-kpi-card-interactive",
-    className
-  )
-
-  if (href) {
-    return (
-      <motion.a
-        href={href}
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: index * 0.07, duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-        className={cardClass}
-      >
-        {inner}
-      </motion.a>
-    )
-  }
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-      className={cardClass}
-      onClick={onClick}
-      role={onClick ? "button" : undefined}
-      tabIndex={onClick ? 0 : undefined}
+      className={cn(
+        "portal-feather-card portal-feather-card-horizontal admin-kpi-card-v2",
+        styles.card,
+        interactive && "admin-kpi-card-interactive cursor-pointer",
+        className,
+      )}
+      onClick={interactive ? handleActivate : undefined}
+      onKeyDown={
+        interactive
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                handleActivate()
+              }
+            }
+          : undefined
+      }
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
     >
       {inner}
     </motion.div>

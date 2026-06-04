@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { ChevronRight, Loader2, LucideIcon } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 export interface ServiceActionCardProps {
@@ -29,8 +30,14 @@ export function ServiceActionCard({
   className,
   index = 0,
 }: ServiceActionCardProps) {
+  const router = useRouter()
   const isPrimary = variant === "primary"
   const interactive = Boolean(onClick || href) && !disabled && !loading
+
+  const handleActivate = () => {
+    if (href) router.push(href)
+    else onClick?.()
+  }
 
   const inner = (
     <>
@@ -62,7 +69,7 @@ export function ServiceActionCard({
       </div>
 
       <ChevronRight
-        className={cn("h-5 w-5 shrink-0", isPrimary ? "text-white/80" : "text-blue-400")}
+        className={cn("arrow-button h-5 w-5 shrink-0", isPrimary ? "text-white/80" : "text-blue-400")}
         aria-hidden
       />
     </>
@@ -70,36 +77,35 @@ export function ServiceActionCard({
 
   const cardClass = cn(
     "admin-service-action",
+    !isPrimary && "portal-feather-card portal-feather-card-vertical",
     isPrimary && "admin-service-action-primary",
-    interactive && "admin-service-action-interactive",
+    interactive && "admin-service-action-interactive cursor-pointer",
     (disabled || loading) && "pointer-events-none opacity-70",
     className,
   )
 
-  const motionProps = {
-    initial: { opacity: 0, y: 12 } as const,
-    animate: { opacity: 1, y: 0 } as const,
-    transition: { delay: index * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] as const },
-  }
-
-  if (href && !disabled) {
-    return (
-      <motion.a href={href} {...motionProps} className={cardClass}>
-        {inner}
-      </motion.a>
-    )
-  }
-
   return (
-    <motion.button
-      type="button"
-      {...motionProps}
-      className={cn(cardClass, "w-full text-left")}
-      onClick={onClick}
-      disabled={disabled || loading}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: index * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={cardClass}
+      onClick={interactive ? handleActivate : undefined}
+      onKeyDown={
+        interactive
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                handleActivate()
+              }
+            }
+          : undefined
+      }
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive && !disabled ? 0 : undefined}
     >
       {inner}
-    </motion.button>
+    </motion.div>
   )
 }
 

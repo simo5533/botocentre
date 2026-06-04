@@ -3,20 +3,21 @@
 import type { ComponentPropsWithoutRef } from "react"
 import { cn } from "@/lib/utils"
 
+export type PortalFeatherCardVariant = "horizontal" | "vertical" | "ai" | "flat"
+
 export type PortalFeatherCardProps = ComponentPropsWithoutRef<"div"> & {
-  /** Variante stats KPI (bande colorée conservée) */
-  variant?: "default" | "stats" | "flat"
-  /** Désactive la plume (rare) */
+  variant?: PortalFeatherCardVariant
+  /** Désactive la plume (formulaires, chat, etc.) */
   noFeather?: boolean
 }
 
 /**
- * Carte portail avec plume horizontale — appliquée automatiquement sur tout le portail connecté.
+ * Conteneur carte avec fond plume — à utiliser uniquement sur des vraies cards, pas sur boutons.
  */
 export function PortalFeatherCard({
   children,
   className,
-  variant = "default",
+  variant = "horizontal",
   noFeather = false,
   ...props
 }: PortalFeatherCardProps) {
@@ -24,7 +25,9 @@ export function PortalFeatherCard({
     <div
       className={cn(
         "portal-feather-card",
-        variant === "stats" && "portal-feather-card-stats",
+        !noFeather && variant === "horizontal" && "portal-feather-card-horizontal",
+        !noFeather && variant === "vertical" && "portal-feather-card-vertical",
+        !noFeather && variant === "ai" && "portal-feather-card-ai",
         variant === "flat" && "portal-feather-card-flat",
         noFeather && "portal-feather-card-no-feather",
         className,

@@ -33,7 +33,7 @@ export function PortalNavSidebar({ items, subtitle = "Portail scolaire" }: Porta
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="services-sidebar portal-sidebar-dark hidden h-screen w-64 shrink-0 flex-col sticky top-0 lg:flex"
+      className="services-sidebar portal-feather-sidebar portal-sidebar-dark hidden h-screen w-64 shrink-0 flex-col sticky top-0 lg:flex"
       role="complementary"
       aria-label="Navigation latérale"
     >

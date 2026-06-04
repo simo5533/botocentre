@@ -139,7 +139,7 @@ export default function AdminMessagesPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-        <Card className="admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
+        <Card className="portal-feather-card portal-feather-card-horizontal admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
           <CardContent className="flex items-center justify-between p-4">
             <div>
               <p className="text-sm text-slate-500">Conversations</p>
@@ -148,7 +148,7 @@ export default function AdminMessagesPage() {
             <MessageSquare className="w-8 h-8 text-blue-300" />
           </CardContent>
         </Card>
-        <Card className="admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
+        <Card className="portal-feather-card portal-feather-card-horizontal admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
           <CardContent className="flex items-center justify-between p-4">
             <div>
               <p className="text-sm text-slate-500">Moyenne messages</p>
