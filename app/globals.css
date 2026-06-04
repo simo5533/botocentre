@@ -240,32 +240,25 @@
     z-index: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 38%, #f8fbff 58%, #eef6ff 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #fafcff 42%, #f3f8ff 72%, #eef6ff 100%);
   }
 
-  /** Plume officielle (WhatsApp) — couvre toute la largeur de la card */
+  /** Plume officielle — fond continu sur toute la card (aucune coupure à droite) */
   .portal-card-split-layout::after {
     content: "";
     position: absolute;
-    inset: -10% 0;
+    inset: 0;
     z-index: 1;
     pointer-events: none;
     background-image: url("/images/plume-card-hero.png");
     background-repeat: no-repeat;
     background-position: center center;
-    background-size: 100% auto;
-    opacity: 0.44;
-  }
-
-  @media (min-width: 480px) {
-    .portal-card-split-layout::after {
-      background-size: 100% auto;
-      inset: -14% 0;
-    }
+    background-size: cover;
+    opacity: 0.46;
   }
 
   .portal-card-split-layout.admin-kpi-card-blue::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 32%, #f5f9ff 52%, #eaf3ff 78%, #dbeafe 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #f8fbff 48%, #f0f7ff 78%, #eaf3ff 100%);
   }
 
   .portal-card-split-layout.admin-kpi-card-blue::after {
@@ -273,7 +266,7 @@
   }
 
   .portal-card-split-layout.admin-kpi-card-purple::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 32%, #faf8ff 52%, #f3efff 78%, #ede9fe 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #faf8ff 48%, #f5f2ff 78%, #f0ebff 100%);
   }
 
   .portal-card-split-layout.admin-kpi-card-purple::after {
@@ -282,7 +275,7 @@
   }
 
   .portal-card-split-layout.admin-kpi-card-orange::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 32%, #fffaf5 52%, #fff4e8 78%, #ffedd5 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #fffaf7 48%, #fff6ef 78%, #fff1e8 100%);
   }
 
   .portal-card-split-layout.admin-kpi-card-orange::after {
@@ -291,7 +284,7 @@
   }
 
   .portal-card-split-layout.admin-ai-card-split::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 30%, #f8f7ff 55%, #eef2ff 82%, #e0e7ff 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #f9f8ff 45%, #f3f2ff 75%, #eef0ff 100%);
   }
 
   .portal-card-split-layout.admin-ai-card-split::after {
@@ -300,11 +293,11 @@
   }
 
   .portal-service-card-tone-blue.portal-card-split-layout::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 35%, #f5f9ff 60%, #eaf3ff 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #f8fbff 50%, #f0f7ff 100%);
   }
 
   .portal-service-card-tone-amber.portal-card-split-layout::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 35%, #fffbeb 60%, #fef3c7 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #fffaf5 50%, #fff6eb 100%);
   }
 
   .portal-service-card-tone-amber.portal-card-split-layout::after {
@@ -312,7 +305,7 @@
   }
 
   .portal-service-card-tone-rose.portal-card-split-layout::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 35%, #fff5f6 60%, #ffe4e6 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #fff8f9 50%, #fff1f3 100%);
   }
 
   .portal-service-card-tone-rose.portal-card-split-layout::after {
@@ -320,7 +313,7 @@
   }
 
   .portal-service-card-tone-violet.portal-card-split-layout::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 35%, #faf8ff 60%, #ede9fe 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #faf8ff 50%, #f3efff 100%);
   }
 
   .portal-service-card-tone-violet.portal-card-split-layout::after {
@@ -328,7 +321,7 @@
   }
 
   .portal-service-card-tone-emerald.portal-card-split-layout::before {
-    background: linear-gradient(102deg, #ffffff 0%, #ffffff 35%, #f0fdf8 60%, #d1fae5 100%);
+    background: linear-gradient(102deg, #ffffff 0%, #f4fdf9 50%, #ecfdf5 100%);
   }
 
   .portal-service-card-tone-emerald.portal-card-split-layout::after {
@@ -372,11 +365,12 @@
   .portal-card-feather-panel {
     position: relative;
     flex-shrink: 0;
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0 24px 24px 0;
+    background: transparent;
+    border-radius: 0;
   }
 
   .portal-card-feather-panel-kpi {
@@ -397,47 +391,21 @@
     max-width: 10.5rem;
   }
 
-  .portal-card-feather-panel::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
+  /** Zone action droite : transparente — même plume que toute la card (pas de bloc coloré) */
+  .portal-card-feather-panel::before,
   .portal-card-feather-panel::after {
-    display: none;
+    display: none !important;
   }
 
-  .portal-card-feather-panel-blue::before {
-    background: linear-gradient(180deg, rgba(234, 243, 255, 0.55) 0%, rgba(200, 219, 254, 0.72) 100%);
-  }
-
-  .portal-card-feather-panel-purple::before {
-    background: linear-gradient(180deg, rgba(243, 239, 255, 0.55) 0%, rgba(221, 214, 254, 0.72) 100%);
-  }
-
-  .portal-card-feather-panel-orange::before {
-    background: linear-gradient(180deg, rgba(255, 244, 232, 0.55) 0%, rgba(254, 215, 170, 0.72) 100%);
-  }
-
-  .portal-card-feather-panel-ai-tone::before {
-    background: linear-gradient(180deg, rgba(240, 239, 255, 0.55) 0%, rgba(221, 214, 254, 0.72) 100%);
-  }
-
-  .portal-card-feather-panel-amber::before {
-    background: linear-gradient(180deg, rgba(255, 248, 235, 0.55) 0%, rgba(253, 230, 138, 0.72) 100%);
-  }
-
-  .portal-card-feather-panel-rose::before {
-    background: linear-gradient(180deg, rgba(255, 241, 243, 0.55) 0%, rgba(254, 205, 211, 0.72) 100%);
-  }
-
-  .portal-card-feather-panel-violet::before {
-    background: linear-gradient(180deg, rgba(243, 239, 255, 0.55) 0%, rgba(221, 214, 254, 0.72) 100%);
-  }
-
+  .portal-card-feather-panel-blue::before,
+  .portal-card-feather-panel-purple::before,
+  .portal-card-feather-panel-orange::before,
+  .portal-card-feather-panel-ai-tone::before,
+  .portal-card-feather-panel-amber::before,
+  .portal-card-feather-panel-rose::before,
+  .portal-card-feather-panel-violet::before,
   .portal-card-feather-panel-emerald::before {
-    background: linear-gradient(180deg, rgba(236, 253, 245, 0.55) 0%, rgba(167, 243, 208, 0.72) 100%);
+    display: none !important;
   }
 
   .portal-card-feather-panel-actions {
