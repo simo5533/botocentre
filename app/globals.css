@@ -243,29 +243,25 @@
     background: linear-gradient(102deg, #ffffff 0%, #ffffff 38%, #f8fbff 58%, #eef6ff 100%);
   }
 
+  /** Plume officielle (WhatsApp) — couvre toute la largeur de la card */
   .portal-card-split-layout::after {
     content: "";
     position: absolute;
-    inset: -12% -6% -12% -10%;
+    inset: -10% 0;
     z-index: 1;
     pointer-events: none;
+    background-image: url("/images/plume-card-hero.png");
     background-repeat: no-repeat;
-    background-position: 92% 50%;
-    opacity: 0.36;
-    -webkit-mask-image: linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.35) 0%,
-      rgba(0, 0, 0, 0.72) 28%,
-      #000 58%,
-      #000 100%
-    );
-    mask-image: linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.35) 0%,
-      rgba(0, 0, 0, 0.72) 28%,
-      #000 58%,
-      #000 100%
-    );
+    background-position: center center;
+    background-size: 100% auto;
+    opacity: 0.44;
+  }
+
+  @media (min-width: 480px) {
+    .portal-card-split-layout::after {
+      background-size: 100% auto;
+      inset: -14% 0;
+    }
   }
 
   .portal-card-split-layout.admin-kpi-card-blue::before {
@@ -273,9 +269,7 @@
   }
 
   .portal-card-split-layout.admin-kpi-card-blue::after {
-    background-image: url("/images/plume-card-kpi-blue.png");
-    background-size: min(100%, 520px) auto;
-    opacity: 0.38;
+    opacity: 0.44;
   }
 
   .portal-card-split-layout.admin-kpi-card-purple::before {
@@ -283,9 +277,8 @@
   }
 
   .portal-card-split-layout.admin-kpi-card-purple::after {
-    background-image: url("/images/plume-card-kpi-purple.png");
-    background-size: min(98%, 500px) auto;
-    opacity: 0.37;
+    filter: hue-rotate(48deg) saturate(1.12);
+    opacity: 0.42;
   }
 
   .portal-card-split-layout.admin-kpi-card-orange::before {
@@ -293,9 +286,8 @@
   }
 
   .portal-card-split-layout.admin-kpi-card-orange::after {
-    background-image: url("/images/plume-card-kpi-orange.png");
-    background-size: min(96%, 480px) auto;
-    opacity: 0.37;
+    filter: hue-rotate(-28deg) saturate(1.18);
+    opacity: 0.42;
   }
 
   .portal-card-split-layout.admin-ai-card-split::before {
@@ -303,19 +295,12 @@
   }
 
   .portal-card-split-layout.admin-ai-card-split::after {
-    background-image: url("/images/plume-card-ai.png");
-    background-size: min(98%, 540px) auto;
-    opacity: 0.28;
+    filter: hue-rotate(18deg) saturate(1.05);
+    opacity: 0.4;
   }
 
   .portal-service-card-tone-blue.portal-card-split-layout::before {
     background: linear-gradient(102deg, #ffffff 0%, #ffffff 35%, #f5f9ff 60%, #eaf3ff 100%);
-  }
-
-  .portal-service-card-tone-blue.portal-card-split-layout::after {
-    background-image: url("/images/plume-card-service-blue.png");
-    background-size: min(94%, 400px) auto;
-    opacity: 0.3;
   }
 
   .portal-service-card-tone-amber.portal-card-split-layout::before {
@@ -323,9 +308,7 @@
   }
 
   .portal-service-card-tone-amber.portal-card-split-layout::after {
-    background-image: url("/images/plume-card-service-amber.png");
-    background-size: min(92%, 380px) auto;
-    opacity: 0.3;
+    filter: hue-rotate(-32deg) saturate(1.15);
   }
 
   .portal-service-card-tone-rose.portal-card-split-layout::before {
@@ -333,9 +316,7 @@
   }
 
   .portal-service-card-tone-rose.portal-card-split-layout::after {
-    background-image: url("/images/plume-card-service-rose.png");
-    background-size: min(92%, 380px) auto;
-    opacity: 0.3;
+    filter: hue-rotate(300deg) saturate(1.1);
   }
 
   .portal-service-card-tone-violet.portal-card-split-layout::before {
@@ -343,9 +324,7 @@
   }
 
   .portal-service-card-tone-violet.portal-card-split-layout::after {
-    background-image: url("/images/plume-card-service-violet.png");
-    background-size: min(92%, 380px) auto;
-    opacity: 0.3;
+    filter: hue-rotate(52deg) saturate(1.1);
   }
 
   .portal-service-card-tone-emerald.portal-card-split-layout::before {
@@ -353,9 +332,7 @@
   }
 
   .portal-service-card-tone-emerald.portal-card-split-layout::after {
-    background-image: url("/images/plume-card-service-emerald.png");
-    background-size: min(92%, 380px) auto;
-    opacity: 0.3;
+    filter: hue-rotate(95deg) saturate(1.08);
   }
 
   .admin-kpi-card-body,

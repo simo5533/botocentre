@@ -1,3 +1,6 @@
+/** Plume horizontale officielle (couvre toute la card) */
+export const PORTAL_PLUME_CARD_HERO_SRC = "/images/plume-card-hero.png"
+
 export type KpiFeatherVariant = "blue" | "purple" | "orange"
 
 /** Bandeau droit coloré + plume verticale (maquette horizontale) */
