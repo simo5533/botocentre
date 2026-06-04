@@ -6,7 +6,7 @@ import Link from "next/link"
 import type { DashboardSection } from "@/lib/types"
 import { STUDENT_DASHBOARD_NAV } from "@/lib/student-dashboard-nav"
 import { MessagesClasseNavLabel } from "./MessagesClasseNavLabel"
-import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
+import { PORTAL_HEADER_LOGO_SRC } from "@/lib/portal-brand"
 
 type SidebarProps = {
   activeSection: DashboardSection
@@ -31,16 +31,14 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
         className="border-b border-[rgba(29,111,255,0.12)] p-6"
       >
         <div className="flex items-center gap-3">
-          <div className="relative rounded-xl border border-[rgba(29,111,255,0.15)] bg-white/80 p-2 shadow-sm">
-            <Image
-              src="/botoschool-logo-wide-v1.png"
-              alt="BoToSchool"
-              width={220}
-              height={70}
-              className="h-11 w-auto max-w-[164px] object-contain"
-              priority
-            />
-          </div>
+          <Image
+            src={PORTAL_HEADER_LOGO_SRC}
+            alt="BoToSchool — Portail scolaire intelligent"
+            width={180}
+            height={60}
+            className="logo-header h-10 w-auto shrink-0 object-contain"
+            priority
+          />
           <div>
             <h1 className="text-sm font-bold leading-tight text-[#102A43]">Assistant</h1>
             <p className="text-xs text-[#64748B]">Scolarité</p>
@@ -122,8 +120,7 @@ export function Sidebar({ activeSection, onChangeSection }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="space-y-3 border-t border-[rgba(29,111,255,0.12)] p-4">
-        <SocialLinksBar className="[&_a]:text-[#0B3A67] [&_a:hover]:text-[#1D6FFF]" />
+      <div className="border-t border-[rgba(29,111,255,0.12)] p-4">
         <p className="text-center text-xs text-[#64748B]">
           © {new Date().getFullYear()} BoToSchool
         </p>

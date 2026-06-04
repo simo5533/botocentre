@@ -74,15 +74,13 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
               {/* Header with close button */}
               <div className="flex items-center justify-between border-b border-white/10 p-5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative shrink-0 rounded-xl border border-white/20 bg-white/10 p-1.5 shadow-sm">
-                    <Image
-                      src="/botoschool-logo-wide-v1.png"
-                      alt="BoToSchool"
-                      width={192}
-                      height={58}
-                      className="h-10 w-auto max-w-[144px] object-contain"
-                    />
-                  </div>
+                  <Image
+                    src="/logos/botoschool-logo-header-cropped.png"
+                    alt="BoToSchool — Portail scolaire intelligent"
+                    width={180}
+                    height={60}
+                    className="logo-header h-10 w-auto shrink-0 object-contain"
+                  />
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-bold text-white">BoToSchool</h2>
                     <p className="text-xs text-slate-400">Portail scolaire</p>

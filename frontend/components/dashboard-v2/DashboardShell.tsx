@@ -10,11 +10,11 @@ import { memo, useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageEnter } from '@/frontend/components/motion/PageEnter'
-import { Bell, Search, User, Menu, X } from 'lucide-react'
+import { Bell, Search, User, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
-import { SocialLinksBar } from '@/frontend/components/SocialLinksBar'
+import { PortalShellHeader } from '@/frontend/components/portal/PortalShellHeader'
 import { STUDENT_DASHBOARD_NAV, studentNavHref } from '@/lib/student-dashboard-nav'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
@@ -119,57 +119,33 @@ export const DashboardShell = memo(function DashboardShell({
 
   return (
     <div className="min-h-dvh bg-gradient-to-b from-[#F4F8FF] to-[#EAF4FF] dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
-      {/* Top Bar */}
-      <header
-        className={cn(
-          'sticky top-0 z-40 border-b border-blue-500/20 safe-top',
-          'bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl',
-          'shadow-sm shadow-blue-500/5'
-        )}
-      >
-        <div className="flex items-center justify-between gap-2 px-3 min-h-14 sm:px-4 lg:px-6 lg:min-h-16">
-          {/* Left: Menu + Title */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors lg:hidden"
-              aria-label={sidebarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            >
-              {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+      <PortalShellHeader
+        logoHref="/dashboard"
+        onMenuClick={() => setSidebarOpen(true)}
+        center={
+          <button
+            type="button"
+            onClick={() => setCommandPaletteOpen(true)}
+            className={cn(
+              'flex w-full max-w-md items-center gap-3 rounded-lg border border-blue-500/20',
+              'bg-white/50 px-4 py-2 text-sm text-slate-600 backdrop-blur-sm transition-colors hover:border-blue-500/40',
+            )}
+          >
+            <Search className="h-4 w-4" />
+            <span>Rechercher...</span>
+            <kbd className="ml-auto rounded bg-slate-100 px-2 py-1 text-xs">Ctrl+K</kbd>
+          </button>
+        }
+        actions={
+          <>
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors md:hidden"
+              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 md:hidden"
               aria-label="Ouvrir la recherche"
             >
-              <Search className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+              <Search className="h-5 w-5 text-slate-600" />
             </button>
-            <h1 className="portal-title-invert truncate">{title}</h1>
-          </div>
-
-          {/* Center: Search */}
-          <div className="hidden md:flex flex-1 max-w-md mx-8">
-            <button
-              onClick={() => setCommandPaletteOpen(true)}
-              className={cn(
-                'w-full flex items-center gap-3 px-4 py-2 rounded-lg',
-                'border border-blue-500/20 bg-white/50 dark:bg-slate-800/50',
-                'backdrop-blur-sm text-sm text-slate-600 dark:text-slate-400',
-                'hover:border-blue-500/40 transition-colors'
-              )}
-            >
-              <Search className="w-4 h-4" />
-              <span>Rechercher...</span>
-              <kbd className="ml-auto px-2 py-1 text-xs rounded bg-slate-100 dark:bg-slate-700">
-                Ctrl+K
-              </kbd>
-            </button>
-          </div>
-
-          {/* Right: Notifications + Profile */}
-          <div className="flex items-center gap-2">
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
                 <button
@@ -266,10 +242,6 @@ export const DashboardShell = memo(function DashboardShell({
                   >
                     Paramètres
                   </DropdownMenu.Item>
-                  <div className="px-3 py-2">
-                    <p className="mb-2 text-xs font-medium text-slate-500 dark:text-slate-400">Réseaux sociaux</p>
-                    <SocialLinksBar compact iconClassName="h-3.5 w-3.5" className="justify-start" />
-                  </div>
                   <DropdownMenu.Separator className="my-1 h-px bg-slate-200 dark:bg-slate-700" />
                   <DropdownMenu.Item
                     className="px-3 py-2 rounded-md hover:bg-red-500/10 cursor-pointer text-sm text-red-600 dark:text-red-400"
@@ -283,34 +255,31 @@ export const DashboardShell = memo(function DashboardShell({
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* Breadcrumbs */}
-        {breadcrumbs && breadcrumbs.length > 0 && (
-          <div className="px-4 lg:px-6 pb-3">
-            <nav className="flex items-center gap-2 text-sm">
-              {breadcrumbs.map((crumb, index) => (
-                <div key={index} className="flex items-center gap-2">
-                  {index > 0 && <span className="text-slate-400">/</span>}
-                  {crumb.href ? (
-                    <a
-                      href={crumb.href}
-                      className="text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-                    >
-                      {crumb.label}
-                    </a>
-                  ) : (
-                    <span className="text-slate-900 dark:text-white font-medium">
-                      {crumb.label}
-                    </span>
-                  )}
-                </div>
-              ))}
-            </nav>
-          </div>
-        )}
-      </header>
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <div className="border-b border-blue-500/10 bg-white/80 px-4 py-2 lg:px-6">
+          <nav className="flex items-center gap-2 text-sm">
+            {breadcrumbs.map((crumb, index) => (
+              <div key={index} className="flex items-center gap-2">
+                {index > 0 && <span className="text-slate-400">/</span>}
+                {crumb.href ? (
+                  <a
+                    href={crumb.href}
+                    className="text-slate-600 transition-colors hover:text-blue-600"
+                  >
+                    {crumb.label}
+                  </a>
+                ) : (
+                  <span className="font-medium text-slate-900">{crumb.label}</span>
+                )}
+              </div>
+            ))}
+          </nav>
+        </div>
+      )}
 
       {/* Main Content */}
       <main
@@ -384,10 +353,6 @@ export const DashboardShell = memo(function DashboardShell({
               )
             })}
           </nav>
-          <div className="space-y-2 border-t border-blue-500/15 p-4 safe-bottom">
-            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Réseaux sociaux</p>
-            <SocialLinksBar className="justify-start" iconClassName="h-4 w-4" />
-          </div>
         </div>
       </aside>
     </div>

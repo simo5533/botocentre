@@ -58,6 +58,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
+import { PortalShellHeader } from "@/frontend/components/portal/PortalShellHeader"
+import { AdminHeaderToolbar } from "@/frontend/components/admin-v2/AdminHeaderToolbar"
 import { AdminConstellationSvg } from "@/frontend/components/admin-v2/AdminFeatherDecor"
 import { cn } from "@/lib/utils"
 
@@ -253,11 +255,11 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         {/* Logo desktop */}
         <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:block">
           <Image
-            src="/botoschool-logo-wide-v1.png"
+            src="/logos/botoschool-logo-header-cropped.png"
             alt="BoToSchool"
             width={960}
             height={288}
-            className="h-11 w-auto max-w-full object-contain object-left"
+            className="logo-header h-11 w-auto max-w-full object-contain object-left"
             priority
           />
           <p className="mt-1.5 text-[11px] font-medium leading-snug text-[#64748B]">
@@ -338,140 +340,11 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
       {/* Contenu principal */}
       <div className="flex min-h-dvh flex-col lg:pl-64 lg:min-h-screen">
-        {/* Header mobile — maquette : menu | logo centre | cloche + avatar */}
-        <header className="admin-mobile-header">
-          <div className="admin-mobile-nav-row lg:hidden">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 shrink-0"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Ouvrir le menu"
-            >
-              <Menu className="h-5 w-5 text-slate-700" />
-            </Button>
-
-            <Link href="/admin/dashboard" className="admin-mobile-nav-brand min-w-0 flex-1">
-              <Image
-                src="/botoschool-logo-wide-v1.png"
-                alt="BoToSchool"
-                width={360}
-                height={108}
-                className="mx-auto h-10 w-auto max-w-[160px] object-contain sm:h-11 sm:max-w-[180px]"
-                priority
-              />
-            </Link>
-
-            <div className="flex shrink-0 items-center gap-0.5">
-              <DropdownMenu
-                open={notifOpen}
-                onOpenChange={(open) => {
-                  setNotifOpen(open)
-                  if (open) fetchNotifications()
-                }}
-              >
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label="Notifications">
-                    <Bell className="h-5 w-5 text-slate-600" />
-                    {unreadCount > 0 && (
-                      <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                        {unreadCount > 99 ? "99+" : unreadCount}
-                      </span>
-                    )}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={8}
-                  className="w-[min(calc(100vw-1.5rem),20rem)] max-h-[min(70vh,24rem)] overflow-hidden border-slate-200 bg-white p-0 shadow-xl"
-                >
-                  <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
-                    <span className="font-medium text-slate-900">Notifications</span>
-                    {unreadCount > 0 && (
-                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={markAllNotificationsRead}>
-                        Tout marquer lu
-                      </Button>
-                    )}
-                  </div>
-                  {notifLoading ? (
-                    <div className="px-3 py-6 text-center text-sm text-slate-500">Chargement…</div>
-                  ) : notifError ? (
-                    <div className="px-3 py-6 text-center text-sm text-amber-600">{notifError}</div>
-                  ) : notifications.length === 0 ? (
-                    <div className="px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
-                  ) : (
-                    <div className="max-h-[min(60vh,20rem)] overflow-y-auto py-1">
-                      {notifications.slice(0, 15).map((n) => (
-                        <button
-                          key={n.id}
-                          type="button"
-                          onClick={() => openNotification(n)}
-                          className={cn(
-                            "w-full border-b border-slate-100 px-3 py-2.5 text-left text-sm last:border-0 hover:bg-slate-50",
-                            !n.readAt && "bg-blue-50/50",
-                          )}
-                        >
-                          <p className="truncate font-medium text-slate-900">{n.title}</p>
-                          {n.message && (
-                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{n.message}</p>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="rounded-full p-0.5 transition-colors hover:bg-slate-50"
-                    aria-label="Menu profil"
-                  >
-                    <div className="admin-avatar-ring">{adminInitials.slice(0, 2)}</div>
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  {admin && (
-                    <div className="border-b border-slate-100 px-3 py-2.5">
-                      <p className="truncate text-sm font-medium text-slate-900">
-                        {admin.firstName} {admin.lastName}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">{admin.email}</p>
-                    </div>
-                  )}
-                  <DropdownMenuItem onClick={() => router.push("/admin/settings")}>
-                    <ParametresIcon className="mr-2 h-4 w-4" />
-                    Paramètres
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Déconnexion
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-
-          {/* Header desktop */}
-          <div className="hidden items-center gap-3 px-4 min-h-[56px] py-2 lg:flex lg:min-h-[60px]">
-            <Link href="/admin/dashboard" className="flex shrink-0 items-center gap-3">
-              <Image
-                src="/botoschool-logo-wide-v1.png"
-                alt="BoToSchool"
-                width={480}
-                height={144}
-                className="h-11 w-auto max-w-[200px] object-contain"
-                priority
-              />
-            </Link>
-            <p className="hidden max-w-[220px] border-l border-[rgba(29,111,255,0.15)] pl-3 text-xs font-medium leading-snug text-[#64748B] xl:block">
-              Le cerveau digital de votre école
-            </p>
-
-            <nav className="mx-4 hidden min-w-0 flex-1 items-center gap-2 text-sm text-slate-600 xl:flex">
+        <PortalShellHeader
+          logoHref="/admin/dashboard"
+          onMenuClick={() => setSidebarOpen(true)}
+          center={
+            <nav className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
               {navItems
                 .filter((item) => pathname.startsWith(item.href))
                 .map((item, idx, arr) => (
@@ -487,114 +360,27 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                   </div>
                 ))}
             </nav>
-
-            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setCommandOpen(true)}
-                className="hidden h-10 w-10 md:inline-flex"
-                aria-label="Rechercher"
-              >
-                <Search className="h-5 w-5" />
-              </Button>
-
-              <DropdownMenu
-                open={notifOpen}
-                onOpenChange={(open) => {
-                  setNotifOpen(open)
-                  if (open) fetchNotifications()
-                }}
-              >
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative h-10 w-10" aria-label="Notifications">
-                    <Bell className="h-5 w-5 text-slate-600" />
-                    {unreadCount > 0 && (
-                      <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
-                        {unreadCount > 99 ? "99+" : unreadCount}
-                      </span>
-                    )}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={8}
-                  className="w-[min(calc(100vw-1.5rem),20rem)] max-h-[min(70vh,24rem)] overflow-hidden border-slate-200 bg-white p-0 shadow-xl"
-                >
-                  <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2.5">
-                    <span className="font-medium text-slate-900">Notifications</span>
-                    {unreadCount > 0 && (
-                      <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={markAllNotificationsRead}>
-                        Tout marquer lu
-                      </Button>
-                    )}
-                  </div>
-                  {notifLoading ? (
-                    <div className="px-3 py-6 text-center text-sm text-slate-500">Chargement…</div>
-                  ) : notifError ? (
-                    <div className="px-3 py-6 text-center text-sm text-amber-600">{notifError}</div>
-                  ) : notifications.length === 0 ? (
-                    <div className="px-3 py-6 text-center text-sm text-slate-500">Aucune notification</div>
-                  ) : (
-                    <div className="max-h-[min(60vh,20rem)] overflow-y-auto py-1">
-                      {notifications.slice(0, 15).map((n) => (
-                        <button
-                          key={n.id}
-                          type="button"
-                          onClick={() => openNotification(n)}
-                          className={cn(
-                            "w-full border-b border-slate-100 px-3 py-2.5 text-left text-sm last:border-0 hover:bg-slate-50",
-                            !n.readAt && "bg-blue-50/50",
-                          )}
-                        >
-                          <p className="truncate font-medium text-slate-900">{n.title}</p>
-                          {n.message && (
-                            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{n.message}</p>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-
-              {/* Avatar + chevron — maquette */}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 rounded-full py-1 pl-1 pr-1.5 transition-colors hover:bg-slate-50"
-                    aria-label="Menu profil"
-                  >
-                    <div className="admin-avatar-ring">{adminInitials.slice(0, 2)}</div>
-                    <ChevronDown className="hidden h-4 w-4 text-slate-400 sm:block" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  {admin && (
-                    <>
-                      <div className="border-b border-slate-100 px-3 py-2.5">
-                        <p className="truncate text-sm font-medium text-slate-900">
-                          {admin.firstName} {admin.lastName}
-                        </p>
-                        <p className="truncate text-xs text-slate-500">{admin.email}</p>
-                      </div>
-                    </>
-                  )}
-                  <DropdownMenuItem onClick={() => router.push("/admin/settings")}>
-                    <ParametresIcon className="mr-2 h-4 w-4" />
-                    Paramètres
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-red-600 focus:text-red-600">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Déconnexion
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-        </header>
+          }
+          actions={
+            <AdminHeaderToolbar
+              adminInitials={adminInitials}
+              admin={admin}
+              notifOpen={notifOpen}
+              onNotifOpenChange={(open) => {
+                setNotifOpen(open)
+                if (open) fetchNotifications()
+              }}
+              notifications={notifications}
+              unreadCount={unreadCount}
+              notifLoading={notifLoading}
+              notifError={notifError}
+              onMarkAllRead={markAllNotificationsRead}
+              onOpenNotification={openNotification}
+              onLogout={handleLogout}
+              onOpenCommand={() => setCommandOpen(true)}
+            />
+          }
+        />
 
         <main
           className="relative flex-1 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"

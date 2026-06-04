@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
-import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
+import { PORTAL_HEADER_LOGO_SRC } from "@/lib/portal-brand"
 import { cn } from "@/lib/utils"
 
 export type PortalNavItem = {
@@ -43,22 +43,20 @@ export function PortalNavSidebar({ items, subtitle = "Portail scolaire" }: Porta
         transition={{ delay: 0.1 }}
         className="border-b border-[rgba(29,111,255,0.12)] p-6"
       >
-        <div className="flex items-center gap-3">
-          <div className="relative rounded-xl border border-[rgba(29,111,255,0.15)] bg-white/80 p-2 shadow-sm">
-            <Image
-              src="/botoschool-logo-wide-v1.png"
-              alt="BoToSchool"
-              width={220}
-              height={70}
-              className="h-11 w-auto max-w-[164px] object-contain"
-              priority
-            />
-          </div>
-          <div>
+        <Link href="/parent/dashboard" className="flex items-center gap-3">
+          <Image
+            src={PORTAL_HEADER_LOGO_SRC}
+            alt="BoToSchool — Portail scolaire intelligent"
+            width={180}
+            height={60}
+            priority
+            className="logo-header h-10 w-auto shrink-0 object-contain"
+          />
+          <div className="min-w-0">
             <h1 className="text-sm font-bold leading-tight text-[#102A43]">BoToSchool</h1>
             <p className="text-xs text-[#64748B]">{subtitle}</p>
           </div>
-        </div>
+        </Link>
       </motion.div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-4" role="navigation">
@@ -97,8 +95,7 @@ export function PortalNavSidebar({ items, subtitle = "Portail scolaire" }: Porta
         })}
       </nav>
 
-      <div className="space-y-3 border-t border-[rgba(29,111,255,0.12)] p-4">
-        <SocialLinksBar className="[&_a]:text-[#0B3A67] [&_a:hover]:text-[#1D6FFF]" />
+      <div className="border-t border-[rgba(29,111,255,0.12)] p-4">
         <p className="text-center text-xs text-[#64748B]">© {new Date().getFullYear()} BoToSchool</p>
       </div>
     </motion.aside>
