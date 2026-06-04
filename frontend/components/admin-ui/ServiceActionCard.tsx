@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { ChevronRight, Loader2, LucideIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import { cn } from "@/lib/utils"
 
 export interface ServiceActionCardProps {
@@ -39,14 +40,23 @@ export function ServiceActionCard({
     else onClick?.()
   }
 
-  const inner = (
+  const cardClass = cn(
+    "admin-service-action",
+    !isPrimary && "portal-feather-card portal-card-split-layout",
+    isPrimary && "admin-service-action-primary portal-feather-card-no-feather flex items-center gap-3 py-3 pl-0 pr-4 sm:pr-5",
+    interactive && "admin-service-action-interactive cursor-pointer",
+    (disabled || loading) && "pointer-events-none opacity-70",
+    className,
+  )
+
+  const body = (
     <>
       {!isPrimary && <span className="admin-service-stripe bg-blue-600" aria-hidden />}
       {isPrimary && <span className="admin-service-stripe-primary" aria-hidden />}
 
       <div
         className={cn(
-          "admin-service-icon-box relative z-[2]",
+          "admin-service-icon-box",
           isPrimary ? "admin-service-icon-box-primary" : "bg-blue-50",
         )}
       >
@@ -57,32 +67,35 @@ export function ServiceActionCard({
         )}
       </div>
 
-      <div className="relative z-[2] min-w-0 flex-1 py-0.5">
-        <p className={cn("text-sm font-bold leading-snug sm:text-base", isPrimary ? "text-white" : "text-[#0B3A67]")}>
+      <div className="min-w-0 flex-1 py-0.5">
+        <p className={cn("text-sm font-bold leading-snug sm:text-base", isPrimary ? "text-white" : "text-blue-700")}>
           {title}
         </p>
         {description && (
-          <p className={cn("mt-0.5 text-xs leading-snug sm:text-sm", isPrimary ? "text-blue-100" : "text-[#64748B]")}>
+          <p className={cn("mt-0.5 text-xs leading-snug sm:text-sm", isPrimary ? "text-blue-100" : "text-slate-500")}>
             {description}
           </p>
         )}
       </div>
-
-      <ChevronRight
-        className={cn("arrow-button relative z-[2] h-5 w-5 shrink-0", isPrimary ? "text-white/80" : "text-blue-400")}
-        aria-hidden
-      />
     </>
   )
 
-  const cardClass = cn(
-    "admin-service-action",
-    !isPrimary && "portal-feather-card portal-feather-card-tone-blue",
-    isPrimary && "admin-service-action-primary portal-feather-card-no-feather",
-    interactive && "admin-service-action-interactive cursor-pointer",
-    (disabled || loading) && "pointer-events-none opacity-70",
-    className,
-  )
+  if (isPrimary) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: index * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className={cardClass}
+        onClick={interactive ? handleActivate : undefined}
+        role={interactive ? "button" : undefined}
+        tabIndex={interactive && !disabled ? 0 : undefined}
+      >
+        {body}
+        <ChevronRight className="arrow-button relative z-[2] h-5 w-5 shrink-0 text-white/80" aria-hidden />
+      </motion.div>
+    )
+  }
 
   return (
     <motion.div
@@ -104,7 +117,10 @@ export function ServiceActionCard({
       role={interactive ? "button" : undefined}
       tabIndex={interactive && !disabled ? 0 : undefined}
     >
-      {inner}
+      <div className="admin-kpi-card-body">{body}</div>
+      <PortalCardFeatherPanel tone="blue" size="kpi">
+        <ChevronRight className="arrow-button h-5 w-5 shrink-0 text-slate-400" aria-hidden />
+      </PortalCardFeatherPanel>
     </motion.div>
   )
 }

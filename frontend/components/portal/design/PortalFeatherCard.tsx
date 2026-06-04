@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComponentPropsWithoutRef } from "react"
-import { AI_FEATHER_CLASS, KPI_FEATHER_CLASS, SERVICE_FEATHER_CLASS } from "@/lib/portal-feather"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import type { KpiFeatherVariant, ServiceFeatherTone } from "@/lib/portal-feather"
 import { cn } from "@/lib/utils"
 
@@ -12,11 +12,10 @@ export type PortalFeatherCardProps = ComponentPropsWithoutRef<"div"> & {
   kpiTone?: KpiFeatherVariant
   serviceTone?: ServiceFeatherTone
   noFeather?: boolean
+  /** Bandeau plume à droite (layout horizontal maquette) */
+  withFeatherPanel?: boolean
 }
 
-/**
- * Carte portail — style FAQ (plume horizontale à droite sur le conteneur).
- */
 export function PortalFeatherCard({
   children,
   className,
@@ -24,31 +23,34 @@ export function PortalFeatherCard({
   kpiTone,
   serviceTone,
   noFeather = false,
+  withFeatherPanel = true,
   ...props
 }: PortalFeatherCardProps) {
-  const toneClass = noFeather
-    ? "portal-feather-card-no-feather"
-    : variant === "ai"
-      ? AI_FEATHER_CLASS
+  const tone =
+    variant === "ai"
+      ? ("ai" as const)
       : kpiTone
-        ? KPI_FEATHER_CLASS[kpiTone]
+        ? kpiTone
         : serviceTone
-          ? SERVICE_FEATHER_CLASS[serviceTone]
+          ? serviceTone
           : variant === "vertical"
-            ? SERVICE_FEATHER_CLASS.blue
-            : KPI_FEATHER_CLASS.blue
+            ? ("blue" as const)
+            : ("purple" as const)
+
+  const panelSize = variant === "ai" ? "ai" : variant === "vertical" ? "service" : "kpi"
+
+  if (noFeather || !withFeatherPanel) {
+    return (
+      <div className={cn("portal-feather-card portal-feather-card-no-feather", className)} {...props}>
+        {children}
+      </div>
+    )
+  }
 
   return (
-    <div
-      className={cn(
-        "portal-feather-card",
-        toneClass,
-        variant === "flat" && "portal-feather-card-flat",
-        className,
-      )}
-      {...props}
-    >
-      {children}
+    <div className={cn("portal-feather-card portal-card-split-layout", className)} {...props}>
+      <div className="admin-kpi-card-body min-w-0 flex-1">{children}</div>
+      <PortalCardFeatherPanel tone={tone} size={panelSize} />
     </div>
   )
 }

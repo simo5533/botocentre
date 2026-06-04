@@ -107,8 +107,8 @@ export default function AdminDashboardPage() {
         transition={{ delay: 0.4 }}
         className="hidden sm:block"
       >
-        <PortalFeatherCard variant="horizontal" kpiTone="purple" className="p-5 sm:p-6">
-            <h3 className="portal-feather-card-title mb-4 text-sm sm:text-base">Statut des attestations</h3>
+        <PortalFeatherCard variant="horizontal" kpiTone="purple" className="overflow-hidden">
+            <h3 className="portal-feather-card-title mb-4 px-1 text-sm sm:text-base">Statut des attestations</h3>
           <div className="space-y-4">
             <div>
               <div className="mb-1 flex justify-between text-sm">

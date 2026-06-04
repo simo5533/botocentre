@@ -19,6 +19,7 @@ import {
 import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/frontend/components/ui/card'
+import { PortalCardFeatherPanel } from '@/frontend/components/portal/design/PortalCardFeatherPanel'
 import {
   PageHeader,
   AdminFilterPanel,
@@ -138,24 +139,36 @@ export default function AdminMessagesPage() {
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-        <Card className="portal-feather-card portal-feather-card-tone-blue admin-kpi-card-v2 border-0 p-4">
-          <div className="relative z-[2] flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm text-[#64748B]">Conversations</p>
-              <p className="text-2xl font-bold text-[#0B3A67]">{stats.totalConversations}</p>
+      <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Card className="portal-feather-card portal-card-split-layout admin-kpi-card-v2 admin-kpi-card-blue flex flex-row border-0 p-0">
+          <div className="admin-kpi-card-body">
+            <span className="admin-kpi-stripe bg-blue-600" aria-hidden />
+            <div className="admin-kpi-icon-box bg-blue-50">
+              <MessageSquare className="h-5 w-5 text-blue-600 sm:h-6 sm:w-6" strokeWidth={2} />
             </div>
-            <MessageSquare className="h-8 w-8 shrink-0 text-blue-300" />
+            <div className="min-w-0 flex-1 py-0.5">
+              <p className="text-sm font-medium text-slate-500">Conversations</p>
+              <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight text-blue-700 sm:text-[2rem]">
+                {stats.totalConversations}
+              </p>
+            </div>
           </div>
+          <PortalCardFeatherPanel tone="blue" />
         </Card>
-        <Card className="portal-feather-card portal-feather-card-tone-purple admin-kpi-card-v2 border-0 p-4">
-          <div className="relative z-[2] flex items-center justify-between gap-3">
-            <div>
-              <p className="text-sm text-[#64748B]">Moyenne messages</p>
-              <p className="text-2xl font-bold text-[#0B3A67]">{stats.averageMessagesPerConversation}</p>
+        <Card className="portal-feather-card portal-card-split-layout admin-kpi-card-v2 admin-kpi-card-purple flex flex-row border-0 p-0">
+          <div className="admin-kpi-card-body">
+            <span className="admin-kpi-stripe bg-violet-600" aria-hidden />
+            <div className="admin-kpi-icon-box bg-violet-50">
+              <MessageSquare className="h-5 w-5 text-violet-600 sm:h-6 sm:w-6" strokeWidth={2} />
             </div>
-            <MessageSquare className="h-8 w-8 shrink-0 text-violet-300" />
+            <div className="min-w-0 flex-1 py-0.5">
+              <p className="text-sm font-medium text-slate-500">Moyenne messages</p>
+              <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight text-violet-700 sm:text-[2rem]">
+                {stats.averageMessagesPerConversation}
+              </p>
+            </div>
           </div>
+          <PortalCardFeatherPanel tone="purple" />
         </Card>
       </div>
 
