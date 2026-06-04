@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { ChevronRight, Loader2, LucideIcon } from "lucide-react"
 import { useRouter } from "next/navigation"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import { cn } from "@/lib/utils"
 
 export interface ServiceActionCardProps {
@@ -39,7 +40,7 @@ export function ServiceActionCard({
     else onClick?.()
   }
 
-  const inner = (
+  const body = (
     <>
       {!isPrimary && <span className="admin-service-stripe bg-blue-600" aria-hidden />}
       {isPrimary && <span className="admin-service-stripe-primary" aria-hidden />}
@@ -67,18 +68,13 @@ export function ServiceActionCard({
           </p>
         )}
       </div>
-
-      <ChevronRight
-        className={cn("arrow-button h-5 w-5 shrink-0", isPrimary ? "text-white/80" : "text-blue-400")}
-        aria-hidden
-      />
     </>
   )
 
   const cardClass = cn(
     "admin-service-action",
-    !isPrimary && "portal-feather-card portal-feather-card-service-blue",
-    isPrimary && "admin-service-action-primary",
+    !isPrimary && "portal-feather-card portal-card-split-layout",
+    isPrimary && "admin-service-action-primary portal-feather-card-no-feather",
     interactive && "admin-service-action-interactive cursor-pointer",
     (disabled || loading) && "pointer-events-none opacity-70",
     className,
@@ -104,7 +100,22 @@ export function ServiceActionCard({
       role={interactive ? "button" : undefined}
       tabIndex={interactive && !disabled ? 0 : undefined}
     >
-      {inner}
+      {isPrimary ? (
+        <>
+          {body}
+          <ChevronRight
+            className={cn("arrow-button relative z-[2] h-5 w-5 shrink-0", "text-white/80")}
+            aria-hidden
+          />
+        </>
+      ) : (
+        <>
+          <div className="admin-kpi-card-body">{body}</div>
+          <PortalCardFeatherPanel tone="blue">
+            <ChevronRight className="arrow-button h-5 w-5 shrink-0 text-blue-500" aria-hidden />
+          </PortalCardFeatherPanel>
+        </>
+      )}
     </motion.div>
   )
 }

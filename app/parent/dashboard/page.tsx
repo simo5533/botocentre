@@ -9,6 +9,7 @@ import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
@@ -209,8 +210,8 @@ export default function ParentDashboardPage() {
           <StaggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StaggerItem>
               <a href="#notes-enfants" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-amber portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-amber-100 p-3 text-amber-600 transition-colors group-hover:bg-amber-200/80">
                       <FileCheck className="h-6 w-6" />
                     </div>
@@ -218,14 +219,15 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Notes</p>
                       <p className="text-sm text-slate-500">Bulletin des enfants (notes validées)</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="amber" />
                 </Card>
               </a>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/absences" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-blue portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
                       <ClipboardList className="h-6 w-6" />
                     </div>
@@ -233,14 +235,15 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Absences</p>
                       <p className="text-sm text-slate-500">Détail par enfant, justifiées / non justifiées</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="blue" />
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/communication" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-rose portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-rose-100 p-3 text-rose-600 transition-colors group-hover:bg-rose-200/80">
                       <MailWarning className="h-6 w-6" />
                     </div>
@@ -248,14 +251,15 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Communication</p>
                       <p className="text-sm text-slate-500">Échanger avec l&apos;école (e-mail + accusé de réception)</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="rose" />
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/orientation" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-violet portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-violet-100 p-3 text-violet-700 transition-colors group-hover:bg-violet-200/80">
                       <Compass className="h-6 w-6" />
                     </div>
@@ -263,14 +267,15 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Orientation & Concours</p>
                       <p className="text-sm text-slate-500">Concours, inscriptions et réunions d&apos;information</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="violet" />
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/transport" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-emerald portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-emerald-100 p-3 text-emerald-600 transition-colors group-hover:bg-emerald-200/80">
                       <Bus className="h-6 w-6" />
                     </div>
@@ -278,14 +283,15 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Transport scolaire</p>
                       <p className="text-sm text-slate-500">Suivi du bus en temps réel</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="emerald" />
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/association" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-blue portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
                       <Users className="h-6 w-6" />
                     </div>
@@ -293,14 +299,15 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Association des parents</p>
                       <p className="text-sm text-slate-500">Réunions, événements et participation</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="blue" />
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/objets-perdus" className="block h-full">
-                <Card className="portal-feather-card portal-feather-card-service-amber portal-service-card group h-full w-full min-w-0 cursor-pointer">
-                  <CardContent className="flex items-center gap-4 p-4">
+                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
+                  <div className="portal-service-card-body">
                     <div className="rounded-xl bg-amber-100 p-3 text-amber-700 transition-colors group-hover:bg-amber-200/80">
                       <PackageSearch className="h-6 w-6" />
                     </div>
@@ -308,7 +315,8 @@ export default function ParentDashboardPage() {
                       <p className="font-semibold text-slate-900">Objets perdus</p>
                       <p className="text-sm text-slate-500">Signaler ou consulter les objets trouvés</p>
                     </div>
-                  </CardContent>
+                  </div>
+                  <PortalCardFeatherPanel tone="amber" />
                 </Card>
               </Link>
             </StaggerItem>

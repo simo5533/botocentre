@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Bot, Sparkles, ChevronRight } from "lucide-react"
-import { AdminAICardDecor } from "@/frontend/components/admin-v2/AdminAICardDecor"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import { cn } from "@/lib/utils"
 
 interface AdminAIAssistantCardProps {
@@ -16,10 +16,9 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      className="portal-feather-card portal-feather-card-ai admin-ai-glass-card"
+      className="portal-feather-card portal-card-split-layout admin-ai-glass-card admin-ai-card-split"
     >
-      <AdminAICardDecor />
-      <div className="relative z-10 flex flex-col gap-3 xs:flex-row xs:items-center sm:gap-4">
+      <div className="admin-ai-card-body">
         <div className="relative shrink-0">
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-tl h-3.5 w-3.5 text-blue-400" />
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-br h-3 w-3 text-indigo-400" />
@@ -33,17 +32,20 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
             Analysez vos données scolaires et identifiez les priorités de votre établissement.
           </p>
         </div>
+      </div>
+
+      <PortalCardFeatherPanel tone="ai">
         <button
           type="button"
           onClick={onOpenGuide}
-          className="admin-analyser-btn-outline arrow-button relative z-[2] self-start xs:shrink-0 xs:self-center"
+          className="admin-analyser-btn-outline arrow-button"
           aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />
           <span>{guideOpen ? "Masquer" : "Analyser"}</span>
           <ChevronRight className={cn("h-4 w-4 transition-transform", guideOpen && "rotate-90")} />
         </button>
-      </div>
+      </PortalCardFeatherPanel>
     </motion.div>
   )
 }

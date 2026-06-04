@@ -1,9 +1,9 @@
 "use client"
 
-import type { ComponentPropsWithoutRef } from "react"
+import type { ComponentPropsWithoutRef, ReactNode } from "react"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import {
-  KPI_FEATHER_CLASS,
-  SERVICE_FEATHER_CLASS,
+  KPI_FEATHER_PANEL_CLASS,
   type KpiFeatherVariant,
   type ServiceFeatherTone,
 } from "@/lib/portal-feather"
@@ -13,22 +13,15 @@ export type PortalFeatherCardVariant = "horizontal" | "vertical" | "ai" | "flat"
 
 export type PortalFeatherCardProps = ComponentPropsWithoutRef<"div"> & {
   variant?: PortalFeatherCardVariant
-  /** Teinte KPI (stats horizontales) */
   kpiTone?: KpiFeatherVariant
-  /** Teinte services (cards verticales) */
   serviceTone?: ServiceFeatherTone
   noFeather?: boolean
-}
-
-const VARIANT_FEATHER_CLASS: Record<PortalFeatherCardVariant, string | null> = {
-  horizontal: KPI_FEATHER_CLASS.blue,
-  vertical: SERVICE_FEATHER_CLASS.blue,
-  ai: "portal-feather-card-ai",
-  flat: null,
+  /** Affiche le bandeau plume à droite (maquette) */
+  withFeatherPanel?: boolean
 }
 
 /**
- * Conteneur carte avec plume dédiée (image + taille par type).
+ * Conteneur carte — utiliser `portal-card-split-layout` + enfants + panel pour la maquette.
  */
 export function PortalFeatherCard({
   children,
@@ -37,29 +30,44 @@ export function PortalFeatherCard({
   kpiTone,
   serviceTone,
   noFeather = false,
+  withFeatherPanel = false,
   ...props
 }: PortalFeatherCardProps) {
-  const featherClass = noFeather
-    ? "portal-feather-card-no-feather"
+  const panelTone: KpiFeatherVariant | "ai" | ServiceFeatherTone | null = noFeather
+    ? null
     : variant === "ai"
-      ? "portal-feather-card-ai"
+      ? "ai"
       : kpiTone
-        ? KPI_FEATHER_CLASS[kpiTone]
+        ? kpiTone
         : serviceTone
-          ? SERVICE_FEATHER_CLASS[serviceTone]
-          : VARIANT_FEATHER_CLASS[variant]
+          ? serviceTone
+          : variant === "horizontal"
+            ? "blue"
+            : variant === "vertical"
+              ? "blue"
+              : null
+
+  const useSplit = withFeatherPanel && panelTone !== null
 
   return (
     <div
       className={cn(
         "portal-feather-card",
-        featherClass,
+        useSplit && "portal-card-split-layout",
+        !useSplit && noFeather && "portal-feather-card-no-feather",
         variant === "flat" && "portal-feather-card-flat",
         className,
       )}
       {...props}
     >
-      {children}
+      {useSplit ? (
+        <>
+          <div className={cn(variant === "ai" ? "admin-ai-card-body" : "admin-kpi-card-body")}>{children}</div>
+          <PortalCardFeatherPanel tone={panelTone} />
+        </>
+      ) : (
+        children
+      )}
     </div>
   )
 }

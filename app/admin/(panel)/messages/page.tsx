@@ -139,23 +139,25 @@ export default function AdminMessagesPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-        <Card className="portal-feather-card portal-feather-card-kpi-blue admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
-          <CardContent className="flex items-center justify-between p-4">
+        <Card className="portal-feather-card portal-card-split-layout admin-kpi-card-v2 flex-row overflow-hidden border-0 p-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
+          <div className="admin-kpi-card-body flex flex-1 items-center justify-between gap-3 p-4">
             <div>
               <p className="text-sm text-slate-500">Conversations</p>
               <p className="text-2xl font-bold text-blue-700">{stats.totalConversations}</p>
             </div>
-            <MessageSquare className="w-8 h-8 text-blue-300" />
-          </CardContent>
+            <MessageSquare className="h-8 w-8 shrink-0 text-blue-300" />
+          </div>
+          <div className="portal-card-feather-panel portal-card-feather-panel-kpi portal-card-feather-panel-blue" aria-hidden />
         </Card>
-        <Card className="portal-feather-card portal-feather-card-kpi-purple admin-kpi-card-v2 border-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
-          <CardContent className="flex items-center justify-between p-4">
+        <Card className="portal-feather-card portal-card-split-layout admin-kpi-card-v2 flex-row overflow-hidden border-0 p-0 shadow-[0_6px_24px_rgba(37,99,235,0.08)]">
+          <div className="admin-kpi-card-body flex flex-1 items-center justify-between gap-3 p-4">
             <div>
               <p className="text-sm text-slate-500">Moyenne messages</p>
-              <p className="text-2xl font-bold text-blue-700">{stats.averageMessagesPerConversation}</p>
+              <p className="text-2xl font-bold text-violet-700">{stats.averageMessagesPerConversation}</p>
             </div>
-            <MessageSquare className="w-8 h-8 text-blue-300" />
-          </CardContent>
+            <MessageSquare className="h-8 w-8 shrink-0 text-violet-300" />
+          </div>
+          <div className="portal-card-feather-panel portal-card-feather-panel-kpi portal-card-feather-panel-purple" aria-hidden />
         </Card>
       </div>
 
