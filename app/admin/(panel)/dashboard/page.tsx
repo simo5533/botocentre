@@ -107,7 +107,7 @@ export default function AdminDashboardPage() {
         transition={{ delay: 0.4 }}
         className="hidden sm:block"
       >
-        <PortalFeatherCard variant="horizontal" className="p-5">
+        <PortalFeatherCard variant="horizontal" kpiTone="purple" className="p-5">
           <h3 className="mb-4 text-sm font-semibold text-[#102A43]">Statut des attestations</h3>
           <div className="space-y-4">
             <div>

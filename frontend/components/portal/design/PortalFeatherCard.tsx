@@ -1,35 +1,60 @@
 "use client"
 
 import type { ComponentPropsWithoutRef } from "react"
+import {
+  KPI_FEATHER_CLASS,
+  SERVICE_FEATHER_CLASS,
+  type KpiFeatherVariant,
+  type ServiceFeatherTone,
+} from "@/lib/portal-feather"
 import { cn } from "@/lib/utils"
 
 export type PortalFeatherCardVariant = "horizontal" | "vertical" | "ai" | "flat"
 
 export type PortalFeatherCardProps = ComponentPropsWithoutRef<"div"> & {
   variant?: PortalFeatherCardVariant
-  /** Désactive la plume (formulaires, chat, etc.) */
+  /** Teinte KPI (stats horizontales) */
+  kpiTone?: KpiFeatherVariant
+  /** Teinte services (cards verticales) */
+  serviceTone?: ServiceFeatherTone
   noFeather?: boolean
 }
 
+const VARIANT_FEATHER_CLASS: Record<PortalFeatherCardVariant, string | null> = {
+  horizontal: KPI_FEATHER_CLASS.blue,
+  vertical: SERVICE_FEATHER_CLASS.blue,
+  ai: "portal-feather-card-ai",
+  flat: null,
+}
+
 /**
- * Conteneur carte avec fond plume — à utiliser uniquement sur des vraies cards, pas sur boutons.
+ * Conteneur carte avec plume dédiée (image + taille par type).
  */
 export function PortalFeatherCard({
   children,
   className,
   variant = "horizontal",
+  kpiTone,
+  serviceTone,
   noFeather = false,
   ...props
 }: PortalFeatherCardProps) {
+  const featherClass = noFeather
+    ? "portal-feather-card-no-feather"
+    : variant === "ai"
+      ? "portal-feather-card-ai"
+      : kpiTone
+        ? KPI_FEATHER_CLASS[kpiTone]
+        : serviceTone
+          ? SERVICE_FEATHER_CLASS[serviceTone]
+          : VARIANT_FEATHER_CLASS[variant]
+
   return (
     <div
       className={cn(
         "portal-feather-card",
-        !noFeather && variant === "horizontal" && "portal-feather-card-horizontal",
-        !noFeather && variant === "vertical" && "portal-feather-card-vertical",
-        !noFeather && variant === "ai" && "portal-feather-card-ai",
+        featherClass,
         variant === "flat" && "portal-feather-card-flat",
-        noFeather && "portal-feather-card-no-feather",
         className,
       )}
       {...props}

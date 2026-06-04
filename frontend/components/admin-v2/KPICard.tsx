@@ -8,6 +8,7 @@ import { motion } from "framer-motion"
 import { ChevronRight, Clock, FileText, LucideIcon, Users } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { KPICardDecor } from "@/frontend/components/admin-v2/KPICardDecor"
+import { KPI_FEATHER_CLASS } from "@/lib/portal-feather"
 import { cn } from "@/lib/utils"
 
 export type KPICardVariant = "blue" | "purple" | "orange"
@@ -120,7 +121,8 @@ export function KPICard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "portal-feather-card portal-feather-card-horizontal admin-kpi-card-v2",
+        "portal-feather-card admin-kpi-card-v2",
+        KPI_FEATHER_CLASS[variant],
         styles.card,
         interactive && "admin-kpi-card-interactive cursor-pointer",
         className,

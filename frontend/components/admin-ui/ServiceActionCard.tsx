@@ -77,7 +77,7 @@ export function ServiceActionCard({
 
   const cardClass = cn(
     "admin-service-action",
-    !isPrimary && "portal-feather-card portal-feather-card-vertical",
+    !isPrimary && "portal-feather-card portal-feather-card-service-blue",
     isPrimary && "admin-service-action-primary",
     interactive && "admin-service-action-interactive cursor-pointer",
     (disabled || loading) && "pointer-events-none opacity-70",
