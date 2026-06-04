@@ -188,15 +188,69 @@
     @apply space-y-4 p-0 sm:space-y-6;
   }
 
-  /** Cartes portail — plume uniquement via .portal-feather-card (+ variante), jamais sur boutons */
+  /** Cartes portail — style FAQ (blanc + plume horizontale douce à droite) */
   .portal-feather-card {
     position: relative;
     overflow: hidden;
-    border-radius: 30px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(234, 244, 255, 0.9));
-    border: 1px solid rgba(29, 111, 255, 0.16);
-    box-shadow: 0 14px 36px rgba(11, 58, 103, 0.08);
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(
+      102deg,
+      #ffffff 0%,
+      #ffffff 52%,
+      #f8fbff 72%,
+      #eef6ff 100%
+    );
+    box-shadow: 0 10px 30px rgba(11, 58, 103, 0.06);
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+
+  .portal-feather-card:not(.portal-feather-card-no-feather)::after {
+    content: "";
+    position: absolute;
+    right: -4%;
+    bottom: -10%;
+    width: min(55%, 340px);
+    height: min(90%, 220px);
+    background: url("/images/plume-card-horizontal.png") 100% 100% / contain no-repeat;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 1;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 38%, transparent 82%);
+    mask-image: linear-gradient(to left, #000 0%, #000 38%, transparent 82%);
+  }
+
+  .portal-feather-card-tone-blue:not(.portal-feather-card-no-feather)::after {
+    opacity: 0.24;
+    width: min(52%, 300px);
+  }
+
+  .portal-feather-card-tone-purple:not(.portal-feather-card-no-feather)::after {
+    opacity: 0.23;
+    width: min(50%, 280px);
+    bottom: -8%;
+  }
+
+  .portal-feather-card-tone-orange:not(.portal-feather-card-no-feather)::after {
+    opacity: 0.24;
+    width: min(48%, 260px);
+  }
+
+  .portal-feather-card-tone-ai:not(.portal-feather-card-no-feather)::after {
+    width: min(58%, 380px);
+    height: min(95%, 260px);
+    opacity: 0.2;
+    right: -6%;
+    bottom: -12%;
+  }
+
+  .portal-feather-card-tone-amber:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-tone-rose:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-tone-violet:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-tone-emerald:not(.portal-feather-card-no-feather)::after {
+    width: min(46%, 240px);
+    height: min(82%, 180px);
+    opacity: 0.21;
   }
 
   .portal-feather-card > * {
@@ -204,282 +258,40 @@
     z-index: 2;
   }
 
-  /** Maquette : contenu blanc à gauche + bandeau coloré / plume verticale à droite */
-  .portal-card-split-layout {
-    display: flex;
-    align-items: stretch;
-    gap: 0;
-    padding: 0 !important;
-    background: #ffffff !important;
+  .portal-feather-card-title {
+    font-weight: 700;
+    color: #0b3a67;
   }
 
+  .portal-feather-card-text {
+    color: #64748b;
+    line-height: 1.55;
+  }
+
+  .portal-feather-card-no-feather::after,
   .portal-card-split-layout::after {
     display: none !important;
   }
 
-  .admin-kpi-card-body,
-  .admin-ai-card-body {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 0.75rem;
-    min-width: 0;
-    background: #ffffff;
-    padding: 1rem 0.85rem 1rem 0;
-  }
-
-  .admin-ai-card-body {
-    padding: 1.1rem 1rem 1.1rem 1.1rem;
-    gap: 1rem;
-  }
-
-  .admin-ai-card-split {
-    min-height: 5.5rem;
-  }
-
-  .portal-card-feather-panel {
-    position: relative;
-    flex-shrink: 0;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0 30px 30px 0;
-  }
-
-  .portal-card-feather-panel-kpi {
-    width: 24%;
-    min-width: 5rem;
-    max-width: 6.75rem;
-  }
-
-  .portal-card-feather-panel-ai {
-    width: 34%;
-    min-width: 6.75rem;
-    max-width: 10.5rem;
-  }
-
-  .portal-card-feather-panel::before {
+  /** Alias legacy */
+  .portal-feather-card-horizontal:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-vertical:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-kpi-blue:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-kpi-purple:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-kpi-orange:not(.portal-feather-card-no-feather)::after,
+  .portal-feather-card-ai:not(.portal-feather-card-no-feather)::after {
     content: "";
     position: absolute;
-    inset: 0;
-    z-index: 0;
-  }
-
-  .portal-card-feather-panel::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: url("/images/plume-sidebar-vertical.png") center / auto 96% no-repeat;
-    opacity: 0.48;
-    filter: brightness(0) invert(1);
-    pointer-events: none;
-  }
-
-  .portal-card-feather-panel-ai::after {
-    background-size: auto 92%;
-    opacity: 0.42;
-  }
-
-  .portal-card-feather-panel-blue::before {
-    background: linear-gradient(180deg, #eaf3ff 0%, #c8dbfe 100%);
-  }
-
-  .portal-card-feather-panel-purple::before {
-    background: linear-gradient(180deg, #f3efff 0%, #ddd6fe 100%);
-  }
-
-  .portal-card-feather-panel-orange::before {
-    background: linear-gradient(180deg, #fff4e8 0%, #fed7aa 100%);
-  }
-
-  .portal-card-feather-panel-ai-tone::before {
-    background: linear-gradient(180deg, #f0efff 0%, #ddd6fe 100%);
-  }
-
-  .portal-card-feather-panel-amber::before {
-    background: linear-gradient(180deg, #fff8eb 0%, #fde68a 100%);
-  }
-
-  .portal-card-feather-panel-rose::before {
-    background: linear-gradient(180deg, #fff1f3 0%, #fecdd3 100%);
-  }
-
-  .portal-card-feather-panel-violet::before {
-    background: linear-gradient(180deg, #f3efff 0%, #ddd6fe 100%);
-  }
-
-  .portal-card-feather-panel-emerald::before {
-    background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%);
-  }
-
-  .portal-card-feather-panel-actions {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-  }
-
-  .portal-card-feather-panel-ai .portal-card-feather-panel-actions {
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-end;
-    align-self: stretch;
-    width: 100%;
-    padding: 0.65rem 0.75rem;
-  }
-
-  .portal-card-feather-panel .admin-kpi-chevron {
-    margin-left: 0;
-    background: #ffffff;
-    border-color: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 14px rgba(11, 58, 103, 0.14);
-  }
-
-  .portal-service-card.portal-card-split-layout .portal-card-feather-panel-kpi {
-    width: 26%;
-    min-width: 3.25rem;
-    max-width: 5rem;
-  }
-
-  .portal-service-card.portal-card-split-layout .portal-card-feather-panel::after {
-    background-size: auto 88%;
-    opacity: 0.44;
-  }
-
-  .portal-service-card-body {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 1rem;
-    min-width: 0;
-    padding: 1rem;
-    background: #ffffff;
-  }
-
-  /** KPI horizontales — image + taille + couleur par carte */
-  .portal-feather-card-kpi-blue::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-kpi-blue.png") 100% 100% / 198px auto no-repeat;
+    right: -4%;
+    bottom: -10%;
+    width: min(55%, 340px);
+    height: min(90%, 220px);
+    background: url("/images/plume-card-horizontal.png") 100% 100% / contain no-repeat;
     opacity: 0.22;
     pointer-events: none;
     z-index: 1;
-  }
-
-  .portal-feather-card-kpi-purple::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-kpi-purple.png") 100% 92% / 186px auto no-repeat;
-    opacity: 0.21;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-kpi-orange::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-kpi-orange.png") 100% 100% / 176px auto no-repeat;
-    opacity: 0.22;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /** Grande card Assistant IA */
-  .portal-feather-card-ai::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-ai.png") 98% 50% / 272px auto no-repeat;
-    opacity: 0.2;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /** Cards services verticales — une image teintée par tonalité */
-  .portal-feather-card-service-blue::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-service-blue.png") 100% 58% / 144px auto no-repeat;
-    opacity: 0.19;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-service-amber::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-service-amber.png") 100% 62% / 128px auto no-repeat;
-    opacity: 0.2;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-service-rose::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-service-rose.png") 100% 55% / 136px auto no-repeat;
-    opacity: 0.19;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-service-violet::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-service-violet.png") 100% 50% / 152px auto no-repeat;
-    opacity: 0.2;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-service-emerald::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-service-emerald.png") 100% 60% / 132px auto no-repeat;
-    opacity: 0.19;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /** Alias legacy → bleu KPI */
-  .portal-feather-card-horizontal::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-kpi-blue.png") 100% 100% / 198px auto no-repeat;
-    opacity: 0.22;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-vertical::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("/images/plume-card-service-blue.png") 100% 58% / 144px auto no-repeat;
-    opacity: 0.19;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .portal-feather-card-no-feather::after {
-    display: none !important;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 38%, transparent 82%);
+    mask-image: linear-gradient(to left, #000 0%, #000 38%, transparent 82%);
   }
 
   .portal-feather-card-flat {
@@ -748,12 +560,46 @@
     @apply relative min-h-dvh bg-transparent;
   }
 
-  /** Cartes dans les espaces portail — même rendu que admin-data-card */
-  .portal-subpage [data-slot="card"],
-  .portal-section [data-slot="card"],
-  #student-dashboard-main [data-slot="card"],
-  #main-content [data-slot="card"] {
-    @apply overflow-hidden rounded-3xl border-slate-100/90 bg-white/95 shadow-[0_8px_28px_rgba(37,99,235,0.08)];
+  /** Cartes pages portail — style FAQ plume (sauf no-feather) */
+  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather),
+  .portal-subpage [data-slot="card"]:not(.portal-feather-card-no-feather),
+  .portal-section [data-slot="card"]:not(.portal-feather-card-no-feather),
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather),
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather) {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(102deg, #ffffff 0%, #ffffff 52%, #f8fbff 72%, #eef6ff 100%);
+    box-shadow: 0 10px 30px rgba(11, 58, 103, 0.06);
+  }
+
+  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather)::after,
+  .portal-subpage [data-slot="card"]:not(.portal-feather-card-no-feather)::after,
+  .portal-section [data-slot="card"]:not(.portal-feather-card-no-feather)::after,
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather)::after,
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather)::after {
+    content: "";
+    position: absolute;
+    right: -4%;
+    bottom: -10%;
+    width: min(55%, 340px);
+    height: min(90%, 220px);
+    background: url("/images/plume-card-horizontal.png") 100% 100% / contain no-repeat;
+    opacity: 0.22;
+    pointer-events: none;
+    z-index: 1;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 38%, transparent 82%);
+    mask-image: linear-gradient(to left, #000 0%, #000 38%, transparent 82%);
+  }
+
+  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather) > *,
+  .portal-subpage [data-slot="card"]:not(.portal-feather-card-no-feather) > *,
+  .portal-section [data-slot="card"]:not(.portal-feather-card-no-feather) > *,
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather) > *,
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather) > * {
+    position: relative;
+    z-index: 2;
   }
 
   /** Conteneur de page secondaire */
@@ -993,7 +839,11 @@
   }
 
   .admin-kpi-card-v2 {
-    @apply relative w-full overflow-hidden;
+    @apply relative flex w-full items-center gap-3 overflow-hidden py-4 pl-0 pr-4 sm:gap-4 sm:py-5 sm:pr-5;
+  }
+
+  .admin-ai-card-layout {
+    @apply flex flex-col gap-3 p-4 xs:flex-row xs:items-center xs:justify-between sm:p-5;
   }
 
   .admin-kpi-card-blue {
@@ -1308,11 +1158,7 @@
   }
 
   .admin-service-action {
-    @apply relative min-h-[84px] overflow-hidden rounded-2xl border border-slate-100/90 bg-white shadow-[0_6px_24px_rgba(37,99,235,0.08),0_2px_6px_rgba(15,23,42,0.04)] transition-all duration-300 sm:min-h-[88px];
-  }
-
-  .admin-service-action.portal-card-split-layout {
-    @apply flex items-stretch gap-0 p-0;
+    @apply relative flex min-h-[84px] items-center gap-3 overflow-hidden py-3 pl-0 pr-4 transition-all duration-300 sm:min-h-[88px] sm:gap-4 sm:py-4 sm:pr-5;
   }
 
   .admin-service-action-interactive {
@@ -1368,7 +1214,7 @@
   }
 
   .admin-data-card {
-    @apply overflow-hidden rounded-3xl border border-slate-100/90 bg-white/95 shadow-[0_8px_28px_rgba(37,99,235,0.08)];
+    @apply overflow-hidden;
   }
 
   .admin-class-section-header {

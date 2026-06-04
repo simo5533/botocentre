@@ -9,7 +9,8 @@ import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
-import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
+import { SERVICE_FEATHER_CLASS } from "@/lib/portal-feather"
+import { cn } from "@/lib/utils"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
@@ -210,113 +211,106 @@ export default function ParentDashboardPage() {
           <StaggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StaggerItem>
               <a href="#notes-enfants" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.amber)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-amber-100 p-3 text-amber-600 transition-colors group-hover:bg-amber-200/80">
                       <FileCheck className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Notes</p>
-                      <p className="text-sm text-slate-500">Bulletin des enfants (notes validées)</p>
+                      <p className="portal-feather-card-title font-semibold">Notes</p>
+                      <p className="portal-feather-card-text text-sm">Bulletin des enfants (notes validées)</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="amber" />
+                  </CardContent>
                 </Card>
               </a>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/absences" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.blue)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
                       <ClipboardList className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Absences</p>
-                      <p className="text-sm text-slate-500">Détail par enfant, justifiées / non justifiées</p>
+                      <p className="portal-feather-card-title font-semibold">Absences</p>
+                      <p className="portal-feather-card-text text-sm">Détail par enfant, justifiées / non justifiées</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="blue" />
+                  </CardContent>
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/communication" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.rose)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-rose-100 p-3 text-rose-600 transition-colors group-hover:bg-rose-200/80">
                       <MailWarning className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Communication</p>
-                      <p className="text-sm text-slate-500">Échanger avec l&apos;école (e-mail + accusé de réception)</p>
+                      <p className="portal-feather-card-title font-semibold">Communication</p>
+                      <p className="portal-feather-card-text text-sm">Échanger avec l&apos;école (e-mail + accusé de réception)</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="rose" />
+                  </CardContent>
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/orientation" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.violet)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-violet-100 p-3 text-violet-700 transition-colors group-hover:bg-violet-200/80">
                       <Compass className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Orientation & Concours</p>
-                      <p className="text-sm text-slate-500">Concours, inscriptions et réunions d&apos;information</p>
+                      <p className="portal-feather-card-title font-semibold">Orientation & Concours</p>
+                      <p className="portal-feather-card-text text-sm">Concours, inscriptions et réunions d&apos;information</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="violet" />
+                  </CardContent>
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/transport" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.emerald)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-emerald-100 p-3 text-emerald-600 transition-colors group-hover:bg-emerald-200/80">
                       <Bus className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Transport scolaire</p>
-                      <p className="text-sm text-slate-500">Suivi du bus en temps réel</p>
+                      <p className="portal-feather-card-title font-semibold">Transport scolaire</p>
+                      <p className="portal-feather-card-text text-sm">Suivi du bus en temps réel</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="emerald" />
+                  </CardContent>
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/association" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.blue)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-blue-100 p-3 text-blue-600 transition-colors group-hover:bg-blue-200/80">
                       <Users className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Association des parents</p>
-                      <p className="text-sm text-slate-500">Réunions, événements et participation</p>
+                      <p className="portal-feather-card-title font-semibold">Association des parents</p>
+                      <p className="portal-feather-card-text text-sm">Réunions, événements et participation</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="blue" />
+                  </CardContent>
                 </Card>
               </Link>
             </StaggerItem>
             <StaggerItem>
               <Link href="/parent/objets-perdus" className="block h-full">
-                <Card className="portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden p-0">
-                  <div className="portal-service-card-body">
+                <Card className={cn("portal-feather-card portal-service-card group h-full w-full min-w-0 cursor-pointer overflow-hidden border-0 p-0", SERVICE_FEATHER_CLASS.amber)}>
+                  <CardContent className="relative z-[2] flex items-center gap-4 p-5">
                     <div className="rounded-xl bg-amber-100 p-3 text-amber-700 transition-colors group-hover:bg-amber-200/80">
                       <PackageSearch className="h-6 w-6" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-slate-900">Objets perdus</p>
-                      <p className="text-sm text-slate-500">Signaler ou consulter les objets trouvés</p>
+                      <p className="portal-feather-card-title font-semibold">Objets perdus</p>
+                      <p className="portal-feather-card-text text-sm">Signaler ou consulter les objets trouvés</p>
                     </div>
-                  </div>
-                  <PortalCardFeatherPanel tone="amber" />
+                  </CardContent>
                 </Card>
               </Link>
             </StaggerItem>

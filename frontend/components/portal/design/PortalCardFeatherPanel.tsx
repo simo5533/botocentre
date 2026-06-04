@@ -2,14 +2,7 @@
 
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
-import {
-  KPI_FEATHER_PANEL_CLASS,
-  SERVICE_FEATHER_PANEL_CLASS,
-  type KpiFeatherVariant,
-  type ServiceFeatherTone,
-} from "@/lib/portal-feather"
-
-export type PortalCardFeatherTone = KpiFeatherVariant | "ai" | ServiceFeatherTone
+import type { PortalCardFeatherTone } from "@/lib/portal-feather"
 
 type PortalCardFeatherPanelProps = {
   tone: PortalCardFeatherTone
@@ -17,31 +10,12 @@ type PortalCardFeatherPanelProps = {
   className?: string
 }
 
-function panelClassForTone(tone: PortalCardFeatherTone): string {
-  if (tone === "ai") return KPI_FEATHER_PANEL_CLASS.ai
-  if (tone === "blue" || tone === "purple" || tone === "orange") {
-    return KPI_FEATHER_PANEL_CLASS[tone]
-  }
-  return SERVICE_FEATHER_PANEL_CLASS[tone]
-}
-
 /**
- * Bandeau droit coloré + plume verticale (maquette dashboard admin).
+ * @deprecated Les cards utilisent `.portal-feather-card` (plume horizontale FAQ). Ce composant ne rend plus de bandeau latéral.
  */
-export function PortalCardFeatherPanel({ tone, children, className }: PortalCardFeatherPanelProps) {
-  const panelClass = panelClassForTone(tone)
-
-  return (
-    <div
-      className={cn(
-        "portal-card-feather-panel",
-        tone === "ai" ? "portal-card-feather-panel-ai" : "portal-card-feather-panel-kpi",
-        panelClass,
-        className,
-      )}
-      aria-hidden={!children}
-    >
-      {children ? <div className="portal-card-feather-panel-actions">{children}</div> : null}
-    </div>
-  )
+export function PortalCardFeatherPanel({ children, className }: PortalCardFeatherPanelProps) {
+  if (!children) return null
+  return <div className={cn("relative z-[2]", className)}>{children}</div>
 }
+
+export type { PortalCardFeatherTone } from "@/lib/portal-feather"

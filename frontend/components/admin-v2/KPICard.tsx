@@ -1,5 +1,5 @@
 /**
- * KPI Card — maquette : contenu blanc à gauche, bandeau coloré + plume verticale à droite
+ * KPI Card — style FAQ : fond blanc + plume horizontale discrète à droite
  */
 
 "use client"
@@ -7,7 +7,7 @@
 import { motion } from "framer-motion"
 import { ChevronRight, Clock, FileText, LucideIcon, Users } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
+import { KPI_FEATHER_CLASS } from "@/lib/portal-feather"
 import { cn } from "@/lib/utils"
 
 export type KPICardVariant = "blue" | "purple" | "orange"
@@ -85,7 +85,8 @@ export function KPICard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "portal-feather-card portal-card-split-layout admin-kpi-card-v2",
+        "portal-feather-card admin-kpi-card-v2",
+        KPI_FEATHER_CLASS[variant],
         styles.card,
         interactive && "admin-kpi-card-interactive cursor-pointer",
         className,
@@ -104,38 +105,36 @@ export function KPICard({
       role={interactive ? "button" : undefined}
       tabIndex={interactive ? 0 : undefined}
     >
-      <div className="admin-kpi-card-body">
-        <span className={cn("admin-kpi-stripe", styles.stripe)} aria-hidden />
+      <span className={cn("admin-kpi-stripe relative z-[2]", styles.stripe)} aria-hidden />
 
-        <div className={cn("admin-kpi-icon-box", styles.iconBg)}>
-          <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", styles.iconColor)} strokeWidth={2} />
-        </div>
-
-        <div className="min-w-0 flex-1 py-0.5">
-          <p className="text-sm font-medium text-slate-500">{title}</p>
-          <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem]">{value}</p>
-          {change && (
-            <p className="mt-0.5 text-xs text-slate-500">
-              <span className="font-semibold text-slate-600">{change.value}%</span> {change.label}
-            </p>
-          )}
-          {description && !change && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
-          {statusLabel && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-slate-600">
-              <span className="admin-status-dot bg-orange-500" aria-hidden />
-              {statusLabel}
-            </p>
-          )}
-        </div>
+      <div className={cn("admin-kpi-icon-box relative z-[2]", styles.iconBg)}>
+        <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", styles.iconColor)} strokeWidth={2} />
       </div>
 
-      <PortalCardFeatherPanel tone={variant}>
-        {interactive ? (
-          <span className="admin-kpi-chevron arrow-button" aria-hidden>
-            <ChevronRight className="h-4 w-4" />
-          </span>
-        ) : null}
-      </PortalCardFeatherPanel>
+      <div className="relative z-[2] min-w-0 flex-1 py-0.5">
+        <p className="text-sm font-medium text-[#64748B]">{title}</p>
+        <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight text-[#0B3A67] sm:text-[2rem]">
+          {value}
+        </p>
+        {change && (
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            <span className="font-semibold text-[#475569]">{change.value}%</span> {change.label}
+          </p>
+        )}
+        {description && !change && <p className="mt-0.5 text-xs text-[#64748B]">{description}</p>}
+        {statusLabel && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#64748B]">
+            <span className="admin-status-dot bg-orange-500" aria-hidden />
+            {statusLabel}
+          </p>
+        )}
+      </div>
+
+      {interactive && (
+        <span className="admin-kpi-chevron arrow-button relative z-[2]" aria-hidden>
+          <ChevronRight className="h-4 w-4" />
+        </span>
+      )}
     </motion.div>
   )
 }

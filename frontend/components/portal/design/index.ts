@@ -1,5 +1,4 @@
 export { PortalFeatherCard } from "./PortalFeatherCard"
-export { PortalCardFeatherPanel } from "./PortalCardFeatherPanel"
 export { AdminHeroBanner } from "./AdminHeroBanner"
 export { PortalPageWrapper } from "./PortalPageWrapper"
 export { PortalStatsCard } from "./PortalStatsCard"

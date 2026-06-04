@@ -12,7 +12,6 @@ import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssi
 import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
 import { PortalPageWrapper } from "@/frontend/components/portal/design"
 import { PortalFeatherCard } from "@/frontend/components/portal/design/PortalFeatherCard"
-import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 
 interface AdminStats {
@@ -108,9 +107,8 @@ export default function AdminDashboardPage() {
         transition={{ delay: 0.4 }}
         className="hidden sm:block"
       >
-        <PortalFeatherCard variant="horizontal" kpiTone="purple" className="portal-card-split-layout overflow-hidden p-0">
-          <div className="admin-kpi-card-body flex-col items-stretch p-5">
-          <h3 className="mb-4 text-sm font-semibold text-[#102A43]">Statut des attestations</h3>
+        <PortalFeatherCard variant="horizontal" kpiTone="purple" className="p-5 sm:p-6">
+            <h3 className="portal-feather-card-title mb-4 text-sm sm:text-base">Statut des attestations</h3>
           <div className="space-y-4">
             <div>
               <div className="mb-1 flex justify-between text-sm">
@@ -141,8 +139,6 @@ export default function AdminDashboardPage() {
               </div>
             </div>
           </div>
-          </div>
-          <PortalCardFeatherPanel tone="purple" />
         </PortalFeatherCard>
       </motion.div>
     </PortalPageWrapper>

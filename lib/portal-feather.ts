@@ -1,38 +1,25 @@
-/** Plume verticale (bandeau droit des cards horizontales) */
-export const PORTAL_FEATHER_VERTICAL_SRC = "/images/plume-sidebar-vertical.png"
+/** Plume horizontale style FAQ / landing (toutes les cards portail) */
+export const PORTAL_FEATHER_HORIZONTAL_SRC = "/images/plume-card-horizontal.png"
 
 export type KpiFeatherVariant = "blue" | "purple" | "orange"
 
-/** Bandeau coloré à droite — KPI */
-export const KPI_FEATHER_PANEL_CLASS: Record<KpiFeatherVariant | "ai", string> = {
-  blue: "portal-card-feather-panel-blue",
-  purple: "portal-card-feather-panel-purple",
-  orange: "portal-card-feather-panel-orange",
-  ai: "portal-card-feather-panel-ai-tone",
+/** Modificateur taille / teinte légère de la plume sur la card */
+export const KPI_FEATHER_CLASS: Record<KpiFeatherVariant, string> = {
+  blue: "portal-feather-card-tone-blue",
+  purple: "portal-feather-card-tone-purple",
+  orange: "portal-feather-card-tone-orange",
 }
 
 export type ServiceFeatherTone = "blue" | "amber" | "rose" | "violet" | "emerald"
 
-export const SERVICE_FEATHER_PANEL_CLASS: Record<ServiceFeatherTone, string> = {
-  blue: "portal-card-feather-panel-blue",
-  amber: "portal-card-feather-panel-amber",
-  rose: "portal-card-feather-panel-rose",
-  violet: "portal-card-feather-panel-violet",
-  emerald: "portal-card-feather-panel-emerald",
-}
-
-/** @deprecated Utiliser KPI_FEATHER_PANEL_CLASS + PortalCardFeatherPanel */
-export const KPI_FEATHER_CLASS: Record<KpiFeatherVariant, string> = {
-  blue: "portal-feather-card-kpi-blue",
-  purple: "portal-feather-card-kpi-purple",
-  orange: "portal-feather-card-kpi-orange",
-}
-
-/** @deprecated Utiliser SERVICE_FEATHER_PANEL_CLASS */
 export const SERVICE_FEATHER_CLASS: Record<ServiceFeatherTone, string> = {
-  blue: "portal-feather-card-service-blue",
-  amber: "portal-feather-card-service-amber",
-  rose: "portal-feather-card-service-rose",
-  violet: "portal-feather-card-service-violet",
-  emerald: "portal-feather-card-service-emerald",
+  blue: "portal-feather-card-tone-blue",
+  amber: "portal-feather-card-tone-amber",
+  rose: "portal-feather-card-tone-rose",
+  violet: "portal-feather-card-tone-violet",
+  emerald: "portal-feather-card-tone-emerald",
 }
+
+export const AI_FEATHER_CLASS = "portal-feather-card-tone-ai"
+
+export type PortalCardFeatherTone = KpiFeatherVariant | "ai" | ServiceFeatherTone
