@@ -1038,25 +1038,81 @@
     @apply mx-auto w-full max-w-lg space-y-[18px] px-5 pb-6 sm:max-w-2xl sm:space-y-5 sm:px-6 lg:max-w-4xl;
   }
 
-  /** Bannière admin premium */
-  .admin-hero-banner,
-  .admin-dashboard-hero {
+  /** Bannière admin — layout horizontal + plume hero (comme KPI) */
+  .admin-hero-banner.portal-card-split-layout {
     position: relative;
     overflow: hidden;
+    width: 100%;
+    min-height: 7.25rem;
+    max-height: none;
+    margin: 0;
+    padding: 0 !important;
+    color: inherit;
+    box-shadow: 0 8px 28px rgba(11, 58, 103, 0.08);
+    border-radius: 24px;
+  }
+
+  .admin-hero-card-body {
+    padding: 1.15rem 0.85rem 1.15rem 0;
+    gap: 1rem;
+  }
+
+  #admin-panel-main .admin-hero-banner.portal-card-split-layout {
+    margin-left: -0.75rem;
+    margin-right: -0.75rem;
+    width: calc(100% + 1.5rem);
     border-radius: 0;
-    min-height: 190px;
-    max-height: 240px;
-    padding: 26px 22px;
+  }
+
+  @media (min-width: 640px) {
+    #admin-panel-main .admin-hero-banner.portal-card-split-layout {
+      margin-left: 0;
+      margin-right: 0;
+      width: 100%;
+      border-radius: 24px;
+    }
+
+    .admin-hero-banner.portal-card-split-layout {
+      min-height: 7.75rem;
+    }
+  }
+
+  .admin-hero-badge-light {
+    @apply mb-1.5 inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50/95 px-3 py-1 text-[11px] font-semibold text-blue-800;
+  }
+
+  .admin-hero-subtitle-light {
+    @apply mt-1 text-sm leading-snug text-slate-500 sm:text-[15px];
+  }
+
+  .admin-hero-desc-light {
+    @apply mt-1 hidden max-w-xl text-sm leading-snug text-slate-500 md:block;
+  }
+
+  .admin-hero-cta-btn {
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-blue-500 bg-white px-3 py-2 text-xs font-semibold text-blue-600 shadow-sm transition-all hover:bg-blue-50 active:scale-95 sm:px-4 sm:text-sm;
+  }
+
+  .portal-card-feather-panel-ai .admin-hero-cta-btn {
+    white-space: nowrap;
+  }
+
+  /** Legacy bannière sombre (autres pages si encore utilisée) */
+  .admin-dashboard-hero:not(.portal-card-split-layout) {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 36px 42px;
     color: #ffffff;
     background: linear-gradient(135deg, rgba(8, 43, 80, 0.96), rgba(29, 111, 255, 0.72));
     box-shadow: 0 20px 50px rgba(8, 43, 80, 0.18);
     display: flex;
-    flex-direction: column;
-    gap: 1rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
   }
 
-  .admin-hero-banner::after,
-  .admin-dashboard-hero::after {
+  .admin-dashboard-hero:not(.portal-card-split-layout)::after {
     content: "";
     position: absolute;
     right: -2%;
@@ -1067,76 +1123,18 @@
     opacity: 0.28;
     pointer-events: none;
     z-index: 0;
-    -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 88%);
-    mask-image: linear-gradient(to left, #000 10%, transparent 88%);
   }
 
-  @media (min-width: 640px) {
-    .admin-hero-banner,
-    .admin-dashboard-hero {
-      border-radius: 28px;
-      padding: 36px 42px;
-      min-height: auto;
-      max-height: none;
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      margin-left: 0;
-      margin-right: 0;
-      width: 100%;
-    }
-  }
-
-  #admin-panel-main .admin-hero-banner,
-  #admin-panel-main .admin-dashboard-hero {
-    margin-left: -0.75rem;
-    margin-right: -0.75rem;
-    width: calc(100% + 1.5rem);
-  }
-
-  @media (min-width: 640px) {
-    #admin-panel-main .admin-hero-banner,
-    #admin-panel-main .admin-dashboard-hero {
-      margin-left: 0;
-      margin-right: 0;
-      width: 100%;
-    }
-  }
-
-  .admin-hero-badge,
   .admin-dashboard-badge {
     @apply mb-2 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-sm;
   }
 
-  .admin-hero-title,
   .admin-dashboard-title {
     @apply text-[1.5rem] font-bold leading-tight tracking-tight sm:text-[1.85rem] lg:text-3xl;
   }
 
-  .admin-hero-subtitle,
   .admin-dashboard-subtitle {
     @apply mt-1.5 text-sm text-blue-100/95 sm:text-base;
-  }
-
-  .admin-hero-banner-content,
-  .admin-hero-cta {
-    position: relative;
-    z-index: 1;
-  }
-
-  .admin-hero-banner-content {
-    position: relative;
-    z-index: 1;
-    min-width: 0;
-    flex: 1;
-  }
-
-  .admin-hero-desc {
-    @apply mt-2 max-w-xl text-sm text-blue-100/80;
-  }
-
-  .admin-hero-cta {
-    @apply relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25;
   }
 
   .admin-ai-glass-card {
