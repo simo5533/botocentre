@@ -843,7 +843,7 @@
   }
 
   .admin-ai-card-layout {
-    @apply flex flex-col gap-3 p-4 xs:flex-row xs:items-center xs:justify-between sm:p-5;
+    @apply flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5;
   }
 
   .admin-kpi-card-blue {
