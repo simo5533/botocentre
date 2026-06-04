@@ -386,9 +386,10 @@
   }
 
   .portal-card-feather-panel-ai {
-    width: 34%;
-    min-width: 6.75rem;
-    max-width: 10.5rem;
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 7.25rem;
+    max-width: 12.5rem;
   }
 
   /** Zone action droite : transparente — même plume que toute la card (pas de bloc coloré) */
@@ -418,12 +419,12 @@
   }
 
   .portal-card-feather-panel-ai .portal-card-feather-panel-actions {
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-end;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
     align-self: stretch;
     width: 100%;
-    padding: 0.65rem 0.75rem;
+    padding: 0.75rem 0.85rem;
   }
 
   .portal-card-feather-panel .admin-kpi-chevron {
@@ -456,6 +457,8 @@
   .arrow-button::after,
   .admin-kpi-chevron::before,
   .admin-kpi-chevron::after,
+  .admin-analyser-btn-pill::before,
+  .admin-analyser-btn-pill::after,
   .admin-analyser-btn-outline::before,
   .admin-analyser-btn-outline::after,
   .portal-mobile-dock-item::before,
@@ -1021,9 +1024,21 @@
   }
 
   .admin-kpi-chevron,
-  .arrow-button {
+  .arrow-button:not(.admin-analyser-btn-pill) {
     @apply relative z-[2] ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-100 bg-white/90 text-slate-400 shadow-sm transition-colors;
     background-image: none;
+  }
+
+  .admin-analyser-btn-pill,
+  .admin-analyser-btn-outline,
+  .admin-hero-cta-btn {
+    @apply relative z-[3] inline-flex h-auto min-h-9 w-auto max-w-full shrink-0 items-center justify-center gap-1.5 rounded-full border-2 border-blue-500 bg-white px-3 py-2 text-xs font-semibold leading-none text-blue-600 shadow-sm transition-all hover:bg-blue-50 active:scale-95 sm:gap-2 sm:px-4 sm:text-sm;
+    background-image: none;
+    margin-left: 0;
+  }
+
+  .admin-analyser-btn-pill span {
+    @apply whitespace-nowrap;
   }
 
   .admin-kpi-card-interactive:hover .admin-kpi-chevron {
@@ -1089,13 +1104,6 @@
     @apply mt-1 hidden max-w-xl text-sm leading-snug text-slate-500 md:block;
   }
 
-  .admin-hero-cta-btn {
-    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-blue-500 bg-white px-3 py-2 text-xs font-semibold text-blue-600 shadow-sm transition-all hover:bg-blue-50 active:scale-95 sm:px-4 sm:text-sm;
-  }
-
-  .portal-card-feather-panel-ai .admin-hero-cta-btn {
-    white-space: nowrap;
-  }
 
   /** Legacy bannière sombre (autres pages si encore utilisée) */
   .admin-dashboard-hero:not(.portal-card-split-layout) {
@@ -1176,10 +1184,6 @@
   .admin-ai-sparkle-br {
     bottom: 2px;
     right: -4px;
-  }
-
-  .admin-analyser-btn-outline {
-    @apply inline-flex items-center gap-1 rounded-full border-2 border-blue-500 bg-white px-3 py-2 text-xs font-semibold text-blue-600 shadow-sm transition-all hover:bg-blue-50 active:scale-95 sm:px-4 sm:text-sm;
   }
 
   .admin-ai-banner {

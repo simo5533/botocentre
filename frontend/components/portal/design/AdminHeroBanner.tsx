@@ -53,7 +53,7 @@ export function AdminHeroBanner({
           <button
             type="button"
             onClick={onAnalyze}
-            className="admin-hero-cta-btn arrow-button"
+            className="admin-analyser-btn-pill"
           >
             <Sparkles className="h-4 w-4" />
             <span>Analyser avec l&apos;IA</span>
