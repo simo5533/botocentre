@@ -42,7 +42,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
         <button
           type="button"
           onClick={onOpenGuide}
-          className="admin-analyser-btn-pill"
+          className="admin-analyser-btn-outline arrow-button"
           aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />
