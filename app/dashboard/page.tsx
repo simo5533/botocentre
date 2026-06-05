@@ -102,7 +102,7 @@ export default function DashboardPage() {
           <Navbar />
 
           {/* Main Scrollable Content */}
-          <main id="main-content" className="flex-1 overflow-y-auto">
+          <main id="main-content" className="portal-student-cards-scope flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto p-6 lg:p-8 space-y-8">
               <Suspense fallback={null}>
                 <StudentMobileNav
@@ -152,7 +152,7 @@ export default function DashboardPage() {
                     {/* Center: Main Content (8 columns) */}
                     <div className="lg:col-span-8 space-y-6">
                       {isChatProUIEnabled() ? (
-                        <div className="h-[600px] rounded-xl overflow-hidden border border-blue-500/20 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl">
+                        <div className="portal-feather-card-no-feather h-[600px] overflow-hidden rounded-xl border border-blue-500/20 bg-white/70 backdrop-blur-xl dark:bg-slate-900/70">
                           <ChatProShell />
                         </div>
                       ) : (

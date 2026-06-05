@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { GraduationCap, Loader2, CheckCircle, RotateCcw } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { StudentFeatherCard } from "@/frontend/components/portal/design/StudentFeatherCard"
 import { Badge } from "@/components/ui/badge"
 
 interface DecisionData {
@@ -46,7 +47,7 @@ export function OrientationCard() {
 
   if (loading) {
     return (
-      <Card>
+      <StudentFeatherCard tone="violet">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <GraduationCap className="h-5 w-5" />
@@ -57,7 +58,7 @@ export function OrientationCard() {
           <Loader2 className="h-4 w-4 animate-spin" />
           Chargement…
         </CardContent>
-      </Card>
+      </StudentFeatherCard>
     )
   }
 
@@ -69,7 +70,7 @@ export function OrientationCard() {
   const assignedOption = data.assignedOption ?? targetAnnee
 
   return (
-    <Card>
+    <StudentFeatherCard tone="violet">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <GraduationCap className="h-5 w-5" />
@@ -117,6 +118,6 @@ export function OrientationCard() {
           </p>
         )}
       </CardContent>
-    </Card>
+    </StudentFeatherCard>
   )
 }

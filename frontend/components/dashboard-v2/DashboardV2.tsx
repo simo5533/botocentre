@@ -41,7 +41,9 @@ export const DashboardV2 = memo(function DashboardV2() {
       case 'chat':
         return (
           <div className="max-w-4xl mx-auto">
-            <ChatAssistant />
+            <div className="portal-feather-card-no-feather">
+              <ChatAssistant />
+            </div>
           </div>
         )
       case 'overview':
@@ -53,9 +55,9 @@ export const DashboardV2 = memo(function DashboardV2() {
               <h2 className="portal-title-invert mb-6">
                 Vue d'ensemble
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="flex flex-col gap-[18px] sm:gap-5">
                 {kpis.map((kpi, index) => (
-                  <KpiCard key={index} {...kpi} isLoading={isLoading} />
+                  <KpiCard key={index} {...kpi} isLoading={isLoading} index={index} />
                 ))}
               </div>
             </section>

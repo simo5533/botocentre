@@ -1,21 +1,28 @@
 /**
- * Activity Feed Component
- * 
- * Shows recent activities with empty state handling
+ * Activity Feed — items avec plume horizontale
  */
 
 "use client"
 
-import { memo } from 'react'
-import { motion } from 'framer-motion'
-import { cn } from '@/lib/utils'
-import type { ActivityItem } from '@/lib/dashboard/mockData'
-import { EmptyListState } from '@/components/ui/empty-state'
+import { memo } from "react"
+import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
+import type { ActivityItem } from "@/lib/dashboard/mockData"
+import { EmptyListState } from "@/components/ui/empty-state"
+import { StudentFeatherCard } from "@/frontend/components/portal/design/StudentFeatherCard"
+import type { StudentFeatherTone } from "@/frontend/components/portal/design/StudentFeatherCard"
 
 export interface ActivityFeedProps {
   activities: ActivityItem[]
   isLoading?: boolean
   className?: string
+}
+
+const TONE_BY_TYPE: Record<ActivityItem["type"], StudentFeatherTone> = {
+  attestation: "blue",
+  chat: "violet",
+  document: "amber",
+  calendar: "emerald",
 }
 
 export const ActivityFeed = memo(function ActivityFeed({
@@ -25,11 +32,11 @@ export const ActivityFeed = memo(function ActivityFeed({
 }: ActivityFeedProps) {
   if (isLoading) {
     return (
-      <div className={cn('space-y-3', className)}>
+      <div className={cn("flex flex-col gap-[18px]", className)}>
         {[...Array(3)].map((_, i) => (
           <div
             key={i}
-            className="h-16 rounded-xl bg-slate-200 dark:bg-slate-700 animate-pulse"
+            className="portal-feather-card portal-card-split-layout admin-kpi-card-blue h-[5rem] animate-pulse"
           />
         ))}
       </div>
@@ -38,12 +45,12 @@ export const ActivityFeed = memo(function ActivityFeed({
 
   if (activities.length === 0) {
     return (
-      <div className={className}>
+      <StudentFeatherCard tone="blue" className={className}>
         <EmptyListState
           title="Aucune activité récente"
           description="Vos activités récentes apparaîtront ici"
         />
-      </div>
+      </StudentFeatherCard>
     )
   }
 
@@ -54,45 +61,36 @@ export const ActivityFeed = memo(function ActivityFeed({
     const hours = Math.floor(minutes / 60)
     const days = Math.floor(hours / 24)
 
-    if (minutes < 1) return 'À l\'instant'
+    if (minutes < 1) return "À l'instant"
     if (minutes < 60) return `Il y a ${minutes} min`
     if (hours < 24) return `Il y a ${hours}h`
     if (days < 7) return `Il y a ${days}j`
-    return date.toLocaleDateString('fr-FR')
+    return date.toLocaleDateString("fr-FR")
   }
 
   return (
-    <div className={cn('space-y-3', className)}>
+    <div className={cn("flex flex-col gap-[18px]", className)}>
       {activities.map((activity, index) => (
         <motion.div
           key={activity.id}
-          initial={{ opacity: 0, x: -20 }}
+          initial={{ opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: index * 0.1, duration: 0.3 }}
-          className={cn(
-            'rounded-xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-            'backdrop-blur-xl p-4 shadow-sm shadow-blue-500/5',
-            'flex items-start gap-4',
-            'transition-all duration-300 hover:shadow-md hover:border-blue-500/30'
-          )}
+          transition={{ delay: index * 0.08, duration: 0.3 }}
         >
-          <span className="text-2xl flex-shrink-0" role="img" aria-label={activity.type}>
-            {activity.icon}
-          </span>
-          <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-slate-900 dark:text-white mb-1">
-              {activity.title}
-            </h4>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">
-              {activity.description}
-            </p>
-            <span className="text-xs text-slate-500 dark:text-slate-500">
-              {formatTime(activity.timestamp)}
-            </span>
-          </div>
+          <StudentFeatherCard tone={TONE_BY_TYPE[activity.type] ?? "blue"}>
+            <div className="flex items-start gap-4">
+              <span className="shrink-0 text-2xl" role="img" aria-label={activity.type}>
+                {activity.icon}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-900">{activity.title}</p>
+                <p className="mt-0.5 text-sm text-slate-600">{activity.description}</p>
+                <p className="mt-1 text-xs text-slate-500">{formatTime(activity.timestamp)}</p>
+              </div>
+            </div>
+          </StudentFeatherCard>
         </motion.div>
       ))}
     </div>
   )
 })
-

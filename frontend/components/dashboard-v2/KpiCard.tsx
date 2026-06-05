@@ -1,113 +1,74 @@
 /**
- * KPI Card Component
- * 
- * Premium KPI card with glassmorphism and subtle animations
+ * KPI Card — plume horizontale (aligné admin)
  */
 
 "use client"
 
-import { memo } from 'react'
-import { motion } from 'framer-motion'
-import { cn } from '@/lib/utils'
-import { shouldEnableAdvancedEffects } from '@/lib/featureFlags'
+import { memo } from "react"
+import { Calendar, FileText, FolderOpen, MessageSquare } from "lucide-react"
+import { KPICard, type KPICardVariant } from "@/frontend/components/admin-v2/KPICard"
+import { cn } from "@/lib/utils"
 
 export interface KpiCardProps {
   label: string
   value: string | number
   change?: number
   icon: string
-  trend?: 'up' | 'down' | 'neutral'
+  trend?: "up" | "down" | "neutral"
   isLoading?: boolean
   className?: string
+  index?: number
 }
+
+const ICON_BY_EMOJI: Record<string, typeof FileText> = {
+  "📄": FileText,
+  "💬": MessageSquare,
+  "📅": Calendar,
+  "📁": FolderOpen,
+}
+
+const VARIANTS: KPICardVariant[] = ["blue", "purple", "orange", "blue"]
 
 export const KpiCard = memo(function KpiCard({
   label,
   value,
   change,
   icon,
-  trend = 'neutral',
+  trend = "neutral",
   isLoading = false,
   className,
+  index = 0,
 }: KpiCardProps) {
-  const enableEffects = shouldEnableAdvancedEffects()
-
   if (isLoading) {
     return (
       <div
         className={cn(
-          'relative rounded-2xl border border-blue-500/20 bg-white/50 dark:bg-slate-900/50',
-          'backdrop-blur-xl p-6 shadow-lg shadow-blue-500/5',
-          'animate-pulse',
-          className
+          "portal-feather-card portal-card-split-layout admin-kpi-card-blue h-[5.5rem] animate-pulse",
+          className,
         )}
-      >
-        <div className="h-4 w-24 bg-slate-200 dark:bg-slate-700 rounded mb-4" />
-        <div className="h-8 w-32 bg-slate-200 dark:bg-slate-700 rounded mb-2" />
-        <div className="h-3 w-16 bg-slate-200 dark:bg-slate-700 rounded" />
-      </div>
+      />
     )
   }
 
-  const changeColor =
-    trend === 'up'
-      ? 'text-blue-600 dark:text-blue-400'
-      : trend === 'down'
-        ? 'text-red-600 dark:text-red-400'
-        : 'text-slate-600 dark:text-slate-400'
+  const Icon = ICON_BY_EMOJI[icon] ?? FileText
+  const variant = VARIANTS[index % VARIANTS.length]
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      whileHover={enableEffects ? { y: -2, scale: 1.02 } : {}}
-      className={cn(
-        'portal-feather-card portal-feather-card-tone-blue relative p-6 transition-all duration-300',
-        'hover:-translate-y-0.5',
-        className
-      )}
-    >
-      {/* Subtle gradient border on hover */}
-      {enableEffects && (
-        <div
-          className="absolute inset-0 rounded-2xl opacity-0 hover:opacity-100 transition-opacity duration-300"
-          style={{
-            background:
-              'linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%)',
-          }}
-        />
-      )}
-
-      <div className="relative z-10">
-        {/* Icon and Label */}
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-2xl" role="img" aria-label={label}>
-            {icon}
-          </span>
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide">
-            {label}
-          </span>
-        </div>
-
-        {/* Value */}
-        <div className="mb-2">
-          <span className="text-3xl font-bold text-slate-900 dark:text-white">
-            {typeof value === 'number' ? value.toLocaleString() : value}
-          </span>
-        </div>
-
-        {/* Change indicator */}
-        {change !== undefined && (
-          <div className={cn('text-sm font-medium', changeColor)}>
-            {trend === 'up' && '↑ '}
-            {trend === 'down' && '↓ '}
-            {change !== 0 && `${Math.abs(change)}%`}
-            {change === 0 && 'Aucun changement'}
-          </div>
-        )}
-      </div>
-    </motion.div>
+    <KPICard
+      title={label}
+      value={value}
+      variant={variant}
+      icon={Icon}
+      change={
+        change !== undefined
+          ? {
+              value: Math.abs(change),
+              label: trend === "up" ? "hausse" : trend === "down" ? "baisse" : "stable",
+            }
+          : undefined
+      }
+      className={className}
+      index={index}
+    />
   )
 })
-

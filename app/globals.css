@@ -353,9 +353,29 @@
     gap: 1rem;
   }
 
-  .portal-service-card .admin-service-stripe {
-    @apply w-[5px] shrink-0 self-stretch rounded-r-sm;
-    min-height: 3.5rem;
+  .portal-student-card-body {
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 0;
+    padding: 0;
+  }
+
+  .portal-student-card-body > [data-slot="card-header"] {
+    padding: 1.25rem 0.75rem 0.5rem 1rem;
+  }
+
+  .portal-student-card-body > [data-slot="card-content"] {
+    padding: 0.5rem 0.75rem 1.25rem 1rem;
+  }
+
+  .portal-student-card-body > *:not([data-slot="card-header"]):not([data-slot="card-content"]) {
+    padding: 1.25rem 0.75rem 1.25rem 1rem;
+  }
+
+  #student-dashboard-main .portal-feather-card,
+  #main-content .portal-feather-card {
+    border-radius: 24px;
   }
 
   .admin-ai-card-split {
@@ -516,14 +536,16 @@
     @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
   }
 
-  /** Sidebar / barre des services — fond plume sur le conteneur uniquement */
+  /** Sidebar / barre des services */
   .services-sidebar,
   .portal-sidebar-dark {
     border-right: 1px solid var(--botoschool-border);
     box-shadow: 4px 0 24px rgba(11, 58, 103, 0.06);
     color: #102A43;
+    background: linear-gradient(180deg, rgba(228, 240, 255, 0.96), rgba(214, 232, 255, 0.96));
   }
 
+  /** Plume sidebar — admin uniquement */
   .portal-feather-sidebar {
     position: relative;
     overflow: hidden;
@@ -695,12 +717,90 @@
     @apply relative min-h-dvh bg-transparent;
   }
 
-  /** Cartes pages portail — fond blanc (pas de plume FAQ automatique) */
+  /** Surface plume (contenu vertical — sans bandeau chevron) */
+  .portal-feather-full-surface {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid rgba(29, 111, 255, 0.12);
+    background: transparent !important;
+    box-shadow: 0 8px 28px rgba(11, 58, 103, 0.08);
+  }
+
+  .portal-feather-full-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(102deg, #ffffff 0%, #f8fbff 48%, #f0f7ff 78%, #eaf3ff 100%);
+  }
+
+  .portal-feather-full-surface::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: url("/images/plume-card-hero.png") center center / cover no-repeat;
+    opacity: 0.44;
+  }
+
+  .portal-feather-full-surface > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /** Cartes portail étudiant — plume hero sur toutes les cards simples */
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
+  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid rgba(29, 111, 255, 0.12);
+    background: transparent !important;
+    box-shadow: 0 8px 28px rgba(11, 58, 103, 0.08);
+  }
+
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before,
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before,
+  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(102deg, #ffffff 0%, #f8fbff 48%, #f0f7ff 78%, #eaf3ff 100%);
+  }
+
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after,
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after,
+  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: inherit;
+    background: url("/images/plume-card-hero.png") center center / cover no-repeat;
+    opacity: 0.44;
+  }
+
+  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) > *,
+  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) > *,
+  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) > * {
+    position: relative;
+    z-index: 2;
+  }
+
+  /** Cartes pages portail admin — fond blanc simple */
   #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
   .portal-subpage [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  .portal-section [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) {
+  .portal-section [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) {
     position: relative;
     overflow: hidden;
     border-radius: 24px;

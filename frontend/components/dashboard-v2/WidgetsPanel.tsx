@@ -1,121 +1,66 @@
 /**
- * Widgets Panel Component
- * 
- * Two-column layout with calendar, deadlines, attestation status, and support widgets
+ * Widgets Panel — widgets avec plume horizontale
  */
 
 "use client"
 
-import { memo } from 'react'
-import { motion } from 'framer-motion'
-import { cn } from '@/lib/utils'
-import { EmptyListState } from '@/components/ui/empty-state'
+import { memo } from "react"
+import { motion } from "framer-motion"
+import { cn } from "@/lib/utils"
+import { EmptyListState } from "@/components/ui/empty-state"
+import { StudentFeatherCard } from "@/frontend/components/portal/design/StudentFeatherCard"
 
 export interface WidgetsPanelProps {
   className?: string
 }
 
+const WIDGETS = [
+  {
+    title: "Calendrier",
+    tone: "emerald" as const,
+    emptyTitle: "Calendrier à venir",
+    emptyDescription: "Les événements du calendrier apparaîtront ici",
+    delay: 0,
+  },
+  {
+    title: "Prochains délais",
+    tone: "orange" as const,
+    emptyTitle: "Aucun délai à venir",
+    emptyDescription: "Les délais importants apparaîtront ici",
+    delay: 0.1,
+  },
+  {
+    title: "Statut des attestations",
+    tone: "purple" as const,
+    emptyTitle: "Aucune attestation",
+    emptyDescription: "Générez votre première attestation pour commencer",
+    delay: 0.2,
+  },
+  {
+    title: "Support",
+    tone: "blue" as const,
+    emptyTitle: "Besoin d'aide ?",
+    emptyDescription: "Contactez le support depuis la section dédiée",
+    delay: 0.3,
+  },
+] as const
+
 export const WidgetsPanel = memo(function WidgetsPanel({ className }: WidgetsPanelProps) {
   return (
-    <div className={cn('grid grid-cols-1 lg:grid-cols-2 gap-6', className)}>
-      {/* Left Column */}
-      <div className="space-y-6">
-        {/* Calendar Mini View */}
+    <div className={cn("grid grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5", className)}>
+      {WIDGETS.map((widget) => (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          key={widget.title}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className={cn(
-            'rounded-2xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-            'backdrop-blur-xl p-6 shadow-lg shadow-blue-500/5'
-          )}
+          transition={{ duration: 0.3, delay: widget.delay }}
         >
-          <h3 className="portal-widget-heading mb-4">
-            Calendrier
-          </h3>
-          <EmptyListState
-            title="Calendrier à venir"
-            description="Les événements du calendrier apparaîtront ici"
-          />
+          <StudentFeatherCard tone={widget.tone}>
+            <h3 className="portal-feather-card-title mb-4 text-sm sm:text-base">{widget.title}</h3>
+            <EmptyListState title={widget.emptyTitle} description={widget.emptyDescription} />
+          </StudentFeatherCard>
         </motion.div>
-
-        {/* Next Deadlines */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.1 }}
-          className={cn(
-            'rounded-2xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-            'backdrop-blur-xl p-6 shadow-lg shadow-blue-500/5'
-          )}
-        >
-          <h3 className="portal-widget-heading mb-4">
-            Prochains délais
-          </h3>
-          <EmptyListState
-            title="Aucun délai à venir"
-            description="Les délais importants apparaîtront ici"
-          />
-        </motion.div>
-      </div>
-
-      {/* Right Column */}
-      <div className="space-y-6">
-        {/* Attestation Status Widget */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.2 }}
-          className={cn(
-            'rounded-2xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-            'backdrop-blur-xl p-6 shadow-lg shadow-blue-500/5'
-          )}
-        >
-          <h3 className="portal-widget-heading mb-4">
-            Statut des attestations
-          </h3>
-          <EmptyListState
-            title="Aucune attestation"
-            description="Générez votre première attestation pour commencer"
-          />
-        </motion.div>
-
-        {/* Support Widget */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, delay: 0.3 }}
-          className={cn(
-            'rounded-2xl border border-blue-500/20 bg-white/70 dark:bg-slate-900/70',
-            'backdrop-blur-xl p-6 shadow-lg shadow-blue-500/5'
-          )}
-        >
-          <h3 className="portal-widget-heading mb-4">
-            Support & FAQ
-          </h3>
-          <div className="space-y-2">
-            <a
-              href="/dashboard?section=support"
-              className="block p-3 rounded-lg hover:bg-blue-500/10 transition-colors text-sm text-slate-700 dark:text-slate-300"
-            >
-              📚 Centre d'aide
-            </a>
-            <a
-              href="/dashboard?section=chat"
-              className="block p-3 rounded-lg hover:bg-blue-500/10 transition-colors text-sm text-slate-700 dark:text-slate-300"
-            >
-              💬 Contacter l'assistant
-            </a>
-            <a
-              href="/dashboard?section=support"
-              className="block p-3 rounded-lg hover:bg-blue-500/10 transition-colors text-sm text-slate-700 dark:text-slate-300"
-            >
-              🆘 Support technique
-            </a>
-          </div>
-        </motion.div>
-      </div>
+      ))}
     </div>
   )
 })
-

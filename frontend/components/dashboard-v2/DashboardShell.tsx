@@ -284,7 +284,7 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Main Content */}
       <main
         id="student-dashboard-main"
-        className="container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
+        className="portal-student-cards-scope container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
       >
         <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
       </main>
@@ -310,7 +310,7 @@ export const DashboardShell = memo(function DashboardShell({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20rem)] max-w-xs flex-col services-sidebar portal-feather-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          "fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20rem)] max-w-xs flex-col services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >

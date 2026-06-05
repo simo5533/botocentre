@@ -5,7 +5,8 @@ import { motion } from "framer-motion"
 import type { AttestationRequest } from "@/lib/types"
 import { useAuth } from "@/context/AuthContext"
 import { FileText, CheckCircle2, Clock, Loader2 } from "lucide-react"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { StudentFeatherCard } from "@/frontend/components/portal/design/StudentFeatherCard"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
@@ -79,7 +80,7 @@ export function AttestationPanel() {
   }
 
   return (
-    <Card className="h-full flex flex-col">
+    <StudentFeatherCard tone="blue" className="h-full flex flex-col">
       <CardHeader>
         <div className="flex items-center gap-3 mb-2">
           <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
@@ -184,6 +185,6 @@ export function AttestationPanel() {
           )}
         </div>
       </CardContent>
-    </Card>
+    </StudentFeatherCard>
   )
 }
