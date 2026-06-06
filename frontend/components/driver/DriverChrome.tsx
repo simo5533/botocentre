@@ -4,6 +4,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { Bus, LogOut } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
+import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
 import { PortalShellHeader } from "@/frontend/components/portal/PortalShellHeader"
 
 const HIDE_CHROME = ["/driver/login"]
@@ -19,7 +20,7 @@ export function DriverChrome({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       {showBar && (
         <PortalShellHeader
           logoHref="/driver/transport"
@@ -37,7 +38,8 @@ export function DriverChrome({ children }: { children: React.ReactNode }) {
           }
         />
       )}
-      {children}
-    </>
+      <div className="flex flex-1 flex-col">{children}</div>
+      {showBar && <PortalConnectedFooter />}
+    </div>
   )
 }

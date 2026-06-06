@@ -11,6 +11,7 @@ import {
   Users,
   PackageSearch,
 } from "lucide-react"
+import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
 import { PortalNavSidebar } from "@/frontend/components/portal/PortalNavSidebar"
 import { PortalTopNavbar } from "@/frontend/components/portal/PortalTopNavbar"
 
@@ -68,6 +69,7 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
         <main id="main-content" className="portal-connected-cards-scope flex-1 overflow-y-auto">
           <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">{children}</div>
         </main>
+        <PortalConnectedFooter />
       </div>
     </div>
   )

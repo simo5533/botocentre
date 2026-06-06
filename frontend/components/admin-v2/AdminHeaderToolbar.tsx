@@ -56,18 +56,18 @@ export function AdminHeaderToolbar({
         variant="ghost"
         size="icon"
         onClick={onOpenCommand}
-        className="hidden h-10 w-10 shrink-0 lg:inline-flex"
+        className="portal-header-action-btn hidden lg:inline-flex"
         aria-label="Rechercher"
       >
-        <Search className="h-5 w-5" />
+        <Search className="h-5 w-5" strokeWidth={2} />
       </Button>
 
       <DropdownMenu open={notifOpen} onOpenChange={onNotifOpenChange}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="relative h-10 w-10 shrink-0" aria-label="Notifications">
-            <Bell className="h-5 w-5 text-slate-600" />
+          <Button variant="ghost" size="icon" className="portal-header-action-btn" aria-label="Notifications">
+            <Bell className="h-5 w-5" strokeWidth={2} />
             {unreadCount > 0 && (
-              <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+              <span className="absolute right-0.5 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-500 px-0.5 text-[10px] font-bold leading-none text-white">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
@@ -118,11 +118,11 @@ export function AdminHeaderToolbar({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex items-center gap-1 rounded-full py-1 pl-1 pr-1.5 transition-colors hover:bg-slate-50"
+            className="flex items-center gap-0.5 rounded-full py-0.5 pl-0.5 pr-1 transition-colors hover:bg-blue-50/80"
             aria-label="Menu profil"
           >
-            <div className="admin-avatar-ring">{adminInitials.slice(0, 2)}</div>
-            <ChevronDown className="hidden h-4 w-4 text-slate-400 md:block" />
+            <div className="admin-avatar-ring h-9 w-9 text-[11px]">{adminInitials.slice(0, 2)}</div>
+            <ChevronDown className="h-4 w-4 text-[#0B3A67]/70" strokeWidth={2.25} />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">

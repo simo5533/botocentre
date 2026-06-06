@@ -18,7 +18,7 @@ export function PortalHeaderBrand({ href = "/admin/dashboard", className }: Port
       height={60}
       priority
       unoptimized
-      className="logo-header h-[42px] w-auto shrink-0 object-contain md:h-[54px]"
+      className="logo-header shrink-0 object-contain object-left"
     />
   )
 

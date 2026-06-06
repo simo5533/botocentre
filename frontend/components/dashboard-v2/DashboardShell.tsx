@@ -10,10 +10,11 @@ import { memo, useState, useEffect } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageEnter } from '@/frontend/components/motion/PageEnter'
-import { Bell, Search, User, X } from 'lucide-react'
+import { Bell, ChevronDown, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
+import { PortalConnectedFooter } from '@/frontend/components/portal/PortalConnectedFooter'
 import { PortalShellHeader } from '@/frontend/components/portal/PortalShellHeader'
 import { STUDENT_DASHBOARD_NAV, studentNavHref } from '@/lib/student-dashboard-nav'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
@@ -118,7 +119,7 @@ export const DashboardShell = memo(function DashboardShell({
   }))
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-[#F4F8FF] to-[#EAF4FF] dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
+    <div className="flex min-h-dvh flex-col bg-gradient-to-b from-[#F4F8FF] to-[#EAF4FF] dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
       <PortalShellHeader
         logoHref="/dashboard"
         onMenuClick={() => setSidebarOpen(true)}
@@ -141,21 +142,21 @@ export const DashboardShell = memo(function DashboardShell({
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="touch-target shrink-0 rounded-xl hover:bg-slate-100 md:hidden"
+              className="portal-header-action-btn md:hidden"
               aria-label="Ouvrir la recherche"
             >
-              <Search className="h-5 w-5 text-slate-600" />
+              <Search className="h-5 w-5" strokeWidth={2} />
             </button>
             <DropdownMenu.Root open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
-                  className="touch-target rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
+                  className="portal-header-action-btn"
                   aria-label="Notifications"
                 >
-                  <Bell className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+                  <Bell className="h-5 w-5" strokeWidth={2} />
                   {unreadCount > 0 && (
-                    <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center text-[10px] font-bold text-white bg-red-500 rounded-full">
+                    <span className="absolute right-0.5 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-500 px-0.5 text-[10px] font-bold leading-none text-white">
                       {unreadCount > 99 ? '99+' : unreadCount}
                     </span>
                   )}
@@ -209,16 +210,13 @@ export const DashboardShell = memo(function DashboardShell({
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
-                  className="flex items-center gap-2 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  className="flex items-center gap-0.5 rounded-full py-0.5 pl-0.5 pr-1 transition-colors hover:bg-blue-50/80"
                   aria-label="Profile menu"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-600 text-sm font-semibold text-white">
+                  <div className="admin-avatar-ring h-9 w-9 text-[11px]">
                     {student?.firstName?.[0] || 'U'}
                   </div>
-                  <span className="hidden md:block text-sm font-medium text-slate-900 dark:text-white">
-                    {student?.firstName} {student?.lastName}
-                  </span>
-                  <User className="w-4 h-4 text-slate-600 dark:text-slate-400" />
+                  <ChevronDown className="h-4 w-4 text-[#0B3A67]/70" strokeWidth={2.25} />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -284,10 +282,12 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Main Content */}
       <main
         id="student-dashboard-main"
-        className="portal-connected-cards-scope portal-student-cards-scope container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
+        className="portal-connected-cards-scope portal-student-cards-scope container mx-auto flex-1 px-3 pt-4 sm:px-4 sm:py-6 lg:px-6"
       >
         <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
       </main>
+
+      <PortalConnectedFooter />
 
       {/* Command Palette */}
       <CommandPalette

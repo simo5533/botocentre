@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react"
 import { Menu } from "lucide-react"
-import { Button } from "@/frontend/components/ui/button"
 import { PortalHeaderBrand } from "@/frontend/components/portal/PortalHeaderBrand"
 import { PortalHeaderIntro } from "@/frontend/components/portal/PortalHeaderIntro"
 import { cn } from "@/lib/utils"
@@ -17,7 +16,7 @@ type PortalShellHeaderProps = {
 }
 
 /**
- * En-tête unifié des portails connectés (admin, étudiant, parent, prof).
+ * En-tête unifié des portails connectés — carte blanche flottante (maquette BoToSchool).
  */
 export function PortalShellHeader({
   logoHref = "/admin/dashboard",
@@ -28,36 +27,35 @@ export function PortalShellHeader({
   className,
 }: PortalShellHeaderProps) {
   return (
-    <header
-      className={cn(
-        "portal-header admin-header sticky top-0 z-40 safe-top",
-        className,
-      )}
-    >
-      <div className="flex h-[76px] md:h-[84px] items-center justify-between gap-2 px-4 md:px-6">
-        <div className="header-left flex min-w-0 flex-1 items-center gap-2.5 md:gap-4">
+    <header className={cn("portal-header admin-header safe-top", className)}>
+      <div className="portal-header-card flex h-[58px] items-center justify-between gap-2 px-3 sm:h-[62px] sm:gap-3 sm:px-4 md:h-[66px] md:px-5">
+        <div className="header-left flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
           {showMenuButton && onMenuClick && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-10 w-10 shrink-0 rounded-2xl text-[#0B3A67] hover:bg-blue-50 lg:hidden"
+            <button
+              type="button"
+              className="portal-header-menu-btn lg:hidden"
               onClick={onMenuClick}
               aria-label="Ouvrir le menu"
             >
-              <Menu className="h-5 w-5" />
-            </Button>
+              <Menu className="h-5 w-5" strokeWidth={2.25} />
+            </button>
           )}
-          <PortalHeaderBrand href={logoHref} />
-          <div className="header-intro-wrap min-w-0 flex-1 border-l border-[rgba(29,111,255,0.15)] pl-2.5 md:pl-3">
-            <PortalHeaderIntro />
+
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+            <PortalHeaderBrand href={logoHref} />
+            <div className="header-intro-wrap hidden min-w-0 sm:block">
+              <PortalHeaderIntro />
+            </div>
           </div>
         </div>
 
         {center ? (
-          <div className="mx-2 hidden min-w-0 flex-1 items-center lg:flex">{center}</div>
+          <div className="mx-1 hidden min-w-0 flex-1 items-center lg:flex">{center}</div>
         ) : null}
 
-        <div className="header-actions flex shrink-0 items-center gap-2 md:gap-3.5">{actions}</div>
+        <div className="header-actions flex shrink-0 items-center gap-1 sm:gap-1.5 md:gap-2">
+          {actions}
+        </div>
       </div>
     </header>
   )
