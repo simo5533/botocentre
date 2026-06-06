@@ -445,7 +445,7 @@ export function ChatAssistant({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <Card className="portal-mobile-chat flex h-[min(520px,72vh)] flex-col border-blue-200/50 shadow-lg sm:h-[500px]">
+        <Card className="portal-feather-card-no-feather portal-mobile-chat flex h-[min(520px,72vh)] flex-col border-blue-200/50 shadow-lg sm:h-[500px]">
           {/* Header */}
           <CardHeader className="flex flex-row items-center justify-between border-b border-blue-100 pb-4">
             <div className="flex items-center gap-3">

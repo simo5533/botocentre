@@ -187,7 +187,6 @@ export default function ParentDashboardPage() {
       <PageEnter className="space-y-8">
         <section className="space-y-6">
           <Card className="relative overflow-hidden border-blue-200/50">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-white to-blue-50/30" />
             <CardContent className="relative p-6 md:p-8">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">

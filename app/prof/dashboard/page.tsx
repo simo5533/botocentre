@@ -443,7 +443,6 @@ export default function ProfDashboardPage() {
       <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
       <div className="space-y-8">
         <Card className="relative overflow-hidden border-blue-200/50">
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 via-white to-blue-50/30" />
           <CardContent className="relative flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
             <div>
               <div className="mb-4 flex items-center gap-3">

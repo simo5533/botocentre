@@ -65,7 +65,7 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
       <PortalNavSidebar items={[...PARENT_NAV]} subtitle="Espace parent" />
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalTopNavbar displayName={displayName} subtitle="Parent" onLogout={handleLogout} />
-        <main id="main-content" className="flex-1 overflow-y-auto">
+        <main id="main-content" className="portal-connected-cards-scope flex-1 overflow-y-auto">
           <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">{children}</div>
         </main>
       </div>

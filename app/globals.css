@@ -753,10 +753,17 @@
     z-index: 2;
   }
 
-  /** Cartes portail étudiant — plume hero sur toutes les cards simples */
-  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) {
+  /** Plume hero — toutes les cards des comptes connectés (sauf no-feather / split KPI) */
+  :is(
+      #admin-panel-main,
+      #main-content,
+      #student-dashboard-main,
+      .portal-student-cards-scope,
+      .portal-connected-cards-scope,
+      .portal-subpage,
+      .portal-section
+    )
+    :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(.portal-card-split-layout) {
     position: relative;
     overflow: hidden;
     border-radius: 24px;
@@ -765,9 +772,16 @@
     box-shadow: 0 8px 28px rgba(11, 58, 103, 0.08);
   }
 
-  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before,
-  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before,
-  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before {
+  :is(
+      #admin-panel-main,
+      #main-content,
+      #student-dashboard-main,
+      .portal-student-cards-scope,
+      .portal-connected-cards-scope,
+      .portal-subpage,
+      .portal-section
+    )
+    :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -777,9 +791,16 @@
     background: linear-gradient(102deg, #ffffff 0%, #f8fbff 48%, #f0f7ff 78%, #eaf3ff 100%);
   }
 
-  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after,
-  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after,
-  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after {
+  :is(
+      #admin-panel-main,
+      #main-content,
+      #student-dashboard-main,
+      .portal-student-cards-scope,
+      .portal-connected-cards-scope,
+      .portal-subpage,
+      .portal-section
+    )
+    :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(.portal-card-split-layout)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -790,23 +811,19 @@
     opacity: 0.44;
   }
 
-  #student-dashboard-main [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) > *,
-  #main-content [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) > *,
-  .portal-student-cards-scope [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) > * {
+  :is(
+      #admin-panel-main,
+      #main-content,
+      #student-dashboard-main,
+      .portal-student-cards-scope,
+      .portal-connected-cards-scope,
+      .portal-subpage,
+      .portal-section
+    )
+    :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(.portal-card-split-layout)
+    > * {
     position: relative;
     z-index: 2;
-  }
-
-  /** Cartes pages portail admin — fond blanc simple */
-  #admin-panel-main .admin-data-card:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  .portal-subpage [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout),
-  .portal-section [data-slot="card"]:not(.portal-feather-card-no-feather):not(.portal-card-split-layout) {
-    position: relative;
-    overflow: hidden;
-    border-radius: 24px;
-    border: 1px solid rgba(29, 111, 255, 0.12);
-    background: #ffffff;
-    box-shadow: 0 8px 28px rgba(11, 58, 103, 0.08);
   }
 
   /** Conteneur de page secondaire */

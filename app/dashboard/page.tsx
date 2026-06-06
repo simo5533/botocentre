@@ -102,7 +102,7 @@ export default function DashboardPage() {
           <Navbar />
 
           {/* Main Scrollable Content */}
-          <main id="main-content" className="portal-student-cards-scope flex-1 overflow-y-auto">
+          <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto p-6 lg:p-8 space-y-8">
               <Suspense fallback={null}>
                 <StudentMobileNav

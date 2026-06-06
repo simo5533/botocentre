@@ -48,7 +48,7 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
       <PortalNavSidebar items={[...PROF_NAV]} subtitle="Espace professeur" />
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalTopNavbar displayName={displayName} subtitle="Professeur" onLogout={handleLogout} />
-        <main id="main-content" className="flex-1 overflow-y-auto">
+        <main id="main-content" className="portal-connected-cards-scope flex-1 overflow-y-auto">
           <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">{children}</div>
         </main>
       </div>

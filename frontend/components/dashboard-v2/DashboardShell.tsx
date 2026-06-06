@@ -284,7 +284,7 @@ export const DashboardShell = memo(function DashboardShell({
       {/* Main Content */}
       <main
         id="student-dashboard-main"
-        className="portal-student-cards-scope container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
+        className="portal-connected-cards-scope portal-student-cards-scope container mx-auto px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4 sm:px-4 sm:py-6 lg:px-6"
       >
         <PageEnter key={`${pathname}-${section}`}>{children}</PageEnter>
       </main>

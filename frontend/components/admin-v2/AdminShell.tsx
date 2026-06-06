@@ -383,7 +383,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         />
 
         <main
-          className="relative flex-1 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"
+          className="portal-connected-cards-scope relative flex-1 overflow-x-hidden p-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-4 lg:p-6"
           id="admin-panel-main"
         >
           <div className="relative z-10">
