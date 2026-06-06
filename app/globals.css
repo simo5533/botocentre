@@ -1393,7 +1393,38 @@
   }
 
   .admin-analyser-btn {
-    @apply inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/35 transition-all hover:shadow-blue-600/50 active:scale-95;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(37,99,235,0.35)] transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-[0_8px_24px_rgba(37,99,235,0.4)] active:scale-[0.98];
+  }
+
+  @media (max-width: 639px) {
+    .portal-card-split-layout.admin-ai-card-split {
+      flex-direction: column !important;
+      min-height: auto;
+    }
+
+    .admin-ai-card-split .admin-ai-card-body {
+      padding-bottom: 0.65rem;
+    }
+
+    .admin-ai-card-split .portal-card-feather-panel-ai {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      border-top: 1px solid rgba(29, 111, 255, 0.1);
+    }
+
+    .admin-ai-card-split .portal-card-feather-panel-actions {
+      flex-direction: row;
+      justify-content: center;
+      align-self: auto;
+      width: 100%;
+      padding: 0.65rem 1rem 1rem;
+    }
+
+    .admin-ai-card-split .admin-analyser-btn {
+      max-width: none;
+      width: 100%;
+    }
   }
 
   .admin-status-dot {
@@ -1481,9 +1512,20 @@
   }
 
   .admin-service-action-primary {
-    border-color: rgba(37, 99, 235, 0.35);
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 52%, #3b82f6 100%);
-    box-shadow: 0 10px 36px rgba(37, 99, 235, 0.35), 0 2px 8px rgba(29, 78, 216, 0.2);
+    border-color: rgba(37, 99, 235, 0.22);
+    background: linear-gradient(
+      105deg,
+      #1d4ed8 0%,
+      #3b82f6 24%,
+      #93c5fd 52%,
+      #dbeafe 78%,
+      #ffffff 100%
+    );
+    box-shadow: 0 8px 28px rgba(37, 99, 235, 0.14), 0 2px 8px rgba(29, 78, 216, 0.08);
+  }
+
+  .admin-service-action-primary .admin-service-icon-box-primary {
+    @apply bg-white/90 ring-1 ring-blue-200/80;
   }
 
   .admin-service-action-primary::before {
@@ -1533,7 +1575,8 @@
   }
 
   .admin-class-section-header {
-    @apply flex items-center gap-2.5 bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-3.5 text-base font-semibold text-white shadow-[inset_0_-1px_0_rgba(255,255,255,0.12)] sm:px-5 sm:text-lg;
+    @apply flex items-center gap-2.5 px-4 py-3.5 text-base font-semibold text-[#0B3A67] shadow-[inset_0_-1px_0_rgba(29,111,255,0.08)] sm:px-5 sm:text-lg;
+    background: linear-gradient(105deg, #bfdbfe 0%, #dbeafe 35%, #eff6ff 70%, #ffffff 100%);
   }
 
   .admin-class-section-hint {

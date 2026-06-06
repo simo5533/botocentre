@@ -61,18 +61,18 @@ export function ServiceActionCard({
         )}
       >
         {loading ? (
-          <Loader2 className={cn("h-5 w-5 animate-spin", isPrimary ? "text-white" : "text-blue-600")} />
+          <Loader2 className={cn("h-5 w-5 animate-spin text-blue-600")} />
         ) : (
-          <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", isPrimary ? "text-white" : "text-blue-600")} strokeWidth={2} />
+          <Icon className={cn("h-5 w-5 sm:h-6 sm:w-6", isPrimary ? "text-blue-600" : "text-blue-600")} strokeWidth={2} />
         )}
       </div>
 
       <div className="min-w-0 flex-1 py-0.5">
-        <p className={cn("text-sm font-bold leading-snug sm:text-base", isPrimary ? "text-white" : "text-blue-700")}>
+        <p className={cn("text-sm font-bold leading-snug sm:text-base", isPrimary ? "text-[#0B3A67]" : "text-blue-700")}>
           {title}
         </p>
         {description && (
-          <p className={cn("mt-0.5 text-xs leading-snug sm:text-sm", isPrimary ? "text-blue-100" : "text-slate-500")}>
+          <p className={cn("mt-0.5 text-xs leading-snug sm:text-sm", isPrimary ? "text-blue-800/75" : "text-slate-500")}>
             {description}
           </p>
         )}
@@ -92,7 +92,7 @@ export function ServiceActionCard({
         tabIndex={interactive && !disabled ? 0 : undefined}
       >
         {body}
-        <ChevronRight className="arrow-button relative z-[2] h-5 w-5 shrink-0 text-white/80" aria-hidden />
+        <ChevronRight className="arrow-button relative z-[2] h-5 w-5 shrink-0 text-blue-600/80" aria-hidden />
       </motion.div>
     )
   }

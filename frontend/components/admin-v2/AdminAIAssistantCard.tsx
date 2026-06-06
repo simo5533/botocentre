@@ -42,12 +42,12 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
         <button
           type="button"
           onClick={onOpenGuide}
-          className="admin-analyser-btn-outline arrow-button"
+          className="admin-analyser-btn w-full max-w-[11rem] sm:w-auto sm:min-w-[9.5rem]"
           aria-expanded={guideOpen}
         >
-          <Sparkles className="admin-sparkle-icon h-3.5 w-3.5" />
+          <Sparkles className="admin-sparkle-icon h-4 w-4 shrink-0" />
           <span>{guideOpen ? "Masquer" : "Analyser"}</span>
-          <ChevronRight className={cn("h-4 w-4 transition-transform", guideOpen && "rotate-90")} />
+          <ChevronRight className={cn("h-4 w-4 shrink-0 transition-transform", guideOpen && "rotate-90")} />
         </button>
       </PortalCardFeatherPanel>
     </motion.div>
