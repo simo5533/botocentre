@@ -1,13 +1,14 @@
 import sharp from "sharp"
-import { readFileSync, existsSync } from "fs"
+import { existsSync, renameSync } from "fs"
 import { join, dirname } from "path"
 import { fileURLToPath } from "url"
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, "..")
 
-function isCheckerboardPixel(r, g, b) {
+function isBackgroundPixel(r, g, b) {
   if (r > 248 && g > 248 && b > 248) return true
+  if (r < 18 && g < 18 && b < 18) return true
   const spread = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b))
   if (spread > 14) return false
   const avg = (r + g + b) / 3
@@ -28,7 +29,7 @@ async function stripCheckerboard(relativePath) {
     const r = data[i]
     const g = data[i + 1]
     const b = data[i + 2]
-    if (isCheckerboardPixel(r, g, b)) {
+    if (isBackgroundPixel(r, g, b)) {
       data[i + 3] = 0
     }
   }
@@ -36,13 +37,18 @@ async function stripCheckerboard(relativePath) {
   const processed = await sharp(data, { raw: { width, height, channels } }).png().toBuffer()
   const trimmed = await sharp(processed).trim({ threshold: 12 }).toBuffer()
   const meta = await sharp(trimmed).metadata()
-  await sharp(trimmed).toFile(input)
+  const tmp = `${input}.tmp.png`
+  await sharp(trimmed).toFile(tmp)
+  renameSync(tmp, input)
   console.log("updated", relativePath, `${meta.width}x${meta.height}`)
 }
 
 const targets = [
   "public/logos/botoschool-logo-header-cropped.png",
   "public/logos/botoschool-logo-header-v2.png",
+  "public/botoschool-logo.png",
+  "public/botoschool-logo-wide.png",
+  "public/botoschool-logo-wide-v1.png",
 ]
 
 for (const t of targets) {

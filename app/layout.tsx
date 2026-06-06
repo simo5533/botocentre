@@ -24,12 +24,12 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/botoschool-logo.png",
+        url: "/logos/botoschool-logo-header-cropped.png",
         type: "image/png",
         sizes: "32x32",
       },
       {
-        url: "/botoschool-logo.png",
+        url: "/logos/botoschool-logo-header-cropped.png",
         type: "image/png",
         sizes: "16x16",
       },
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     ],
     apple: [
       {
-        url: "/botoschool-logo.png",
+        url: "/logos/botoschool-logo-header-cropped.png",
         sizes: "180x180",
         type: "image/png",
       },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     title: "BoToSchool — Portail scolaire",
     description:
       "Plateforme scolaire unique : étudiants, classes, attestations, absences et services de l'établissement.",
-    images: ["/botoschool-logo.png"],
+    images: ["/logos/botoschool-logo-header-cropped.png"],
   },
 }
 

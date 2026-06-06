@@ -7,7 +7,7 @@
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
-import Image from "next/image"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -255,14 +255,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
         {/* Logo desktop */}
         <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:block">
-          <Image
-            src="/logos/botoschool-logo-header-cropped.png"
-            alt="BoToSchool"
-            width={960}
-            height={288}
-            className="logo-header h-11 w-auto max-w-full object-contain object-left"
-            priority
-          />
+          <PortalBrandLogo className="h-11 w-auto max-w-full object-left" priority />
           <p className="mt-1.5 text-[11px] font-medium leading-snug text-[#64748B]">
             Le cerveau digital de votre école
           </p>

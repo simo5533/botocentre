@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import Image from "next/image"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { ArrowLeft, Loader2, Send, CheckCircle2 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -123,11 +123,7 @@ export default function InscriptionPage() {
         </div>
 
         <div className="flex justify-center">
-          <Image
-            src="/botoschool-logo-wide-v1.png"
-            alt="BoToSchool"
-            width={280}
-            height={80}
+          <PortalBrandLogo
             className="h-auto w-full max-w-[200px] sm:max-w-[260px]"
             priority
           />

@@ -1,8 +1,7 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
-import { PORTAL_HEADER_LOGO_SRC } from "@/lib/portal-brand"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 
 type PortalHeaderBrandProps = {
   href?: string
@@ -10,25 +9,15 @@ type PortalHeaderBrandProps = {
 }
 
 export function PortalHeaderBrand({ href = "/admin/dashboard", className }: PortalHeaderBrandProps) {
-  const img = (
-    <Image
-      src={PORTAL_HEADER_LOGO_SRC}
-      alt="BoToSchool — Portail scolaire intelligent"
-      width={180}
-      height={60}
-      priority
-      unoptimized
-      className="logo-header shrink-0 bg-transparent object-contain object-left"
-    />
-  )
+  const img = <PortalBrandLogo className={className} priority />
 
   if (href) {
     return (
-      <Link href={href} className={`portal-header-brand shrink-0 bg-transparent ${className ?? ""}`}>
+      <Link href={href} className="portal-header-brand shrink-0 bg-transparent">
         {img}
       </Link>
     )
   }
 
-  return <div className={`portal-header-brand shrink-0 bg-transparent ${className ?? ""}`}>{img}</div>
+  return <div className="portal-header-brand shrink-0 bg-transparent">{img}</div>
 }

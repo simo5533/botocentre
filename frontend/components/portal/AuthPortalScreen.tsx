@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { motion } from "framer-motion"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
@@ -74,16 +74,10 @@ export function AuthPortalScreen({
               transition={{ delay: 0.15 }}
               className="flex justify-center"
             >
-              <div className="relative rounded-2xl border border-[#2563EB]/15 bg-white p-4 shadow-md">
-                <Image
-                  src="/botoschool-logo-wide-v1.png"
-                  alt="BoToSchool"
-                  width={360}
-                  height={112}
-                  className="h-auto w-full max-w-[300px] object-contain sm:max-w-[340px]"
-                  priority
-                />
-              </div>
+              <PortalBrandLogo
+                className="h-auto w-full max-w-[300px] sm:max-w-[340px]"
+                priority
+              />
             </motion.div>
 
             <motion.div

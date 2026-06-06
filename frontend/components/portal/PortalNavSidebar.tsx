@@ -1,11 +1,10 @@
 "use client"
 
 import { motion } from "framer-motion"
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
-import { PORTAL_HEADER_LOGO_SRC } from "@/lib/portal-brand"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { cn } from "@/lib/utils"
 
 export type PortalNavItem = {
@@ -44,14 +43,7 @@ export function PortalNavSidebar({ items, subtitle = "Portail scolaire" }: Porta
         className="border-b border-[rgba(29,111,255,0.12)] p-6"
       >
         <Link href="/parent/dashboard" className="flex items-center gap-3">
-          <Image
-            src={PORTAL_HEADER_LOGO_SRC}
-            alt="BoToSchool — Portail scolaire intelligent"
-            width={180}
-            height={60}
-            priority
-            className="logo-header h-10 w-auto shrink-0 object-contain"
-          />
+          <PortalBrandLogo className="h-10 w-auto max-w-[180px]" priority />
           <div className="min-w-0">
             <h1 className="text-sm font-bold leading-tight text-[#102A43]">BoToSchool</h1>
             <p className="text-xs text-[#64748B]">{subtitle}</p>

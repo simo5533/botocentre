@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import { X, Menu, LayoutDashboard, FileText, FolderOpen, PenTool, Calendar, Users, MessageCircle, ClipboardList, FileCheck } from "lucide-react"
 import { useState } from "react"
 import type { DashboardSection } from "@/lib/types"
-import Image from "next/image"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { Button } from "@/components/ui/button"
 import { MessagesClasseNavLabel } from "./MessagesClasseNavLabel"
 
@@ -74,13 +74,7 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
               {/* Header with close button */}
               <div className="flex items-center justify-between border-b border-white/10 p-5">
                 <div className="flex items-center gap-3 min-w-0">
-                  <Image
-                    src="/logos/botoschool-logo-header-cropped.png"
-                    alt="BoToSchool — Portail scolaire intelligent"
-                    width={180}
-                    height={60}
-                    className="logo-header h-10 w-auto shrink-0 object-contain"
-                  />
+                  <PortalBrandLogo className="h-10 w-auto max-w-[180px] shrink-0" />
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-bold text-white">BoToSchool</h2>
                     <p className="text-xs text-slate-400">Portail scolaire</p>
