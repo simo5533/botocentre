@@ -64,7 +64,7 @@ export const ChatProShell = memo(function ChatProShell({
     ttsVoice: 'default',
   })
   const [voiceEnabled, setVoiceEnabled] = useState(true)
-  const sendRef = useRef<(retryMessageId?: string, messageText?: string) => Promise<void>>()
+  const sendRef = useRef<((retryMessageId?: string, messageText?: string) => Promise<void>) | null>(null)
 
   // Create new conversation
   const handleNewConversation = useCallback(() => {
