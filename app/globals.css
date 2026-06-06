@@ -1025,23 +1025,29 @@
   .logo-header {
     height: 34px;
     width: auto;
-    max-width: min(46vw, 168px);
+    max-width: min(52vw, 190px);
     object-fit: contain;
     object-position: left center;
     display: block;
+    background: transparent;
+  }
+
+  .portal-header-brand {
+    background: transparent;
+    line-height: 0;
   }
 
   @media (min-width: 640px) {
     .logo-header {
       height: 38px;
-      max-width: min(40vw, 200px);
+      max-width: min(44vw, 220px);
     }
   }
 
   @media (min-width: 768px) {
     .logo-header {
       height: 42px;
-      max-width: 220px;
+      max-width: 240px;
     }
   }
 

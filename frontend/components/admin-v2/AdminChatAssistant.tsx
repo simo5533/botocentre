@@ -2,8 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bot, Loader2, Send, Sparkles, X } from "lucide-react"
+import { Bot, Loader2, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
+import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
+import {
+  getBestFrenchVoice,
+  isSpeechRecognitionSupported,
+  isSpeechSynthesisSupported,
+  listenToSpeech,
+  speakText,
+  stopSpeechRecognition,
+  stopSpeechSynthesis,
+} from "@/lib/voice-utils"
 import { cn } from "@/lib/utils"
 
 type ChatMessage = {
@@ -37,8 +47,19 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [suggestions, setSuggestions] = useState<string[]>([])
+  const [isListening, setIsListening] = useState(false)
+  const [voiceEnabled, setVoiceEnabled] = useState(true)
+  const [speechSupported, setSpeechSupported] = useState({ recognition: false, synthesis: false })
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const lastSpokenIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    setSpeechSupported({
+      recognition: isSpeechRecognitionSupported(),
+      synthesis: isSpeechSynthesisSupported(),
+    })
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -67,6 +88,42 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       ])
     }
   }, [open, messages.length])
+
+  const speakAnswer = useCallback(
+    async (text: string) => {
+      if (!speechSupported.synthesis || !voiceEnabled) return
+      const plain = stripMarkdownForSpeech(text)
+      if (!plain) return
+
+      try {
+        stopSpeechSynthesis()
+        const voice = getBestFrenchVoice()
+        await speakText(plain, {
+          lang: "fr-FR",
+          rate: 0.92,
+          pitch: 1,
+          volume: 1,
+          voice: voice || undefined,
+        })
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        if (!msg.includes("interrupted") && !msg.includes("not-allowed")) {
+          console.error("Erreur synthèse vocale admin:", err)
+        }
+      }
+    },
+    [speechSupported.synthesis, voiceEnabled],
+  )
+
+  useEffect(() => {
+    if (!open || loading || !voiceEnabled) return
+    const last = messages[messages.length - 1]
+    if (!last || last.sender !== "assistant" || last.id === "welcome") return
+    if (lastSpokenIdRef.current === last.id) return
+
+    lastSpokenIdRef.current = last.id
+    void speakAnswer(last.text)
+  }, [messages, loading, open, voiceEnabled, speakAnswer])
 
   const sendQuestion = useCallback(
     async (text: string) => {
@@ -116,6 +173,52 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
     [loading, messages],
   )
 
+  const handleVoiceInput = useCallback(async () => {
+    if (!speechSupported.recognition) {
+      setError("La reconnaissance vocale n'est pas supportée par votre navigateur")
+      return
+    }
+
+    if (isListening) {
+      stopSpeechRecognition()
+      setIsListening(false)
+      return
+    }
+
+    setIsListening(true)
+    setError(null)
+
+    try {
+      const result = await listenToSpeech("fr-FR", (interim) => {
+        setInput(interim)
+      })
+      setInput(result.transcript)
+      setIsListening(false)
+
+      if (result.transcript.trim()) {
+        if (result.confidence > 0.5) {
+          await sendQuestion(result.transcript)
+        }
+      }
+    } catch (err) {
+      setIsListening(false)
+      setError(err instanceof Error ? err.message : "Erreur lors de la reconnaissance vocale")
+    }
+  }, [speechSupported.recognition, isListening, sendQuestion])
+
+  const handleToggleVoice = useCallback(() => {
+    const next = !voiceEnabled
+    setVoiceEnabled(next)
+    if (!next) stopSpeechSynthesis()
+  }, [voiceEnabled])
+
+  useEffect(() => {
+    return () => {
+      stopSpeechRecognition()
+      stopSpeechSynthesis()
+    }
+  }, [])
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     void sendQuestion(input)
@@ -140,15 +243,29 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Guide admin IA</p>
-                  <p className="text-xs text-slate-500">Comment utiliser le panneau BoToSchool</p>
+                  <p className="text-xs text-slate-500">Texte ou voix — comme l&apos;assistant étudiant</p>
                 </div>
               </div>
-              {onClose && (
-                <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onClose}>
-                  <X className="h-4 w-4" />
-                  <span className="sr-only">Fermer</span>
-                </Button>
-              )}
+              <div className="flex items-center gap-1">
+                {speechSupported.synthesis && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={handleToggleVoice}
+                    title={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
+                  >
+                    {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                  </Button>
+                )}
+                {onClose && (
+                  <Button type="button" variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={onClose}>
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">Fermer</span>
+                  </Button>
+                )}
+              </div>
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 sm:px-4">
@@ -206,14 +323,26 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
 
             <form onSubmit={handleSubmit} className="border-t border-slate-100 p-3">
               <div className="flex gap-2">
+                {speechSupported.recognition && (
+                  <Button
+                    type="button"
+                    variant={isListening ? "destructive" : "outline"}
+                    className="h-[44px] shrink-0 px-3"
+                    onClick={() => void handleVoiceInput()}
+                    disabled={loading}
+                    title={isListening ? "Arrêter l'écoute" : "Parler"}
+                  >
+                    {isListening ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                )}
                 <textarea
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ex. : Comment créer une classe ?"
+                  placeholder={isListening ? "Écoute en cours…" : "Ex. : Comment créer une classe ?"}
                   rows={2}
                   className="admin-filter-input min-h-[44px] flex-1 resize-none py-2.5"
-                  disabled={loading}
+                  disabled={loading || isListening}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault()
@@ -221,11 +350,21 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                     }
                   }}
                 />
-                <Button type="submit" disabled={loading || !input.trim()} className="shrink-0 self-end">
+                <Button
+                  type="submit"
+                  disabled={loading || isListening || !input.trim()}
+                  className="shrink-0 self-end"
+                >
                   <Send className="h-4 w-4" />
                   <span className="sr-only">Envoyer</span>
                 </Button>
               </div>
+              {isListening && (
+                <p className="mt-2 flex items-center gap-2 text-xs text-blue-600">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-blue-500" />
+                  Écoute en cours… parlez maintenant
+                </p>
+              )}
             </form>
           </div>
         </motion.section>

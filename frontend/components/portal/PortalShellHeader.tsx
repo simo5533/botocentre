@@ -3,7 +3,6 @@
 import type { ReactNode } from "react"
 import { Menu } from "lucide-react"
 import { PortalHeaderBrand } from "@/frontend/components/portal/PortalHeaderBrand"
-import { PortalHeaderIntro } from "@/frontend/components/portal/PortalHeaderIntro"
 import { cn } from "@/lib/utils"
 
 type PortalShellHeaderProps = {
@@ -41,12 +40,7 @@ export function PortalShellHeader({
             </button>
           )}
 
-          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <PortalHeaderBrand href={logoHref} />
-            <div className="header-intro-wrap hidden min-w-0 sm:block">
-              <PortalHeaderIntro />
-            </div>
-          </div>
+          <PortalHeaderBrand href={logoHref} />
         </div>
 
         {center ? (

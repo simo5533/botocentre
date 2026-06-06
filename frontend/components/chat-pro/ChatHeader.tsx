@@ -7,7 +7,7 @@
 "use client"
 
 import { memo } from 'react'
-import { Settings, X } from 'lucide-react'
+import { Settings, Volume2, VolumeX, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/ui/badge'
 
@@ -17,6 +17,9 @@ export interface ChatHeaderProps {
   status?: 'online' | 'offline' | 'thinking'
   onSettings?: () => void
   onClose?: () => void
+  voiceEnabled?: boolean
+  onToggleVoice?: () => void
+  showVoiceToggle?: boolean
   className?: string
 }
 
@@ -26,6 +29,9 @@ export const ChatHeader = memo(function ChatHeader({
   status = 'online',
   onSettings,
   onClose,
+  voiceEnabled = true,
+  onToggleVoice,
+  showVoiceToggle = false,
   className,
 }: ChatHeaderProps) {
   const statusColors = {
@@ -68,6 +74,20 @@ export const ChatHeader = memo(function ChatHeader({
       </div>
 
           <div className="flex items-center gap-2">
+            {showVoiceToggle && onToggleVoice && (
+              <button
+                onClick={onToggleVoice}
+                className="p-2 rounded-lg hover:bg-blue-500/10 dark:hover:bg-blue-500/20 transition-colors"
+                aria-label={voiceEnabled ? 'Désactiver la voix' : 'Activer la voix'}
+                title={voiceEnabled ? 'Désactiver la voix' : 'Activer la voix'}
+              >
+                {voiceEnabled ? (
+                  <Volume2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                )}
+              </button>
+            )}
             {onSettings && (
               <button
                 onClick={onSettings}

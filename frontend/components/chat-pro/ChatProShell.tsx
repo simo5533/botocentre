@@ -6,7 +6,7 @@
 
 "use client"
 
-import { memo, useState, useCallback, useEffect } from 'react'
+import { memo, useState, useCallback, useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
 import { cn } from '@/lib/utils'
 import { ChatSidebar } from './ChatSidebar'
@@ -22,7 +22,8 @@ import type { ChatMessage, Conversation, VoiceState, ChatSettings } from '@/lib/
 import type { ToolResult } from './ToolResultCard'
 import { quickPrompts, popularTopics } from '@/lib/chat-pro/mock'
 import { safeFetch } from '@/lib/chat-pro/safeFetch'
-import { listenToSpeech, stopSpeechRecognition } from '@/lib/voice-utils'
+import { stripMarkdownForSpeech } from '@/lib/chat-voice-helpers'
+import { listenToSpeech, stopSpeechRecognition, speakText, stopSpeechSynthesis, getBestFrenchVoice, isSpeechSynthesisSupported } from '@/lib/voice-utils'
 import { PerformanceMonitor } from '@/lib/chat-pro/performance'
 
 // Lazy load CinematicBackground
@@ -59,9 +60,11 @@ export const ChatProShell = memo(function ChatProShell({
   const [settings, setSettings] = useState<ChatSettings>({
     theme: 'auto',
     effectsLevel: 'high',
-    voiceAutoplay: false,
+    voiceAutoplay: true,
     ttsVoice: 'default',
   })
+  const [voiceEnabled, setVoiceEnabled] = useState(true)
+  const sendRef = useRef<(retryMessageId?: string, messageText?: string) => Promise<void>>()
 
   // Create new conversation
   const handleNewConversation = useCallback(() => {
@@ -80,10 +83,10 @@ export const ChatProShell = memo(function ChatProShell({
   }, [])
 
   // Send message
-  const handleSend = useCallback(async (retryMessageId?: string) => {
+  const handleSend = useCallback(async (retryMessageId?: string, messageText?: string) => {
     const messageContent = retryMessageId
       ? messages.find((m) => m.id === retryMessageId)?.content || ''
-      : input.trim()
+      : (messageText ?? input).trim()
 
     if (!messageContent || isLoading) return
 
@@ -153,6 +156,28 @@ export const ChatProShell = memo(function ChatProShell({
 
       setMessages((prev) => [...prev, assistantMessage])
 
+      if (voiceEnabled && settings.voiceAutoplay && isSpeechSynthesisSupported()) {
+        const plain = stripMarkdownForSpeech(responseText)
+        if (plain) {
+          setVoiceState((prev) => ({ ...prev, isSpeaking: true }))
+          try {
+            stopSpeechSynthesis()
+            const voice = getBestFrenchVoice()
+            await speakText(plain, {
+              lang: 'fr-FR',
+              rate: 0.92,
+              pitch: 1,
+              volume: 1,
+              voice: voice || undefined,
+            })
+          } catch (err) {
+            console.error('TTS error:', err)
+          } finally {
+            setVoiceState((prev) => ({ ...prev, isSpeaking: false }))
+          }
+        }
+      }
+
       // Note: Tool results and memory summary would come from backend if implemented
       // For now, we handle citations from metadata.ragCitations
     } catch (error) {
@@ -170,7 +195,9 @@ export const ChatProShell = memo(function ChatProShell({
       setIsThinking(false)
       setRetryingMessageId(null)
     }
-  }, [input, isLoading, messages])
+  }, [input, isLoading, messages, voiceEnabled, settings.voiceAutoplay])
+
+  sendRef.current = handleSend
 
   // Voice input
   const handleVoiceStart = useCallback(async () => {
@@ -182,6 +209,14 @@ export const ChatProShell = memo(function ChatProShell({
       })
       setInput(result.transcript)
       setVoiceState((prev) => ({ ...prev, isListening: false }))
+
+      if (result.transcript.trim() && result.confidence > 0.5) {
+        const text = result.transcript.trim()
+        setInput('')
+        setTimeout(() => {
+          void sendRef.current?.(undefined, text)
+        }, 200)
+      }
     } catch (error) {
       console.error('Voice error:', error)
       setVoiceState((prev) => ({ ...prev, isListening: false }))
@@ -191,6 +226,20 @@ export const ChatProShell = memo(function ChatProShell({
   const handleVoiceStop = useCallback(() => {
     stopSpeechRecognition()
     setVoiceState((prev) => ({ ...prev, isListening: false }))
+  }, [])
+
+  const handleToggleVoice = useCallback(() => {
+    setVoiceEnabled((prev) => {
+      if (prev) stopSpeechSynthesis()
+      return !prev
+    })
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      stopSpeechRecognition()
+      stopSpeechSynthesis()
+    }
   }, [])
 
   // Quick prompt
@@ -250,6 +299,9 @@ export const ChatProShell = memo(function ChatProShell({
               status={isThinking ? 'thinking' : 'online'}
               onClose={onClose}
               onSettings={() => setSettingsOpen(true)}
+              showVoiceToggle={isSpeechSynthesisSupported()}
+              voiceEnabled={voiceEnabled}
+              onToggleVoice={handleToggleVoice}
             />
             {hasMemory && (
               <div className="px-4 pb-2">

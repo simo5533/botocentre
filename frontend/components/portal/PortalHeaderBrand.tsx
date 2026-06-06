@@ -18,17 +18,17 @@ export function PortalHeaderBrand({ href = "/admin/dashboard", className }: Port
       height={60}
       priority
       unoptimized
-      className="logo-header shrink-0 object-contain object-left"
+      className="logo-header shrink-0 bg-transparent object-contain object-left"
     />
   )
 
   if (href) {
     return (
-      <Link href={href} className={`shrink-0 ${className ?? ""}`}>
+      <Link href={href} className={`portal-header-brand shrink-0 bg-transparent ${className ?? ""}`}>
         {img}
       </Link>
     )
   }
 
-  return <div className={`shrink-0 ${className ?? ""}`}>{img}</div>
+  return <div className={`portal-header-brand shrink-0 bg-transparent ${className ?? ""}`}>{img}</div>
 }
