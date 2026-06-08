@@ -1214,7 +1214,7 @@
     @apply mx-auto w-full max-w-lg space-y-[18px] px-5 pb-6 sm:max-w-2xl sm:space-y-5 sm:px-6 lg:max-w-4xl;
   }
 
-  /** Bannière « Tableau de bord IA » — design bleu premium (isolée des cards KPI) */
+  /** Bannière « Tableau de bord IA » — photo livre plein fond */
   .admin-hero-banner,
   .admin-dashboard-hero {
     position: relative;
@@ -1223,14 +1223,11 @@
     min-height: 200px;
     padding: 28px 24px;
     color: #ffffff;
-    background: linear-gradient(
-      102deg,
-      #062a4d 0%,
-      #0a3560 22%,
-      #0f4a9a 52%,
-      #1d6fff 88%,
-      #3b8cff 100%
-    );
+    background-color: #062a4d;
+    background-image: url("/images/botoschool-hero-book-bg.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
     box-shadow: 0 20px 50px rgba(8, 43, 80, 0.22);
     display: flex;
     flex-direction: column;
@@ -1247,26 +1244,17 @@
     pointer-events: none;
     border-radius: inherit;
     background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      transparent 42%,
-      rgba(255, 255, 255, 0.06) 100%
+      102deg,
+      rgba(6, 42, 77, 0.72) 0%,
+      rgba(6, 42, 77, 0.45) 38%,
+      rgba(15, 74, 154, 0.28) 68%,
+      rgba(29, 111, 255, 0.18) 100%
     );
   }
 
   .admin-hero-banner::after,
   .admin-dashboard-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background: url("/images/plume-sidebar-vertical.png") 92% 50% / auto 88% no-repeat;
-    filter: brightness(0) invert(1);
-    opacity: 0.34;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 38%, #000 62%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 38%, #000 62%, #000 100%);
+    content: none;
   }
 
   @media (min-width: 640px) {
@@ -1283,12 +1271,6 @@
       width: 100%;
     }
 
-    .admin-hero-banner::after,
-    .admin-dashboard-hero::after {
-      background-position: 94% 50%;
-      background-size: auto 92%;
-      opacity: 0.36;
-    }
   }
 
   #admin-panel-main .admin-hero-banner,
@@ -1426,19 +1408,7 @@
       width: 100%;
     }
 
-    /** Dashboard mobile : logo enveloppe remplit toute la zone bleue (bannière IA) */
-    #admin-panel-main .admin-hero-banner::after,
-    #admin-panel-main .admin-dashboard-hero::after {
-      background-image: url("/images/botoschool-dashboard-deco.png");
-      background-position: center center;
-      background-size: cover;
-      filter: none;
-      opacity: 0.48;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-
-    /** Dashboard mobile étudiant : même décor sur la bannière bleue hero */
+    /** Dashboard mobile étudiant : décor sur la bannière bleue hero */
     #main-content.portal-student-cards-scope .portal-student-primary-banner::after,
     #student-dashboard-main .portal-student-primary-banner::after {
       content: "";
