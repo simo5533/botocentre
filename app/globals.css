@@ -1426,30 +1426,6 @@
       width: 100%;
     }
 
-    /** Dashboard mobile uniquement : logo BoToSchool à la place de la plume sur les cards */
-    #admin-panel-main .portal-card-split-layout::after,
-    #student-dashboard-main .portal-card-split-layout::after,
-    #main-content.portal-student-cards-scope .portal-card-split-layout::after {
-      background-image: url("/logos/botoschool-logo-header-cropped.png");
-      background-position: right 6% center;
-      background-size: min(38%, 7.5rem) auto;
-      opacity: 0.16;
-      filter: none;
-    }
-
-    #admin-panel-main .portal-card-split-layout.admin-kpi-card-purple::after,
-    #admin-panel-main .portal-card-split-layout.admin-kpi-card-orange::after,
-    #admin-panel-main .portal-card-split-layout.admin-ai-card-split::after,
-    #student-dashboard-main .portal-card-split-layout.admin-kpi-card-purple::after,
-    #student-dashboard-main .portal-card-split-layout.admin-kpi-card-orange::after,
-    #student-dashboard-main .portal-card-split-layout.admin-kpi-card-blue::after,
-    #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-purple::after,
-    #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-orange::after,
-    #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-blue::after {
-      filter: none;
-      opacity: 0.14;
-    }
-
     .portal-student-split-card.portal-card-split-layout {
       flex-direction: column !important;
       min-height: auto;
