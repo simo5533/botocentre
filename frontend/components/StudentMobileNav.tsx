@@ -38,6 +38,7 @@ export function StudentMobileNav({ className }: Props) {
     }
   }, [open])
 
+  const drawer =
     mounted &&
     createPortal(
       <AnimatePresence>
