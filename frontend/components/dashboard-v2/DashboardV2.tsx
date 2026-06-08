@@ -9,7 +9,6 @@
 import { memo } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { DashboardShell } from './DashboardShell'
-import { AdminHeroBanner } from '@/frontend/components/portal/design/AdminHeroBanner'
 import { KpiCard } from './KpiCard'
 import { QuickActions } from './QuickActions'
 import { ActivityFeed } from './ActivityFeed'
@@ -51,14 +50,6 @@ export const DashboardV2 = memo(function DashboardV2() {
       default:
         return (
           <div className="space-y-8">
-            <AdminHeroBanner
-              variant="student"
-              title="Tableau de bord"
-              subtitle="Accédez à vos services, documents et assistant IA en un seul endroit."
-              badge="Portail étudiant • Intelligent • Sécurisé"
-              showAnalyzeButton={false}
-            />
-
             {/* KPI Cards */}
             <section>
               <h2 className="portal-title-invert mb-6">

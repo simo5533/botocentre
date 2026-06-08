@@ -1256,32 +1256,17 @@
 
   .admin-hero-banner::after,
   .admin-dashboard-hero::after {
-    content: none;
-  }
-
-  .admin-hero-banner-student {
-    background: linear-gradient(
-      105deg,
-      #1d4ed8 0%,
-      #3b82f6 24%,
-      #93c5fd 52%,
-      #dbeafe 78%,
-      #eff6ff 100%
-    );
-    color: #0b3a67;
-    box-shadow: 0 16px 40px rgba(37, 99, 235, 0.18);
-  }
-
-  .admin-hero-banner-student .admin-hero-badge {
-    @apply border-blue-300/40 bg-white/55 text-[#0B3A67];
-  }
-
-  .admin-hero-banner-student .admin-hero-subtitle {
-    @apply text-blue-900/80;
-  }
-
-  .admin-hero-banner-student .admin-hero-title {
-    @apply text-[#0B3A67];
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: url("/images/plume-sidebar-vertical.png") 92% 50% / auto 88% no-repeat;
+    filter: brightness(0) invert(1);
+    opacity: 0.34;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 38%, #000 62%, #000 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.25) 38%, #000 62%, #000 100%);
   }
 
   @media (min-width: 640px) {
@@ -1441,37 +1426,28 @@
       width: 100%;
     }
 
-    /** Dashboard mobile admin + étudiant : logo livre à la place de la plume */
+    /** Dashboard mobile uniquement : logo BoToSchool à la place de la plume sur les cards */
     #admin-panel-main .portal-card-split-layout::after,
-    #admin-panel-main
-      :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(
-        .portal-card-split-layout
-      )::after,
     #student-dashboard-main .portal-card-split-layout::after,
-    #student-dashboard-main
-      :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(
-        .portal-card-split-layout
-      )::after,
-    #main-content.portal-student-cards-scope .portal-card-split-layout::after,
-    #main-content.portal-student-cards-scope
-      :is([data-slot="card"], .admin-data-card):not(.portal-feather-card-no-feather):not(
-        .portal-card-split-layout
-      )::after {
-      background-image: url("/images/botoschool-communication-book.png");
-      background-position: right 8% center;
-      background-size: min(42%, 9rem) auto;
-      opacity: 0.2;
+    #main-content.portal-student-cards-scope .portal-card-split-layout::after {
+      background-image: url("/logos/botoschool-logo-header-cropped.png");
+      background-position: right 6% center;
+      background-size: min(38%, 7.5rem) auto;
+      opacity: 0.16;
       filter: none;
     }
 
     #admin-panel-main .portal-card-split-layout.admin-kpi-card-purple::after,
     #admin-panel-main .portal-card-split-layout.admin-kpi-card-orange::after,
+    #admin-panel-main .portal-card-split-layout.admin-ai-card-split::after,
     #student-dashboard-main .portal-card-split-layout.admin-kpi-card-purple::after,
     #student-dashboard-main .portal-card-split-layout.admin-kpi-card-orange::after,
+    #student-dashboard-main .portal-card-split-layout.admin-kpi-card-blue::after,
     #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-purple::after,
-    #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-orange::after {
+    #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-orange::after,
+    #main-content.portal-student-cards-scope .portal-card-split-layout.admin-kpi-card-blue::after {
       filter: none;
-      opacity: 0.18;
+      opacity: 0.14;
     }
 
     .portal-student-split-card.portal-card-split-layout {
