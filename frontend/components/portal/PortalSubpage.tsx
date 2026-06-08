@@ -53,10 +53,10 @@ export function PortalSubpage({
       <PageHeader
         title={
           leading ? (
-            <>
+            <span className="flex items-start gap-3">
               {leading}
-              <span>{title}</span>
-            </>
+              <span className="min-w-0">{title}</span>
+            </span>
           ) : (
             title
           )

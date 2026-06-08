@@ -108,25 +108,13 @@ export function AttestationsSection() {
         icon={FileText}
         title="Mes Attestations"
         description="Générez et téléchargez vos attestations de scolarité, relevés de notes et certificats"
-        action={
-          <Button
-            onClick={handleGenerateAttestation}
-            disabled={isGenerating}
-            size="lg"
-          >
-            {isGenerating ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Génération...
-              </>
-            ) : (
-              <>
-                <FileText className="w-4 h-4 mr-2" />
-                Générer une attestation
-              </>
-            )}
-          </Button>
-        }
+        actionCard={{
+          title: "Générer une attestation",
+          description: "Créer une nouvelle attestation de scolarité",
+          icon: FileText,
+          onClick: handleGenerateAttestation,
+          loading: isGenerating,
+        }}
       />
 
       {/* Success Message */}

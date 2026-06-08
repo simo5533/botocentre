@@ -11,7 +11,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isMainDashboard && (
-        <div className="sticky top-0 z-30 border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl safe-top lg:hidden">
+        <div className="sticky top-0 z-30 w-full border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl safe-top lg:hidden">
           <StudentMobileNav />
         </div>
       )}

@@ -42,7 +42,7 @@ export function PortalHorizontalServiceCard({
   return (
     <Card
       className={cn(
-        "portal-feather-card portal-card-split-layout portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden border-0 p-0 shadow-none",
+        "portal-feather-card portal-card-split-layout portal-student-split-card portal-service-card group flex h-full w-full min-w-0 cursor-pointer flex-row overflow-hidden border-0 p-0 shadow-none",
         `portal-service-card-tone-${tone}`,
         className,
       )}

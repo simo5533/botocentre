@@ -60,11 +60,11 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20rem)] max-w-xs flex-col services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl safe-top safe-bottom"
+              className="fixed inset-y-0 left-0 z-50 flex w-full max-w-[min(100vw,20rem)] flex-col bg-white shadow-2xl safe-top safe-bottom sm:max-w-xs"
               role="dialog"
               aria-label="Services du portail étudiant"
             >
-              <div className="flex items-center justify-between border-b border-blue-100 px-4 py-3">
+              <div className="flex w-full items-center justify-between border-b border-blue-100 bg-white px-4 py-3">
                 <p className="text-sm font-semibold text-slate-900">Services</p>
                 <button
                   type="button"

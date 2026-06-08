@@ -1425,6 +1425,32 @@
       max-width: none;
       width: 100%;
     }
+
+    .portal-student-split-card.portal-card-split-layout {
+      flex-direction: column !important;
+      min-height: auto;
+    }
+
+    .portal-student-split-card .portal-student-card-body {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .portal-student-split-card .portal-card-feather-panel-service {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      min-height: 2.5rem;
+      border-top: 1px solid rgba(29, 111, 255, 0.1);
+    }
+  }
+
+  .portal-section-leading-icon {
+    @apply flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 sm:h-12 sm:w-12;
+  }
+
+  .portal-student-primary-banner-body {
+    @apply relative z-10 w-full min-w-0;
   }
 
   .admin-status-dot {

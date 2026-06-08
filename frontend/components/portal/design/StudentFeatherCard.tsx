@@ -32,22 +32,44 @@ type StudentFeatherCardProps = {
   children: ReactNode
   className?: string
   tone?: StudentFeatherTone
+  /** Bannière bleue dégradée (comme admin) — sans bandeau plume à droite */
+  variant?: "default" | "primary"
   showChevron?: boolean
   onClick?: () => void
 }
 
-/** Card portail étudiant — même plume horizontale que l’admin */
+/** Card portail étudiant — plume horizontale ou bannière primaire admin */
 export function StudentFeatherCard({
   children,
   className,
   tone = "blue",
+  variant = "default",
   showChevron = false,
   onClick,
 }: StudentFeatherCardProps) {
+  if (variant === "primary") {
+    return (
+      <Card
+        className={cn(
+          "portal-feather-card-no-feather admin-service-action-primary portal-student-primary-banner relative flex min-h-[84px] w-full min-w-0 flex-col overflow-hidden border-0 p-0 shadow-none sm:min-h-[88px]",
+          onClick && "cursor-pointer",
+          className,
+        )}
+        onClick={onClick}
+      >
+        <span className="admin-service-stripe-primary" aria-hidden />
+        <div className="portal-student-primary-banner-body relative z-10">{children}</div>
+        {showChevron ? (
+          <ChevronRight className="absolute right-3 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-blue-700/80 sm:right-4" aria-hidden />
+        ) : null}
+      </Card>
+    )
+  }
+
   return (
     <Card
       className={cn(
-        "portal-feather-card portal-card-split-layout group flex h-full w-full min-w-0 flex-row overflow-hidden border-0 p-0 shadow-none",
+        "portal-feather-card portal-card-split-layout portal-student-split-card group flex h-full w-full min-w-0 flex-row overflow-hidden border-0 p-0 shadow-none",
         toneClass(tone),
         onClick && "cursor-pointer",
         className,
