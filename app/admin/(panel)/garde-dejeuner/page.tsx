@@ -11,12 +11,16 @@ import {
   Pencil,
   Trash2,
   UserX,
-  Utensils,
+  Sandwich,
   Wallet,
   X,
+  Users,
+  CalendarDays,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import { Card, CardContent } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { Switch } from "@/frontend/components/ui/switch"
@@ -82,6 +86,17 @@ const STATUS_FILTERS: { value: FilterStatus; label: string }[] = [
 function todayIso(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
+function formatYearMonthLabel(ym: string): string {
+  const [y, m] = ym.split("-")
+  const d = new Date(Number(y), Number(m) - 1, 1)
+  if (Number.isNaN(d.getTime())) return ym
+  return d.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })
+}
+
+function studentInitials(first: string, last: string): string {
+  return `${first.charAt(0) || ""}${last.charAt(0) || ""}`.toUpperCase() || "?"
 }
 
 export default function AdminGardeDejeunerPage() {
@@ -355,15 +370,17 @@ export default function AdminGardeDejeunerPage() {
   const unpaidTotal = useMemo(() => formatDh(parseFloat(summary.totalUnpaid)), [summary.totalUnpaid])
 
   return (
-    <div className="relative space-y-5 pb-24 sm:space-y-6 sm:pb-8">
+    <div className="relative space-y-6 pb-24 sm:pb-8">
       <PageHeader
         title={
-          <span className="inline-flex items-center gap-2">
-            <Utensils className="h-7 w-7 text-blue-600" aria-hidden />
-            Garde Déjeuner
+          <span className="inline-flex items-center gap-3">
+            <span className="portal-section-leading-icon flex h-11 w-11 shrink-0 items-center justify-center sm:h-12 sm:w-12">
+              <Sandwich className="h-6 w-6 text-blue-600" aria-hidden />
+            </span>
+            <span>Garde Déjeuner</span>
           </span>
         }
-        subtitle="Surveillance et encadrement pendant la pause de midi (repas apporté de la maison)."
+        subtitle="Surveillance et encadrement pendant la pause de midi — repas apporté de la maison, tarif mensuel par élève."
         actions={
           <Button
             type="button"
@@ -376,59 +393,110 @@ export default function AdminGardeDejeunerPage() {
         }
       />
 
+      <div className="rounded-2xl border border-blue-100/90 bg-gradient-to-br from-blue-50/90 via-white to-sky-50/70 px-4 py-4 sm:px-5 sm:py-5">
+        <p className="text-sm leading-relaxed text-slate-600">
+          Gérez les inscriptions au service, suivez les paiements mensuels et consultez la situation
+          de chaque élève pour le mois sélectionné.
+        </p>
+      </div>
+
       {message && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          {message}
+        <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
+          <p className="leading-relaxed">{message}</p>
         </div>
       )}
       {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden />
+          <p className="leading-relaxed">{error}</p>
+        </div>
       )}
 
-      {/* Carte synthèse paiements */}
-      <Card className="admin-data-card w-full overflow-hidden">
-        <CardHeader className="border-b border-slate-100 pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg text-slate-900">
-            <Wallet className="h-5 w-5 text-blue-600" />
-            Suivi des paiements — {yearMonth}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="pt-4">
-          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <Label className="text-sm text-slate-600 shrink-0">Mois</Label>
+      {/* Synthèse du mois */}
+      <section aria-labelledby="garde-dejeuner-summary">
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 id="garde-dejeuner-summary" className="text-base font-semibold text-slate-900 sm:text-lg">
+              Synthèse — {formatYearMonthLabel(yearMonth)}
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500">
+              {summary.activeCount} élève(s) actif(s) sur {summary.enrolledCount} inscrit(s)
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Label htmlFor="garde-dejeuner-month" className="shrink-0 text-sm text-slate-600">
+              Mois
+            </Label>
             <Input
+              id="garde-dejeuner-month"
               type="month"
-              className="admin-filter-input max-w-[200px]"
+              className="admin-filter-input w-full max-w-[200px]"
               value={yearMonth}
               onChange={(e) => setYearMonth(e.target.value)}
             />
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
-              <p className="text-sm font-medium text-emerald-800">Payé</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-900 sm:text-3xl">
-                <span className="inline-block rounded-lg bg-emerald-600 px-3 py-1 text-white">{paidTotal}</span>
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4">
-              <p className="text-sm font-medium text-amber-800">Non payé</p>
-              <p className="mt-1 text-2xl font-bold text-amber-900 sm:text-3xl">
-                <span className="inline-block rounded-lg bg-amber-500 px-3 py-1 text-white">{unpaidTotal}</span>
-              </p>
-            </div>
-          </div>
-          <p className="mt-3 text-xs text-slate-500">
-            {summary.activeCount} élève(s) actif(s) sur {summary.enrolledCount} inscrit(s)
-          </p>
-        </CardContent>
-      </Card>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Card className="admin-data-card overflow-hidden border-emerald-100">
+            <CardContent className="flex items-start gap-3 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <Wallet className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Payé</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-900 sm:text-[1.65rem]">{paidTotal}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="admin-data-card overflow-hidden border-amber-100">
+            <CardContent className="flex items-start gap-3 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                <AlertCircle className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-amber-700">Non payé</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-amber-900 sm:text-[1.65rem]">{unpaidTotal}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="admin-data-card overflow-hidden">
+            <CardContent className="flex items-start gap-3 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                <Users className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Inscrits</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 sm:text-[1.65rem]">
+                  {summary.enrolledCount}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="admin-data-card overflow-hidden">
+            <CardContent className="flex items-start gap-3 p-4 sm:p-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+                <CheckCircle2 className="h-5 w-5" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Actifs</p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900 sm:text-[1.65rem]">
+                  {summary.activeCount}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">Tarif par défaut : {defaultFee} DH / mois</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       {/* Recherche + filtres */}
       <AdminFilterPanel onReset={resetFilters}>
         <AdminSearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Rechercher un élève..."
+          placeholder="Rechercher par nom, prénom ou email…"
         />
         <div className="flex flex-wrap gap-2">
           {STATUS_FILTERS.map((f) => (
@@ -436,17 +504,17 @@ export default function AdminGardeDejeunerPage() {
               key={f.value}
               type="button"
               onClick={() => setStatusFilter(f.value)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors min-h-[44px] ${
+              className={`min-h-[44px] rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                 statusFilter === f.value
-                  ? "bg-blue-600 text-white"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
               {f.label}
             </button>
           ))}
         </div>
-        <AdminFilterField label="Par classe">
+        <AdminFilterField label="Classe">
           <select
             className="admin-filter-input w-full min-h-[44px]"
             value={classFilter}
@@ -463,111 +531,161 @@ export default function AdminGardeDejeunerPage() {
       </AdminFilterPanel>
 
       {/* Liste élèves */}
-      {loading ? (
-        <div className="flex items-center justify-center py-16 text-slate-500">
-          <Loader2 className="mr-2 h-6 w-6 animate-spin" />
-          Chargement…
-        </div>
-      ) : items.length === 0 ? (
-        <Card className="admin-data-card">
-          <CardContent className="py-12 text-center text-slate-500">
-            Aucun élève inscrit. Utilisez le bouton Ajouter pour commencer.
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid gap-3 sm:gap-4">
-          {items.map((row) => {
-            const className = row.student.classe?.name ?? row.student.annee
-            const paid = parseFloat(row.payment.paid.replace(",", "."))
-            const unpaid = parseFloat(row.payment.unpaid.replace(",", "."))
-            return (
-              <Card key={row.id} className="admin-data-card w-full overflow-hidden">
-                <CardContent className="p-4 sm:p-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-                        {row.student.firstName} {row.student.lastName}
-                      </h3>
-                      <p className="text-sm text-slate-600">{className}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            row.active
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-100 text-slate-600"
-                          }`}
+      <section aria-labelledby="garde-dejeuner-list">
+        <h2 id="garde-dejeuner-list" className="mb-3 text-base font-semibold text-slate-900 sm:text-lg">
+          Élèves inscrits
+          {!loading && items.length > 0 ? (
+            <span className="ml-2 text-sm font-normal text-slate-500">({items.length})</span>
+          ) : null}
+        </h2>
+
+        {loading ? (
+          <div className="flex flex-col items-center justify-center gap-2 py-16 text-slate-500">
+            <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+            <p className="text-sm">Chargement des inscriptions…</p>
+          </div>
+        ) : items.length === 0 ? (
+          <Card className="admin-data-card">
+            <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                <Sandwich className="h-7 w-7" aria-hidden />
+              </span>
+              <div>
+                <p className="font-semibold text-slate-900">Aucun élève inscrit</p>
+                <p className="mt-1 max-w-sm text-sm text-slate-500">
+                  Ajoutez un élève pour commencer le suivi des paiements Garde Déjeuner.
+                </p>
+              </div>
+              <Button type="button" onClick={openAdd} className="admin-btn-primary mt-1 h-11">
+                <Plus className="mr-2 h-4 w-4" />
+                Ajouter un élève
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-3 sm:gap-4">
+            {items.map((row) => {
+              const className = row.student.classe?.name ?? row.student.annee
+              const paid = parseFloat(row.payment.paid.replace(",", "."))
+              const unpaid = parseFloat(row.payment.unpaid.replace(",", "."))
+              const monthly = parseFloat(row.monthlyFee.replace(",", "."))
+              return (
+                <Card key={row.id} className="admin-data-card w-full overflow-hidden">
+                  <CardContent className="p-4 sm:p-5">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
+                        <div
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 text-sm font-bold text-white shadow-sm"
+                          aria-hidden
                         >
-                          {row.active ? GARDE_DEJEUNER_STATUS_LABEL.ACTIVE : GARDE_DEJEUNER_STATUS_LABEL.INACTIVE}
-                        </span>
-                        <span className="text-sm font-medium text-slate-700">
-                          {parseFloat(row.monthlyFee).toLocaleString("fr-FR")} DH / mois
-                        </span>
+                          {studentInitials(row.student.firstName, row.student.lastName)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+                              {row.student.firstName} {row.student.lastName}
+                            </h3>
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                row.active
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : "bg-slate-100 text-slate-600"
+                              }`}
+                            >
+                              {row.active
+                                ? GARDE_DEJEUNER_STATUS_LABEL.ACTIVE
+                                : GARDE_DEJEUNER_STATUS_LABEL.INACTIVE}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-sm text-slate-600">{className}</p>
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                            Inscrit le {new Date(row.startDate).toLocaleDateString("fr-FR")}
+                          </p>
+
+                          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:max-w-xl">
+                            <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2.5">
+                              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                Tarif mensuel
+                              </p>
+                              <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900">
+                                {monthly.toLocaleString("fr-FR")} DH
+                              </p>
+                            </div>
+                            <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5">
+                              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
+                                Payé ({yearMonth})
+                              </p>
+                              <p className="mt-0.5 text-sm font-bold tabular-nums text-emerald-900">
+                                {formatDh(paid)}
+                              </p>
+                            </div>
+                            <div className="rounded-xl border border-amber-100 bg-amber-50/70 px-3 py-2.5">
+                              <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+                                Reste dû
+                              </p>
+                              <p className="mt-0.5 text-sm font-bold tabular-nums text-amber-900">
+                                {formatDh(unpaid)}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
-                        Inscrit le {new Date(row.startDate).toLocaleDateString("fr-FR")}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                        <span className="rounded-md bg-emerald-100 px-2 py-1 text-emerald-800">
-                          Payé : {formatDh(paid)}
-                        </span>
-                        <span className="rounded-md bg-amber-100 px-2 py-1 text-amber-800">
-                          Dû : {formatDh(unpaid)}
-                        </span>
+
+                      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:max-w-[280px] lg:flex-col">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[44px] justify-center"
+                          onClick={() => openEdit(row)}
+                          disabled={saving}
+                        >
+                          <Pencil className="mr-1.5 h-4 w-4 shrink-0" />
+                          Modifier
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[44px] justify-center border-emerald-200 text-emerald-800 hover:bg-emerald-50"
+                          onClick={() => openPay(row)}
+                          disabled={saving || !row.active}
+                        >
+                          <Wallet className="mr-1.5 h-4 w-4 shrink-0" />
+                          Payer
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[44px] justify-center"
+                          onClick={() => toggleActive(row)}
+                          disabled={saving}
+                        >
+                          <UserX className="mr-1.5 h-4 w-4 shrink-0" />
+                          {row.active ? "Désactiver" : "Activer"}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[44px] justify-center text-red-600 hover:bg-red-50"
+                          onClick={() => deleteEnrollment(row)}
+                          disabled={saving}
+                        >
+                          <Trash2 className="mr-1.5 h-4 w-4 shrink-0" />
+                          Supprimer
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-2 sm:flex-col sm:items-stretch lg:flex-row">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] flex-1 sm:flex-none"
-                        onClick={() => openEdit(row)}
-                        disabled={saving}
-                      >
-                        <Pencil className="mr-1.5 h-4 w-4" />
-                        Modifier
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] flex-1 sm:flex-none"
-                        onClick={() => openPay(row)}
-                        disabled={saving || !row.active}
-                      >
-                        <Wallet className="mr-1.5 h-4 w-4" />
-                        Payer
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] flex-1 sm:flex-none"
-                        onClick={() => toggleActive(row)}
-                        disabled={saving}
-                      >
-                        <UserX className="mr-1.5 h-4 w-4" />
-                        {row.active ? "Désactiver" : "Activer"}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] flex-1 text-red-600 hover:bg-red-50 sm:flex-none"
-                        onClick={() => deleteEnrollment(row)}
-                        disabled={saving}
-                      >
-                        <Trash2 className="mr-1.5 h-4 w-4" />
-                        Supprimer
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )
-          })}
-        </div>
-      )}
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
+        )}
+      </section>
 
       {/* FAB mobile */}
       <button
@@ -583,16 +701,17 @@ export default function AdminGardeDejeunerPage() {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Ajouter un élève</DialogTitle>
-            <DialogDescription>
-              Sélectionnez un élève, la date de début et le tarif mensuel du Garde Déjeuner.
+            <DialogTitle className="text-lg text-slate-900">Ajouter un élève</DialogTitle>
+            <DialogDescription className="text-sm leading-relaxed text-slate-500">
+              Recherchez l&apos;élève, indiquez la date de début et le tarif mensuel du Garde Déjeuner.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label>Rechercher un élève</Label>
+              <Label className="text-sm font-medium text-slate-700">Rechercher un élève</Label>
               <Input
                 placeholder="Prénom, nom ou email…"
+                className="admin-filter-input"
                 value={studentSearch}
                 onChange={(e) => {
                   setStudentSearch(e.target.value)
@@ -600,17 +719,17 @@ export default function AdminGardeDejeunerPage() {
                 }}
               />
               {studentHits.length > 0 && (
-                <ul className="max-h-36 overflow-y-auto rounded-md border border-slate-200 text-sm">
+                <ul className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 text-sm shadow-sm">
                   {studentHits.map((s) => (
                     <li key={s.id}>
                       <button
                         type="button"
-                        className={`flex w-full flex-col items-start px-3 py-2.5 text-left hover:bg-blue-50 min-h-[44px] ${
-                          pickStudentId === s.id ? "bg-blue-100" : ""
+                        className={`flex w-full min-h-[48px] flex-col items-start px-3 py-2.5 text-left transition-colors hover:bg-blue-50 ${
+                          pickStudentId === s.id ? "bg-blue-50 ring-1 ring-inset ring-blue-200" : ""
                         }`}
                         onClick={() => setPickStudentId(s.id)}
                       >
-                        <span className="font-medium">
+                        <span className="font-medium text-slate-900">
                           {s.firstName} {s.lastName}
                         </span>
                         <span className="text-xs text-slate-500">
@@ -622,22 +741,32 @@ export default function AdminGardeDejeunerPage() {
                 </ul>
               )}
             </div>
-            <div className="space-y-2">
-              <Label>Date de début</Label>
-              <Input type="date" value={formStartDate} onChange={(e) => setFormStartDate(e.target.value)} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">Date de début</Label>
+                <Input
+                  type="date"
+                  className="admin-filter-input"
+                  value={formStartDate}
+                  onChange={(e) => setFormStartDate(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">Tarif mensuel (DH)</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  className="admin-filter-input"
+                  value={formFee}
+                  onChange={(e) => setFormFee(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label>Tarif mensuel (DH)</Label>
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                value={formFee}
-                onChange={(e) => setFormFee(e.target.value)}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="add-active">Service actif</Label>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-3">
+              <Label htmlFor="add-active" className="text-sm font-medium text-slate-700">
+                Service actif
+              </Label>
               <Switch id="add-active" checked={formActive} onCheckedChange={setFormActive} />
             </div>
           </div>
@@ -662,30 +791,41 @@ export default function AdminGardeDejeunerPage() {
       <Dialog open={!!editRow} onOpenChange={(o) => !o && setEditRow(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Modifier l&apos;inscription</DialogTitle>
+            <DialogTitle className="text-lg text-slate-900">Modifier l&apos;inscription</DialogTitle>
             {editRow && (
-              <DialogDescription>
+              <DialogDescription className="text-sm text-slate-500">
                 {editRow.student.firstName} {editRow.student.lastName}
+                {editRow.student.classe?.name ? ` · ${editRow.student.classe.name}` : ""}
               </DialogDescription>
             )}
           </DialogHeader>
           <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>Date de début</Label>
-              <Input type="date" value={formStartDate} onChange={(e) => setFormStartDate(e.target.value)} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">Date de début</Label>
+                <Input
+                  type="date"
+                  className="admin-filter-input"
+                  value={formStartDate}
+                  onChange={(e) => setFormStartDate(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-medium text-slate-700">Tarif mensuel (DH)</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  className="admin-filter-input"
+                  value={formFee}
+                  onChange={(e) => setFormFee(e.target.value)}
+                />
+              </div>
             </div>
-            <div className="space-y-2">
-              <Label>Tarif mensuel (DH)</Label>
-              <Input
-                type="number"
-                min={0}
-                step="0.01"
-                value={formFee}
-                onChange={(e) => setFormFee(e.target.value)}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor="edit-active">Service actif</Label>
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-3">
+              <Label htmlFor="edit-active" className="text-sm font-medium text-slate-700">
+                Service actif
+              </Label>
               <Switch id="edit-active" checked={formActive} onCheckedChange={setFormActive} />
             </div>
           </div>
@@ -705,19 +845,22 @@ export default function AdminGardeDejeunerPage() {
       <Dialog open={!!payRow} onOpenChange={(o) => !o && setPayRow(null)}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Enregistrer un paiement</DialogTitle>
+            <DialogTitle className="text-lg text-slate-900">Enregistrer un paiement</DialogTitle>
             {payRow && (
-              <DialogDescription>
-                {payRow.student.firstName} {payRow.student.lastName} — {yearMonth}
+              <DialogDescription className="text-sm leading-relaxed text-slate-500">
+                {payRow.student.firstName} {payRow.student.lastName}
+                <br />
+                Période : {formatYearMonthLabel(yearMonth)}
               </DialogDescription>
             )}
           </DialogHeader>
           <div className="space-y-2 py-2">
-            <Label>Montant (DH)</Label>
+            <Label className="text-sm font-medium text-slate-700">Montant (DH)</Label>
             <Input
               type="number"
               min={0.01}
               step="0.01"
+              className="admin-filter-input"
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
             />
