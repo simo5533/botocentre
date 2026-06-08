@@ -7,17 +7,18 @@
 "use client"
 
 import { memo, useState, useEffect } from 'react'
+import Link from 'next/link'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { PageEnter } from '@/frontend/components/motion/PageEnter'
-import { Bell, ChevronDown, Search, X } from 'lucide-react'
+import { Bell, ChevronDown, Menu, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
 import { PortalConnectedFooter } from '@/frontend/components/portal/PortalConnectedFooter'
 import { PortalShellHeader } from '@/frontend/components/portal/PortalShellHeader'
-import { StudentMobileNav } from '@/frontend/components/StudentMobileNav'
-import { STUDENT_DASHBOARD_NAV, studentNavHref } from '@/lib/student-dashboard-nav'
+import { MessagesClasseNavLabel } from '@/frontend/components/MessagesClasseNavLabel'
+import { STUDENT_DASHBOARD_NAV, isStudentNavEntryActive, studentNavHref } from '@/lib/student-dashboard-nav'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
 type StudentNotif = { id: number; type: string; title: string; message: string | null; linkUrl: string | null; readAt: string | null; createdAt: string }
@@ -63,16 +64,6 @@ export const DashboardShell = memo(function DashboardShell({
     }
   }, [sidebarOpen])
 
-  const isNavActive = (href: string) => {
-    if (href.includes('?')) {
-      const [path, query] = href.split('?')
-      const params = new URLSearchParams(query)
-      const wanted = params.get('section')
-      return pathname === path && (wanted ? section === wanted : true)
-    }
-    return pathname === href || pathname.startsWith(`${href}/`)
-  }
-
   const fetchNotifications = async () => {
     setNotifError(null)
     setNotifLoading(true)
@@ -115,12 +106,6 @@ export const DashboardShell = memo(function DashboardShell({
     if (n.linkUrl) router.push(n.linkUrl)
     setNotifOpen(false)
   }
-
-  const navItems = STUDENT_DASHBOARD_NAV.map((entry) => ({
-    id: entry.id,
-    label: entry.label,
-    href: studentNavHref(entry),
-  }))
 
   return (
     <div className="flex min-h-dvh flex-col bg-gradient-to-b from-[#F4F8FF] to-[#EAF4FF] dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
@@ -285,7 +270,15 @@ export const DashboardShell = memo(function DashboardShell({
 
       {showMobileServicesBar && (
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-30 w-full border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
-          <StudentMobileNav />
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
+            aria-label="Ouvrir tous les services"
+          >
+            <Menu className="h-5 w-5" />
+            Tous les services
+          </button>
         </div>
       )}
 
@@ -311,7 +304,7 @@ export const DashboardShell = memo(function DashboardShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[80] bg-slate-900/40 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-hidden
           />
@@ -320,46 +313,54 @@ export const DashboardShell = memo(function DashboardShell({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-[70] flex w-full max-w-[min(100vw,20rem)] flex-col bg-white services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] safe-top safe-bottom sm:max-w-xs lg:hidden",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col bg-white services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] safe-top safe-bottom sm:max-w-xs lg:hidden",
+          sidebarOpen ? "translate-x-0" : "-translate-x-full pointer-events-none",
         )}
+        aria-hidden={!sidebarOpen}
       >
-        <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-blue-500/15 px-4 py-3">
-            <p className="text-sm font-semibold text-slate-900 dark:text-white">Navigation</p>
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex shrink-0 items-center justify-between border-b border-blue-100 px-4 py-3">
+            <p className="text-sm font-semibold text-slate-900">Services</p>
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="touch-target rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="touch-target rounded-lg hover:bg-slate-100"
               aria-label="Fermer le menu"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
-          <nav className="portal-scroll-y flex-1 space-y-0.5 p-3 safe-bottom">
-            {navItems.map((item) => {
-              const active = isNavActive(item.href)
+          <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
+            {STUDENT_DASHBOARD_NAV.map((entry) => {
+              const Icon = entry.icon
+              const href = studentNavHref(entry)
+              const active = isStudentNavEntryActive(entry, pathname, section)
               return (
-                <a
-                  key={item.id}
-                  href={item.href}
+                <Link
+                  key={entry.id}
+                  href={href}
                   onClick={() => setSidebarOpen(false)}
                   className={cn(
-                    'relative flex min-h-[44px] items-center rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
+                    'relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all active:scale-[0.98]',
                     active
-                      ? 'border border-blue-200/90 bg-gradient-to-r from-blue-50 to-blue-100/80 text-blue-900 dark:from-blue-950/50 dark:to-blue-900/30 dark:text-blue-100'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
+                      : 'text-slate-700 hover:bg-blue-50'
                   )}
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="student-nav-active"
-                      className="absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600"
-                      aria-hidden
+                  <Icon className={cn('h-5 w-5 shrink-0', active ? 'text-white' : 'text-blue-600')} />
+                  {entry.section === 'class' ? (
+                    <MessagesClasseNavLabel
+                      isActive={active}
+                      className={
+                        active
+                          ? 'text-sm font-semibold text-white'
+                          : 'text-sm font-semibold text-slate-700'
+                      }
                     />
+                  ) : (
+                    <span>{entry.label}</span>
                   )}
-                  {item.label}
-                </a>
+                </Link>
               )
             })}
           </nav>

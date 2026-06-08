@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { createPortal } from "react-dom"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Menu, X } from "lucide-react"
@@ -23,48 +24,55 @@ type Props = {
 
 export function StudentMobileNav({ activeSection, onChangeSection, className }: Props) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const searchSection = searchParams.get("section")
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = prev || ""
+    }
+  }, [open])
 
   const handleSectionClick = (section: DashboardSection) => {
     onChangeSection?.(section)
     setOpen(false)
   }
 
-  return (
-    <div className={cn("lg:hidden", className)}>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
-        aria-label="Ouvrir tous les services"
-      >
-        <Menu className="h-5 w-5" />
-        Tous les services
-      </button>
-
+  const drawer =
+    mounted &&
+    createPortal(
       <AnimatePresence>
         {open && (
           <>
             <motion.div
+              key="student-nav-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm"
+              className="fixed inset-0 z-[80] bg-slate-900/40 backdrop-blur-sm"
               onClick={() => setOpen(false)}
               aria-hidden
             />
             <motion.aside
+              key="student-nav-drawer"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-[70] flex w-full max-w-[min(100vw,20rem)] flex-col bg-white shadow-2xl safe-top safe-bottom sm:max-w-xs"
+              className="fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col bg-white shadow-2xl safe-top safe-bottom sm:max-w-xs"
               role="dialog"
               aria-label="Services du portail étudiant"
             >
-              <div className="flex w-full items-center justify-between border-b border-blue-100 bg-white px-4 py-3">
+              <div className="flex shrink-0 items-center justify-between border-b border-blue-100 bg-white px-4 py-3">
                 <p className="text-sm font-semibold text-slate-900">Services</p>
                 <button
                   type="button"
@@ -75,7 +83,7 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="portal-scroll-y flex-1 space-y-0.5 p-3">
+              <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
                 {STUDENT_DASHBOARD_NAV.map((entry) => {
                   const Icon = entry.icon
                   const active = onChangeSection
@@ -87,7 +95,7 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
                     "relative flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition active:scale-[0.98]",
                     active
                       ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md"
-                      : "text-slate-700 hover:bg-blue-50"
+                      : "text-slate-700 hover:bg-blue-50",
                   )
 
                   if (entry.href || !onChangeSection) {
@@ -142,7 +150,22 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
             </motion.aside>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+    )
+
+  return (
+    <div className={cn("lg:hidden", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
+        aria-label="Ouvrir tous les services"
+      >
+        <Menu className="h-5 w-5" />
+        Tous les services
+      </button>
+      {drawer}
     </div>
   )
 }
