@@ -41,7 +41,13 @@ export const STUDENT_DASHBOARD_NAV: StudentDashboardNavEntry[] = [
   },
   { id: "attestations", label: "Attestations", icon: FileText, section: "attestations" },
   { id: "documents", label: "Documents", icon: FolderOpen, section: "documents" },
-  { id: "inscriptions", label: "Inscriptions", icon: PenTool, section: "inscriptions" },
+  {
+    id: "inscriptions",
+    label: "Inscriptions",
+    icon: PenTool,
+    section: "inscriptions",
+    href: "/dashboard/inscriptions",
+  },
   { id: "canteen", label: "Cantine", icon: UtensilsCrossed, section: "canteen" },
   { id: "transport", label: "Transport", icon: Bus, section: "overview", href: "/dashboard/transport" },
   {

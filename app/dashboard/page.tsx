@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Sidebar } from "@/frontend/components/sidebar"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
 import { Navbar } from "@/frontend/components/navbar"
@@ -60,11 +61,44 @@ const CanteenSectionLazy = dynamic(
 )
 
 export default function DashboardPage() {
-  // Feature flag: Use V2 dashboard if enabled
+  return (
+    <Suspense fallback={null}>
+      <DashboardPageInner />
+    </Suspense>
+  )
+}
+
+function DashboardPageInner() {
   const useV2 = isDashboardV2Enabled()
+  const router = useRouter()
+  const searchParams = useSearchParams()
 
   const [activeSection, setActiveSection] = useState<DashboardSection>("overview")
   const [isChatFullscreen, setIsChatFullscreen] = useState(false)
+
+  useEffect(() => {
+    const section = searchParams.get("section")
+    if (section === "inscriptions") {
+      router.replace("/dashboard/inscriptions")
+      return
+    }
+    const allowed: DashboardSection[] = [
+      "overview",
+      "attestations",
+      "documents",
+      "calendar",
+      "class",
+      "support",
+      "absences",
+      "notes",
+      "canteen",
+    ]
+    if (section && allowed.includes(section as DashboardSection)) {
+      setActiveSection(section as DashboardSection)
+    } else {
+      setActiveSection("overview")
+    }
+  }, [searchParams, router])
 
   useEffect(() => {
     if (!isChatFullscreen) return
@@ -79,7 +113,6 @@ export default function DashboardPage() {
 
   const handleOpenFullscreen = () => setIsChatFullscreen(true)
   const handleCloseFullscreen = () => setIsChatFullscreen(false)
-  const handleChangeSection = (section: DashboardSection) => setActiveSection(section)
   // Render V2 dashboard if enabled (mobile + desktop)
   if (useV2) {
     return (
@@ -94,7 +127,9 @@ export default function DashboardPage() {
     <ProtectedRoute>
       <div className="min-h-screen flex bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15">
         {/* Left Sidebar */}
-        <Sidebar activeSection={activeSection} onChangeSection={handleChangeSection} />
+        <Suspense fallback={null}>
+          <Sidebar />
+        </Suspense>
 
         {/* Main Content Area */}
         <div className="flex-1 flex flex-col min-w-0">
@@ -105,10 +140,7 @@ export default function DashboardPage() {
           <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">
             <div className="max-w-7xl mx-auto p-6 lg:p-8 space-y-8">
               <Suspense fallback={null}>
-                <StudentMobileNav
-                  activeSection={activeSection}
-                  onChangeSection={handleChangeSection}
-                />
+                <StudentMobileNav />
               </Suspense>
 
               {/* Hero Welcome Section */}

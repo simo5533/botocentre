@@ -6,8 +6,8 @@
 
 "use client"
 
-import { memo } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { memo, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { DashboardShell } from './DashboardShell'
 import { KpiCard } from './KpiCard'
 import { QuickActions } from './QuickActions'
@@ -19,8 +19,15 @@ import { ChatAssistant } from '@/components/chat-core'
 import { AttestationsSection, AbsencesSection, GradesSection, CanteenSection } from '@/components/dashboard'
 
 export const DashboardV2 = memo(function DashboardV2() {
+  const router = useRouter()
   const searchParams = useSearchParams()
   const section = searchParams.get('section') || 'overview'
+
+  useEffect(() => {
+    if (section === 'inscriptions') {
+      router.replace('/dashboard/inscriptions')
+    }
+  }, [section, router])
 
   // Load data with safe hooks
   const { kpis, isLoading: kpisLoading } = useKpis()

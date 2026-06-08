@@ -11,18 +11,14 @@ import {
   isStudentNavEntryActive,
   studentNavHref,
 } from "@/lib/student-dashboard-nav"
-import type { DashboardSection } from "@/lib/types"
 import { MessagesClasseNavLabel } from "@/frontend/components/MessagesClasseNavLabel"
 import { cn } from "@/lib/utils"
 
 type Props = {
-  /** Sur /dashboard : changement de section sans rechargement */
-  activeSection?: DashboardSection
-  onChangeSection?: (section: DashboardSection) => void
   className?: string
 }
 
-export function StudentMobileNav({ activeSection, onChangeSection, className }: Props) {
+export function StudentMobileNav({ className }: Props) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname()
@@ -42,12 +38,6 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
     }
   }, [open])
 
-  const handleSectionClick = (section: DashboardSection) => {
-    onChangeSection?.(section)
-    setOpen(false)
-  }
-
-  const drawer =
     mounted &&
     createPortal(
       <AnimatePresence>
@@ -86,9 +76,7 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
               <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
                 {STUDENT_DASHBOARD_NAV.map((entry) => {
                   const Icon = entry.icon
-                  const active = onChangeSection
-                    ? !entry.href && activeSection === entry.section
-                    : isStudentNavEntryActive(entry, pathname, searchSection)
+                  const active = isStudentNavEntryActive(entry, pathname, searchSection)
                   const href = studentNavHref(entry)
 
                   const itemClass = cn(
@@ -98,36 +86,11 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
                       : "text-slate-700 hover:bg-blue-50",
                   )
 
-                  if (entry.href || !onChangeSection) {
-                    return (
-                      <Link
-                        key={entry.id}
-                        href={href}
-                        onClick={() => setOpen(false)}
-                        className={itemClass}
-                      >
-                        <Icon className={cn("h-5 w-5 shrink-0", active ? "text-white" : "text-blue-600")} />
-                        {entry.section === "class" ? (
-                          <MessagesClasseNavLabel
-                            isActive={active}
-                            className={
-                              active
-                                ? "text-sm font-semibold text-white"
-                                : "text-sm font-semibold text-slate-700"
-                            }
-                          />
-                        ) : (
-                          <span>{entry.label}</span>
-                        )}
-                      </Link>
-                    )
-                  }
-
                   return (
-                    <button
+                    <Link
                       key={entry.id}
-                      type="button"
-                      onClick={() => handleSectionClick(entry.section)}
+                      href={href}
+                      onClick={() => setOpen(false)}
                       className={itemClass}
                     >
                       <Icon className={cn("h-5 w-5 shrink-0", active ? "text-white" : "text-blue-600")} />
@@ -143,7 +106,7 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
                       ) : (
                         <span>{entry.label}</span>
                       )}
-                    </button>
+                    </Link>
                   )
                 })}
               </nav>
