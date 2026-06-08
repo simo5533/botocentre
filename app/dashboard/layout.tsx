@@ -2,22 +2,17 @@
 
 import { Suspense } from "react"
 import { usePathname } from "next/navigation"
-import { StudentMobileNav } from "@/frontend/components/StudentMobileNav"
+import { DashboardShell } from "@/frontend/components/dashboard-v2/DashboardShell"
 
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const isMainDashboard = pathname === "/dashboard"
 
-  return (
-    <>
-      {!isMainDashboard && (
-        <div className="sticky top-0 z-30 w-full border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl safe-top lg:hidden">
-          <StudentMobileNav />
-        </div>
-      )}
-      {children}
-    </>
-  )
+  if (isMainDashboard) {
+    return <>{children}</>
+  }
+
+  return <DashboardShell showMobileServicesBar>{children}</DashboardShell>
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

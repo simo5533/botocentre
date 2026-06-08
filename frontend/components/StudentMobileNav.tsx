@@ -51,7 +51,7 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm"
+              className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm"
               onClick={() => setOpen(false)}
               aria-hidden
             />
@@ -60,7 +60,7 @@ export function StudentMobileNav({ activeSection, onChangeSection, className }: 
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-full max-w-[min(100vw,20rem)] flex-col bg-white shadow-2xl safe-top safe-bottom sm:max-w-xs"
+              className="fixed inset-y-0 left-0 z-[70] flex w-full max-w-[min(100vw,20rem)] flex-col bg-white shadow-2xl safe-top safe-bottom sm:max-w-xs"
               role="dialog"
               aria-label="Services du portail étudiant"
             >

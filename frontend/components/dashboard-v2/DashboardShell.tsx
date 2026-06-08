@@ -16,6 +16,7 @@ import { useAuth } from '@/context/AuthContext'
 import { CommandPalette } from './CommandPalette'
 import { PortalConnectedFooter } from '@/frontend/components/portal/PortalConnectedFooter'
 import { PortalShellHeader } from '@/frontend/components/portal/PortalShellHeader'
+import { StudentMobileNav } from '@/frontend/components/StudentMobileNav'
 import { STUDENT_DASHBOARD_NAV, studentNavHref } from '@/lib/student-dashboard-nav'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
@@ -25,12 +26,15 @@ export interface DashboardShellProps {
   children: React.ReactNode
   title?: string
   breadcrumbs?: Array<{ label: string; href?: string }>
+  /** Barre « Tous les services » fixe sous l’en-tête (sous-pages /dashboard/*) */
+  showMobileServicesBar?: boolean
 }
 
 export const DashboardShell = memo(function DashboardShell({
   children,
   title = 'Tableau de bord',
   breadcrumbs,
+  showMobileServicesBar = false,
 }: DashboardShellProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -279,6 +283,12 @@ export const DashboardShell = memo(function DashboardShell({
         </div>
       )}
 
+      {showMobileServicesBar && (
+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-30 w-full border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
+          <StudentMobileNav />
+        </div>
+      )}
+
       {/* Main Content */}
       <main
         id="student-dashboard-main"
@@ -301,7 +311,7 @@ export const DashboardShell = memo(function DashboardShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-[60] bg-slate-900/40 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-hidden
           />
@@ -310,7 +320,7 @@ export const DashboardShell = memo(function DashboardShell({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[min(88vw,20rem)] max-w-xs flex-col services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden",
+          "fixed inset-y-0 left-0 z-[70] flex w-full max-w-[min(100vw,20rem)] flex-col bg-white services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] safe-top safe-bottom sm:max-w-xs lg:hidden",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
