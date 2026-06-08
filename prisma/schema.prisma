@@ -90,6 +90,8 @@ model Student {
   orientationQuestions             OrientationQuestion[]
   orientationMeetingRequests       OrientationMeetingRequest[]
   orientationNotifications         OrientationNotification[] @relation("OrientationNotifStudent")
+  lunchGuardEnrollments            LunchGuardEnrollment[]
+  lunchGuardPayments               LunchGuardPayment[]
 
   @@index([email])
   @@index([codeMassar])
@@ -549,6 +551,7 @@ model Admin {
   transportTripsAsDriver TransportTrip[]   @relation("TransportTripDriver")
   lostFoundItemsRegistered LostFoundItem[] @relation("LostFoundRegisteredBy")
   enrollmentRequestsReviewed StudentEnrollmentRequest[] @relation("EnrollmentReviewedBy")
+  lunchGuardPaymentsRecorded LunchGuardPayment[] @relation("AdminLunchGuardPayments")
 
   @@index([email])
   @@index([role])
@@ -943,6 +946,42 @@ model CanteenReservation {
   @@index([mealDate])
   @@index([subscriptionId])
   @@map("canteen_reservations")
+}
+
+// ============================================================================
+// GARDE DÉJEUNER (surveillance pause midi, repas apporté de la maison)
+// ============================================================================
+
+model LunchGuardEnrollment {
+  id         Int      @id @default(autoincrement())
+  studentId  Int      @unique
+  startDate  DateTime @db.Date
+  monthlyFee Decimal  @db.Decimal(12, 2)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([active])
+  @@index([startDate])
+  @@map("lunch_guard_enrollments")
+}
+
+model LunchGuardPayment {
+  id        Int      @id @default(autoincrement())
+  studentId Int
+  yearMonth String   // "YYYY-MM"
+  amount    Decimal  @db.Decimal(12, 2)
+  adminId   Int?
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  admin   Admin?  @relation("AdminLunchGuardPayments", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, yearMonth])
+  @@index([yearMonth, createdAt])
+  @@map("lunch_guard_payments")
 }
 
 // ============================================================================
