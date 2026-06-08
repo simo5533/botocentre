@@ -19,8 +19,9 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
+      className="overflow-hidden rounded-[24px] shadow-[0_20px_50px_rgba(8,43,80,0.22)]"
     >
-      <StudentFeatherCard tone="blue" variant="primary">
+      <StudentFeatherCard tone="blue" variant="primary" className="rounded-none border-0 shadow-none">
         <div className="min-w-0 flex-1 px-4 py-4 sm:px-5 sm:py-5">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white/15 backdrop-blur-sm sm:h-12 sm:w-12">
@@ -52,8 +53,9 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Button>
         </div>
+      </StudentFeatherCard>
 
-        <div className="relative z-10 grid grid-cols-3 gap-3 border-t border-white/20 px-4 pb-4 pt-4 sm:gap-4 sm:px-5 sm:pb-5">
+      <div className="portal-student-hero-stats-strip relative z-10 grid grid-cols-3 gap-3 px-4 pb-4 pt-4 sm:gap-4 sm:px-5 sm:pb-5">
           {[
             { label: "Documents", value: "12", icon: "📄" },
             { label: "Demandes", value: "3", icon: "📝" },
@@ -64,7 +66,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 + idx * 0.1 }}
-              className="rounded-xl border border-white/60 bg-white/85 p-3 backdrop-blur-sm sm:p-4"
+              className="relative z-10 rounded-xl border border-white/60 bg-white/90 p-3 backdrop-blur-sm sm:p-4"
             >
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xl" role="img" aria-label={stat.label}>
@@ -76,8 +78,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
               <p className="text-xs font-medium text-slate-600">{stat.label}</p>
             </motion.div>
           ))}
-        </div>
-      </StudentFeatherCard>
+      </div>
     </motion.div>
   )
 }
