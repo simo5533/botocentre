@@ -1426,6 +1426,31 @@
       width: 100%;
     }
 
+    /** Dashboard mobile : logo enveloppe remplit toute la zone bleue (bannière IA) */
+    #admin-panel-main .admin-hero-banner::after,
+    #admin-panel-main .admin-dashboard-hero::after {
+      background-image: url("/images/botoschool-dashboard-deco.png");
+      background-position: center center;
+      background-size: cover;
+      filter: none;
+      opacity: 0.48;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    /** Dashboard mobile étudiant : même décor sur la bannière bleue hero */
+    #main-content.portal-student-cards-scope .portal-student-primary-banner::after,
+    #student-dashboard-main .portal-student-primary-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: url("/images/botoschool-dashboard-deco.png") center center / cover no-repeat;
+      opacity: 0.32;
+    }
+
     .portal-student-split-card.portal-card-split-layout {
       flex-direction: column !important;
       min-height: auto;

@@ -7,7 +7,9 @@
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
+import { PORTAL_DASHBOARD_DECO_SRC } from "@/lib/portal-brand"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -28,11 +30,11 @@ import {
   UserCog,
   ClipboardList,
   ClipboardCheck,
-  Feather,
   Library,
   FileCheck,
   Bus,
   UtensilsCrossed,
+  Sandwich,
   Archive,
   Banknote,
   Mail,
@@ -92,6 +94,7 @@ const navigation = [
   { name: "MASSAR", href: "/admin/massar", icon: Link2 },
   { name: "Calendrier", href: "/admin/calendar", icon: Calendar },
   { name: "Cantine", href: "/admin/canteen", icon: UtensilsCrossed },
+  { name: "Garde Déjeuner", href: "/admin/garde-dejeuner", icon: Sandwich },
   { name: "Transport", href: "/admin/transport", icon: Bus },
   { name: "Transport live", href: "/admin/transport-live", icon: Bus },
   { name: "Objets perdus", href: "/admin/objets-perdus", icon: PackageSearch },
@@ -234,8 +237,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         {/* En-tête mobile */}
         <div className="relative z-10 flex items-start justify-between gap-2 border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:hidden">
           <div className="flex items-center gap-3">
-            <div className="admin-sidebar-header-icon">
-              <Feather className="h-5 w-5 text-white" strokeWidth={2} />
+            <div className="admin-sidebar-header-icon relative overflow-hidden">
+              <Image
+                src={PORTAL_DASHBOARD_DECO_SRC}
+                alt=""
+                fill
+                unoptimized
+                className="object-cover object-center"
+                sizes="40px"
+              />
             </div>
             <div>
               <p className="text-base font-bold text-[#102A43]">Administration</p>
