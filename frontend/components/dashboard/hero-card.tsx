@@ -23,28 +23,28 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
       <StudentFeatherCard tone="blue" variant="primary">
         <div className="min-w-0 flex-1 px-4 py-4 sm:px-5 sm:py-5">
             <div className="mb-4 flex items-center gap-3">
-              <div className="admin-service-icon-box-primary flex h-11 w-11 items-center justify-center rounded-xl sm:h-12 sm:w-12">
-                <Sparkles className="h-6 w-6 text-blue-600" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white/15 backdrop-blur-sm sm:h-12 sm:w-12">
+                <Sparkles className="h-6 w-6 text-[#F5B63B]" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#0B3A67]">Tableau de bord</p>
-                <p className="text-xs text-blue-800/75">Portail étudiant</p>
+                <p className="text-sm font-semibold text-white">Tableau de bord</p>
+                <p className="text-xs text-blue-100/90">Portail étudiant</p>
               </div>
             </div>
 
-            <CardTitle className="mb-3 text-2xl font-bold text-[#0B3A67] sm:text-3xl md:text-4xl">
-              Bienvenue, <span className="text-blue-700">{student?.firstName}</span>
+            <CardTitle className="mb-3 text-2xl font-bold text-white sm:text-3xl md:text-4xl">
+              Bienvenue, <span className="text-blue-200">{student?.firstName}</span>
             </CardTitle>
 
-            <CardDescription className="mb-6 max-w-2xl text-sm text-blue-900/80 sm:text-base">
-              Vous êtes inscrit en <strong className="text-[#0B3A67]">{student?.filiere}</strong> (
+            <CardDescription className="mb-6 max-w-2xl text-sm text-blue-100/95 sm:text-base">
+              Vous êtes inscrit en <strong className="text-white">{student?.filiere}</strong> (
               {student?.annee}). Utilisez cet assistant pour accéder à vos documents, générer des
               attestations et obtenir du support administratif.
             </CardDescription>
 
             <Button
               onClick={() => onStartChat?.()}
-              className="group w-full bg-white text-blue-700 hover:bg-blue-50 sm:w-auto"
+              className="group w-full border-white/35 bg-white/95 text-blue-700 hover:bg-white sm:w-auto"
               variant="secondary"
               size="lg"
             >
@@ -53,7 +53,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
             </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 border-t border-blue-200/40 px-4 pb-4 pt-4 sm:gap-4 sm:px-5 sm:pb-5">
+        <div className="relative z-10 grid grid-cols-3 gap-3 border-t border-white/20 px-4 pb-4 pt-4 sm:gap-4 sm:px-5 sm:pb-5">
           {[
             { label: "Documents", value: "12", icon: "📄" },
             { label: "Demandes", value: "3", icon: "📝" },

@@ -51,13 +51,12 @@ export function StudentFeatherCard({
     return (
       <Card
         className={cn(
-          "portal-feather-card-no-feather admin-service-action-primary portal-student-primary-banner relative flex min-h-[84px] w-full min-w-0 flex-col overflow-hidden border-0 p-0 shadow-none sm:min-h-[88px]",
+          "portal-feather-card-no-feather portal-student-primary-banner portal-student-hero-book relative flex min-h-[84px] w-full min-w-0 flex-col overflow-hidden border-0 p-0 shadow-none sm:min-h-[88px]",
           onClick && "cursor-pointer",
           className,
         )}
         onClick={onClick}
       >
-        <span className="admin-service-stripe-primary" aria-hidden />
         <div className="portal-student-primary-banner-body relative z-10">{children}</div>
         {showChevron ? (
           <ChevronRight className="absolute right-3 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-blue-700/80 sm:right-4" aria-hidden />
