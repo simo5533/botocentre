@@ -6,6 +6,7 @@ import { Sparkles, ArrowRight } from "lucide-react"
 import { CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StudentFeatherCard } from "@/frontend/components/portal/design/StudentFeatherCard"
+import { PortalDashboardBookDeco } from "@/frontend/components/portal/design/PortalDashboardBookDeco"
 
 type HeroCardProps = {
   onStartChat?: () => void
@@ -20,8 +21,9 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <StudentFeatherCard tone="blue" variant="primary">
-        <div className="min-w-0 flex-1 px-4 py-4 sm:px-5 sm:py-5">
+      <StudentFeatherCard tone="blue" variant="primary" className="relative overflow-hidden">
+        <PortalDashboardBookDeco variant="hero-light" />
+        <div className="relative z-10 min-w-0 flex-1 px-4 py-4 sm:px-5 sm:py-5">
             <div className="mb-4 flex items-center gap-3">
               <div className="admin-service-icon-box-primary flex h-11 w-11 items-center justify-center rounded-xl sm:h-12 sm:w-12">
                 <Sparkles className="h-6 w-6 text-blue-600" />
@@ -53,7 +55,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
             </Button>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 border-t border-blue-200/40 px-4 pb-4 pt-4 sm:gap-4 sm:px-5 sm:pb-5">
+        <div className="relative z-10 grid grid-cols-3 gap-3 border-t border-blue-200/40 px-4 pb-4 pt-4 sm:gap-4 sm:px-5 sm:pb-5">
           {[
             { label: "Documents", value: "12", icon: "📄" },
             { label: "Demandes", value: "3", icon: "📝" },

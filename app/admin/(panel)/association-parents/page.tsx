@@ -192,12 +192,25 @@ export default function AdminParentAssociationPage() {
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Users className="w-5 h-5" />Membres</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-slate-600"><strong>{association.nomAssociation}</strong> - {association.description || "Sans description"}</p>
+              <div className="portal-association-identity">
+                <p className="portal-association-name">
+                  {association.nomAssociation?.trim() || "Association des parents"}
+                </p>
+                {association.description?.trim() && association.description.trim() !== "." ? (
+                  <p className="portal-association-desc">{association.description}</p>
+                ) : (
+                  <p className="portal-association-desc text-slate-500">
+                    Association officielle des parents d&apos;élèves de l&apos;établissement.
+                  </p>
+                )}
+              </div>
               <ul className="space-y-2">
                 {association.members.map((m) => (
-                  <li key={m.id} className="rounded border border-slate-200 px-3 py-2 text-sm flex items-center justify-between">
-                    <span>{`${m.parent.firstName ?? ""} ${m.parent.lastName ?? ""}`.trim() || m.parent.email}</span>
-                    <span className="font-medium">{m.role}</span>
+                  <li key={m.id} className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2.5 text-sm">
+                    <span className="font-medium text-slate-800">
+                      {`${m.parent.firstName ?? ""} ${m.parent.lastName ?? ""}`.trim() || m.parent.email}
+                    </span>
+                    <span className="portal-association-role">{m.role}</span>
                   </li>
                 ))}
               </ul>

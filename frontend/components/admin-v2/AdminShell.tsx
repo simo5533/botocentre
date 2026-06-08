@@ -7,7 +7,9 @@
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
+import { PORTAL_COMMUNICATION_BOOK_SRC } from "@/lib/portal-brand"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -39,7 +41,6 @@ import {
   Link2,
   UserPlus,
   Compass,
-  Feather,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -234,8 +235,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         {/* En-tête mobile */}
         <div className="relative z-10 flex items-start justify-between gap-2 border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:hidden">
           <div className="flex items-center gap-3">
-            <div className="admin-sidebar-header-icon">
-              <Feather className="h-5 w-5 text-white" strokeWidth={2} />
+            <div className="admin-sidebar-header-icon overflow-hidden p-1.5">
+              <Image
+                src={PORTAL_COMMUNICATION_BOOK_SRC}
+                alt=""
+                width={40}
+                height={40}
+                unoptimized
+                className="h-full w-full object-contain object-center"
+              />
             </div>
             <div>
               <p className="text-base font-bold text-[#102A43]">Administration</p>
