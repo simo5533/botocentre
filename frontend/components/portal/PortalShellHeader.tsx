@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 
 type PortalShellHeaderProps = {
   logoHref?: string
-  /** Afficher le logo BoToSchool dans la barre (désactivé côté admin : déjà dans la sidebar). */
+  /** Afficher le logo BoToSchool dans la barre. */
   showLogo?: boolean
   onMenuClick?: () => void
   showMenuButton?: boolean

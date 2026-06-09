@@ -327,8 +327,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="flex min-h-dvh flex-col lg:pl-64 lg:min-h-screen">
         <PortalShellHeader
           logoHref="/admin/dashboard"
-          showLogo={false}
-          onMenuClick={() => setSidebarOpen(true)}
+          showMenuButton={false}
           center={
             <nav className="portal-header-page-nav text-slate-600">
               {navItems
