@@ -314,7 +314,7 @@ export const DashboardShell = memo(function DashboardShell({
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col bg-white services-sidebar border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] safe-top safe-bottom sm:max-w-xs lg:hidden",
+          "services-sidebar portal-sidebar-dark fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col border-r border-[rgba(29,111,255,0.16)] shadow-2xl transform transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] safe-top safe-bottom sm:max-w-xs lg:hidden",
           sidebarOpen ? "translate-x-0" : "-translate-x-full pointer-events-none",
         )}
         aria-hidden={!sidebarOpen}

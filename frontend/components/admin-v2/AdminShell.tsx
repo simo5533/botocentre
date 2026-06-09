@@ -231,17 +231,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       >
         <AdminConstellationSvg className="admin-sidebar-constellation" />
 
-        {/* Photo enveloppe — au-dessus du menu services admin */}
-        <div className="relative z-10 shrink-0">
-          <Link
-            href="/admin/dashboard"
-            className="admin-sidebar-brand-envelope block w-full"
-            aria-label="BoTo School — Tableau de bord admin"
-          />
+        <div className="portal-lateral-menu-header lg:hidden">
+          <p className="text-sm font-semibold text-[#102A43]">Menu</p>
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-2 top-2 shrink-0 bg-white/90 text-[#64748B] shadow-sm hover:bg-white hover:text-[#0B3A67] lg:hidden"
+            className="shrink-0 bg-white/80 text-[#64748B] shadow-sm hover:bg-white hover:text-[#0B3A67]"
             onClick={() => setSidebarOpen(false)}
             aria-label="Fermer le menu"
           >

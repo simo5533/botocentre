@@ -1,11 +1,8 @@
 /** Logo BoToSchool transparent — utilisé partout (header, login, sidebars, favicon). */
 export const PORTAL_HEADER_LOGO_SRC = "/logos/botoschool-logo-header-cropped.png"
 
-/** Photo enveloppe — bandeau haut menu services admin (sidebar). */
-export const PORTAL_ADMIN_SIDEBAR_ENVELOPE_SRC = "/images/botoschool-hero-envelope-bg.png"
-
-/** Photo enveloppe — bandeau « Services » tiroir mobile étudiant. */
-export const PORTAL_SERVICES_DRAWER_ENVELOPE_SRC = "/images/botoschool-hero-envelope-bg.png"
+/** Photo enveloppe — fond menu latéral (tous comptes). */
+export const PORTAL_LATERAL_MENU_ENVELOPE_SRC = "/images/botoschool-hero-envelope-bg.png"
 
 /** Décor dashboard mobile — icône menu administration. */
 export const PORTAL_DASHBOARD_DECO_SRC = "/images/botoschool-dashboard-deco.png"

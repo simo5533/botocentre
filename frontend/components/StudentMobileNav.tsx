@@ -60,7 +60,7 @@ export function StudentMobileNav({ className }: Props) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col bg-white shadow-2xl safe-top safe-bottom sm:max-w-xs"
+              className="services-sidebar portal-sidebar-dark fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col shadow-2xl safe-top safe-bottom sm:max-w-xs"
               role="dialog"
               aria-label="Services du portail étudiant"
             >
