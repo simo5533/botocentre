@@ -20,8 +20,8 @@ export function PortalBrandLogo({
     <Image
       src={PORTAL_HEADER_LOGO_SRC}
       alt={alt}
-      width={360}
-      height={120}
+      width={946}
+      height={321}
       priority={priority}
       unoptimized
       className={cn("logo-header shrink-0 bg-transparent object-contain object-center", className)}
