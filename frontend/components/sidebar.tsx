@@ -25,7 +25,7 @@ export function Sidebar() {
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="border-b border-[rgba(29,111,255,0.12)] p-6"
+        className="portal-lateral-menu-logo p-4 sm:p-5"
       >
         <div className="flex items-center gap-3">
           <PortalBrandLogo className="h-10 w-auto max-w-[180px]" priority />
