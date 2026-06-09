@@ -10,7 +10,6 @@ import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { PortalHorizontalServiceCard } from "@/frontend/components/portal/design/PortalHorizontalServiceCard"
-import { PortalEnvelopeBanner } from "@/frontend/components/portal/PortalEnvelopeBanner"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
@@ -187,10 +186,10 @@ export default function ParentDashboardPage() {
 
       <PageEnter className="space-y-8">
         <section className="space-y-6">
-          <PortalEnvelopeBanner className="overflow-hidden rounded-2xl border border-blue-200/40 shadow-sm">
-            <div className="p-6 md:p-8">
+          <Card className="relative overflow-hidden border-blue-200/50">
+            <CardContent className="relative p-6 md:p-8">
               <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/80 shadow-sm">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
                   <Sparkles className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
@@ -205,8 +204,8 @@ export default function ParentDashboardPage() {
               <CardDescription className="max-w-2xl text-base text-slate-600">
                 Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
               </CardDescription>
-            </div>
-          </PortalEnvelopeBanner>
+            </CardContent>
+          </Card>
           <StaggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StaggerItem>
               <a href="#notes-enfants" className="block h-full">

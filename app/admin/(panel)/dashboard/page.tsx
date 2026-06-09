@@ -11,8 +11,6 @@ import { KPICard } from "@/frontend/components/admin-v2/KPICard"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
 import { AdminChatAssistant } from "@/frontend/components/admin-v2/AdminChatAssistant"
 import { PortalPageWrapper } from "@/frontend/components/portal/design"
-import { PortalEnvelopeBanner } from "@/frontend/components/portal/PortalEnvelopeBanner"
-import { PORTAL_MOBILE_TAGLINE } from "@/lib/portal-brand"
 import { PortalFeatherCard } from "@/frontend/components/portal/design/PortalFeatherCard"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 
@@ -60,12 +58,7 @@ export default function AdminDashboardPage() {
 
   return (
     <PortalPageWrapper className="admin-dashboard-page !px-0">
-      <div className="overflow-hidden rounded-[24px] shadow-[0_20px_50px_rgba(8,43,80,0.22)]">
-        <AdminDashboardHero onAnalyze={() => setChatOpen(true)} className="rounded-none shadow-none" />
-        <PortalEnvelopeBanner variant="compact" className="rounded-none border-t border-white/50 px-4 py-3 sm:px-5">
-          <p className="text-center text-xs font-medium text-slate-600 sm:text-sm">{PORTAL_MOBILE_TAGLINE}</p>
-        </PortalEnvelopeBanner>
-      </div>
+      <AdminDashboardHero onAnalyze={() => setChatOpen(true)} />
 
       <AdminAIAssistantCard
         guideOpen={chatOpen}
