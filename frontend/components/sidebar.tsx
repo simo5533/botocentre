@@ -27,12 +27,12 @@ export function Sidebar() {
         transition={{ delay: 0.1 }}
         className="portal-lateral-menu-logo p-4 sm:p-5"
       >
-        <div className="flex items-center gap-3">
-          <PortalBrandLogo className="h-10 w-auto max-w-[180px]" priority />
-          <div>
-            <h1 className="text-sm font-bold leading-tight text-[#102A43]">Assistant</h1>
-            <p className="text-xs text-[#64748B]">Scolarité</p>
-          </div>
+        <Link href="/dashboard" className="block w-full" aria-label="BoTo School">
+          <PortalBrandLogo className="h-auto w-full max-w-full object-contain" priority />
+        </Link>
+        <div className="mt-2 min-w-0">
+          <h1 className="text-sm font-bold leading-tight text-[#102A43]">Assistant</h1>
+          <p className="text-xs text-[#64748B]">Scolarité</p>
         </div>
       </motion.div>
 

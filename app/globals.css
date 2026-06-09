@@ -563,9 +563,9 @@
     pointer-events: none;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(244, 248, 255, 0.7) 45%,
-      rgba(234, 244, 255, 0.65) 100%
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(244, 248, 255, 0.4) 50%,
+      rgba(234, 244, 255, 0.36) 100%
     );
   }
 
@@ -1160,7 +1160,7 @@
   }
 
   .portal-lateral-menu-logo {
-    @apply shrink-0 border-b border-[rgba(29,111,255,0.12)] bg-white/50 px-3 py-3 backdrop-blur-sm;
+    @apply shrink-0 border-b border-[rgba(29,111,255,0.12)] bg-white/30 px-3 py-3 backdrop-blur-[2px];
   }
 
   .admin-kpi-card {

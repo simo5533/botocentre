@@ -62,6 +62,7 @@ import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
 import { PortalShellHeader } from "@/frontend/components/portal/PortalShellHeader"
 import { AdminHeaderToolbar } from "@/frontend/components/admin-v2/AdminHeaderToolbar"
+import { AdminMobileNav } from "@/frontend/components/admin-v2/AdminMobileNav"
 import { AdminConstellationSvg } from "@/frontend/components/admin-v2/AdminFeatherDecor"
 import { cn } from "@/lib/utils"
 
@@ -226,7 +227,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Sidebar — slide mobile ; fixe desktop */}
       <aside
         className={cn(
-          "admin-sidebar-panel portal-feather-sidebar transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "admin-sidebar-panel services-sidebar portal-sidebar-dark portal-feather-sidebar transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           "lg:rounded-none lg:w-64 lg:max-w-none lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
@@ -381,6 +382,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           id="admin-panel-main"
         >
           <div className="relative z-10">
+            <AdminMobileNav items={navItems} />
             <PageEnter key={pathname}>{children}</PageEnter>
           </div>
         </main>
