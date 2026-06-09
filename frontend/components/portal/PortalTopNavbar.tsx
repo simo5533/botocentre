@@ -8,6 +8,7 @@ interface PortalTopNavbarProps {
   displayName: string
   subtitle?: string
   logoHref?: string
+  envelopeBanner?: boolean
   onLogout: () => void
 }
 
@@ -15,11 +16,13 @@ export function PortalTopNavbar({
   displayName,
   subtitle,
   logoHref = "/parent/dashboard",
+  envelopeBanner = false,
   onLogout,
 }: PortalTopNavbarProps) {
   return (
     <PortalShellHeader
       logoHref={logoHref}
+      envelopeBanner={envelopeBanner}
       showMenuButton={false}
       actions={
         <>

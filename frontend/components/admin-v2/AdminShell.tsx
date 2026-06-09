@@ -328,6 +328,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         <PortalShellHeader
           logoHref="/admin/dashboard"
           showLogo={false}
+          envelopeBanner
           onMenuClick={() => setSidebarOpen(true)}
           center={
             <nav className="flex min-w-0 items-center gap-2 text-sm text-slate-600">

@@ -1027,6 +1027,110 @@
       0 1px 3px rgba(11, 58, 103, 0.06);
   }
 
+  /** Bannière enveloppe — header, accueil, barres services (admin, parent, prof) */
+  .portal-envelope-banner,
+  .portal-student-hero-stats-strip {
+    position: relative;
+    overflow: hidden;
+    background-color: #f4f8ff;
+    background-image: url("/images/botoschool-hero-envelope-bg.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    isolation: isolate;
+  }
+
+  .portal-envelope-banner::before,
+  .portal-student-hero-stats-strip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(244, 248, 255, 0.82) 50%,
+      rgba(234, 244, 255, 0.78) 100%
+    );
+  }
+
+  .portal-envelope-banner-compact::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(244, 248, 255, 0.72) 100%
+    );
+  }
+
+  .portal-envelope-banner-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .portal-header-card-envelope {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: #f4f8ff;
+    background-image: url("/images/botoschool-hero-envelope-bg.png");
+    background-position: center center;
+    background-size: cover;
+    border-color: rgba(29, 111, 255, 0.14);
+  }
+
+  .portal-header-card-envelope::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      102deg,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(255, 255, 255, 0.7) 45%,
+      rgba(244, 248, 255, 0.62) 100%
+    );
+  }
+
+  .portal-header-card-envelope > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .portal-envelope-services-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(29, 111, 255, 0.14);
+    background-color: #f4f8ff;
+    background-image: url("/images/botoschool-hero-envelope-bg.png");
+    background-position: center center;
+    background-size: cover;
+    box-shadow: 0 2px 10px rgba(11, 58, 103, 0.08);
+  }
+
+  .portal-envelope-services-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(244, 248, 255, 0.68) 100%
+    );
+  }
+
+  .portal-envelope-services-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
   .admin-header {
     background: transparent;
     border: none;
@@ -1354,32 +1458,6 @@
 
   .portal-student-hero-book::after {
     content: none;
-  }
-
-  /** Bande blanche stats — photo enveloppe en fond */
-  .portal-student-hero-stats-strip {
-    position: relative;
-    overflow: hidden;
-    background-color: #f4f8ff;
-    background-image: url("/images/botoschool-hero-envelope-bg.png");
-    background-position: center center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    isolation: isolate;
-  }
-
-  .portal-student-hero-stats-strip::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(244, 248, 255, 0.82) 50%,
-      rgba(234, 244, 255, 0.78) 100%
-    );
   }
 
   @media (min-width: 640px) {

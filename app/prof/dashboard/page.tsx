@@ -15,6 +15,7 @@ import {
 } from "@/frontend/components/ui/dropdown-menu"
 import { useRef } from "react"
 import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
+import { PortalEnvelopeBanner } from "@/frontend/components/portal/PortalEnvelopeBanner"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
@@ -442,11 +443,11 @@ export default function ProfDashboardPage() {
     <>
       <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
       <div className="space-y-8">
-        <Card className="relative overflow-hidden border-blue-200/50">
-          <CardContent className="relative flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
+        <PortalEnvelopeBanner className="overflow-hidden rounded-2xl border border-blue-200/40 shadow-sm">
+          <div className="relative flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
             <div>
               <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/80 shadow-sm">
                   <Sparkles className="h-6 w-6 text-blue-600" />
                 </div>
                 <div>
@@ -508,8 +509,8 @@ export default function ProfDashboardPage() {
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-          </CardContent>
-        </Card>
+          </div>
+        </PortalEnvelopeBanner>
 
         <section>
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">

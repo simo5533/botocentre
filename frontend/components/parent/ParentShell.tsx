@@ -57,6 +57,7 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
           displayName={displayName}
           subtitle="Parent"
           logoHref="/parent/dashboard"
+          envelopeBanner
           onLogout={handleLogout}
         />
         <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">

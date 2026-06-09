@@ -1,18 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import { LayoutDashboard, Compass } from "lucide-react"
 import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
 import { PortalNavSidebar } from "@/frontend/components/portal/PortalNavSidebar"
 import { PortalTopNavbar } from "@/frontend/components/portal/PortalTopNavbar"
+import { ProfMobileNav } from "@/frontend/components/prof/ProfMobileNav"
+import { PROF_DASHBOARD_NAV } from "@/lib/prof-dashboard-nav"
 
 const HIDE_SHELL = ["/prof/login"]
-
-const PROF_NAV = [
-  { label: "Tableau de bord", href: "/prof/dashboard", icon: LayoutDashboard },
-  { label: "Orientation & Concours", href: "/prof/orientation", icon: Compass },
-] as const
 
 export function ProfShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -47,15 +43,26 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15">
       <PortalNavSidebar
-        items={[...PROF_NAV]}
+        items={[...PROF_DASHBOARD_NAV]}
         logoHref="/prof/dashboard"
         title="BoToSchool"
         subtitle="Espace professeur"
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <PortalTopNavbar displayName={displayName} subtitle="Professeur" onLogout={handleLogout} />
-        <main id="main-content" className="portal-connected-cards-scope flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">{children}</div>
+        <PortalTopNavbar
+          displayName={displayName}
+          subtitle="Professeur"
+          logoHref="/prof/dashboard"
+          envelopeBanner
+          onLogout={handleLogout}
+        />
+        <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
+            <Suspense fallback={null}>
+              <ProfMobileNav />
+            </Suspense>
+            {children}
+          </div>
         </main>
         <PortalConnectedFooter />
       </div>
