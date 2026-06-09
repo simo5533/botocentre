@@ -1027,6 +1027,32 @@
       0 1px 3px rgba(11, 58, 103, 0.06);
   }
 
+  .portal-header-card-centered-title .portal-header-title-centered {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 0;
+    display: flex;
+    width: max-content;
+    max-width: calc(100% - 7.5rem);
+    transform: translate(-50%, -50%);
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  @media (min-width: 640px) {
+    .portal-header-card-centered-title .portal-header-title-centered {
+      max-width: calc(100% - 11rem);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .portal-header-card-centered-title .portal-header-title-centered {
+      max-width: calc(100% - 14rem);
+    }
+  }
+
   .portal-header-page-nav {
     display: flex;
     min-width: 0;
