@@ -826,6 +826,37 @@
     z-index: 2;
   }
 
+  /** Fond dashboard services — photo enveloppe (étudiant, admin, parent, prof) */
+  .portal-connected-cards-scope {
+    position: relative;
+    isolation: isolate;
+    background-color: #f4f8ff;
+    background-image: url("/images/botoschool-hero-envelope-bg.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  .portal-connected-cards-scope::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(244, 248, 255, 0.84) 45%,
+      rgba(234, 244, 255, 0.8) 100%
+    );
+  }
+
+  .portal-connected-cards-scope > * {
+    position: relative;
+    z-index: 1;
+  }
+
   /** Conteneur de page secondaire */
   .portal-subpage {
     @apply mx-auto w-full space-y-6 px-3 py-4 sm:px-6 sm:py-6 lg:pb-6;
