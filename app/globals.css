@@ -1137,11 +1137,40 @@
     @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D6FFF] to-[#0B3A67] shadow-lg;
   }
 
-  .portal-header-service-deco {
-    box-shadow: 0 2px 8px rgba(11, 58, 103, 0.12);
-    border: 1px solid rgba(29, 111, 255, 0.14);
-    border-radius: 0.5rem;
+  /** Photo enveloppe — bandeau haut sidebar admin (au-dessus du menu services) */
+  .admin-sidebar-brand-envelope {
+    position: relative;
+    display: block;
+    min-height: 9.5rem;
+    width: 100%;
     overflow: hidden;
+    border-bottom: 1px solid rgba(29, 111, 255, 0.12);
+    background-color: #e8f2ff;
+    background-image: url("/images/botoschool-hero-envelope-bg.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    isolation: isolate;
+  }
+
+  .admin-sidebar-brand-envelope::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.2) 0%,
+      rgba(232, 242, 255, 0.15) 50%,
+      rgba(214, 232, 255, 0.35) 100%
+    );
+  }
+
+  @media (min-width: 1024px) {
+    .admin-sidebar-brand-envelope {
+      min-height: 10.5rem;
+    }
   }
 
   .admin-kpi-card {
