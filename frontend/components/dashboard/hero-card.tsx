@@ -4,7 +4,6 @@ import { motion } from "framer-motion"
 import { useAuth } from "@/context/AuthContext"
 import { Sparkles, ArrowRight } from "lucide-react"
 import { CardTitle, CardDescription } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { StudentFeatherCard } from "@/frontend/components/portal/design/StudentFeatherCard"
 
 type HeroCardProps = {
@@ -43,15 +42,18 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
               attestations et obtenir du support administratif.
             </CardDescription>
 
-            <Button
+            <button
+              type="button"
               onClick={() => onStartChat?.()}
-              className="group w-full border-white/35 bg-white/95 text-blue-700 hover:bg-white sm:w-auto"
-              variant="secondary"
-              size="lg"
+              className="portal-student-hero-cta group"
             >
-              Commencer une discussion avec l&apos;assistant IA
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Button>
+              <Sparkles className="h-4 w-4 shrink-0 text-[#F5B63B]" aria-hidden />
+              <span>Commencer une discussion avec l&apos;assistant IA</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </button>
         </div>
       </StudentFeatherCard>
 

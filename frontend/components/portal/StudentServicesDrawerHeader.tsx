@@ -13,23 +13,18 @@ type Props = {
 
 export function StudentServicesDrawerHeader({ onClose, logoHref = "/dashboard", className }: Props) {
   return (
-    <>
-      <div className={cn("portal-lateral-menu-header", className)}>
-        <p className="text-sm font-semibold text-[#102A43]">Services</p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="touch-target rounded-lg bg-white/80 p-1.5 text-slate-800 shadow-sm hover:bg-white"
-          aria-label="Fermer le menu"
-        >
-          <X className="h-5 w-5" />
-        </button>
-      </div>
-      <div className="portal-lateral-menu-logo">
-        <Link href={logoHref} className="block w-full" aria-label="BoTo School">
-          <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
-        </Link>
-      </div>
-    </>
+    <div className={cn("portal-lateral-menu-header portal-lateral-menu-header-logo", className)}>
+      <Link href={logoHref} className="portal-lateral-menu-header-brand min-w-0 flex-1" aria-label="BoTo School">
+        <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
+      </Link>
+      <button
+        type="button"
+        onClick={onClose}
+        className="touch-target shrink-0 rounded-lg bg-white/80 p-1.5 text-slate-800 shadow-sm hover:bg-white"
+        aria-label="Fermer le menu"
+      >
+        <X className="h-5 w-5" />
+      </button>
+    </div>
   )
 }
