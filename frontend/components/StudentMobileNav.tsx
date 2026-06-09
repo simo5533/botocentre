@@ -4,7 +4,8 @@ import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
 import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { Menu } from "lucide-react"
+import { StudentServicesDrawerHeader } from "@/frontend/components/portal/StudentServicesDrawerHeader"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   STUDENT_DASHBOARD_NAV,
@@ -63,17 +64,7 @@ export function StudentMobileNav({ className }: Props) {
               role="dialog"
               aria-label="Services du portail étudiant"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-blue-100 bg-white px-4 py-3">
-                <p className="text-sm font-semibold text-slate-900">Services</p>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="touch-target rounded-lg hover:bg-slate-100"
-                  aria-label="Fermer le menu"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
+              <StudentServicesDrawerHeader onClose={() => setOpen(false)} />
               <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
                 {STUDENT_DASHBOARD_NAV.map((entry) => {
                   const Icon = entry.icon

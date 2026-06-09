@@ -18,6 +18,7 @@ import { CommandPalette } from './CommandPalette'
 import { PortalConnectedFooter } from '@/frontend/components/portal/PortalConnectedFooter'
 import { PortalShellHeader } from '@/frontend/components/portal/PortalShellHeader'
 import { MessagesClasseNavLabel } from '@/frontend/components/MessagesClasseNavLabel'
+import { StudentServicesDrawerHeader } from '@/frontend/components/portal/StudentServicesDrawerHeader'
 import { STUDENT_DASHBOARD_NAV, isStudentNavEntryActive, studentNavHref } from '@/lib/student-dashboard-nav'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 
@@ -319,17 +320,7 @@ export const DashboardShell = memo(function DashboardShell({
         aria-hidden={!sidebarOpen}
       >
         <div className="flex h-full min-h-0 flex-col">
-          <div className="flex shrink-0 items-center justify-between border-b border-blue-100 px-4 py-3">
-            <p className="text-sm font-semibold text-slate-900">Services</p>
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              className="touch-target rounded-lg hover:bg-slate-100"
-              aria-label="Fermer le menu"
-            >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+          <StudentServicesDrawerHeader onClose={() => setSidebarOpen(false)} />
           <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
             {STUDENT_DASHBOARD_NAV.map((entry) => {
               const Icon = entry.icon

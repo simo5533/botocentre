@@ -7,6 +7,8 @@
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
+import { PORTAL_DASHBOARD_DECO_SRC, PORTAL_SIDEBAR_LOGO_SRC } from "@/lib/portal-brand"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -231,22 +233,48 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       >
         <AdminConstellationSvg className="admin-sidebar-constellation" />
 
-        {/* Photo enveloppe — tout le haut de la sidebar (au-dessus des services) */}
-        <div className="relative z-10 shrink-0">
-          <Link
-            href="/admin/dashboard"
-            className="admin-sidebar-brand-envelope block w-full"
-            aria-label="BoTo School — Tableau de bord admin"
-          />
+        {/* En-tête mobile */}
+        <div className="relative z-10 flex items-start justify-between gap-2 border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:hidden">
+          <div className="flex items-center gap-3">
+            <div className="admin-sidebar-header-icon relative overflow-hidden">
+              <Image
+                src={PORTAL_DASHBOARD_DECO_SRC}
+                alt=""
+                fill
+                unoptimized
+                className="object-cover object-center"
+                sizes="40px"
+              />
+            </div>
+            <div>
+              <p className="text-base font-bold text-[#102A43]">Administration</p>
+              <p className="text-xs text-[#64748B]">Menu principal</p>
+            </div>
+          </div>
           <Button
             variant="ghost"
             size="icon"
-            className="absolute right-2 top-2 shrink-0 bg-white/85 text-[#64748B] shadow-sm hover:bg-white hover:text-[#0B3A67] lg:hidden"
+            className="shrink-0 text-[#64748B] hover:bg-white/80 hover:text-[#0B3A67]"
             onClick={() => setSidebarOpen(false)}
             aria-label="Fermer le menu"
           >
             <X className="h-5 w-5" />
           </Button>
+        </div>
+
+        {/* Logo — haut sidebar desktop */}
+        <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-3 py-3 lg:block">
+          <Link href="/admin/dashboard" className="block w-full" aria-label="BoTo School — Tableau de bord admin">
+            <Image
+              src={PORTAL_SIDEBAR_LOGO_SRC}
+              alt="BoTo School"
+              width={512}
+              height={168}
+              priority
+              unoptimized
+              className="h-auto w-full max-w-full object-contain object-center"
+            />
+          </Link>
         </div>
 
         {/* Navigation */}
