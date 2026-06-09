@@ -331,7 +331,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           envelopeBanner
           onMenuClick={() => setSidebarOpen(true)}
           center={
-            <nav className="portal-header-page-nav text-sm text-slate-600">
+            <nav className="portal-header-page-nav text-slate-600">
               {navItems
                 .filter((item) => pathname.startsWith(item.href))
                 .map((item, idx, arr) => (
