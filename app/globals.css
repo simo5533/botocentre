@@ -536,7 +536,7 @@
     @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
   }
 
-  /** Menu latéral — photo enveloppe plein fond (étudiant, admin, parent, prof) */
+  /** Menu latéral — photo enveloppe atténuée (lisibilité des noms de services) */
   .services-sidebar,
   .portal-sidebar-dark,
   .admin-sidebar-panel {
@@ -546,11 +546,22 @@
     border-right: 1px solid var(--botoschool-border);
     box-shadow: 4px 0 24px rgba(11, 58, 103, 0.06);
     color: #102a43;
-    background-color: #e8f2ff;
+    background-color: #eef4ff;
+  }
+
+  .services-sidebar::after,
+  .portal-sidebar-dark::after,
+  .admin-sidebar-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
     background-image: url("/images/botoschool-hero-envelope-bg.png");
     background-position: center 28%;
     background-size: cover;
     background-repeat: no-repeat;
+    opacity: 0.34;
   }
 
   .services-sidebar::before,
@@ -559,13 +570,13 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 0;
+    z-index: 1;
     pointer-events: none;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(244, 248, 255, 0.14) 45%,
-      rgba(234, 244, 255, 0.1) 100%
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(248, 251, 255, 0.68) 42%,
+      rgba(240, 247, 255, 0.62) 100%
     );
   }
 
@@ -573,18 +584,21 @@
   .portal-sidebar-dark > *,
   .admin-sidebar-panel > * {
     position: relative;
-    z-index: 1;
+    z-index: 2;
   }
 
   .services-nav-link,
   .admin-nav-link {
     @apply relative flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200;
     color: var(--botoschool-text);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
   }
 
   .services-nav-link:hover,
   .admin-nav-link:hover {
-    @apply bg-white/70;
+    background: rgba(255, 255, 255, 0.94);
     color: var(--botoschool-blue);
   }
 
@@ -614,7 +628,14 @@
   }
 
   .portal-sidebar-dark .portal-nav-item {
-    @apply text-[#102A43] hover:bg-white/70 hover:text-[#0B3A67];
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    @apply text-[#102A43] hover:text-[#0B3A67];
+  }
+
+  .portal-sidebar-dark .portal-nav-item:hover {
+    background: rgba(255, 255, 255, 0.94);
   }
 
   .portal-sidebar-dark .portal-nav-item span,
