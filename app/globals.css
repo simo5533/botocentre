@@ -1156,11 +1156,29 @@
   }
 
   .portal-lateral-menu-header {
-    @apply flex shrink-0 items-center justify-between border-b border-[rgba(29,111,255,0.12)] bg-white/45 px-4 py-3 backdrop-blur-sm;
+    @apply flex shrink-0 items-center justify-between border-b border-[rgba(29,111,255,0.1)] bg-white/25 px-3 py-2 backdrop-blur-[2px];
   }
 
   .portal-lateral-menu-logo {
-    @apply shrink-0 border-b border-[rgba(29,111,255,0.12)] bg-white/30 px-3 py-3 backdrop-blur-[2px];
+    @apply shrink-0 border-b border-[rgba(29,111,255,0.1)] bg-transparent px-3 py-2;
+  }
+
+  .portal-lateral-menu-logo img,
+  .portal-lateral-menu-logo .logo-header {
+    display: block;
+    max-height: 2.5rem;
+    width: auto;
+    max-width: 100%;
+    height: auto !important;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  @media (min-width: 1024px) {
+    .portal-lateral-menu-logo img,
+    .portal-lateral-menu-logo .logo-header {
+      max-height: 2.75rem;
+    }
   }
 
   .admin-kpi-card {

@@ -7,8 +7,7 @@
 import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
-import Image from "next/image"
-import { PORTAL_SIDEBAR_LOGO_SRC } from "@/lib/portal-brand"
+import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -249,15 +248,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
 
         <div className="portal-lateral-menu-logo relative z-10">
           <Link href="/admin/dashboard" className="block w-full" aria-label="BoTo School — Tableau de bord admin">
-            <Image
-              src={PORTAL_SIDEBAR_LOGO_SRC}
-              alt="BoTo School"
-              width={512}
-              height={168}
-              priority
-              unoptimized
-              className="h-auto w-full max-w-full object-contain object-center"
-            />
+            <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
           </Link>
         </div>
 

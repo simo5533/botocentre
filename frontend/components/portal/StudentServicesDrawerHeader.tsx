@@ -27,7 +27,7 @@ export function StudentServicesDrawerHeader({ onClose, logoHref = "/dashboard", 
       </div>
       <div className="portal-lateral-menu-logo">
         <Link href={logoHref} className="block w-full" aria-label="BoTo School">
-          <PortalBrandLogo className="h-auto w-full max-w-full object-contain" priority />
+          <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
         </Link>
       </div>
     </>
