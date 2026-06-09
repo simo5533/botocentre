@@ -112,7 +112,7 @@ export const DashboardShell = memo(function DashboardShell({
     <div className="flex min-h-dvh flex-col bg-gradient-to-b from-[#F4F8FF] to-[#EAF4FF] dark:from-slate-950 dark:via-blue-950/20 dark:to-slate-950">
       <PortalShellHeader
         logoHref="/dashboard"
-        onMenuClick={() => setSidebarOpen(true)}
+        showMenuButton={false}
         center={
           <button
             type="button"
