@@ -53,7 +53,6 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
           displayName={displayName}
           subtitle="Professeur"
           logoHref="/prof/dashboard"
-          envelopeBanner
           onLogout={handleLogout}
         />
         <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">

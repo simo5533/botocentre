@@ -1053,38 +1053,6 @@
     background-image: linear-gradient(180deg, #ffffff 0%, #f4f8ff 55%, #eaf2ff 100%);
   }
 
-  /** Bannière header uniquement — photo enveloppe (admin, parent, prof) */
-  .portal-header-card-envelope {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    background-color: #f4f8ff;
-    background-image: url("/images/botoschool-hero-envelope-bg.png");
-    background-position: center center;
-    background-size: cover;
-    border-color: rgba(29, 111, 255, 0.14);
-  }
-
-  .portal-header-card-envelope::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background: linear-gradient(
-      102deg,
-      rgba(255, 255, 255, 0.84) 0%,
-      rgba(255, 255, 255, 0.7) 45%,
-      rgba(244, 248, 255, 0.62) 100%
-    );
-  }
-
-  .portal-header-card-envelope > * {
-    position: relative;
-    z-index: 1;
-  }
-
   .admin-header {
     background: transparent;
     border: none;

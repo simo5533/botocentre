@@ -10,8 +10,6 @@ type PortalShellHeaderProps = {
   logoHref?: string
   /** Afficher le logo BoToSchool dans la barre (désactivé côté admin : déjà dans la sidebar). */
   showLogo?: boolean
-  /** Fond photo enveloppe sur la bannière header (admin, parent, prof). */
-  envelopeBanner?: boolean
   onMenuClick?: () => void
   showMenuButton?: boolean
   center?: ReactNode
@@ -25,7 +23,6 @@ type PortalShellHeaderProps = {
 export function PortalShellHeader({
   logoHref = "/admin/dashboard",
   showLogo = true,
-  envelopeBanner = false,
   onMenuClick,
   showMenuButton = true,
   center,
@@ -37,7 +34,6 @@ export function PortalShellHeader({
       <div
         className={cn(
           "portal-header-card flex min-h-[58px] items-center justify-between gap-2 px-3 py-2 sm:min-h-[62px] sm:gap-3 sm:px-4 sm:py-0 md:min-h-[66px] md:px-5",
-          envelopeBanner && "portal-header-card-envelope",
         )}
       >
         <div className="header-left flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
