@@ -30,10 +30,6 @@ export function Sidebar() {
         <Link href="/dashboard" className="block w-full" aria-label="BoTo School">
           <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
         </Link>
-        <div className="mt-1.5 min-w-0">
-          <h1 className="text-sm font-bold leading-tight text-[#102A43]">Assistant</h1>
-          <p className="text-xs text-[#64748B]">Scolarité</p>
-        </div>
       </motion.div>
 
       <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto" role="navigation">

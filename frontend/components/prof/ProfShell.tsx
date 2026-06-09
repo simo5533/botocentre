@@ -42,12 +42,7 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15">
-      <PortalNavSidebar
-        items={[...PROF_DASHBOARD_NAV]}
-        logoHref="/prof/dashboard"
-        title="BoToSchool"
-        subtitle="Espace professeur"
-      />
+      <PortalNavSidebar items={[...PROF_DASHBOARD_NAV]} logoHref="/prof/dashboard" />
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalTopNavbar
           displayName={displayName}
