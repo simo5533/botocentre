@@ -1037,6 +1037,26 @@
     line-height: 0;
   }
 
+  .portal-header-brand-block {
+    @apply min-w-0;
+  }
+
+  .portal-header-mobile-tagline {
+    margin-top: 2px;
+    max-width: min(46vw, 12.5rem);
+    font-size: 9px;
+    line-height: 1.25;
+    font-weight: 500;
+    color: #64748b;
+  }
+
+  @media (min-width: 390px) {
+    .portal-header-mobile-tagline {
+      font-size: 10px;
+      max-width: min(52vw, 14rem);
+    }
+  }
+
   @media (min-width: 640px) {
     .logo-header {
       height: 38px;
@@ -1117,34 +1137,11 @@
     @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D6FFF] to-[#0B3A67] shadow-lg;
   }
 
-  /** Bandeau photo enveloppe — haut sidebar admin desktop */
-  .admin-sidebar-brand-envelope {
-    position: relative;
-    display: block;
-    min-height: 9.25rem;
-    width: 100%;
+  .portal-header-service-deco {
+    box-shadow: 0 2px 8px rgba(11, 58, 103, 0.12);
+    border: 1px solid rgba(29, 111, 255, 0.14);
+    border-radius: 0.5rem;
     overflow: hidden;
-    border-bottom: 1px solid rgba(29, 111, 255, 0.12);
-    background-color: #e8f2ff;
-    background-image: url("/images/botoschool-hero-envelope-bg.png");
-    background-position: center center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    isolation: isolate;
-  }
-
-  .admin-sidebar-brand-envelope::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.35) 0%,
-      rgba(232, 242, 255, 0.2) 55%,
-      rgba(214, 232, 255, 0.45) 100%
-    );
   }
 
   .admin-kpi-card {

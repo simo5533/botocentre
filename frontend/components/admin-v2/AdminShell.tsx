@@ -8,7 +8,11 @@ import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { PORTAL_DASHBOARD_DECO_SRC } from "@/lib/portal-brand"
+import {
+  PORTAL_DASHBOARD_DECO_SRC,
+  PORTAL_HEADER_ENVELOPE_SRC,
+  PORTAL_SIDEBAR_LOGO_SRC,
+} from "@/lib/portal-brand"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -262,12 +266,20 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </Button>
         </div>
 
-        {/* Photo enveloppe — haut sidebar desktop */}
-        <Link
-          href="/admin/dashboard"
-          className="admin-sidebar-brand-envelope relative z-10 hidden lg:block"
-          aria-label="BoTo School — Tableau de bord admin"
-        />
+        {/* Logo — haut sidebar desktop */}
+        <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-3 py-3 lg:block">
+          <Link href="/admin/dashboard" className="block w-full" aria-label="BoTo School — Tableau de bord admin">
+            <Image
+              src={PORTAL_SIDEBAR_LOGO_SRC}
+              alt="BoTo School"
+              width={512}
+              height={168}
+              priority
+              unoptimized
+              className="h-auto w-full max-w-full object-contain object-center"
+            />
+          </Link>
+        </div>
 
         {/* Navigation */}
         <nav className="portal-scroll-y relative z-10 flex-1 space-y-0.5 px-3 py-3 sm:px-4 safe-bottom">
@@ -347,22 +359,34 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           showLogo={false}
           onMenuClick={() => setSidebarOpen(true)}
           center={
-            <nav className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
-              {navItems
-                .filter((item) => pathname.startsWith(item.href))
-                .map((item, idx, arr) => (
-                  <div key={item.href} className="flex min-w-0 items-center gap-2">
-                    {idx > 0 && <ChevronRight className="h-4 w-4 shrink-0" />}
-                    <span
-                      className={
-                        idx === arr.length - 1 ? "truncate font-medium text-slate-900" : "truncate"
-                      }
-                    >
-                      {item.name}
-                    </span>
-                  </div>
-                ))}
-            </nav>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="portal-header-service-deco relative shrink-0" aria-hidden>
+                <Image
+                  src={PORTAL_HEADER_ENVELOPE_SRC}
+                  alt=""
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="h-9 w-9 rounded-lg object-cover object-center sm:h-10 sm:w-10"
+                />
+              </div>
+              <nav className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+                {navItems
+                  .filter((item) => pathname.startsWith(item.href))
+                  .map((item, idx, arr) => (
+                    <div key={item.href} className="flex min-w-0 items-center gap-2">
+                      {idx > 0 && <ChevronRight className="h-4 w-4 shrink-0" />}
+                      <span
+                        className={
+                          idx === arr.length - 1 ? "truncate font-semibold text-slate-900" : "truncate"
+                        }
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+              </nav>
+            </div>
           }
           actions={
             <AdminHeaderToolbar

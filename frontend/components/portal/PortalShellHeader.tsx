@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import { Menu } from "lucide-react"
 import { PortalHeaderBrand } from "@/frontend/components/portal/PortalHeaderBrand"
+import { PORTAL_MOBILE_TAGLINE } from "@/lib/portal-brand"
 import { cn } from "@/lib/utils"
 
 type PortalShellHeaderProps = {
@@ -30,7 +31,7 @@ export function PortalShellHeader({
 }: PortalShellHeaderProps) {
   return (
     <header className={cn("portal-header admin-header safe-top", className)}>
-      <div className="portal-header-card flex h-[58px] items-center justify-between gap-2 px-3 sm:h-[62px] sm:gap-3 sm:px-4 md:h-[66px] md:px-5">
+      <div className="portal-header-card flex min-h-[58px] items-center justify-between gap-2 px-3 py-2 sm:min-h-[62px] sm:gap-3 sm:px-4 sm:py-0 md:min-h-[66px] md:px-5">
         <div className="header-left flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
           {showMenuButton && onMenuClick && (
             <button
@@ -43,7 +44,12 @@ export function PortalShellHeader({
             </button>
           )}
 
-          {showLogo ? <PortalHeaderBrand href={logoHref} /> : null}
+          {showLogo ? (
+            <div className="portal-header-brand-block min-w-0">
+              <PortalHeaderBrand href={logoHref} />
+              <p className="portal-header-mobile-tagline lg:hidden">{PORTAL_MOBILE_TAGLINE}</p>
+            </div>
+          ) : null}
         </div>
 
         {center ? (
