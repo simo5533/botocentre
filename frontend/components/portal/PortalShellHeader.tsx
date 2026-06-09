@@ -7,6 +7,8 @@ import { cn } from "@/lib/utils"
 
 type PortalShellHeaderProps = {
   logoHref?: string
+  /** Afficher le logo BoToSchool dans la barre (désactivé côté admin : déjà dans la sidebar). */
+  showLogo?: boolean
   onMenuClick?: () => void
   showMenuButton?: boolean
   center?: ReactNode
@@ -19,6 +21,7 @@ type PortalShellHeaderProps = {
  */
 export function PortalShellHeader({
   logoHref = "/admin/dashboard",
+  showLogo = true,
   onMenuClick,
   showMenuButton = true,
   center,
@@ -40,11 +43,18 @@ export function PortalShellHeader({
             </button>
           )}
 
-          <PortalHeaderBrand href={logoHref} />
+          {showLogo ? <PortalHeaderBrand href={logoHref} /> : null}
         </div>
 
         {center ? (
-          <div className="mx-1 hidden min-w-0 flex-1 items-center lg:flex">{center}</div>
+          <div
+            className={cn(
+              "mx-1 min-w-0 flex-1 items-center",
+              showLogo ? "hidden lg:flex" : "flex",
+            )}
+          >
+            {center}
+          </div>
         ) : null}
 
         <div className="header-actions flex shrink-0 items-center gap-1 sm:gap-1.5 md:gap-2">

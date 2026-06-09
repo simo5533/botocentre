@@ -1,6 +1,9 @@
 /** Logo BoToSchool transparent — utilisé partout (header, login, sidebars, favicon). */
 export const PORTAL_HEADER_LOGO_SRC = "/logos/botoschool-logo-header-cropped.png"
 
+/** Logo BoTo School pleine largeur — sidebar admin desktop. */
+export const PORTAL_SIDEBAR_LOGO_SRC = "/logos/botoschool-logo-full.png"
+
 /** Décor dashboard mobile — icône menu administration. */
 export const PORTAL_DASHBOARD_DECO_SRC = "/images/botoschool-dashboard-deco.png"
 

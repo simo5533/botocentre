@@ -8,8 +8,7 @@ import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
-import { PORTAL_DASHBOARD_DECO_SRC } from "@/lib/portal-brand"
+import { PORTAL_DASHBOARD_DECO_SRC, PORTAL_SIDEBAR_LOGO_SRC } from "@/lib/portal-brand"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -263,12 +262,19 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </Button>
         </div>
 
-        {/* Logo desktop */}
-        <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-4 py-4 lg:block">
-          <PortalBrandLogo className="h-11 w-auto max-w-full object-left" priority />
-          <p className="mt-1.5 text-[11px] font-medium leading-snug text-[#64748B]">
-            Le cerveau digital de votre école
-          </p>
+        {/* Logo desktop — pleine largeur */}
+        <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-3 py-3 lg:block">
+          <Link href="/admin/dashboard" className="block w-full" aria-label="BoTo School — Tableau de bord admin">
+            <Image
+              src={PORTAL_SIDEBAR_LOGO_SRC}
+              alt="BoTo School"
+              width={512}
+              height={168}
+              priority
+              unoptimized
+              className="h-auto w-full max-w-full object-contain object-center"
+            />
+          </Link>
         </div>
 
         {/* Navigation */}
@@ -346,6 +352,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="flex min-h-dvh flex-col lg:pl-64 lg:min-h-screen">
         <PortalShellHeader
           logoHref="/admin/dashboard"
+          showLogo={false}
           onMenuClick={() => setSidebarOpen(true)}
           center={
             <nav className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
