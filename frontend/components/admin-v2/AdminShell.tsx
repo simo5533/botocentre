@@ -8,7 +8,7 @@ import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { PORTAL_DASHBOARD_DECO_SRC, PORTAL_SIDEBAR_LOGO_SRC } from "@/lib/portal-brand"
+import { PORTAL_DASHBOARD_DECO_SRC } from "@/lib/portal-brand"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -262,20 +262,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </Button>
         </div>
 
-        {/* Logo desktop — pleine largeur */}
-        <div className="relative z-10 hidden border-b border-[rgba(29,111,255,0.12)] px-3 py-3 lg:block">
-          <Link href="/admin/dashboard" className="block w-full" aria-label="BoTo School — Tableau de bord admin">
-            <Image
-              src={PORTAL_SIDEBAR_LOGO_SRC}
-              alt="BoTo School"
-              width={512}
-              height={168}
-              priority
-              unoptimized
-              className="h-auto w-full max-w-full object-contain object-center"
-            />
-          </Link>
-        </div>
+        {/* Photo enveloppe — haut sidebar desktop */}
+        <Link
+          href="/admin/dashboard"
+          className="admin-sidebar-brand-envelope relative z-10 hidden lg:block"
+          aria-label="BoTo School — Tableau de bord admin"
+        />
 
         {/* Navigation */}
         <nav className="portal-scroll-y relative z-10 flex-1 space-y-0.5 px-3 py-3 sm:px-4 safe-bottom">
