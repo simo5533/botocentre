@@ -1,31 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
-import {
-  LayoutDashboard,
-  ClipboardList,
-  MessageSquare,
-  Compass,
-  Bus,
-  Users,
-  PackageSearch,
-} from "lucide-react"
 import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
 import { PortalNavSidebar } from "@/frontend/components/portal/PortalNavSidebar"
 import { PortalTopNavbar } from "@/frontend/components/portal/PortalTopNavbar"
+import { ParentMobileNav } from "@/frontend/components/parent/ParentMobileNav"
+import { PARENT_DASHBOARD_NAV } from "@/lib/parent-dashboard-nav"
 
 const HIDE_SHELL = ["/parent/login"]
-
-const PARENT_NAV = [
-  { label: "Tableau de bord", href: "/parent/dashboard", icon: LayoutDashboard },
-  { label: "Absences", href: "/parent/absences", icon: ClipboardList },
-  { label: "Communication", href: "/parent/communication", icon: MessageSquare },
-  { label: "Orientation & Concours", href: "/parent/orientation", icon: Compass },
-  { label: "Transport", href: "/parent/transport", icon: Bus },
-  { label: "Association parents", href: "/parent/association", icon: Users },
-  { label: "Objets perdus", href: "/parent/objets-perdus", icon: PackageSearch },
-] as const
 
 export function ParentShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -63,11 +46,26 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15">
-      <PortalNavSidebar items={[...PARENT_NAV]} subtitle="Espace parent" />
+      <PortalNavSidebar
+        items={[...PARENT_DASHBOARD_NAV]}
+        logoHref="/parent/dashboard"
+        title="BoToSchool"
+        subtitle="Espace parent"
+      />
       <div className="flex min-w-0 flex-1 flex-col">
-        <PortalTopNavbar displayName={displayName} subtitle="Parent" onLogout={handleLogout} />
-        <main id="main-content" className="portal-connected-cards-scope flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">{children}</div>
+        <PortalTopNavbar
+          displayName={displayName}
+          subtitle="Parent"
+          logoHref="/parent/dashboard"
+          onLogout={handleLogout}
+        />
+        <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
+            <Suspense fallback={null}>
+              <ParentMobileNav />
+            </Suspense>
+            {children}
+          </div>
         </main>
         <PortalConnectedFooter />
       </div>
