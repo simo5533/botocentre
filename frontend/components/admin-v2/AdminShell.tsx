@@ -331,15 +331,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           envelopeBanner
           onMenuClick={() => setSidebarOpen(true)}
           center={
-            <nav className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+            <nav className="portal-header-page-nav text-sm text-slate-600">
               {navItems
                 .filter((item) => pathname.startsWith(item.href))
                 .map((item, idx, arr) => (
-                  <div key={item.href} className="flex min-w-0 items-center gap-2">
+                  <div key={item.href} className="flex items-center gap-2">
                     {idx > 0 && <ChevronRight className="h-4 w-4 shrink-0" />}
                     <span
                       className={
-                        idx === arr.length - 1 ? "truncate font-semibold text-slate-900" : "truncate"
+                        idx === arr.length - 1 ? "font-semibold text-slate-900" : "text-slate-600"
                       }
                     >
                       {item.name}
