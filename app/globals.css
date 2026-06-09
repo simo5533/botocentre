@@ -536,7 +536,7 @@
     @apply pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl;
   }
 
-  /** Menu latéral — fond bleu clair (sans enveloppe : réservée à la bannière header) */
+  /** Menu latéral — photo enveloppe plein fond (étudiant, admin, parent, prof) */
   .services-sidebar,
   .portal-sidebar-dark,
   .admin-sidebar-panel {
@@ -547,13 +547,26 @@
     box-shadow: 4px 0 24px rgba(11, 58, 103, 0.06);
     color: #102a43;
     background-color: #e8f2ff;
-    background-image: linear-gradient(180deg, #f8fbff 0%, #eef4ff 48%, #e3efff 100%);
+    background-image: url("/images/botoschool-hero-envelope-bg.png");
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
   }
 
   .services-sidebar::before,
   .portal-sidebar-dark::before,
   .admin-sidebar-panel::before {
-    content: none;
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(244, 248, 255, 0.4) 50%,
+      rgba(234, 244, 255, 0.36) 100%
+    );
   }
 
   .services-sidebar > *,

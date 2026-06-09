@@ -4,6 +4,9 @@ export const PORTAL_HEADER_LOGO_SRC = "/logos/botoschool-logo-header-cropped.png
 /** Logo BoTo School pleine largeur — haut menu latéral. */
 export const PORTAL_SIDEBAR_LOGO_SRC = "/logos/botoschool-logo-full.png"
 
+/** Photo enveloppe — fond menu latéral uniquement. */
+export const PORTAL_SIDEBAR_ENVELOPE_SRC = "/images/botoschool-hero-envelope-bg.png"
+
 /** Décor dashboard mobile — icône menu administration. */
 export const PORTAL_DASHBOARD_DECO_SRC = "/images/botoschool-dashboard-deco.png"
 
