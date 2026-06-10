@@ -70,6 +70,7 @@ model Student {
   messages     ChatMessage[]
   classMessagesSent ClassMessage[]
   classAbsences    ClassAbsence[]
+  classLateness    ClassStudentLateness[]
   grades       StudentGrade[]
   preferences  UserPreferences?
   transportChoices       StudentTransportChoice[]
@@ -474,12 +475,52 @@ model ClassScheduleSlot {
 
   classe    Classe @relation(fields: [classId], references: [id], onDelete: Cascade)
   professor Admin? @relation(fields: [professorId], references: [id], onDelete: SetNull)
-  absences  ClassAbsence[]
+  absences         ClassAbsence[]
+  studentLateness ClassStudentLateness[]
+  professorLateness ClassProfessorLateness[]
 
   @@index([classId])
   @@index([classId, dayOfWeek])
   @@index([professorId])
   @@map("class_schedule_slots")
+}
+
+// Retard élève pour un créneau et une date (heure d'arrivée + motif)
+model ClassStudentLateness {
+  id                  Int      @id @default(autoincrement())
+  classScheduleSlotId Int
+  studentId           Int
+  date                String   // "YYYY-MM-DD"
+  arrivalTime         String   // "HH:MM"
+  reason              String?
+  createdAt           DateTime @default(now())
+
+  slot    ClassScheduleSlot @relation(fields: [classScheduleSlotId], references: [id], onDelete: Cascade)
+  student Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([classScheduleSlotId, studentId, date])
+  @@index([classScheduleSlotId, date])
+  @@index([studentId])
+  @@map("class_student_lateness")
+}
+
+// Retard professeur entre séances (heure d'arrivée réelle + motif)
+model ClassProfessorLateness {
+  id                  Int      @id @default(autoincrement())
+  classScheduleSlotId Int
+  professorId         Int
+  date                String   // "YYYY-MM-DD"
+  arrivalTime         String   // "HH:MM"
+  reason              String?
+  createdAt           DateTime @default(now())
+
+  slot      ClassScheduleSlot @relation(fields: [classScheduleSlotId], references: [id], onDelete: Cascade)
+  professor Admin             @relation(fields: [professorId], references: [id], onDelete: Cascade)
+
+  @@unique([classScheduleSlotId, professorId, date])
+  @@index([classScheduleSlotId, date])
+  @@index([professorId])
+  @@map("class_professor_lateness")
 }
 
 // Absence pour un créneau donné et une date donnée (un enregistrement = 1 étudiant absent à ce créneau ce jour-là)
@@ -539,6 +580,7 @@ model Admin {
 
   classMessagesSent ClassMessage[]
   scheduleSlots     ClassScheduleSlot[]
+  professorLateness ClassProfessorLateness[]
   disponibilites    ProfessorDispo[]
   gradesGiven       StudentGrade[]
   notifications     AdminNotification[]

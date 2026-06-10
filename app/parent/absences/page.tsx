@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { ClipboardList, Loader2, CheckCircle2, XCircle, MinusCircle } from "lucide-react"
+import { ClipboardList, Loader2, CheckCircle2, XCircle, MinusCircle, Clock } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
 import { PortalPageContent } from "@/frontend/components/portal/PortalPageContent"
@@ -29,6 +29,24 @@ type AbsenceItem = {
   student?: { id: number; firstName: string; lastName: string; classe: { name: string } | null }
 }
 
+type StudentLatenessItem = {
+  id: number
+  date: string
+  arrivalTime: string
+  reason: string | null
+  slot: AbsenceItem["slot"]
+  student?: AbsenceItem["student"]
+}
+
+type ProfessorLatenessItem = {
+  id: number
+  date: string
+  arrivalTime: string
+  reason: string | null
+  slot: AbsenceItem["slot"]
+  professor: { firstName: string | null; lastName: string | null }
+}
+
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr + "T12:00:00")
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
@@ -43,6 +61,8 @@ export default function ParentAbsencesPage() {
   const router = useRouter()
   const [students, setStudents] = useState<StudentOption[]>([])
   const [absences, setAbsences] = useState<AbsenceItem[]>([])
+  const [studentLateness, setStudentLateness] = useState<StudentLatenessItem[]>([])
+  const [professorLateness, setProfessorLateness] = useState<ProfessorLatenessItem[]>([])
   const [selectedStudentId, setSelectedStudentId] = useState<string>("all")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -83,6 +103,8 @@ export default function ParentAbsencesPage() {
       .then((d) => {
         if (d.success) {
           setAbsences(Array.isArray(d.data?.absences) ? d.data.absences : [])
+          setStudentLateness(Array.isArray(d.data?.studentLateness) ? d.data.studentLateness : [])
+          setProfessorLateness(Array.isArray(d.data?.professorLateness) ? d.data.professorLateness : [])
         }
       })
       .catch((e) => setError(e.message || "Impossible de charger les absences."))
@@ -105,8 +127,8 @@ export default function ParentAbsencesPage() {
 
   return (
     <PortalPageContent
-      title="Absences"
-      subtitle="Consultez les absences de vos enfants et leur statut de justification."
+      title="Absences et retards"
+      subtitle="Consultez les absences, retards élèves et retards professeur de vos enfants."
       backHref="/parent/dashboard"
       backLabel="Retour au tableau de bord"
       leading={
@@ -238,6 +260,90 @@ export default function ParentAbsencesPage() {
           )}
         </CardContent>
       </Card>
+
+      {studentLateness.length > 0 && (
+        <Card className={`${cardClass} overflow-hidden`}>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <span className="rounded-lg bg-amber-100 p-1.5">
+                <Clock className="h-4 w-4 text-amber-600" />
+              </span>
+              Retards élèves
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/80">
+                    {selectedStudentId === "all" && (
+                      <th className="px-4 py-3 text-left font-medium text-slate-700">Enfant</th>
+                    )}
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Date</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Matière</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Arrivée</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Motif</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {studentLateness.map((r) => (
+                    <tr key={r.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/50">
+                      {selectedStudentId === "all" && r.student && (
+                        <td className="px-4 py-3 font-medium text-slate-700">
+                          {r.student.firstName} {r.student.lastName}
+                        </td>
+                      )}
+                      <td className="px-4 py-3 text-slate-800">{formatDate(r.date)}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">{r.slot.subject}</td>
+                      <td className="px-4 py-3 text-amber-700">{r.arrivalTime}</td>
+                      <td className="px-4 py-3 text-slate-600">{r.reason ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {professorLateness.length > 0 && (
+        <Card className={`${cardClass} overflow-hidden`}>
+          <CardHeader className="pb-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <span className="rounded-lg bg-orange-100 p-1.5">
+                <Clock className="h-4 w-4 text-orange-600" />
+              </span>
+              Retards professeur
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50/80">
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Date</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Matière</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Prévu</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Arrivée prof</th>
+                    <th className="px-4 py-3 text-left font-medium text-slate-700">Motif</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {professorLateness.map((r) => (
+                    <tr key={r.id} className="border-b border-slate-100 transition-colors hover:bg-slate-50/50">
+                      <td className="px-4 py-3 text-slate-800">{formatDate(r.date)}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">{r.slot.subject}</td>
+                      <td className="px-4 py-3 text-slate-700">{r.slot.startTime}</td>
+                      <td className="px-4 py-3 text-orange-700">{r.arrivalTime}</td>
+                      <td className="px-4 py-3 text-slate-600">{r.reason ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </PortalPageContent>
   )
 }

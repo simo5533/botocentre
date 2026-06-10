@@ -295,7 +295,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
               <div ref={endRef} />
             </div>
 
-            {suggestions.length > 0 && messages.length <= 2 && (
+            {suggestions.length > 0 && messages.length === 0 && !loading && (
               <div className="border-t border-slate-100 px-3 py-2">
                 <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-slate-500">
                   <Sparkles className="h-3 w-3" /> Suggestions

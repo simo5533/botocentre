@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
-import { ClipboardList, Loader2, CheckCircle2, XCircle, MinusCircle } from "lucide-react"
+import { ClipboardList, Loader2, CheckCircle2, XCircle, MinusCircle, Clock } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { SectionHeader } from "@/components/ui/section-header"
 
@@ -23,6 +23,23 @@ type AbsenceItem = {
   }
 }
 
+type StudentLatenessItem = {
+  id: number
+  date: string
+  arrivalTime: string
+  reason: string | null
+  slot: AbsenceItem["slot"]
+}
+
+type ProfessorLatenessItem = {
+  id: number
+  date: string
+  arrivalTime: string
+  reason: string | null
+  slot: AbsenceItem["slot"]
+  professor: { firstName: string | null; lastName: string | null }
+}
+
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr + "T12:00:00")
   return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
@@ -35,6 +52,8 @@ function dayNameFromDate(dateStr: string): string {
 
 export function AbsencesSection() {
   const [absences, setAbsences] = useState<AbsenceItem[]>([])
+  const [studentLateness, setStudentLateness] = useState<StudentLatenessItem[]>([])
+  const [professorLateness, setProfessorLateness] = useState<ProfessorLatenessItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -48,8 +67,10 @@ export function AbsencesSection() {
         return res.json()
       })
       .then((data) => {
-        if (!cancelled && data.success && Array.isArray(data.data?.absences)) {
-          setAbsences(data.data.absences)
+        if (!cancelled && data.success) {
+          setAbsences(Array.isArray(data.data?.absences) ? data.data.absences : [])
+          setStudentLateness(Array.isArray(data.data?.studentLateness) ? data.data.studentLateness : [])
+          setProfessorLateness(Array.isArray(data.data?.professorLateness) ? data.data.professorLateness : [])
         }
       })
       .catch((e) => {
@@ -75,8 +96,8 @@ export function AbsencesSection() {
     >
       <SectionHeader
         icon={ClipboardList}
-        title="Mes absences"
-        description="Historique des absences enregistrées (heure, jour, matière, justifiée ou non)"
+        title="Mes absences et retards"
+        description="Historique des absences et retards enregistrés (heure, jour, matière, motif)"
       />
 
       {loading ? (
@@ -171,6 +192,78 @@ export function AbsencesSection() {
               )}
             </CardContent>
           </Card>
+
+          {studentLateness.length > 0 && (
+            <Card>
+              <CardContent className="p-0">
+                <div className="border-b border-slate-200 bg-amber-50/80 px-4 py-3">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+                    <Clock className="h-4 w-4" /> Mes retards
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50/80">
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Date</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Matière</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Cours</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Arrivée</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Motif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {studentLateness.map((r) => (
+                        <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                          <td className="py-3 px-4 text-slate-800">{formatDate(r.date)}</td>
+                          <td className="py-3 px-4 font-medium text-slate-800">{r.slot.subject}</td>
+                          <td className="py-3 px-4 text-slate-700">{r.slot.startTime} – {r.slot.endTime}</td>
+                          <td className="py-3 px-4 text-amber-700">{r.arrivalTime}</td>
+                          <td className="py-3 px-4 text-slate-600">{r.reason ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {professorLateness.length > 0 && (
+            <Card>
+              <CardContent className="p-0">
+                <div className="border-b border-slate-200 bg-orange-50/80 px-4 py-3">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-orange-900">
+                    <Clock className="h-4 w-4" /> Retards professeur
+                  </p>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b border-slate-200 bg-slate-50/80">
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Date</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Matière</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Prévu</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Arrivée prof</th>
+                        <th className="text-left py-3 px-4 font-medium text-slate-700">Motif</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {professorLateness.map((r) => (
+                        <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                          <td className="py-3 px-4 text-slate-800">{formatDate(r.date)}</td>
+                          <td className="py-3 px-4 font-medium text-slate-800">{r.slot.subject}</td>
+                          <td className="py-3 px-4 text-slate-700">{r.slot.startTime}</td>
+                          <td className="py-3 px-4 text-orange-700">{r.arrivalTime}</td>
+                          <td className="py-3 px-4 text-slate-600">{r.reason ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </>
       )}
     </motion.div>

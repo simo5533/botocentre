@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
 
     const allowedStudentIds = parent.students.map((s) => s.id)
     if (allowedStudentIds.length === 0) {
-      return successResponse({ absences: [], students: [] })
+      return successResponse({ absences: [], studentLateness: [], professorLateness: [], students: [] })
     }
 
     let studentIds: number[] = allowedStudentIds
@@ -56,12 +56,61 @@ export async function GET(req: NextRequest) {
       },
     })
 
+    const studentLateness = await prisma.classStudentLateness.findMany({
+      where: { studentId: { in: studentIds } },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      include: {
+        slot: {
+          select: {
+            id: true,
+            dayOfWeek: true,
+            startTime: true,
+            endTime: true,
+            subject: true,
+            room: true,
+            classe: { select: { name: true } },
+          },
+        },
+        student: {
+          select: { id: true, firstName: true, lastName: true, classe: { select: { name: true } } },
+        },
+      },
+    })
+
+    const studentsWithClass = await prisma.student.findMany({
+      where: { id: { in: studentIds } },
+      select: { classId: true },
+    })
+    const childClassIds = [...new Set(studentsWithClass.map((s) => s.classId).filter((id): id is number => id != null))]
+
+    const professorLateness =
+      childClassIds.length > 0
+        ? await prisma.classProfessorLateness.findMany({
+            where: { slot: { classId: { in: childClassIds } } },
+            orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+            include: {
+              slot: {
+                select: {
+                  id: true,
+                  dayOfWeek: true,
+                  startTime: true,
+                  endTime: true,
+                  subject: true,
+                  room: true,
+                  classe: { select: { name: true } },
+                },
+              },
+              professor: { select: { firstName: true, lastName: true } },
+            },
+          })
+        : []
+
     const students = await prisma.student.findMany({
       where: { id: { in: allowedStudentIds } },
       select: { id: true, firstName: true, lastName: true, classe: { select: { name: true } } },
     })
 
-    return successResponse({ absences, students })
+    return successResponse({ absences, studentLateness, professorLateness, students })
   } catch (error) {
     logger.error("[parent/absences] GET Error", { error })
     return errorResponse("Erreur lors de la récupération des absences", 500)

@@ -4,7 +4,7 @@
 
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   Loader2,
   Plus,
@@ -114,6 +114,7 @@ export default function AdminGardeDejeunerPage() {
   const [message, setMessage] = useState<string | null>(null)
 
   const [addOpen, setAddOpen] = useState(false)
+  const addDialogRef = useRef<HTMLDialogElement>(null)
   const [editRow, setEditRow] = useState<EnrollmentRow | null>(null)
   const [payRow, setPayRow] = useState<EnrollmentRow | null>(null)
 
@@ -167,6 +168,17 @@ export default function AdminGardeDejeunerPage() {
   useEffect(() => {
     load()
   }, [load])
+
+  useEffect(() => {
+    const d = addDialogRef.current
+    if (!d) return
+    if (addOpen) {
+      d.showModal()
+      d.scrollIntoView({ block: "center" })
+    } else {
+      d.close()
+    }
+  }, [addOpen])
 
   useEffect(() => {
     if (studentSearch.trim().length < 2) {
@@ -371,6 +383,12 @@ export default function AdminGardeDejeunerPage() {
 
   return (
     <div className="relative space-y-6 pb-24 sm:pb-8">
+      <style
+        dangerouslySetInnerHTML={{
+          __html:
+            ".garde-dejeuner-add-dialog::backdrop { background: rgba(0,0,0,0.5); } .garde-dejeuner-add-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; z-index: 10001; }",
+        }}
+      />
       <PageHeader
         title={
           <span className="inline-flex items-center gap-3">
@@ -697,95 +715,107 @@ export default function AdminGardeDejeunerPage() {
         <Plus className="h-6 w-6" />
       </button>
 
-      {/* Dialog ajout */}
-      <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle className="text-lg text-slate-900">Ajouter un élève</DialogTitle>
-            <DialogDescription className="text-sm leading-relaxed text-slate-500">
+      {/* Dialog ajout — modal natif centré (évite l'affichage en bas de page) */}
+      <dialog
+        ref={addDialogRef}
+        onCancel={() => setAddOpen(false)}
+        className="garde-dejeuner-add-dialog w-[min(28rem,calc(100vw-2rem))] max-h-[90vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">Ajouter un élève</h2>
+            <p className="mt-1 text-sm leading-relaxed text-slate-500">
               Recherchez l&apos;élève, indiquez la date de début et le tarif mensuel du Garde Déjeuner.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAddOpen(false)}
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Fermer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <div className="space-y-4 py-4">
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-slate-700">Rechercher un élève</Label>
+            <Input
+              placeholder="Prénom, nom ou email…"
+              className="admin-filter-input"
+              value={studentSearch}
+              onChange={(e) => {
+                setStudentSearch(e.target.value)
+                setPickStudentId(null)
+              }}
+            />
+            {studentHits.length > 0 && (
+              <ul className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 text-sm shadow-sm">
+                {studentHits.map((s) => (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      className={`flex w-full min-h-[48px] flex-col items-start px-3 py-2.5 text-left transition-colors hover:bg-blue-50 ${
+                        pickStudentId === s.id ? "bg-blue-50 ring-1 ring-inset ring-blue-200" : ""
+                      }`}
+                      onClick={() => setPickStudentId(s.id)}
+                    >
+                      <span className="font-medium text-slate-900">
+                        {s.firstName} {s.lastName}
+                      </span>
+                      <span className="text-xs text-slate-500">
+                        {s.classe?.name ?? "—"} · {s.email}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-sm font-medium text-slate-700">Rechercher un élève</Label>
+              <Label className="text-sm font-medium text-slate-700">Date de début</Label>
               <Input
-                placeholder="Prénom, nom ou email…"
+                type="date"
                 className="admin-filter-input"
-                value={studentSearch}
-                onChange={(e) => {
-                  setStudentSearch(e.target.value)
-                  setPickStudentId(null)
-                }}
+                value={formStartDate}
+                onChange={(e) => setFormStartDate(e.target.value)}
               />
-              {studentHits.length > 0 && (
-                <ul className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 text-sm shadow-sm">
-                  {studentHits.map((s) => (
-                    <li key={s.id}>
-                      <button
-                        type="button"
-                        className={`flex w-full min-h-[48px] flex-col items-start px-3 py-2.5 text-left transition-colors hover:bg-blue-50 ${
-                          pickStudentId === s.id ? "bg-blue-50 ring-1 ring-inset ring-blue-200" : ""
-                        }`}
-                        onClick={() => setPickStudentId(s.id)}
-                      >
-                        <span className="font-medium text-slate-900">
-                          {s.firstName} {s.lastName}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          {s.classe?.name ?? "—"} · {s.email}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700">Date de début</Label>
-                <Input
-                  type="date"
-                  className="admin-filter-input"
-                  value={formStartDate}
-                  onChange={(e) => setFormStartDate(e.target.value)}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-sm font-medium text-slate-700">Tarif mensuel (DH)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  className="admin-filter-input"
-                  value={formFee}
-                  onChange={(e) => setFormFee(e.target.value)}
-                />
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-3">
-              <Label htmlFor="add-active" className="text-sm font-medium text-slate-700">
-                Service actif
-              </Label>
-              <Switch id="add-active" checked={formActive} onCheckedChange={setFormActive} />
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-slate-700">Tarif mensuel (DH)</Label>
+              <Input
+                type="number"
+                min={0}
+                step="0.01"
+                className="admin-filter-input"
+                value={formFee}
+                onChange={(e) => setFormFee(e.target.value)}
+              />
             </div>
           </div>
-          <DialogFooter className="flex-col gap-2 sm:flex-row">
-            <Button type="button" variant="outline" onClick={() => setAddOpen(false)} className="w-full sm:w-auto">
-              Annuler
-            </Button>
-            <Button
-              type="button"
-              onClick={createEnrollment}
-              disabled={saving || !pickStudentId}
-              className="admin-btn-primary w-full sm:w-auto"
-            >
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-              Inscrire
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-3">
+            <Label htmlFor="add-active" className="text-sm font-medium text-slate-700">
+              Service actif
+            </Label>
+            <Switch id="add-active" checked={formActive} onCheckedChange={setFormActive} />
+          </div>
+        </div>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" onClick={() => setAddOpen(false)} className="w-full sm:w-auto">
+            Annuler
+          </Button>
+          <Button
+            type="button"
+            onClick={createEnrollment}
+            disabled={saving || !pickStudentId}
+            className="admin-btn-primary w-full sm:w-auto"
+          >
+            {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+            Inscrire
+          </Button>
+        </div>
+      </dialog>
 
       {/* Dialog modification */}
       <Dialog open={!!editRow} onOpenChange={(o) => !o && setEditRow(null)}>

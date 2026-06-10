@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Sparkles } from "lucide-react"
+import { CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Sparkles, Clock } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -73,6 +73,30 @@ export default function ProfDashboardPage() {
   const [absenceLoading, setAbsenceLoading] = useState(false)
   const [absenceSavingId, setAbsenceSavingId] = useState<number | null>(null)
   const absenceDialogRef = useRef<HTMLDialogElement>(null)
+
+  type LatenessEntry = { studentId: number; arrivalTime: string; reason: string | null }
+  const [latenessDialogOpen, setLatenessDialogOpen] = useState(false)
+  const [latenessSlot, setLatenessSlot] = useState<Slot | null>(null)
+  const [latenessDate, setLatenessDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [latenessEntries, setLatenessEntries] = useState<LatenessEntry[]>([])
+  const [latenessLoading, setLatenessLoading] = useState(false)
+  const [latenessSavingId, setLatenessSavingId] = useState<number | null>(null)
+  const [latenessDrafts, setLatenessDrafts] = useState<Record<number, { arrivalTime: string; reason: string }>>({})
+  const latenessDialogRef = useRef<HTMLDialogElement>(null)
+
+  const [profLateDialogOpen, setProfLateDialogOpen] = useState(false)
+  const [profLateSlot, setProfLateSlot] = useState<Slot | null>(null)
+  const [profLateDate, setProfLateDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [profLateArrival, setProfLateArrival] = useState("")
+  const [profLateReason, setProfLateReason] = useState("")
+  const [profLateLoading, setProfLateLoading] = useState(false)
+  const [profLateSaving, setProfLateSaving] = useState(false)
+  const [profLateHasEntry, setProfLateHasEntry] = useState(false)
+  const profLateDialogRef = useRef<HTMLDialogElement>(null)
+
+  const [profLatenessList, setProfLatenessList] = useState<
+    { id: number; date: string; arrivalTime: string; reason: string | null; slot: { subject: string; startTime: string; endTime: string; classe: { name: string } } }[]
+  >([])
 
   const [reportClassId, setReportClassId] = useState<number | "">("")
   const [reportStudentId, setReportStudentId] = useState<number | "">("")
@@ -284,6 +308,34 @@ export default function ProfDashboardPage() {
     else d.close()
   }, [absenceDialogOpen])
 
+  useEffect(() => {
+    const d = latenessDialogRef.current
+    if (!d) return
+    if (latenessDialogOpen) d.showModal()
+    else d.close()
+  }, [latenessDialogOpen])
+
+  useEffect(() => {
+    const d = profLateDialogRef.current
+    if (!d) return
+    if (profLateDialogOpen) d.showModal()
+    else d.close()
+  }, [profLateDialogOpen])
+
+  useEffect(() => {
+    if (!prof) return
+    fetchProfLatenessList()
+  }, [prof])
+
+  const fetchProfLatenessList = () => {
+    fetch("/api/prof/prof-lateness", { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data?.entries)) setProfLatenessList(d.data.entries)
+      })
+      .catch(() => setProfLatenessList([]))
+  }
+
   const fetchAbsencesForDate = (slot: Slot, date: string) => {
     setAbsenceLoading(true)
     fetch(`/api/prof/classes/${slot.classe.id}/schedule/${slot.id}/absences?date=${date}`, { credentials: "include" })
@@ -317,6 +369,130 @@ export default function ProfDashboardPage() {
         if (d.success && Array.isArray(d.data?.absentStudentIds)) setAbsentStudentIds(d.data.absentStudentIds)
       })
       .finally(() => setAbsenceSavingId(null))
+  }
+
+  const fetchLatenessForDate = (slot: Slot, date: string) => {
+    setLatenessLoading(true)
+    fetch(`/api/prof/classes/${slot.classe.id}/schedule/${slot.id}/lateness?date=${date}`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data?.entries)) {
+          setLatenessEntries(d.data.entries)
+          const drafts: Record<number, { arrivalTime: string; reason: string }> = {}
+          for (const e of d.data.entries as LatenessEntry[]) {
+            drafts[e.studentId] = { arrivalTime: e.arrivalTime, reason: e.reason ?? "" }
+          }
+          setLatenessDrafts(drafts)
+        } else {
+          setLatenessEntries([])
+          setLatenessDrafts({})
+        }
+      })
+      .catch(() => {
+        setLatenessEntries([])
+        setLatenessDrafts({})
+      })
+      .finally(() => setLatenessLoading(false))
+  }
+
+  const openLatenessDialog = (slot: Slot) => {
+    setLatenessSlot(slot)
+    const today = new Date().toISOString().slice(0, 10)
+    setLatenessDate(today)
+    setLatenessDialogOpen(true)
+    fetchLatenessForDate(slot, today)
+  }
+
+  const saveStudentLateness = (slot: Slot, studentId: number, late: boolean) => {
+    const draft = latenessDrafts[studentId] ?? { arrivalTime: slot.startTime, reason: "" }
+    if (late && !draft.arrivalTime.trim()) return
+    setLatenessSavingId(studentId)
+    fetch(`/api/prof/classes/${slot.classe.id}/schedule/${slot.id}/lateness`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        date: latenessDate,
+        studentId,
+        late,
+        arrivalTime: late ? draft.arrivalTime : undefined,
+        reason: late ? draft.reason : undefined,
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data?.entries)) {
+          setLatenessEntries(d.data.entries)
+          if (!late) {
+            setLatenessDrafts((prev) => {
+              const next = { ...prev }
+              delete next[studentId]
+              return next
+            })
+          }
+        }
+      })
+      .finally(() => setLatenessSavingId(null))
+  }
+
+  const fetchProfLateForDate = (slot: Slot, date: string) => {
+    setProfLateLoading(true)
+    fetch(`/api/prof/classes/${slot.classe.id}/schedule/${slot.id}/prof-lateness?date=${date}`, { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.data?.entry) {
+          setProfLateHasEntry(true)
+          setProfLateArrival(d.data.entry.arrivalTime)
+          setProfLateReason(d.data.entry.reason ?? "")
+        } else {
+          setProfLateHasEntry(false)
+          setProfLateArrival(slot.startTime)
+          setProfLateReason("")
+        }
+      })
+      .catch(() => {
+        setProfLateHasEntry(false)
+        setProfLateArrival(slot.startTime)
+        setProfLateReason("")
+      })
+      .finally(() => setProfLateLoading(false))
+  }
+
+  const openProfLateDialog = (slot: Slot) => {
+    setProfLateSlot(slot)
+    const today = new Date().toISOString().slice(0, 10)
+    setProfLateDate(today)
+    setProfLateDialogOpen(true)
+    fetchProfLateForDate(slot, today)
+  }
+
+  const saveProfLateness = (late: boolean) => {
+    if (!profLateSlot) return
+    if (late && !profLateArrival.trim()) return
+    setProfLateSaving(true)
+    fetch(`/api/prof/classes/${profLateSlot.classe.id}/schedule/${profLateSlot.id}/prof-lateness`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        date: profLateDate,
+        late,
+        arrivalTime: late ? profLateArrival : undefined,
+        reason: late ? profLateReason : undefined,
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success) {
+          setProfLateHasEntry(!!d.data?.entry)
+          fetchProfLatenessList()
+          if (!late) {
+            setProfLateArrival(profLateSlot.startTime)
+            setProfLateReason("")
+          }
+        }
+      })
+      .finally(() => setProfLateSaving(false))
   }
 
   const submitStudentReport = async () => {
@@ -440,7 +616,7 @@ export default function ProfDashboardPage() {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
+      <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop, .prof-lateness-dialog::backdrop, .prof-prof-late-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog, .prof-lateness-dialog, .prof-prof-late-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
       <div className="space-y-8">
         <Card className="relative overflow-hidden border-blue-200/50">
           <CardContent className="relative flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
@@ -880,7 +1056,7 @@ export default function ProfDashboardPage() {
         <section>
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <UserX className="w-5 h-5 text-amber-600" />
-            Gestion des absences
+            Gestion des absences et retards
           </h2>
           {schedule.length === 0 ? (
             <Card className="rounded-xl border-slate-200/80">
@@ -891,7 +1067,9 @@ export default function ProfDashboardPage() {
           ) : (
             <Card className="rounded-xl border-slate-200/80 shadow-sm">
               <CardContent className="pt-4">
-                <p className="text-sm text-slate-600 mb-3">Choisissez un créneau pour marquer les absences du jour (ou d&apos;une date).</p>
+                <p className="text-sm text-slate-600 mb-3">
+                  Choisissez un créneau pour marquer les absences, les retards élèves (heure + motif) ou signaler votre propre retard entre séances.
+                </p>
                 <ul className="space-y-2">
                   {schedule.map((slot) => (
                     <li key={slot.id} className="flex flex-wrap items-center gap-2 text-sm">
@@ -907,9 +1085,43 @@ export default function ProfDashboardPage() {
                       >
                         Gérer les absences
                       </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-lg border-amber-200 text-amber-800 hover:bg-amber-50"
+                        onClick={() => openLatenessDialog(slot)}
+                      >
+                        <Clock className="w-3.5 h-3.5 mr-1" />
+                        Retards élèves
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="rounded-lg border-orange-200 text-orange-800 hover:bg-orange-50"
+                        onClick={() => openProfLateDialog(slot)}
+                      >
+                        Mon retard
+                      </Button>
                     </li>
                   ))}
                 </ul>
+                {profLatenessList.length > 0 && (
+                  <div className="mt-4 border-t border-slate-100 pt-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">Mes retards entre séances</p>
+                    <ul className="space-y-1.5 max-h-40 overflow-y-auto">
+                      {profLatenessList.map((e) => (
+                        <li key={e.id} className="text-sm text-slate-700 flex flex-wrap gap-x-2">
+                          <span className="font-medium">{e.date}</span>
+                          <span>{e.slot.subject} · {e.slot.classe.name}</span>
+                          <span className="text-amber-700">Arrivée {e.arrivalTime} (prévu {e.slot.startTime})</span>
+                          {e.reason && <span className="text-slate-500">— {e.reason}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </CardContent>
             </Card>
           )}
@@ -1052,6 +1264,211 @@ export default function ProfDashboardPage() {
             ) : null}
             <div className="flex justify-end pt-2">
               <Button type="button" variant="outline" onClick={() => setAbsenceDialogOpen(false)} className="rounded-lg">
+                Fermer
+              </Button>
+            </div>
+          </div>
+        </dialog>
+
+        <dialog
+          ref={latenessDialogRef}
+          onCancel={() => setLatenessDialogOpen(false)}
+          className="prof-lateness-dialog w-[min(480px,calc(100vw-2rem))] max-h-[85vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl"
+        >
+          <div className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold text-slate-900">Retards élèves</h2>
+            {latenessSlot && (
+              <p className="text-sm text-slate-600">
+                {latenessSlot.subject} · {latenessSlot.classe.name} — {DAYS[latenessSlot.dayOfWeek]} {latenessSlot.startTime}–{latenessSlot.endTime}
+              </p>
+            )}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Date</label>
+              <input
+                type="date"
+                value={latenessDate}
+                onChange={(e) => {
+                  const d = e.target.value
+                  setLatenessDate(d)
+                  if (latenessSlot) fetchLatenessForDate(latenessSlot, d)
+                }}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
+              />
+            </div>
+            {latenessLoading ? (
+              <div className="py-4 flex items-center justify-center gap-2 text-slate-500 text-sm">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Chargement…
+              </div>
+            ) : latenessSlot ? (
+              (() => {
+                const students = classes.find((c) => c.id === latenessSlot.classe.id)?.students ?? []
+                if (students.length === 0) {
+                  return <p className="text-sm text-slate-500 py-2">Aucun étudiant dans cette classe.</p>
+                }
+                return (
+                  <ul className="space-y-3 max-h-72 overflow-y-auto">
+                    {students.map((s) => {
+                      const entry = latenessEntries.find((e) => e.studentId === s.id)
+                      const isLate = !!entry
+                      const draft = latenessDrafts[s.id] ?? {
+                        arrivalTime: entry?.arrivalTime ?? latenessSlot.startTime,
+                        reason: entry?.reason ?? "",
+                      }
+                      const saving = latenessSavingId === s.id
+                      return (
+                        <li key={s.id} className="py-2 border-b border-slate-100 last:border-0 space-y-2">
+                          <span className="text-sm font-medium text-slate-800 block">
+                            {s.firstName} {s.lastName}
+                          </span>
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <div>
+                              <Label className="text-xs text-slate-500">Heure d&apos;arrivée</Label>
+                              <Input
+                                type="time"
+                                value={draft.arrivalTime}
+                                disabled={isLate}
+                                onChange={(e) =>
+                                  setLatenessDrafts((prev) => ({
+                                    ...prev,
+                                    [s.id]: { ...draft, arrivalTime: e.target.value },
+                                  }))
+                                }
+                                className="mt-0.5 h-8 text-sm"
+                              />
+                            </div>
+                            <div>
+                              <Label className="text-xs text-slate-500">Motif</Label>
+                              <Input
+                                value={draft.reason}
+                                disabled={isLate}
+                                onChange={(e) =>
+                                  setLatenessDrafts((prev) => ({
+                                    ...prev,
+                                    [s.id]: { ...draft, reason: e.target.value },
+                                  }))
+                                }
+                                placeholder="Optionnel"
+                                className="mt-0.5 h-8 text-sm"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex gap-2">
+                            {!isLate ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                disabled={saving || !draft.arrivalTime}
+                                className="rounded-lg"
+                                onClick={() => saveStudentLateness(latenessSlot, s.id, true)}
+                              >
+                                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Enregistrer retard"}
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                disabled={saving}
+                                className="rounded-lg"
+                                onClick={() => saveStudentLateness(latenessSlot, s.id, false)}
+                              >
+                                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Retirer le retard"}
+                              </Button>
+                            )}
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )
+              })()
+            ) : null}
+            <div className="flex justify-end pt-2">
+              <Button type="button" variant="outline" onClick={() => setLatenessDialogOpen(false)} className="rounded-lg">
+                Fermer
+              </Button>
+            </div>
+          </div>
+        </dialog>
+
+        <dialog
+          ref={profLateDialogRef}
+          onCancel={() => setProfLateDialogOpen(false)}
+          className="prof-prof-late-dialog w-[min(400px,calc(100vw-2rem))] max-h-[85vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-6 shadow-xl"
+        >
+          <div className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold text-slate-900">Mon retard entre séances</h2>
+            {profLateSlot && (
+              <p className="text-sm text-slate-600">
+                {profLateSlot.subject} · {profLateSlot.classe.name} — cours prévu à {profLateSlot.startTime}
+              </p>
+            )}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Date</label>
+              <input
+                type="date"
+                value={profLateDate}
+                onChange={(e) => {
+                  const d = e.target.value
+                  setProfLateDate(d)
+                  if (profLateSlot) fetchProfLateForDate(profLateSlot, d)
+                }}
+                className="h-9 rounded-lg border border-slate-200 px-3 text-sm"
+              />
+            </div>
+            {profLateLoading ? (
+              <div className="py-4 flex items-center justify-center gap-2 text-slate-500 text-sm">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Chargement…
+              </div>
+            ) : (
+              <>
+                <div>
+                  <Label htmlFor="prof-late-time">Heure d&apos;arrivée</Label>
+                  <Input
+                    id="prof-late-time"
+                    type="time"
+                    value={profLateArrival}
+                    onChange={(e) => setProfLateArrival(e.target.value)}
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="prof-late-reason">Motif du retard</Label>
+                  <Input
+                    id="prof-late-reason"
+                    value={profLateReason}
+                    onChange={(e) => setProfLateReason(e.target.value)}
+                    placeholder="Ex. réunion, circulation…"
+                    className="mt-1"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    type="button"
+                    onClick={() => saveProfLateness(true)}
+                    disabled={profLateSaving || !profLateArrival}
+                    className="rounded-lg"
+                  >
+                    {profLateSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Enregistrer le retard"}
+                  </Button>
+                  {profLateHasEntry && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => saveProfLateness(false)}
+                      disabled={profLateSaving}
+                      className="rounded-lg"
+                    >
+                      Retirer
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
+            <div className="flex justify-end pt-2">
+              <Button type="button" variant="outline" onClick={() => setProfLateDialogOpen(false)} className="rounded-lg">
                 Fermer
               </Button>
             </div>

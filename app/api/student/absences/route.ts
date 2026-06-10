@@ -33,7 +33,51 @@ export async function GET(_req: NextRequest) {
       },
     })
 
-    return successResponse({ absences })
+    const studentLateness = await prisma.classStudentLateness.findMany({
+      where: { studentId },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      include: {
+        slot: {
+          select: {
+            id: true,
+            dayOfWeek: true,
+            startTime: true,
+            endTime: true,
+            subject: true,
+            room: true,
+            classe: { select: { name: true } },
+          },
+        },
+      },
+    })
+
+    const student = await prisma.student.findUnique({
+      where: { id: studentId },
+      select: { classId: true },
+    })
+    let professorLateness: Awaited<ReturnType<typeof prisma.classProfessorLateness.findMany>> = []
+    if (student?.classId) {
+      professorLateness = await prisma.classProfessorLateness.findMany({
+        where: { slot: { classId: student.classId } },
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+        include: {
+          slot: {
+            select: {
+              id: true,
+              dayOfWeek: true,
+              startTime: true,
+              endTime: true,
+              subject: true,
+              room: true,
+              classe: { select: { name: true } },
+            },
+          },
+          professor: { select: { firstName: true, lastName: true } },
+        },
+      })
+    }
+
+    return successResponse({ absences, studentLateness, professorLateness })
   } catch (error) {
     logger.error("[student/absences] GET Error", { error })
     return errorResponse("Erreur lors de la récupération des absences", 500)

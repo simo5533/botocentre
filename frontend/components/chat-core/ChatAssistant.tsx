@@ -525,8 +525,8 @@ export function ChatAssistant({
             <div ref={messagesEndRef} />
           </CardContent>
 
-          {/* Suggestions */}
-          {displayedSuggestions.length > 0 && messages.length > 0 && !isLoading && (
+          {/* Suggestions — uniquement à l'accueil, pour ne pas masquer les réponses */}
+          {displayedSuggestions.length > 0 && messages.length === 0 && !isLoading && (
             <div className="px-4 py-3 border-t border-blue-100 bg-blue-50/50">
               <p className="text-xs font-semibold text-slate-600 mb-2">Questions rapides :</p>
               <div className="flex flex-wrap gap-2">
@@ -720,7 +720,7 @@ export function ChatAssistant({
             </div>
 
             {/* Suggestions */}
-            {displayedSuggestions.length > 0 && messages.length > 0 && !isLoading && (
+            {displayedSuggestions.length > 0 && messages.length === 0 && !isLoading && (
               <div className="px-6 py-3 border-t border-blue-100 bg-blue-50/50">
                 <p className="text-xs font-semibold text-slate-600 mb-2">Questions rapides :</p>
                 <div className="flex flex-wrap gap-2">
