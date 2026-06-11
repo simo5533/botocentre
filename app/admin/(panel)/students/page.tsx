@@ -21,6 +21,7 @@ import {
   ImageIcon,
   GraduationCap,
   Layers,
+  Download,
 } from 'lucide-react'
 import { Button } from '@/frontend/components/ui/button'
 import { Input } from '@/frontend/components/ui/input'
@@ -145,6 +146,7 @@ export default function AdminStudentsPage() {
   const [detailStudent, setDetailStudent] = useState<Student | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
+  const [pdfDownloadingId, setPdfDownloadingId] = useState<number | null>(null)
 
   const classesSchoolCycle = useMemo(() => classes.filter(isSchoolCycleClasse), [classes])
 
@@ -302,6 +304,37 @@ export default function AdminStudentsPage() {
     setDetailStudent(null)
     setDetailError(null)
     setDetailLoading(false)
+  }
+
+  const downloadStudentPdf = async (studentId: number, firstName: string, lastName: string) => {
+    setPdfDownloadingId(studentId)
+    try {
+      const res = await fetch(`/api/admin/students/${studentId}/export-pdf`, { credentials: 'include' })
+      if (!res.ok) {
+        let msg = 'Impossible de télécharger le PDF.'
+        try {
+          const data = await res.json()
+          if (data?.error) msg = data.error
+        } catch {
+          // ignore
+        }
+        alert(msg)
+        return
+      }
+      const blob = await res.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `fiche-${firstName}-${lastName}.pdf`.replace(/\s+/g, '-')
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      alert('Erreur réseau lors du téléchargement.')
+    } finally {
+      setPdfDownloadingId(null)
+    }
   }
 
   const content = (
@@ -610,15 +643,36 @@ export default function AdminStudentsPage() {
                         </dd>
                       </div>
                     </dl>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="mt-4 h-10 w-full rounded-full border-blue-200 text-blue-700 hover:bg-blue-50"
-                      onClick={() => openStudentDetail(student.id)}
-                    >
-                      Détail
-                    </Button>
+                    <div className="mt-4 flex gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-10 flex-1 rounded-full border-blue-200 text-blue-700 hover:bg-blue-50"
+                        onClick={() => openStudentDetail(student.id)}
+                      >
+                        Détail
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-10 flex-1 rounded-full border-slate-200 text-slate-700 hover:bg-slate-50"
+                        disabled={pdfDownloadingId === student.id}
+                        onClick={() =>
+                          void downloadStudentPdf(student.id, student.firstName, student.lastName)
+                        }
+                      >
+                        {pdfDownloadingId === student.id ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <>
+                            <Download className="mr-1.5 h-4 w-4 shrink-0" />
+                            Télécharger
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -958,6 +1012,25 @@ export default function AdminStudentsPage() {
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pdfDownloadingId === detailStudent.id}
+                    onClick={() =>
+                      void downloadStudentPdf(
+                        detailStudent.id,
+                        detailStudent.firstName,
+                        detailStudent.lastName
+                      )
+                    }
+                  >
+                    {pdfDownloadingId === detailStudent.id ? (
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4 mr-2" />
+                    )}
+                    Télécharger PDF
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"
