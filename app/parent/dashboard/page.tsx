@@ -10,6 +10,7 @@ import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { PortalHorizontalServiceCard } from "@/frontend/components/portal/design/PortalHorizontalServiceCard"
+import { PortalEnvelopeBanner } from "@/frontend/components/portal/PortalEnvelopeBanner"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
@@ -185,99 +186,101 @@ export default function ParentDashboardPage() {
       )}
 
       <PageEnter className="space-y-8">
-        <section className="space-y-6">
-          <Card className="relative overflow-hidden border-blue-200/50">
-            <CardContent className="relative p-6 md:p-8">
-              <div className="mb-4 flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100">
-                  <Sparkles className="h-6 w-6 text-blue-600" />
+        <section>
+          <PortalEnvelopeBanner className="overflow-hidden rounded-2xl border border-blue-200/40 shadow-sm">
+            <div className="space-y-6 p-6 md:p-8">
+              <div>
+                <div className="mb-4 flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/80 shadow-sm">
+                    <Sparkles className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-slate-600">Tableau de bord</p>
+                    <p className="text-xs text-slate-500">Espace parent</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold text-slate-600">Tableau de bord</p>
-                  <p className="text-xs text-slate-500">Espace parent</p>
-                </div>
+                <CardTitle className="mb-2 text-2xl font-bold text-slate-900 md:text-3xl">
+                  Bienvenue{displayName ? `, ` : ""}
+                  {displayName && <span className="text-blue-600">{displayName}</span>}
+                </CardTitle>
+                <CardDescription className="max-w-2xl text-base text-slate-600">
+                  Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
+                </CardDescription>
               </div>
-              <CardTitle className="mb-2 text-2xl font-bold text-slate-900 md:text-3xl">
-                Bienvenue{displayName ? `, ` : ""}
-                {displayName && <span className="text-blue-600">{displayName}</span>}
-              </CardTitle>
-              <CardDescription className="max-w-2xl text-base text-slate-600">
-                Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
-              </CardDescription>
-            </CardContent>
-          </Card>
-          <StaggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <StaggerItem>
-              <a href="#notes-enfants" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="amber"
-                  icon={FileCheck}
-                  title="Notes"
-                  description="Bulletin des enfants (notes validées)"
-                />
-              </a>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/absences" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="blue"
-                  icon={ClipboardList}
-                  title="Absences"
-                  description="Détail par enfant, justifiées / non justifiées"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/communication" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="rose"
-                  icon={MailWarning}
-                  title="Communication"
-                  description="Échanger avec l'école (e-mail + accusé de réception)"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/orientation" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="violet"
-                  icon={Compass}
-                  title="Orientation & Concours"
-                  description="Concours, inscriptions et réunions d'information"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/transport" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="emerald"
-                  icon={Bus}
-                  title="Transport scolaire"
-                  description="Suivi du bus en temps réel"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/association" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="blue"
-                  icon={Users}
-                  title="Association des parents"
-                  description="Réunions, événements et participation"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/objets-perdus" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="amber"
-                  icon={PackageSearch}
-                  title="Objets perdus"
-                  description="Signaler ou consulter les objets trouvés"
-                />
-              </Link>
-            </StaggerItem>
-          </StaggerChildren>
+              <StaggerChildren className="flex flex-col gap-4 sm:gap-5">
+                <StaggerItem>
+                  <a href="#notes-enfants" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="amber"
+                      icon={FileCheck}
+                      title="Notes"
+                      description="Bulletin des enfants (notes validées)"
+                    />
+                  </a>
+                </StaggerItem>
+                <StaggerItem>
+                  <Link href="/parent/absences" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="blue"
+                      icon={ClipboardList}
+                      title="Absences"
+                      description="Détail par enfant, justifiées / non justifiées"
+                    />
+                  </Link>
+                </StaggerItem>
+                <StaggerItem>
+                  <Link href="/parent/communication" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="rose"
+                      icon={MailWarning}
+                      title="Communication"
+                      description="Échanger avec l'école (e-mail + accusé de réception)"
+                    />
+                  </Link>
+                </StaggerItem>
+                <StaggerItem>
+                  <Link href="/parent/orientation" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="violet"
+                      icon={Compass}
+                      title="Orientation & Concours"
+                      description="Concours, inscriptions et réunions d'information"
+                    />
+                  </Link>
+                </StaggerItem>
+                <StaggerItem>
+                  <Link href="/parent/transport" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="emerald"
+                      icon={Bus}
+                      title="Transport scolaire"
+                      description="Suivi du bus en temps réel"
+                    />
+                  </Link>
+                </StaggerItem>
+                <StaggerItem>
+                  <Link href="/parent/association" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="blue"
+                      icon={Users}
+                      title="Association des parents"
+                      description="Réunions, événements et participation"
+                    />
+                  </Link>
+                </StaggerItem>
+                <StaggerItem>
+                  <Link href="/parent/objets-perdus" className="block h-full">
+                    <PortalHorizontalServiceCard
+                      tone="amber"
+                      icon={PackageSearch}
+                      title="Objets perdus"
+                      description="Signaler ou consulter les objets trouvés"
+                    />
+                  </Link>
+                </StaggerItem>
+              </StaggerChildren>
+            </div>
+          </PortalEnvelopeBanner>
         </section>
 
         <Card className="rounded-xl border-slate-200/80 shadow-sm overflow-hidden">
