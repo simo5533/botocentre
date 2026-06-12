@@ -52,7 +52,6 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
           displayName={displayName}
           subtitle="Parent"
           logoHref="/parent/dashboard"
-          envelopeBanner
           onLogout={handleLogout}
         />
         <div className="sticky top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-30 w-full border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
