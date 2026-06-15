@@ -16,6 +16,7 @@ import { MicPermissionModal } from '@/frontend/components/assistant-voice/MicPer
 import { createVoiceStateMachine, type VoiceState } from '@/ai/voice/stateMachine'
 import { listenOnce, isSTTSupported } from '@/ai/voice/stt'
 import { getTTSController, unlockAudio } from '@/ai/voice/tts'
+import { isMobileDevice } from '@/lib/mobile-tts'
 import { askAssistant } from '@/ai/voice/assistant-api'
 import { extractShortTextForTTS, cleanTextForTTS } from '@/ai/voice/text-utils'
 import '@/frontend/styles/assistant-voice.css'
@@ -172,6 +173,7 @@ export function VoiceAssistantPage() {
       try {
         const response = await fetch('/api/tts', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: 'test' }),
         })
@@ -625,50 +627,24 @@ export function VoiceAssistantPage() {
       }
 
       try {
-        // ENGINE PRIORITY: Use SpeechSynthesis if available and unlocked
-        // Only use /api/tts if user explicitly selected "Server TTS" AND no recent API errors
+        const now = Date.now()
+        const apiCooldownMs = 60000
+        const isApiInCooldown =
+          ttsApiCooldownRef.current > 0 && now - ttsApiCooldownRef.current < apiCooldownMs
+
         const canUseSpeechSynthesis =
           'speechSynthesis' in window &&
           audioUnlockedRef.current &&
           ttsControllerRef.current.isSupported()
 
-        // Check API cooldown (60s after 429/500)
-        const now = Date.now()
-        const apiCooldownMs = 60000 // 60 seconds
-        const isApiInCooldown =
-          ttsApiCooldownRef.current > 0 && now - ttsApiCooldownRef.current < apiCooldownMs
+        // ENGINE PRIORITY: sur mobile, API serveur (speechSynthesis peu fiable sur iOS/Android)
+        const useServerFirst = isMobileDevice() || preferServerTTS
         const canUseApiTTS =
-          preferServerTTS &&
+          useServerFirst &&
           !isApiInCooldown &&
           (!lastTtsApiError || (lastTtsApiError.code !== 429 && lastTtsApiError.code !== 500))
 
-        // PRIORITY 1: Use SpeechSynthesis if available (unless user explicitly wants server TTS)
-        if (canUseSpeechSynthesis && !canUseApiTTS) {
-          if (isDev) {
-            console.log('[AUTO-TTS] Using SpeechSynthesis fallback', {
-              textLength: textToSpeak.length,
-              textPreview: textToSpeak.substring(0, 50),
-            })
-          }
-          setDebugInfo(prev => ({ ...prev, ttsMode: 'fallback' }))
-          setTtsMode('fallback')
-          try {
-            await speakFallback(textToSpeak)
-            if (isDev) {
-              console.log('[AUTO-TTS] ✅ SpeechSynthesis fallback completed successfully')
-            }
-          } catch (fallbackErr) {
-            if (isDev) {
-              console.error('[AUTO-TTS] ❌ SpeechSynthesis fallback failed:', fallbackErr)
-            }
-            throw fallbackErr
-          }
-          lastSpokenTextRef.current = textToSpeak
-          setTtsBlocked(false)
-          return // Success - exit early
-        }
-
-        // PRIORITY 2: Try server TTS only if user prefers it AND no recent errors
+        // PRIORITY 1: API serveur (mobile ou préférence utilisateur)
         if (canUseApiTTS) {
           try {
             if (isDev) {
@@ -690,6 +666,7 @@ export function VoiceAssistantPage() {
             try {
               response = await fetch('/api/tts', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                   'Content-Type': 'application/json',
                 },
@@ -1302,6 +1279,18 @@ export function VoiceAssistantPage() {
               }
             }
           }
+        } else if (canUseSpeechSynthesis) {
+          if (isDev) {
+            console.log('[AUTO-TTS] Using SpeechSynthesis', {
+              textLength: textToSpeak.length,
+              textPreview: textToSpeak.substring(0, 50),
+            })
+          }
+          setDebugInfo(prev => ({ ...prev, ttsMode: 'fallback' }))
+          setTtsMode('fallback')
+          await speakFallback(textToSpeak)
+          lastSpokenTextRef.current = textToSpeak
+          setTtsBlocked(false)
         }
       } finally {
         // Cleanup: reset speaking flag
@@ -1997,6 +1986,7 @@ export function VoiceAssistantPage() {
         const startTime = Date.now()
         const response = await fetch('/api/tts', {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: testText, voice: 'shimmer', speed: 0.85 }),
         })
@@ -2165,7 +2155,7 @@ export function VoiceAssistantPage() {
             lastAudioUrlRef.current = null
           }
         }}
-        style={{ display: 'none' }}
+        style={{ position: "fixed", width: 0, height: 0, opacity: 0, pointerEvents: "none" }}
       />
 
       {/* Main content */}

@@ -6,14 +6,13 @@ import { Bot, Loader2, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "
 import { Button } from "@/frontend/components/ui/button"
 import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
 import {
-  getBestFrenchVoice,
   isSpeechRecognitionSupported,
   isSpeechSynthesisSupported,
   listenToSpeech,
-  speakText,
   stopSpeechRecognition,
   stopSpeechSynthesis,
 } from "@/lib/voice-utils"
+import { unlockMobileAudio, speakAssistantText } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
 type ChatMessage = {
@@ -91,20 +90,13 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
 
   const speakAnswer = useCallback(
     async (text: string) => {
-      if (!speechSupported.synthesis || !voiceEnabled) return
+      if (!voiceEnabled) return
       const plain = stripMarkdownForSpeech(text)
       if (!plain) return
 
       try {
         stopSpeechSynthesis()
-        const voice = getBestFrenchVoice()
-        await speakText(plain, {
-          lang: "fr-FR",
-          rate: 0.92,
-          pitch: 1,
-          volume: 1,
-          voice: voice || undefined,
-        })
+        await speakAssistantText(plain)
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)
         if (!msg.includes("interrupted") && !msg.includes("not-allowed")) {
@@ -112,7 +104,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         }
       }
     },
-    [speechSupported.synthesis, voiceEnabled],
+    [voiceEnabled],
   )
 
   useEffect(() => {
@@ -130,6 +122,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       const q = text.trim()
       if (!q || loading) return
 
+      void unlockMobileAudio()
       setError(null)
       setInput("")
       const userMsg: ChatMessage = { id: `u-${Date.now()}`, sender: "user", text: q }

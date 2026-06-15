@@ -303,11 +303,33 @@ export function speakText(
       }
     }
     
+    let iosKeepAlive: ReturnType<typeof setInterval> | null = null
+    const isIOS =
+      typeof navigator !== "undefined" &&
+      /iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+    utterance.onstart = () => {
+      if (isIOS) {
+        iosKeepAlive = setInterval(() => {
+          window.speechSynthesis.pause()
+          window.speechSynthesis.resume()
+        }, 100)
+      }
+    }
+
     utterance.onend = () => {
+      if (iosKeepAlive) {
+        clearInterval(iosKeepAlive)
+        iosKeepAlive = null
+      }
       resolve()
     }
     
     utterance.onerror = (event) => {
+      if (iosKeepAlive) {
+        clearInterval(iosKeepAlive)
+        iosKeepAlive = null
+      }
       // Ignorer l'erreur "interrupted" car c'est normal quand on annule une lecture
       // pour en commencer une nouvelle (comportement attendu)
       if (event.error === "interrupted") {
@@ -326,6 +348,10 @@ export function speakText(
       reject(new Error(`Erreur lors de la synthèse vocale: ${event.error}`))
     }
     
+    const speakUtterance = () => {
+      window.speechSynthesis.speak(utterance)
+    }
+
     // Attendre que les voix soient chargées
     if (window.speechSynthesis.getVoices().length === 0) {
       window.speechSynthesis.onvoiceschanged = () => {
@@ -338,10 +364,10 @@ export function speakText(
           utterance.voice = frenchVoice
         }
         
-        window.speechSynthesis.speak(utterance)
+        speakUtterance()
       }
     } else {
-      window.speechSynthesis.speak(utterance)
+      speakUtterance()
     }
   })
 }

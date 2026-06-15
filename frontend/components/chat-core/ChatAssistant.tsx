@@ -13,10 +13,9 @@ import {
   isSpeechSynthesisSupported,
   listenToSpeech,
   stopSpeechRecognition,
-  speakText,
   stopSpeechSynthesis,
-  getBestFrenchVoice,
 } from "@/lib/voice-utils"
+import { unlockMobileAudio, speakAssistantText } from "@/lib/mobile-tts"
 
 type LocalMessage = {
   id: string
@@ -178,6 +177,8 @@ export function ChatAssistant({
     const question = (forcedQuestion ?? input).trim()
     if (!question) return
 
+    void unlockMobileAudio()
+
     if (!student) {
       setError("Veuillez vous connecter pour utiliser l'assistant.")
       return
@@ -322,6 +323,7 @@ export function ChatAssistant({
 
     setIsListening(true)
     setError(null)
+    void unlockMobileAudio()
 
     try {
       const result = await listenToSpeech("fr-FR", (interimText) => {
@@ -344,37 +346,29 @@ export function ChatAssistant({
 
   // Voice output handler
   const handleVoiceOutput = useCallback(async (text: string) => {
-    if (!speechSupported.synthesis || !voiceEnabled) {
-      // Arrêter immédiatement si la voix est désactivée
+    if (!voiceEnabled) {
       stopSpeechSynthesis()
       return
     }
 
     try {
-      const voice = getBestFrenchVoice()
-      await speakText(text, {
-        lang: "fr-FR",
-        rate: 0.9, // Légèrement plus lent pour une meilleure compréhension
-        pitch: 1.0,
-        volume: 1.0,
-        voice: voice || undefined,
-      })
+      await speakAssistantText(text)
     } catch (err) {
-      // Ignorer les erreurs "interrupted" et "not-allowed" car ce sont des comportements normaux
       const errorMessage = err instanceof Error ? err.message : String(err)
       if (!errorMessage.includes("interrupted") && !errorMessage.includes("not-allowed")) {
         console.error("Erreur lors de la synthèse vocale:", err)
       }
     }
-  }, [speechSupported.synthesis, voiceEnabled])
+  }, [voiceEnabled])
 
   // Handler pour toggle mute - arrête immédiatement la lecture
   const handleToggleVoice = useCallback(() => {
     const newVoiceEnabled = !voiceEnabled
     setVoiceEnabled(newVoiceEnabled)
     
-    // Si on désactive la voix, arrêter immédiatement toute lecture en cours
-    if (!newVoiceEnabled) {
+    if (newVoiceEnabled) {
+      void unlockMobileAudio()
+    } else {
       stopSpeechSynthesis()
     }
   }, [voiceEnabled])
@@ -383,12 +377,13 @@ export function ChatAssistant({
   useEffect(() => {
     const handleUserInteraction = () => {
       setHasUserInteracted(true)
+      void unlockMobileAudio()
     }
 
     // Écouter les interactions utilisateur (clic, touche, etc.)
     window.addEventListener("click", handleUserInteraction, { once: true })
     window.addEventListener("keydown", handleUserInteraction, { once: true })
-    window.addEventListener("touchstart", handleUserInteraction, { once: true })
+    window.addEventListener("touchstart", handleUserInteraction, { once: true, passive: true })
 
     return () => {
       window.removeEventListener("click", handleUserInteraction)
@@ -401,7 +396,7 @@ export function ChatAssistant({
   useEffect(() => {
     // Ne déclencher la synthèse automatique que si l'utilisateur a interagi avec la page
     // et que la voix est activée
-    if (messages.length > 0 && voiceEnabled && speechSupported.synthesis && hasUserInteracted) {
+    if (messages.length > 0 && voiceEnabled && hasUserInteracted) {
       const lastMessage = messages[messages.length - 1]
       if (lastMessage.sender === "assistant" && !isLoading) {
         // Vérifier à nouveau voiceEnabled avant de lancer (au cas où il change pendant le délai)
@@ -423,7 +418,7 @@ export function ChatAssistant({
       stopSpeechSynthesis()
     }
     return undefined
-  }, [messages, voiceEnabled, speechSupported.synthesis, isLoading, hasUserInteracted, handleVoiceOutput])
+  }, [messages, voiceEnabled, isLoading, hasUserInteracted, handleVoiceOutput])
 
   // Cleanup on unmount
   useEffect(() => {
