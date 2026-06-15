@@ -3,6 +3,8 @@
  * Utilise l'API serveur + élément <audio playsinline>.
  */
 
+"use client"
+
 import { unlockAudio } from "@/ai/voice/tts"
 import { cleanTextForSpeech, speakText, stopSpeechSynthesis } from "@/lib/voice-utils"
 

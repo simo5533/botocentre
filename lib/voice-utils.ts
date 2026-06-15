@@ -186,7 +186,7 @@ export function stopSpeechRecognition(): void {
  * Nettoie le texte pour améliorer la prononciation
  * Enlève le markdown, corrige les abréviations, etc.
  */
-function cleanTextForSpeech(text: string): string {
+export function cleanTextForSpeech(text: string): string {
   let cleaned = text
   
   // Enlever le markdown (**, *, #, etc.)
