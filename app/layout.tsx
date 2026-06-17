@@ -20,6 +20,15 @@ export const metadata: Metadata = {
   title: "BoToSchool — Portail scolaire",
   description:
     "BoToSchool centralise la scolarité, la communication et les services de votre établissement sur une plateforme fluide et sécurisée.",
+  applicationName: "BoToSchool",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "BoToSchool",
+  },
+  formatDetection: {
+    telephone: false,
+  },
   generator: "v0.app",
   icons: {
     icon: [
@@ -68,6 +77,7 @@ export default function RootLayout({
           content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
         />
         <meta name="theme-color" content="#2563EB" />
+        <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body className="min-h-dvh bg-transparent font-sans antialiased text-slate-900">
         <PortalThemeBackground />
