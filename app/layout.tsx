@@ -6,6 +6,8 @@ import { ReactQueryProvider } from "@/lib/react-query"
 import { ErrorBoundary } from "@/frontend/components/ErrorBoundary"
 import { EffectsProvider } from "@/frontend/components/effects/EffectsProvider"
 import { PortalThemeBackground } from "./PortalThemeBackground"
+import { PwaRegister } from "@/frontend/components/pwa/PwaRegister"
+import { InstallPwaBanner } from "@/frontend/components/pwa/InstallPwaBanner"
 
 // Analytics is optional - only import if available
 let Analytics: any = null
@@ -99,6 +101,8 @@ export default function RootLayout({
             </ReactQueryProvider>
           </ErrorBoundary>
           {Analytics && <Analytics />}
+          <PwaRegister />
+          <InstallPwaBanner />
         </div>
       </body>
     </html>
