@@ -35,14 +35,14 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/logos/botoschool-logo-header-cropped.png",
+        url: "/icons/icon-192.png",
         type: "image/png",
-        sizes: "32x32",
+        sizes: "192x192",
       },
       {
-        url: "/logos/botoschool-logo-header-cropped.png",
+        url: "/icons/icon-512.png",
         type: "image/png",
-        sizes: "16x16",
+        sizes: "512x512",
       },
       {
         url: "/favicon.ico",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     ],
     apple: [
       {
-        url: "/logos/botoschool-logo-header-cropped.png",
+        url: "/icons/apple-touch-icon.png",
         sizes: "180x180",
         type: "image/png",
       },

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 
-/** Manifest PWA — installable sur l'écran d'accueil (mobile / desktop). */
+/** Manifest PWA — icônes carrées avec marges (public/icons/). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
@@ -19,20 +19,26 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["education", "productivity"],
     icons: [
       {
-        src: "/logos/botoschool-logo-header-cropped.png",
+        src: "/icons/icon-192.png",
         sizes: "192x192",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/logos/botoschool-logo-full.png",
+        src: "/icons/icon-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "any",
       },
       {
-        src: "/logos/botoschool-logo-header-cropped.png",
+        src: "/icons/icon-maskable-192.png",
         sizes: "192x192",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
       },
