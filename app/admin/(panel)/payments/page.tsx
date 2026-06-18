@@ -5,7 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ChevronDown, ChevronRight, History, Loader2, Save, UserCircle2, Users, Wallet } from "lucide-react"
+import { ChevronDown, ChevronRight, FileDown, History, Loader2, Save, UserCircle2, Users, Wallet } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -38,6 +38,39 @@ type MonthRow = {
   }
 }
 
+type RecapStudentRow = {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  filiere: string
+  annee: string
+  financialStatus: string
+  classe: { name: string; referenceMonthlyFee: string | null } | null
+  monthPayment: {
+    amount: string
+    remise: string | null
+    paymentMethod: string | null
+    entryCount: number
+    latestAt: string | null
+  } | null
+  lifetime: {
+    totalAmount: string
+    totalRemise: string
+    entryCount: number
+    monthsCount: number
+  }
+}
+
+type RecapSummary = {
+  studentCount: number
+  paidThisMonthCount: number
+  monthTotalAmount: number
+  monthTotalRemise: number
+  lifetimeTotalAmount: number
+  lifetimeTotalRemise: number
+}
+
 type HistoryRow = {
   id: number
   studentId: number
@@ -64,6 +97,10 @@ function formatDh(n: string): string {
   return `${x.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`
 }
 
+function formatDhNum(n: number): string {
+  return `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`
+}
+
 export default function AdminPaymentsPage() {
   const [yearMonth, setYearMonth] = useState(defaultYearMonth)
   const [search, setSearch] = useState("")
@@ -82,6 +119,39 @@ export default function AdminPaymentsPage() {
   const [history, setHistory] = useState<HistoryRow[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
   const [expandedStudentId, setExpandedStudentId] = useState<number | null>(null)
+  const [pdfDownloadingId, setPdfDownloadingId] = useState<number | null>(null)
+  const [recapStudents, setRecapStudents] = useState<RecapStudentRow[]>([])
+  const [recapSummary, setRecapSummary] = useState<RecapSummary | null>(null)
+  const [recapLoading, setRecapLoading] = useState(true)
+  const [recapPdfLoading, setRecapPdfLoading] = useState(false)
+
+  const loadRecap = useCallback(async () => {
+    setRecapLoading(true)
+    try {
+      const params = new URLSearchParams({
+        yearMonth,
+        ...(search.trim() ? { q: search.trim() } : {}),
+      })
+      const res = await fetch(`/api/admin/payments/recap?${params}`, { credentials: "include" })
+      const data = await res.json()
+      if (res.ok && data.success && data.data) {
+        setRecapStudents(data.data.students ?? [])
+        setRecapSummary(data.data.summary ?? null)
+      } else {
+        setRecapStudents([])
+        setRecapSummary(null)
+      }
+    } catch {
+      setRecapStudents([])
+      setRecapSummary(null)
+    } finally {
+      setRecapLoading(false)
+    }
+  }, [yearMonth, search])
+
+  useEffect(() => {
+    loadRecap()
+  }, [loadRecap])
 
   const loadMonth = useCallback(async () => {
     setLoading(true)
@@ -203,6 +273,74 @@ export default function AdminPaymentsPage() {
     return out
   }, [rows, amountDraft, methodDraft, remiseDraft, motifDraft, descriptionDraft])
 
+  const downloadRecapPdf = async () => {
+    setRecapPdfLoading(true)
+    setError(null)
+    try {
+      const params = new URLSearchParams({
+        yearMonth,
+        ...(search.trim() ? { q: search.trim() } : {}),
+      })
+      const res = await fetch(`/api/admin/payments/export-pdf?${params}`, { credentials: "include" })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setError(data?.error ?? "Export PDF récap impossible")
+        return
+      }
+      const blob = await res.blob()
+      const disposition = res.headers.get("Content-Disposition") ?? ""
+      const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="([^"]+)"/i)
+      const filename = match
+        ? decodeURIComponent(match[1] ?? match[2] ?? `recap-paiements-${yearMonth}.pdf`)
+        : `recap-paiements-${yearMonth}.pdf`
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setError("Erreur réseau lors de l'export PDF récap")
+    } finally {
+      setRecapPdfLoading(false)
+    }
+  }
+
+  const downloadPaymentPdf = async (studentId: number, firstName: string, lastName: string) => {
+    setPdfDownloadingId(studentId)
+    setError(null)
+    try {
+      const res = await fetch(`/api/admin/students/${studentId}/export-payment-pdf`, {
+        credentials: "include",
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setError(data?.error ?? "Export PDF impossible")
+        return
+      }
+      const blob = await res.blob()
+      const disposition = res.headers.get("Content-Disposition") ?? ""
+      const match = disposition.match(/filename\*=UTF-8''([^;]+)|filename="([^"]+)"/i)
+      const filename = match
+        ? decodeURIComponent(match[1] ?? match[2] ?? `paiements-${firstName}-${lastName}.pdf`)
+        : `paiements-${firstName}-${lastName}.pdf`
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch {
+      setError("Erreur réseau lors de l'export PDF")
+    } finally {
+      setPdfDownloadingId(null)
+    }
+  }
+
   const handleSave = async () => {
     if (pendingEntries.length === 0) {
       setSaveMessage("Saisissez au moins un montant (DH) pour un élève.")
@@ -226,6 +364,7 @@ export default function AdminPaymentsPage() {
       setSaveMessage(`${data.data?.created?.length ?? pendingEntries.length} ligne(s) ajoutée(s) à l’historique pour ${yearMonth}.`)
       await loadMonth()
       await loadHistory()
+      await loadRecap()
     } catch {
       setError("Erreur réseau")
     } finally {
@@ -260,9 +399,18 @@ export default function AdminPaymentsPage() {
         />
       </AdminFilterPanel>
 
-      <div className="flex justify-end">
-        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => loadMonth()} disabled={loading}>
-          {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full sm:w-auto"
+          onClick={() => {
+            loadMonth()
+            loadRecap()
+          }}
+          disabled={loading || recapLoading}
+        >
+          {loading || recapLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
           Rafraîchir
         </Button>
       </div>
@@ -273,6 +421,122 @@ export default function AdminPaymentsPage() {
       {saveMessage && (
         <div className="p-3 rounded-lg border border-blue-200 bg-blue-50 text-blue-900 text-sm">{saveMessage}</div>
       )}
+
+      <Card className="admin-data-card overflow-hidden">
+        <CardHeader className="space-y-3 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Wallet className="h-5 w-5 text-blue-600" />
+              Récapitulatif — tous les élèves ({yearMonth})
+            </CardTitle>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={recapPdfLoading || recapLoading}
+              onClick={downloadRecapPdf}
+            >
+              {recapPdfLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <FileDown className="mr-2 h-4 w-4" />
+              )}
+              PDF récap (tous les élèves)
+            </Button>
+          </div>
+          {recapSummary && (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 text-sm">
+              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+                <div className="text-xs text-slate-500">Élèves</div>
+                <div className="font-semibold text-slate-900">{recapSummary.studentCount}</div>
+              </div>
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
+                <div className="text-xs text-emerald-700">Payés ce mois</div>
+                <div className="font-semibold text-emerald-900">{recapSummary.paidThisMonthCount}</div>
+              </div>
+              <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2">
+                <div className="text-xs text-blue-700">Total mois</div>
+                <div className="font-semibold text-blue-900">{formatDhNum(recapSummary.monthTotalAmount)}</div>
+              </div>
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
+                <div className="text-xs text-amber-700">Remises mois</div>
+                <div className="font-semibold text-amber-900">{formatDhNum(recapSummary.monthTotalRemise)}</div>
+              </div>
+              <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2">
+                <div className="text-xs text-indigo-700">Total cumulé</div>
+                <div className="font-semibold text-indigo-900">{formatDhNum(recapSummary.lifetimeTotalAmount)}</div>
+              </div>
+              <div className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2">
+                <div className="text-xs text-violet-700">Remises cumulées</div>
+                <div className="font-semibold text-violet-900">{formatDhNum(recapSummary.lifetimeTotalRemise)}</div>
+              </div>
+            </div>
+          )}
+        </CardHeader>
+        <CardContent className="overflow-x-auto">
+          {recapLoading ? (
+            <div className="flex items-center justify-center py-10 text-slate-500 gap-2">
+              <Loader2 className="w-5 h-5 animate-spin" />
+              Chargement du récapitulatif…
+            </div>
+          ) : recapStudents.length === 0 ? (
+            <p className="text-sm text-slate-500 py-6 text-center">Aucun élève.</p>
+          ) : (
+            <table className="w-full min-w-[760px] text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
+                  <th className="p-2 font-medium">Élève</th>
+                  <th className="p-2 font-medium">Classe</th>
+                  <th className="p-2 font-medium text-right">Mois ({yearMonth})</th>
+                  <th className="p-2 font-medium text-right">Remise</th>
+                  <th className="p-2 font-medium">Mode</th>
+                  <th className="p-2 font-medium text-right">Total cumulé</th>
+                  <th className="p-2 font-medium text-center">Mois payés</th>
+                  <th className="p-2 font-medium">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recapStudents.map((st) => {
+                  const isPaid = (st.financialStatus ?? "PAID") === "PAID"
+                  return (
+                    <tr key={st.id} className="border-b border-slate-100 hover:bg-slate-50/80">
+                      <td className="p-2">
+                        <div className="font-medium text-slate-900">
+                          {st.firstName} {st.lastName}
+                        </div>
+                        <div className="text-xs text-slate-500 truncate max-w-[180px]">{st.email}</div>
+                      </td>
+                      <td className="p-2 text-slate-700">{st.classe?.name ?? "—"}</td>
+                      <td className="p-2 text-right font-medium text-slate-900">
+                        {st.monthPayment?.amount ? formatDh(st.monthPayment.amount) : "—"}
+                      </td>
+                      <td className="p-2 text-right text-emerald-700">
+                        {st.monthPayment?.remise ? formatDh(st.monthPayment.remise) : "—"}
+                      </td>
+                      <td className="p-2 text-slate-600">
+                        {paymentMethodLabel(st.monthPayment?.paymentMethod)}
+                      </td>
+                      <td className="p-2 text-right font-semibold text-indigo-800">
+                        {formatDh(st.lifetime.totalAmount)}
+                      </td>
+                      <td className="p-2 text-center text-slate-600">{st.lifetime.monthsCount}</td>
+                      <td className="p-2">
+                        <span
+                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
+                            isPaid ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
+                          }`}
+                        >
+                          {isPaid ? "Payé" : "Impayé"}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="admin-data-card overflow-hidden">
         <CardHeader className="space-y-4 pb-4">
@@ -462,8 +726,24 @@ export default function AdminPaymentsPage() {
                         </>
                       )}
 
-                      <div className="text-right text-xs text-slate-500">
-                        {r.latestPayment.entryCount} ligne(s) d&apos;historique
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="text-xs text-slate-500">
+                          {r.latestPayment.entryCount} ligne(s) d&apos;historique
+                        </div>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={pdfDownloadingId === r.id}
+                          onClick={() => downloadPaymentPdf(r.id, r.firstName, r.lastName)}
+                        >
+                          {pdfDownloadingId === r.id ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <FileDown className="mr-2 h-4 w-4" />
+                          )}
+                          Récap PDF (tous les mois)
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
