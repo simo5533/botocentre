@@ -83,7 +83,7 @@ const navigation = [
   { name: "Archives effectifs", href: "/admin/archives", icon: Archive },
   { name: "Gestion des absences", href: "/admin/absences", icon: ClipboardList },
   { name: "Bulletin", href: "/admin/bulletin", icon: FileCheck },
-  { name: "Paiements", href: "/admin/payments", icon: Banknote },
+  { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Communication & rapports", href: "/admin/parent-messages", icon: Mail },
   { name: "Association Parents", href: "/admin/association-parents", icon: Users },
   { name: "Modules par année", href: "/admin/modules-par-annee", icon: Library },

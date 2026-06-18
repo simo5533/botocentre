@@ -1146,7 +1146,7 @@ export default function AdminClassesPage() {
                 </div>
                 {referenceFeeError ? <p className="text-xs text-red-600">{referenceFeeError}</p> : null}
                 <p className="text-xs text-slate-500">
-                  Préremplit les montants sur la page Paiements pour les élèves de ce groupe (chaque ligne reste modifiable).
+                  Préremplit les montants sur la page Trésorerie pour les élèves de ce groupe (chaque ligne reste modifiable).
                 </p>
               </div>
             </div>

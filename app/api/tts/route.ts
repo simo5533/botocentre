@@ -13,7 +13,9 @@ import { type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { createHash } from 'crypto'
 import { openai } from '@/ai/openai'
-import { requireAuth } from '@/lib/auth'
+import { getAuthToken, verifyToken } from '@/lib/auth'
+import { AuthenticationError } from '@/lib/errors'
+import { isAdmin } from '@/lib/admin-auth'
 import { errorResponse } from '@/lib/api-response'
 import { logger } from '@/lib/logger'
 import { rateLimitMiddleware, createRateLimitHeaders } from '@/lib/rate-limit-unified'
@@ -118,10 +120,25 @@ function cleanTextForTTS(text: string): string {
   return cleaned
 }
 
+async function requireStudentOrAdminAuth(): Promise<void> {
+  const token = await getAuthToken()
+  if (token) {
+    try {
+      const payload = verifyToken(token)
+      if (payload.studentId) return
+    } catch {
+      // token étudiant invalide — tenter admin
+    }
+  }
+  const admin = await isAdmin()
+  if (admin) return
+  throw new AuthenticationError('Non authentifié')
+}
+
 export async function POST(req: NextRequest) {
   try {
-    // Require authentication
-    await requireAuth()
+    // Étudiant ou admin (assistant IA mobile admin utilise l'API TTS serveur)
+    await requireStudentOrAdminAuth()
 
     // Rate limiting (10 requests per minute for TTS)
     const rateLimitResult = await rateLimitMiddleware(req, undefined, {

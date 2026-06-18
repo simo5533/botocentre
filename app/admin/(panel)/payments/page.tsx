@@ -1,5 +1,5 @@
 /**
- * Admin — Paiements / financement : montants mensuels par élève (historique conservé)
+ * Admin — Trésorerie : montants mensuels par élève (historique conservé)
  */
 
 "use client"
@@ -375,7 +375,7 @@ export default function AdminPaymentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Paiements & financement"
+        title="Trésorerie"
         subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif de référence de la classe."
       />
 

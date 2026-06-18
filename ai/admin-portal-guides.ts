@@ -164,12 +164,12 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
   },
   payments: {
     key: "payments",
-    title: "Paiements scolarité",
-    menuLabel: "Paiements",
+    title: "Trésorerie scolarité",
+    menuLabel: "Trésorerie",
     path: "/admin/payments",
     summary: "Suivi mensuel des paiements et historique.",
     steps: [
-      "Menu → « Paiements ».",
+      "Menu → « Trésorerie ».",
       "Sélectionnez le mois et consultez l’état par élève.",
       "Export ou marquage selon les options disponibles.",
     ],
@@ -416,7 +416,7 @@ PANNEAU ADMIN BoToSchool — menu latéral actuel :
 - Archives effectifs : /admin/archives
 - Gestion des absences : /admin/absences
 - Bulletin : /admin/bulletin
-- Paiements : /admin/payments
+- Trésorerie : /admin/payments
 - Communication & rapports : /admin/parent-messages
 - Association Parents : /admin/association-parents
 - Modules par année : /admin/modules-par-annee
@@ -461,7 +461,7 @@ export function resolveAdminFeatureKey(query: string): AdminFeatureKey | null {
     { keys: ["archive", "effectif archiv"], feature: "archives" },
     { keys: ["absence", "justifier"], feature: "absences" },
     { keys: ["bulletin", "note", "moyenne"], feature: "bulletin" },
-    { keys: ["paiement", "scolarité", "scolarite"], feature: "payments" },
+    { keys: ["paiement", "scolarité", "scolarite", "tresorerie", "trésorerie"], feature: "payments" },
     { keys: ["message parent", "communication", "rapport parent"], feature: "parent_messages" },
     { keys: ["association"], feature: "association_parents" },
     { keys: ["module", "matière", "matiere"], feature: "modules_par_annee" },

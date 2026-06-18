@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
         <StaggerItem>
           <KPICard
             variant="green"
-            title="Paiement"
+            title="Trésorerie"
             value={stats.paidThisMonth ?? 0}
             splitStats={{
               paid: stats.paidThisMonth ?? 0,
@@ -132,7 +132,7 @@ export default function AdminDashboardPage() {
       >
         <PortalFeatherCard variant="horizontal" kpiTone="green" className="overflow-hidden">
           <h3 className="portal-feather-card-title mb-4 px-1 text-sm sm:text-base">
-            Statut des paiements — {formatYearMonthFr(stats.yearMonth)}
+            Statut trésorerie — {formatYearMonthFr(stats.yearMonth)}
           </h3>
           <div className="space-y-4">
             <div>

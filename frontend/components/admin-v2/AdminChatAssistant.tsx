@@ -12,7 +12,7 @@ import {
   stopSpeechRecognition,
   stopSpeechSynthesis,
 } from "@/lib/voice-utils"
-import { unlockMobileAudio, speakAssistantText } from "@/lib/mobile-tts"
+import { unlockMobileAudio, speakAssistantText, isMobileDevice } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
 type ChatMessage = {
@@ -48,6 +48,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   const [suggestions, setSuggestions] = useState<string[]>([])
   const [isListening, setIsListening] = useState(false)
   const [voiceEnabled, setVoiceEnabled] = useState(true)
+  const [hasUserInteracted, setHasUserInteracted] = useState(false)
   const [speechSupported, setSpeechSupported] = useState({ recognition: false, synthesis: false })
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -56,8 +57,25 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   useEffect(() => {
     setSpeechSupported({
       recognition: isSpeechRecognitionSupported(),
-      synthesis: isSpeechSynthesisSupported(),
+      synthesis: isSpeechSynthesisSupported() || isMobileDevice(),
     })
+  }, [])
+
+  useEffect(() => {
+    const handleUserInteraction = () => {
+      setHasUserInteracted(true)
+      void unlockMobileAudio()
+    }
+
+    window.addEventListener("click", handleUserInteraction, { once: true })
+    window.addEventListener("keydown", handleUserInteraction, { once: true })
+    window.addEventListener("touchstart", handleUserInteraction, { once: true, passive: true })
+
+    return () => {
+      window.removeEventListener("click", handleUserInteraction)
+      window.removeEventListener("keydown", handleUserInteraction)
+      window.removeEventListener("touchstart", handleUserInteraction)
+    }
   }, [])
 
   useEffect(() => {
@@ -108,14 +126,17 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   )
 
   useEffect(() => {
-    if (!open || loading || !voiceEnabled) return
+    if (!open || loading || !voiceEnabled || !hasUserInteracted) return
     const last = messages[messages.length - 1]
     if (!last || last.sender !== "assistant" || last.id === "welcome") return
     if (lastSpokenIdRef.current === last.id) return
 
     lastSpokenIdRef.current = last.id
-    void speakAnswer(last.text)
-  }, [messages, loading, open, voiceEnabled, speakAnswer])
+    const timer = setTimeout(() => {
+      void speakAnswer(last.text)
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [messages, loading, open, voiceEnabled, hasUserInteracted, speakAnswer])
 
   const sendQuestion = useCallback(
     async (text: string) => {
@@ -123,6 +144,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       if (!q || loading) return
 
       void unlockMobileAudio()
+      setHasUserInteracted(true)
       setError(null)
       setInput("")
       const userMsg: ChatMessage = { id: `u-${Date.now()}`, sender: "user", text: q }
@@ -180,6 +202,8 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
 
     setIsListening(true)
     setError(null)
+    void unlockMobileAudio()
+    setHasUserInteracted(true)
 
     try {
       const result = await listenToSpeech("fr-FR", (interim) => {
@@ -202,7 +226,12 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   const handleToggleVoice = useCallback(() => {
     const next = !voiceEnabled
     setVoiceEnabled(next)
-    if (!next) stopSpeechSynthesis()
+    if (next) {
+      setHasUserInteracted(true)
+      void unlockMobileAudio()
+    } else {
+      stopSpeechSynthesis()
+    }
   }, [voiceEnabled])
 
   useEffect(() => {
@@ -298,7 +327,11 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                     <button
                       key={s}
                       type="button"
-                      onClick={() => void sendQuestion(s)}
+                      onClick={() => {
+                        void unlockMobileAudio()
+                        setHasUserInteracted(true)
+                        void sendQuestion(s)
+                      }}
                       className="shrink-0 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-xs text-blue-800 hover:bg-blue-100"
                     >
                       {s}
