@@ -5,12 +5,12 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { ChevronRight, Clock, FileText, LucideIcon, Users } from "lucide-react"
+import { ChevronRight, Clock, FileText, LucideIcon, Users, Wallet } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import { cn } from "@/lib/utils"
 
-export type KPICardVariant = "blue" | "purple" | "orange"
+export type KPICardVariant = "blue" | "purple" | "orange" | "green"
 
 const VARIANT_STYLES: Record<
   KPICardVariant,
@@ -37,6 +37,13 @@ const VARIANT_STYLES: Record<
     defaultIcon: Clock,
     card: "admin-kpi-card-orange",
   },
+  green: {
+    stripe: "bg-emerald-600",
+    iconBg: "bg-emerald-50",
+    iconColor: "text-emerald-600",
+    defaultIcon: Wallet,
+    card: "admin-kpi-card-green",
+  },
 }
 
 interface KPICardProps {
@@ -50,6 +57,13 @@ interface KPICardProps {
     label: string
   }
   statusLabel?: string
+  /** Deux compteurs (ex. payés / non payés) — remplace l’affichage `value` unique */
+  splitStats?: {
+    paid: number
+    unpaid: number
+    paidLabel?: string
+    unpaidLabel?: string
+  }
   href?: string
   onClick?: () => void
   className?: string
@@ -64,6 +78,7 @@ export function KPICard({
   description,
   change,
   statusLabel,
+  splitStats,
   href,
   onClick,
   className,
@@ -113,7 +128,28 @@ export function KPICard({
 
         <div className="min-w-0 flex-1 py-0.5">
           <p className="text-sm font-medium text-slate-500">{title}</p>
-          <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem]">{value}</p>
+          {splitStats ? (
+            <div className="mt-1 flex flex-wrap items-end gap-x-5 gap-y-1">
+              <div>
+                <span className="text-3xl font-bold tracking-tight text-emerald-600 sm:text-[2rem]">
+                  {splitStats.paid}
+                </span>
+                <span className="ml-1.5 text-xs font-medium text-emerald-700">
+                  {splitStats.paidLabel ?? "payés"}
+                </span>
+              </div>
+              <div>
+                <span className="text-3xl font-bold tracking-tight text-red-600 sm:text-[2rem]">
+                  {splitStats.unpaid}
+                </span>
+                <span className="ml-1.5 text-xs font-medium text-red-700">
+                  {splitStats.unpaidLabel ?? "non payés"}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem]">{value}</p>
+          )}
           {change && (
             <p className="mt-0.5 text-xs text-slate-500">
               <span className="font-semibold text-slate-600">{change.value}%</span> {change.label}

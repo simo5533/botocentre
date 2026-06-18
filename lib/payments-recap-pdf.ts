@@ -195,7 +195,7 @@ export async function buildPaymentsRecapPdfBytes(data: PaymentsRecapData): Promi
     const monthRemise = st.monthPayment?.remise ? formatDh(parseAmount(st.monthPayment.remise)) : "—"
     const mode = paymentMethodLabel(st.monthPayment?.paymentMethod)
     const lifeTotal = formatDh(parseAmount(st.lifetime.totalAmount))
-    const status = (st.financialStatus ?? "PAID") === "PAID" ? "Payé" : "Impayé"
+    const status = st.monthPayment?.amount?.trim() ? "Payé" : "Non payé"
 
     const cells = [
       truncate(`${st.lastName} ${st.firstName}`, font, 8, COLS[0].w - 8),

@@ -20,6 +20,21 @@ interface AdminStats {
   pendingAttestations: number
   completedAttestations: number
   totalMessages: number
+  yearMonth?: string
+  paidThisMonth?: number
+  unpaidThisMonth?: number
+}
+
+function formatYearMonthFr(ym: string | undefined): string {
+  if (!ym) return "ce mois"
+  const m = ym.match(/^(\d{4})-(\d{2})$/)
+  if (!m) return ym
+  const months = [
+    "janvier", "février", "mars", "avril", "mai", "juin",
+    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+  ]
+  const idx = parseInt(m[2], 10) - 1
+  return idx >= 0 && idx < 12 ? `${months[idx]} ${m[1]}` : ym
 }
 
 export default function AdminDashboardPage() {
@@ -30,6 +45,9 @@ export default function AdminDashboardPage() {
     pendingAttestations: 0,
     completedAttestations: 0,
     totalMessages: 0,
+    yearMonth: "",
+    paidThisMonth: 0,
+    unpaidThisMonth: 0,
   })
   const [isLoading, setIsLoading] = useState(true)
 
@@ -90,12 +108,17 @@ export default function AdminDashboardPage() {
         </StaggerItem>
         <StaggerItem>
           <KPICard
-            variant="orange"
-            title="Demandes en attente"
-            value={stats.pendingAttestations}
-            description="À traiter aujourd'hui"
-            statusLabel="Priorité du jour"
-            href="/admin/attestations"
+            variant="green"
+            title="Paiement"
+            value={stats.paidThisMonth ?? 0}
+            splitStats={{
+              paid: stats.paidThisMonth ?? 0,
+              unpaid: stats.unpaidThisMonth ?? 0,
+              paidLabel: "payés",
+              unpaidLabel: "non payés",
+            }}
+            description={`Scolarité — ${formatYearMonthFr(stats.yearMonth)}`}
+            href="/admin/payments"
             index={2}
           />
         </StaggerItem>
@@ -105,8 +128,52 @@ export default function AdminDashboardPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4 }}
-        className="hidden sm:block"
+        className="hidden sm:block space-y-5"
       >
+        <PortalFeatherCard variant="horizontal" kpiTone="green" className="overflow-hidden">
+          <h3 className="portal-feather-card-title mb-4 px-1 text-sm sm:text-base">
+            Statut des paiements — {formatYearMonthFr(stats.yearMonth)}
+          </h3>
+          <div className="space-y-4">
+            <div>
+              <div className="mb-1 flex justify-between text-sm">
+                <span className="text-[#64748B]">Payés</span>
+                <span className="font-medium text-emerald-700">{stats.paidThisMonth ?? 0}</span>
+              </div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                  style={{
+                    width: `${
+                      stats.totalStudents > 0
+                        ? ((stats.paidThisMonth ?? 0) / stats.totalStudents) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
+            <div>
+              <div className="mb-1 flex justify-between text-sm">
+                <span className="text-[#64748B]">Non payés</span>
+                <span className="font-medium text-red-600">{stats.unpaidThisMonth ?? 0}</span>
+              </div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-red-500 transition-all duration-500"
+                  style={{
+                    width: `${
+                      stats.totalStudents > 0
+                        ? ((stats.unpaidThisMonth ?? 0) / stats.totalStudents) * 100
+                        : 0
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        </PortalFeatherCard>
+
         <PortalFeatherCard variant="horizontal" kpiTone="purple" className="overflow-hidden">
             <h3 className="portal-feather-card-title mb-4 px-1 text-sm sm:text-base">Statut des attestations</h3>
           <div className="space-y-4">

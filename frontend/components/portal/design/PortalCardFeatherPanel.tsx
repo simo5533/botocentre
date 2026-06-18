@@ -20,7 +20,7 @@ type PortalCardFeatherPanelProps = {
 
 function panelClassForTone(tone: PortalCardFeatherTone): string {
   if (tone === "ai") return KPI_FEATHER_PANEL_CLASS.ai
-  if (tone === "blue" || tone === "purple" || tone === "orange") {
+  if (tone === "blue" || tone === "purple" || tone === "orange" || tone === "green") {
     return KPI_FEATHER_PANEL_CLASS[tone]
   }
   return SERVICE_FEATHER_PANEL_CLASS[tone]

@@ -48,7 +48,9 @@ export function PortalFeatherCard({
           ? "admin-kpi-card-purple"
           : kpiTone === "orange"
             ? "admin-kpi-card-orange"
-            : serviceTone
+            : kpiTone === "green"
+              ? "admin-kpi-card-green"
+              : serviceTone
               ? `portal-service-card-tone-${serviceTone}`
               : "admin-kpi-card-purple"
 

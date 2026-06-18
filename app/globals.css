@@ -1395,6 +1395,10 @@
     border-color: rgba(254, 215, 170, 0.75);
   }
 
+  .admin-kpi-card-green {
+    border-color: rgba(167, 243, 208, 0.75);
+  }
+
   .admin-kpi-decor {
     z-index: 0;
   }

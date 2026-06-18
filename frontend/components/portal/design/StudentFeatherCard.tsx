@@ -13,6 +13,7 @@ const TONE_KPI_CLASS: Record<KpiFeatherVariant, string> = {
   blue: "admin-kpi-card-blue",
   purple: "admin-kpi-card-purple",
   orange: "admin-kpi-card-orange",
+  green: "admin-kpi-card-green",
 }
 
 const TONE_SERVICE_CLASS: Record<ServiceFeatherTone, string> = {

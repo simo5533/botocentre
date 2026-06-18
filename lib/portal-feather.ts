@@ -1,13 +1,14 @@
 /** Plume horizontale officielle (couvre toute la card) */
 export const PORTAL_PLUME_CARD_HERO_SRC = "/images/plume-card-hero.png"
 
-export type KpiFeatherVariant = "blue" | "purple" | "orange"
+export type KpiFeatherVariant = "blue" | "purple" | "orange" | "green"
 
 /** Bandeau droit coloré + plume verticale (maquette horizontale) */
 export const KPI_FEATHER_PANEL_CLASS: Record<KpiFeatherVariant | "ai", string> = {
   blue: "portal-card-feather-panel-blue",
   purple: "portal-card-feather-panel-purple",
   orange: "portal-card-feather-panel-orange",
+  green: "portal-card-feather-panel-emerald",
   ai: "portal-card-feather-panel-ai-tone",
 }
 

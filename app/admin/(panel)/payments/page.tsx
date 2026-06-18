@@ -497,7 +497,7 @@ export default function AdminPaymentsPage() {
               </thead>
               <tbody>
                 {recapStudents.map((st) => {
-                  const isPaid = (st.financialStatus ?? "PAID") === "PAID"
+                  const isPaidThisMonth = Boolean(st.monthPayment?.amount?.trim())
                   return (
                     <tr key={st.id} className="border-b border-slate-100 hover:bg-slate-50/80">
                       <td className="p-2">
@@ -523,10 +523,10 @@ export default function AdminPaymentsPage() {
                       <td className="p-2">
                         <span
                           className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            isPaid ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"
+                            isPaidThisMonth ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
                           }`}
                         >
-                          {isPaid ? "Payé" : "Impayé"}
+                          {isPaidThisMonth ? "Payé" : "Non payé"}
                         </span>
                       </td>
                     </tr>
