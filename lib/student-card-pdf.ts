@@ -17,15 +17,18 @@ export type StudentCardPdfInput = {
   lastName: string
   email: string
   fatherName?: string | null
+  motherName?: string | null
   registrationNumber?: string | null
   cin?: string | null
   dateOfBirth?: string | Date | null
+  placeOfBirth?: string | null
   phone?: string | null
   address?: string | null
   postalCode?: string | null
   city?: string | null
   tutorFullName?: string | null
   tutorPhone?: string | null
+  tutorRelation?: string | null
   filiere: string
   annee: string
   classeName: string | null
@@ -281,7 +284,7 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
     y,
     colW,
     { label: "Nom du père", value: dash(data.fatherName) },
-    { label: "Immatriculation", value: dash(data.registrationNumber) },
+    { label: "Nom de la mère", value: dash(data.motherName) },
     font,
     fontBold
   )
@@ -289,8 +292,17 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
     page,
     y,
     colW,
+    { label: "Immatriculation", value: dash(data.registrationNumber) },
     { label: "CIN", value: dash(data.cin) },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
     { label: "Date de naissance", value: formatDateFr(data.dateOfBirth) },
+    { label: "Lieu de naissance", value: dash(data.placeOfBirth) },
     font,
     fontBold
   )
@@ -311,7 +323,7 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
     y,
     colW,
     { label: "Ville", value: dash(data.city) },
-    { label: "Tuteur (nom)", value: dash(data.tutorFullName) },
+    { label: "Tuteur (lien)", value: dash(data.tutorRelation) },
     font,
     fontBold
   )
@@ -319,8 +331,8 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
     page,
     y,
     colW,
+    { label: "Tuteur (nom)", value: dash(data.tutorFullName) },
     { label: "Tuteur (téléphone)", value: dash(data.tutorPhone) },
-    null,
     font,
     fontBold
   )

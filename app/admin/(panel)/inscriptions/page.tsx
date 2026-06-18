@@ -28,7 +28,9 @@ type EnrollmentRow = {
   email: string
   phone: string | null
   fatherName: string | null
+  motherName: string | null
   dateOfBirth: string | null
+  placeOfBirth: string | null
   cin: string | null
   address: string | null
   postalCode: string | null
@@ -38,6 +40,7 @@ type EnrollmentRow = {
   annee: string
   tutorFullName: string | null
   tutorPhone: string | null
+  tutorRelation: string | null
   parentEmail: string | null
   applicantMessage: string | null
   rejectionReason: string | null
@@ -264,11 +267,14 @@ export default function AdminInscriptionsPage() {
               <Info label="Niveau" value={selected.filiere} />
               <Info label="Classe" value={selected.annee} />
               <Info label="Date naissance" value={selected.dateOfBirth} />
+              <Info label="Lieu de naissance" value={selected.placeOfBirth} />
               <Info label="CIN" value={selected.cin} />
               <Info label="Code Massar" value={selected.codeMassar} />
               <Info label="Nom du père" value={selected.fatherName} />
+              <Info label="Nom de la mère" value={selected.motherName} />
               <Info label="Adresse" value={selected.address} />
               <Info label="Ville" value={[selected.postalCode, selected.city].filter(Boolean).join(" ")} />
+              <Info label="Lien responsable" value={selected.tutorRelation} />
               <Info label="Responsable" value={selected.tutorFullName} />
               <Info label="Tél. responsable" value={selected.tutorPhone} />
               <Info label="Email parent" value={selected.parentEmail} />

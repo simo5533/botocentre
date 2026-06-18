@@ -25,6 +25,8 @@ model Student {
   lastName  String
   /// Nom du père (dossier administratif)
   fatherName String?
+  /// Nom de la mère (dossier administratif)
+  motherName String?
   /// Numéro d'immatriculation / dossier scolaire
   registrationNumber String?
   /// Code Massar (liaison plateforme MEN)
@@ -40,7 +42,11 @@ model Student {
   /// Tuteur / responsable légal (hors compte parent portail)
   tutorFullName String?
   tutorPhone    String?
+  /// Lien du tuteur avec l'élève (père, mère, tuteur légal, autre personne…)
+  tutorRelation String?
   dateOfBirth DateTime?
+  /// Lieu de naissance
+  placeOfBirth String?
   filiere   String
   annee     String
   createdAt DateTime @default(now())
@@ -915,7 +921,9 @@ model StudentEnrollmentRequest {
   email            String
   phone            String?
   fatherName       String?
+  motherName       String?
   dateOfBirth      DateTime?
+  placeOfBirth     String?
   cin              String?
   address          String?
   postalCode       String?
@@ -927,6 +935,7 @@ model StudentEnrollmentRequest {
   annee            String
   tutorFullName    String?
   tutorPhone       String?
+  tutorRelation    String?
   parentEmail      String?
   applicantMessage String?   @db.Text
   rejectionReason  String?   @db.Text

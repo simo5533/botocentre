@@ -66,6 +66,7 @@ interface Student {
   lastName: string
   email: string
   fatherName?: string | null
+  motherName?: string | null
   registrationNumber?: string | null
   cin?: string | null
   phone?: string | null
@@ -74,7 +75,9 @@ interface Student {
   city?: string | null
   tutorFullName?: string | null
   tutorPhone?: string | null
+  tutorRelation?: string | null
   dateOfBirth?: string | null
+  placeOfBirth?: string | null
   filiere: string
   annee: string
   classId: number | null
@@ -918,6 +921,10 @@ export default function AdminStudentsPage() {
                     <p className="text-slate-800">{detailStudent.fatherName?.trim() || '—'}</p>
                   </div>
                   <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Nom de la mère</p>
+                    <p className="text-slate-800">{detailStudent.motherName?.trim() || '—'}</p>
+                  </div>
+                  <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Immatriculation</p>
                     <p className="text-slate-800">{detailStudent.registrationNumber?.trim() || '—'}</p>
                   </div>
@@ -928,6 +935,10 @@ export default function AdminStudentsPage() {
                   <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Date de naissance</p>
                     <p className="text-slate-800">{formatDateFr(detailStudent.dateOfBirth)}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Lieu de naissance</p>
+                    <p className="text-slate-800">{detailStudent.placeOfBirth?.trim() || '—'}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Téléphone</p>
@@ -944,6 +955,10 @@ export default function AdminStudentsPage() {
                   <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Ville</p>
                     <p className="text-slate-800">{detailStudent.city?.trim() || '—'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Tuteur (lien)</p>
+                    <p className="text-slate-800">{detailStudent.tutorRelation?.trim() || '—'}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Tuteur (nom)</p>
@@ -1110,6 +1125,7 @@ function StudentDialog({
     email: '',
     password: '',
     fatherName: '',
+    motherName: '',
     registrationNumber: '',
     cin: '',
     phone: '',
@@ -1118,7 +1134,9 @@ function StudentDialog({
     city: '',
     tutorFullName: '',
     tutorPhone: '',
+    tutorRelation: '',
     dateOfBirth: '',
+    placeOfBirth: '',
     filiere: '',
     annee: '',
     classId: '' as string,
@@ -1169,6 +1187,7 @@ function StudentDialog({
         email: student.email,
         password: '',
         fatherName: student.fatherName ?? '',
+        motherName: student.motherName ?? '',
         registrationNumber: student.registrationNumber ?? '',
         cin: student.cin ?? '',
         phone: student.phone ?? '',
@@ -1177,7 +1196,9 @@ function StudentDialog({
         city: student.city ?? '',
         tutorFullName: student.tutorFullName ?? '',
         tutorPhone: student.tutorPhone ?? '',
+        tutorRelation: student.tutorRelation ?? '',
         dateOfBirth: dateInputValue(student.dateOfBirth),
+        placeOfBirth: student.placeOfBirth ?? '',
         filiere: filiereOk,
         annee: anneeOk,
         classId: student.classId != null ? String(student.classId) : '',
@@ -1191,6 +1212,7 @@ function StudentDialog({
         email: '',
         password: '',
         fatherName: '',
+        motherName: '',
         registrationNumber: '',
         cin: '',
         phone: '',
@@ -1199,7 +1221,9 @@ function StudentDialog({
         city: '',
         tutorFullName: '',
         tutorPhone: '',
+        tutorRelation: '',
         dateOfBirth: '',
+        placeOfBirth: '',
         filiere: '',
         annee: '',
         classId: '',
@@ -1248,6 +1272,7 @@ function StudentDialog({
         delete body.password
       }
       body.fatherName = formData.fatherName.trim() || null
+      body.motherName = formData.motherName.trim() || null
       body.registrationNumber = formData.registrationNumber.trim() || null
       body.cin = formData.cin.trim() || null
       body.phone = formData.phone.trim() || null
@@ -1256,7 +1281,9 @@ function StudentDialog({
       body.city = formData.city.trim() || null
       body.tutorFullName = formData.tutorFullName.trim() || null
       body.tutorPhone = formData.tutorPhone.trim() || null
+      body.tutorRelation = formData.tutorRelation.trim() || null
       body.dateOfBirth = formData.dateOfBirth.trim() ? formData.dateOfBirth.trim() : null
+      body.placeOfBirth = formData.placeOfBirth.trim() || null
       body.classId = formData.classId ? parseInt(formData.classId, 10) : null
       // En création : toujours envoyer les champs parent (chaînes vides si non remplis)
       if (!student) {
@@ -1439,12 +1466,30 @@ function StudentDialog({
               />
             </div>
             <div>
+              <Label htmlFor="motherName">Nom de la mère</Label>
+              <Input
+                id="motherName"
+                value={formData.motherName}
+                onChange={(e) => setFormData({ ...formData, motherName: e.target.value })}
+                placeholder="Optionnel"
+              />
+            </div>
+            <div>
               <Label htmlFor="dateOfBirth">Date de naissance</Label>
               <Input
                 id="dateOfBirth"
                 type="date"
                 value={formData.dateOfBirth}
                 onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label htmlFor="placeOfBirth">Lieu de naissance</Label>
+              <Input
+                id="placeOfBirth"
+                value={formData.placeOfBirth}
+                onChange={(e) => setFormData({ ...formData, placeOfBirth: e.target.value })}
+                placeholder="Ville, pays…"
               />
             </div>
             <div>
@@ -1503,12 +1548,32 @@ function StudentDialog({
               />
             </div>
             <div>
+              <Label htmlFor="tutorRelation">Tuteur — lien avec l&apos;élève</Label>
+              <select
+                id="tutorRelation"
+                value={formData.tutorRelation || '_none'}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    tutorRelation: e.target.value === '_none' ? '' : e.target.value,
+                  })
+                }
+                className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
+              >
+                <option value="_none">Non précisé</option>
+                <option value="Père">Père</option>
+                <option value="Mère">Mère</option>
+                <option value="Tuteur légal">Tuteur légal</option>
+                <option value="Autre personne">Autre personne</option>
+              </select>
+            </div>
+            <div>
               <Label htmlFor="tutorFullName">Tuteur — nom complet</Label>
               <Input
                 id="tutorFullName"
                 value={formData.tutorFullName}
                 onChange={(e) => setFormData({ ...formData, tutorFullName: e.target.value })}
-                placeholder="Hors compte parent portail"
+                placeholder="Si différent du parent portail"
               />
             </div>
             <div>

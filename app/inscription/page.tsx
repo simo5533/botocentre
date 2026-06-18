@@ -26,7 +26,9 @@ export default function InscriptionPage() {
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
   const [fatherName, setFatherName] = useState("")
+  const [motherName, setMotherName] = useState("")
   const [dateOfBirth, setDateOfBirth] = useState("")
+  const [placeOfBirth, setPlaceOfBirth] = useState("")
   const [cin, setCin] = useState("")
   const [address, setAddress] = useState("")
   const [postalCode, setPostalCode] = useState("")
@@ -34,6 +36,7 @@ export default function InscriptionPage() {
   const [codeMassar, setCodeMassar] = useState("")
   const [tutorFullName, setTutorFullName] = useState("")
   const [tutorPhone, setTutorPhone] = useState("")
+  const [tutorRelation, setTutorRelation] = useState("")
   const [parentEmail, setParentEmail] = useState("")
   const [applicantMessage, setApplicantMessage] = useState("")
   const [sending, setSending] = useState(false)
@@ -58,7 +61,9 @@ export default function InscriptionPage() {
           email: email.trim(),
           phone: phone.trim() || undefined,
           fatherName: fatherName.trim() || undefined,
+          motherName: motherName.trim() || undefined,
           dateOfBirth: dateOfBirth || undefined,
+          placeOfBirth: placeOfBirth.trim() || undefined,
           cin: cin.trim() || undefined,
           address: address.trim() || undefined,
           postalCode: postalCode.trim() || undefined,
@@ -68,6 +73,7 @@ export default function InscriptionPage() {
           annee,
           tutorFullName: tutorFullName.trim() || undefined,
           tutorPhone: tutorPhone.trim() || undefined,
+          tutorRelation: tutorRelation.trim() || undefined,
           parentEmail: parentEmail.trim() || undefined,
           applicantMessage: applicantMessage.trim() || undefined,
         }),
@@ -232,12 +238,25 @@ export default function InscriptionPage() {
                     onChange={(e) => setDateOfBirth(e.target.value)}
                   />
                 </div>
+                <div>
+                  <Label>Lieu de naissance</Label>
+                  <Input
+                    className="mt-1"
+                    value={placeOfBirth}
+                    onChange={(e) => setPlaceOfBirth(e.target.value)}
+                    placeholder="Ville, pays…"
+                  />
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <Label>Nom du père / tuteur légal</Label>
+                  <Label>Nom du père</Label>
                   <Input className="mt-1" value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
+                </div>
+                <div>
+                  <Label>Nom de la mère</Label>
+                  <Input className="mt-1" value={motherName} onChange={(e) => setMotherName(e.target.value)} />
                 </div>
                 <div>
                   <Label>CIN</Label>
@@ -269,6 +288,20 @@ export default function InscriptionPage() {
               <div className="rounded-lg border border-slate-200 p-3 sm:p-4 space-y-3">
                 <p className="text-sm font-semibold text-slate-700">Responsable / parent (optionnel)</p>
                 <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label>Lien avec l&apos;élève</Label>
+                    <select
+                      className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
+                      value={tutorRelation || "_none"}
+                      onChange={(e) => setTutorRelation(e.target.value === "_none" ? "" : e.target.value)}
+                    >
+                      <option value="_none">Non précisé</option>
+                      <option value="Père">Père</option>
+                      <option value="Mère">Mère</option>
+                      <option value="Tuteur légal">Tuteur légal</option>
+                      <option value="Autre personne">Autre personne</option>
+                    </select>
+                  </div>
                   <div>
                     <Label>Nom du responsable</Label>
                     <Input
