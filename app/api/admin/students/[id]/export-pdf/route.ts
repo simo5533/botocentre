@@ -1,5 +1,5 @@
 /**
- * Export PDF fiche élève (carte admin : photo + infos principales)
+ * Export PDF fiche élève (toutes les infos de la carte admin)
  * GET — admin authentifié
  */
 
@@ -30,12 +30,28 @@ export async function GET(
         firstName: true,
         lastName: true,
         email: true,
+        fatherName: true,
+        registrationNumber: true,
+        cin: true,
+        dateOfBirth: true,
+        phone: true,
+        address: true,
+        postalCode: true,
+        city: true,
+        tutorFullName: true,
+        tutorPhone: true,
         filiere: true,
         annee: true,
         financialStatus: true,
+        isLoginBlocked: true,
+        loginBlockedMessage: true,
+        twoFactorEnabled: true,
         photoUrl: true,
         createdAt: true,
         classe: { select: { name: true } },
+        parent: {
+          select: { email: true, firstName: true, lastName: true },
+        },
         _count: { select: { classAbsences: true } },
       },
     })
@@ -44,17 +60,41 @@ export async function GET(
       return errorResponse("Étudiant non trouvé", 404)
     }
 
+    const absenceUnjustified = await prisma.classAbsence.count({
+      where: { studentId: id, justified: false },
+    })
+
+    const parentName = student.parent
+      ? [student.parent.firstName, student.parent.lastName].filter(Boolean).join(" ")
+      : null
+
     const pdfBytes = await buildStudentCardPdfBytes({
       firstName: student.firstName,
       lastName: student.lastName,
       email: student.email,
+      fatherName: student.fatherName,
+      registrationNumber: student.registrationNumber,
+      cin: student.cin,
+      dateOfBirth: student.dateOfBirth,
+      phone: student.phone,
+      address: student.address,
+      postalCode: student.postalCode,
+      city: student.city,
+      tutorFullName: student.tutorFullName,
+      tutorPhone: student.tutorPhone,
       filiere: student.filiere,
       annee: student.annee,
       classeName: student.classe?.name ?? null,
       financialStatus: student.financialStatus,
+      isLoginBlocked: student.isLoginBlocked,
       absenceCount: student._count.classAbsences,
+      absenceUnjustifiedCount: absenceUnjustified,
+      twoFactorEnabled: student.twoFactorEnabled,
       createdAt: student.createdAt.toISOString(),
+      loginBlockedMessage: student.loginBlockedMessage,
       photoUrl: student.photoUrl,
+      parentEmail: student.parent?.email ?? null,
+      parentName: parentName || null,
     })
 
     const filename = safeStudentCardPdfFilename(student.firstName, student.lastName)

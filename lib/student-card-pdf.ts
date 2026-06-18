@@ -1,27 +1,51 @@
 /**
- * Fiche élève PDF — mise en page alignée sur la carte mobile admin (nom, photo, grille d'infos).
+ * Fiche élève PDF — toutes les infos affichées dans la carte admin.
  */
 
 import { Buffer } from "node:buffer"
-import { PDFDocument, rgb, StandardFonts, type PDFImage } from "pdf-lib"
+import {
+  PDFDocument,
+  rgb,
+  StandardFonts,
+  type PDFImage,
+  type PDFPage,
+  type PDFFont,
+} from "pdf-lib"
 
 export type StudentCardPdfInput = {
   firstName: string
   lastName: string
   email: string
+  fatherName?: string | null
+  registrationNumber?: string | null
+  cin?: string | null
+  dateOfBirth?: string | Date | null
+  phone?: string | null
+  address?: string | null
+  postalCode?: string | null
+  city?: string | null
+  tutorFullName?: string | null
+  tutorPhone?: string | null
   filiere: string
   annee: string
   classeName: string | null
   financialStatus: "PAID" | "UNPAID" | string
+  isLoginBlocked?: boolean
   absenceCount: number
+  absenceUnjustifiedCount?: number
+  twoFactorEnabled?: boolean
   createdAt: string
+  loginBlockedMessage?: string | null
   photoUrl?: string | null
+  parentEmail?: string | null
+  parentName?: string | null
 }
 
-const PAGE_W = 420
-const PAGE_H = 320
-const CARD_PAD = 20
-const PHOTO_SIZE = 56
+const PAGE_W = 595
+const PAGE_H = 842
+const MARGIN = 40
+const COL_GAP = 24
+const PHOTO_SIZE = 72
 
 function pdfSafeText(input: string): string {
   return input
@@ -34,9 +58,15 @@ function pdfSafeText(input: string): string {
     .replace(/[^\n\t\x20-\x7E\xA0-\xFF]/g, "?")
 }
 
-function formatDateFr(iso: string): string {
-  const d = new Date(iso)
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("fr-FR")
+function dash(v: string | null | undefined): string {
+  const t = v?.trim()
+  return t ? pdfSafeText(t) : "—"
+}
+
+function formatDateFr(value: string | Date | null | undefined): string {
+  if (!value) return "—"
+  const d = value instanceof Date ? value : new Date(value)
+  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("fr-FR")
 }
 
 async function embedStudentPhoto(
@@ -70,7 +100,6 @@ async function embedStudentPhoto(
   try {
     if (mime.includes("png")) return await pdfDoc.embedPng(bytes)
     if (mime.includes("jpeg") || mime.includes("jpg")) return await pdfDoc.embedJpg(bytes)
-    // WebP ou autre : tenter PNG puis JPEG
     try {
       return await pdfDoc.embedPng(bytes)
     } catch {
@@ -81,42 +110,122 @@ async function embedStudentPhoto(
   }
 }
 
+function wrapText(text: string, maxWidth: number, font: PDFFont, size: number): string[] {
+  const words = text.split(/\s+/)
+  const lines: string[] = []
+  let line = ""
+  for (const word of words) {
+    const test = line ? `${line} ${word}` : word
+    if (font.widthOfTextAtSize(test, size) <= maxWidth) {
+      line = test
+    } else {
+      if (line) lines.push(line)
+      line = word
+    }
+  }
+  if (line) lines.push(line)
+  return lines.length ? lines : [""]
+}
+
+function drawSectionTitle(
+  page: PDFPage,
+  y: number,
+  title: string,
+  fontBold: PDFFont
+): number {
+  page.drawText(pdfSafeText(title), {
+    x: MARGIN,
+    y,
+    size: 11,
+    font: fontBold,
+    color: rgb(0.15, 0.35, 0.75),
+  })
+  page.drawLine({
+    start: { x: MARGIN, y: y - 6 },
+    end: { x: PAGE_W - MARGIN, y: y - 6 },
+    thickness: 0.5,
+    color: rgb(0.88, 0.9, 0.93),
+  })
+  return y - 22
+}
+
+function drawField(
+  page: PDFPage,
+  x: number,
+  y: number,
+  colW: number,
+  label: string,
+  value: string,
+  font: PDFFont,
+  fontBold: PDFFont
+): number {
+  const labelColor = rgb(0.45, 0.48, 0.55)
+  const valueColor = rgb(0.12, 0.14, 0.18)
+  page.drawText(pdfSafeText(label.toUpperCase()), {
+    x,
+    y,
+    size: 7.5,
+    font,
+    color: labelColor,
+  })
+  const lines = wrapText(value, colW, fontBold, 10)
+  let cy = y - 11
+  for (const line of lines.slice(0, 4)) {
+    page.drawText(line, { x, y: cy, size: 10, font: fontBold, color: valueColor })
+    cy -= 13
+  }
+  return cy - 6
+}
+
+function drawFieldRow(
+  page: PDFPage,
+  y: number,
+  colW: number,
+  left: { label: string; value: string },
+  right: { label: string; value: string } | null,
+  font: PDFFont,
+  fontBold: PDFFont
+): number {
+  const col1X = MARGIN
+  const col2X = MARGIN + colW + COL_GAP
+  const yLeft = drawField(page, col1X, y, colW, left.label, left.value, font, fontBold)
+  const yRight = right
+    ? drawField(page, col2X, y, colW, right.label, right.value, font, fontBold)
+    : yLeft
+  return Math.min(yLeft, yRight)
+}
+
 export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create()
   const page = pdfDoc.addPage([PAGE_W, PAGE_H])
   const font = await pdfDoc.embedFont(StandardFonts.Helvetica)
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
 
-  const borderColor = rgb(0.88, 0.9, 0.93)
-  const labelColor = rgb(0.45, 0.48, 0.55)
-  const valueColor = rgb(0.12, 0.14, 0.18)
-  const blueText = rgb(0.15, 0.35, 0.75)
-  const blueBg = rgb(0.93, 0.96, 1)
-  const amberBg = rgb(1, 0.97, 0.93)
-  const amberText = rgb(0.55, 0.35, 0.05)
-
-  // Carte (fond blanc + bordure)
-  page.drawRectangle({
-    x: 8,
-    y: 8,
-    width: PAGE_W - 16,
-    height: PAGE_H - 16,
-    color: rgb(1, 1, 1),
-    borderColor,
-    borderWidth: 1,
-  })
-
+  const colW = (PAGE_W - MARGIN * 2 - COL_GAP) / 2
   const fullName = pdfSafeText(`${data.firstName} ${data.lastName}`.trim())
-  const email = pdfSafeText(data.email)
   const isPaid = (data.financialStatus ?? "PAID") === "PAID"
-  const paymentLabel = isPaid ? "Payé" : "Impayé"
+  let paymentLabel = isPaid ? "Payé" : "Impayé"
+  if (data.isLoginBlocked) paymentLabel += " · accès bloqué"
 
-  let y = PAGE_H - CARD_PAD - 14
+  let absenceLabel = `${data.absenceCount ?? 0} au total`
+  if ((data.absenceUnjustifiedCount ?? 0) > 0) {
+    absenceLabel += ` (${data.absenceUnjustifiedCount} non justifiée(s))`
+  }
 
-  // Photo (coin supérieur droit)
+  let y = PAGE_H - MARGIN
+
+  page.drawText("BoToSchool — Fiche élève", {
+    x: MARGIN,
+    y,
+    size: 9,
+    font,
+    color: rgb(0.45, 0.48, 0.55),
+  })
+  y -= 20
+
   const photo = await embedStudentPhoto(pdfDoc, data.photoUrl)
-  const photoX = PAGE_W - CARD_PAD - PHOTO_SIZE
-  const photoY = y - PHOTO_SIZE + 4
+  const photoX = PAGE_W - MARGIN - PHOTO_SIZE
+  const photoY = y - PHOTO_SIZE + 8
   if (photo) {
     page.drawRectangle({
       x: photoX - 2,
@@ -139,82 +248,144 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
     })
   }
 
-  const textRight = photoX - 12
-
-  // Nom
-  page.drawText(fullName.length > 32 ? `${fullName.slice(0, 31)}…` : fullName, {
-    x: CARD_PAD,
+  page.drawText(fullName, {
+    x: MARGIN,
     y,
-    size: 14,
+    size: 16,
     font: fontBold,
-    color: valueColor,
+    color: rgb(0.12, 0.14, 0.18),
   })
   y -= 18
-
-  // Email
-  const emailShort = email.length > 38 ? `${email.slice(0, 37)}…` : email
-  page.drawText(emailShort, {
-    x: CARD_PAD,
+  page.drawText(dash(data.email), {
+    x: MARGIN,
     y,
     size: 10,
     font,
-    color: labelColor,
+    color: rgb(0.45, 0.48, 0.55),
   })
-  y -= 28
+  y -= photo ? PHOTO_SIZE + 8 : 16
 
-  const colW = (PAGE_W - CARD_PAD * 2) / 2 - 8
-  const col1X = CARD_PAD
-  const col2X = CARD_PAD + colW + 16
+  y = drawSectionTitle(page, y, "Informations personnelles", fontBold)
 
-  const rows: { label: string; v1: string; v2: string; badge?: "paid" | "unpaid" }[] = [
-    { label: "", v1: "Niveau", v2: "Année" },
-    { label: "values", v1: pdfSafeText(data.filiere || "—"), v2: pdfSafeText(data.annee || "—") },
-    { label: "", v1: "Groupe", v2: "Paiement" },
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "Identité", value: fullName },
+    { label: "Email", value: dash(data.email) },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "Nom du père", value: dash(data.fatherName) },
+    { label: "Immatriculation", value: dash(data.registrationNumber) },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "CIN", value: dash(data.cin) },
+    { label: "Date de naissance", value: formatDateFr(data.dateOfBirth) },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "Téléphone", value: dash(data.phone) },
+    { label: "Code postal", value: dash(data.postalCode) },
+    font,
+    fontBold
+  )
+
+  y = drawField(page, MARGIN, y, PAGE_W - MARGIN * 2, "Adresse", dash(data.address), font, fontBold)
+
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "Ville", value: dash(data.city) },
+    { label: "Tuteur (nom)", value: dash(data.tutorFullName) },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "Tuteur (téléphone)", value: dash(data.tutorPhone) },
+    null,
+    font,
+    fontBold
+  )
+
+  y = drawSectionTitle(page, y - 4, "Scolarité et suivi", fontBold)
+
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
     {
-      label: "values",
-      v1: pdfSafeText(data.classeName || "—"),
-      v2: paymentLabel,
-      badge: isPaid ? "paid" : "unpaid",
+      label: "Niveau / Année",
+      value: `${pdfSafeText(data.filiere || "—")} · ${pdfSafeText(data.annee || "—")}`,
     },
-    { label: "", v1: "Absences", v2: "Inscrit le" },
+    { label: "Groupe classe", value: dash(data.classeName) },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
+    { label: "Paiement", value: paymentLabel },
+    { label: "Absences", value: absenceLabel },
+    font,
+    fontBold
+  )
+  y = drawFieldRow(
+    page,
+    y,
+    colW,
     {
-      label: "values",
-      v1: String(data.absenceCount ?? 0),
-      v2: formatDateFr(data.createdAt),
+      label: "2FA",
+      value: data.twoFactorEnabled ? "Activée" : "Non activée",
     },
-  ]
+    { label: "Inscrit le", value: formatDateFr(data.createdAt) },
+    font,
+    fontBold
+  )
 
-  for (const row of rows) {
-    if (row.label === "") {
-      page.drawText(row.v1, { x: col1X, y, size: 9, font, color: labelColor })
-      page.drawText(row.v2, { x: col2X, y, size: 9, font, color: labelColor })
-      y -= 14
-    } else {
-      page.drawText(row.v1, { x: col1X, y, size: 10, font: fontBold, color: valueColor })
-      if (row.badge) {
-        const bg = row.badge === "paid" ? blueBg : amberBg
-        const fg = row.badge === "paid" ? blueText : amberText
-        const badgeW = fontBold.widthOfTextAtSize(row.v2, 9) + 14
-        page.drawRectangle({
-          x: col2X,
-          y: y - 3,
-          width: badgeW,
-          height: 14,
-          color: bg,
-        })
-        page.drawText(row.v2, { x: col2X + 7, y, size: 9, font: fontBold, color: fg })
-      } else {
-        page.drawText(row.v2, { x: col2X, y, size: 10, font: fontBold, color: valueColor })
-      }
-      y -= 22
-    }
+  if (data.loginBlockedMessage?.trim()) {
+    y -= 4
+    y = drawField(
+      page,
+      MARGIN,
+      y,
+      PAGE_W - MARGIN * 2,
+      "Message de blocage",
+      dash(data.loginBlockedMessage),
+      font,
+      fontBold
+    )
   }
 
-  // Pied de page discret
-  page.drawText("BoToSchool - Fiche élève", {
-    x: CARD_PAD,
-    y: 18,
-    size: 7.5,
+  y = drawSectionTitle(page, y - 4, "Compte parent", fontBold)
+
+  const parentLine = data.parentEmail
+    ? `${dash(data.parentEmail)}${data.parentName?.trim() ? ` · ${dash(data.parentName)}` : ""}`
+    : "Aucun parent lié"
+  drawField(page, MARGIN, y, PAGE_W - MARGIN * 2, "Parent", parentLine, font, fontBold)
+
+  page.drawText(`Généré le ${formatDateFr(new Date().toISOString())}`, {
+    x: MARGIN,
+    y: 28,
+    size: 8,
     font,
     color: rgb(0.65, 0.68, 0.72),
   })
