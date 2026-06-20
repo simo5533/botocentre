@@ -12,7 +12,7 @@ import {
   stopSpeechRecognition,
   stopSpeechSynthesis,
 } from "@/lib/voice-utils"
-import { unlockMobileAudio, speakAssistantText, isMobileDevice } from "@/lib/mobile-tts"
+import { unlockMobileAudio, speakAssistantText, isMobileDevice, registerMobileAudioElement } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
 type ChatMessage = {
@@ -52,7 +52,13 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   const [speechSupported, setSpeechSupported] = useState({ recognition: false, synthesis: false })
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const audioRef = useRef<HTMLAudioElement>(null)
   const lastSpokenIdRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    registerMobileAudioElement(audioRef.current)
+    return () => registerMobileAudioElement(null)
+  }, [open])
 
   useEffect(() => {
     setSpeechSupported({
@@ -114,11 +120,21 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
 
       try {
         stopSpeechSynthesis()
+        if (isMobileDevice()) {
+          await unlockMobileAudio()
+        }
         await speakAssistantText(plain)
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)
         if (!msg.includes("interrupted") && !msg.includes("not-allowed")) {
           console.error("Erreur synthèse vocale admin:", err)
+          if (isMobileDevice()) {
+            setError(
+              msg.startsWith("TTS_API_401") || msg.includes("OPENAI")
+                ? "Voix indisponible (configuration serveur). Réponse affichée en texte."
+                : "Impossible de lire la réponse. Vérifiez le volume du téléphone et réessayez.",
+            )
+          }
         }
       }
     },
@@ -143,7 +159,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       const q = text.trim()
       if (!q || loading) return
 
-      void unlockMobileAudio()
+      await unlockMobileAudio()
       setHasUserInteracted(true)
       setError(null)
       setInput("")
@@ -170,14 +186,20 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         if (!res.ok || !data.success) {
           throw new Error(data.error || "Erreur assistant")
         }
+        const answer = data.data.answer as string
+        const answerId = `a-${Date.now()}`
         setMessages((prev) => [
           ...prev,
           {
-            id: `a-${Date.now()}`,
+            id: answerId,
             sender: "assistant",
-            text: data.data.answer as string,
+            text: answer,
           },
         ])
+        lastSpokenIdRef.current = answerId
+        if (voiceEnabled) {
+          void speakAnswer(answer)
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Erreur réseau")
       } finally {
@@ -185,7 +207,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         textareaRef.current?.focus()
       }
     },
-    [loading, messages],
+    [loading, messages, voiceEnabled, speakAnswer],
   )
 
   const handleVoiceInput = useCallback(async () => {
@@ -202,7 +224,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
 
     setIsListening(true)
     setError(null)
-    void unlockMobileAudio()
+    await unlockMobileAudio()
     setHasUserInteracted(true)
 
     try {
@@ -257,6 +279,13 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
           className={cn("overflow-hidden", className)}
           aria-label="Assistant IA guide admin"
         >
+          <audio
+            ref={audioRef}
+            preload="auto"
+            playsInline
+            className="pointer-events-none fixed h-0 w-0 opacity-0"
+            aria-hidden
+          />
           <div className="admin-data-card portal-feather-card-no-feather mt-3 flex max-h-[min(70vh,520px)] flex-col overflow-hidden rounded-2xl border border-blue-100/60">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-3">
               <div className="flex items-center gap-2">
@@ -327,8 +356,8 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                     <button
                       key={s}
                       type="button"
-                      onClick={() => {
-                        void unlockMobileAudio()
+                      onClick={async () => {
+                        await unlockMobileAudio()
                         setHasUserInteracted(true)
                         void sendQuestion(s)
                       }}

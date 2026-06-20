@@ -17,14 +17,29 @@ export function isMobileDevice(): boolean {
   )
 }
 
-let audioUnlocked = false
+let audioUnlockVerified = false
 let sharedAudio: HTMLAudioElement | null = null
+let externalAudioRef: HTMLAudioElement | null = null
+
+export function registerMobileAudioElement(el: HTMLAudioElement | null): void {
+  externalAudioRef = el
+}
+
+function configureInlinePlayback(audio: HTMLAudioElement): void {
+  audio.setAttribute("playsinline", "true")
+  audio.setAttribute("webkit-playsinline", "true")
+  ;(audio as HTMLAudioElement & { playsInline?: boolean }).playsInline = true
+}
 
 function getSharedAudioElement(): HTMLAudioElement {
+  if (externalAudioRef) {
+    configureInlinePlayback(externalAudioRef)
+    return externalAudioRef
+  }
+
   if (!sharedAudio && typeof document !== "undefined") {
     sharedAudio = document.createElement("audio")
-    sharedAudio.setAttribute("playsinline", "true")
-    sharedAudio.setAttribute("webkit-playsinline", "true")
+    configureInlinePlayback(sharedAudio)
     sharedAudio.preload = "auto"
     sharedAudio.volume = 1
     sharedAudio.style.cssText =
@@ -34,15 +49,16 @@ function getSharedAudioElement(): HTMLAudioElement {
   return sharedAudio!
 }
 
-/** À appeler pendant un geste utilisateur (tap, envoi, micro). */
-export async function unlockMobileAudio(): Promise<void> {
-  if (typeof window === "undefined") return
-  if (audioUnlocked) return
+/** À appeler pendant un geste utilisateur (tap, envoi, micro). Retourne true si débloqué. */
+export async function unlockMobileAudio(): Promise<boolean> {
+  if (typeof window === "undefined") return false
 
   await unlockAudio()
 
   try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (Ctx) {
       const ctx = new Ctx()
       if (ctx.state === "suspended") await ctx.resume()
@@ -60,11 +76,12 @@ export async function unlockMobileAudio(): Promise<void> {
     audio.pause()
     audio.currentTime = 0
     audio.volume = 1
+    audioUnlockVerified = true
+    return true
   } catch {
-    // ignore — unlockAudio may suffice
+    audioUnlockVerified = false
+    return false
   }
-
-  audioUnlocked = true
 }
 
 function truncateForTTS(text: string, max = 800): string {
@@ -75,9 +92,45 @@ function truncateForTTS(text: string, max = 800): string {
   return lastStop > 200 ? cut.substring(0, lastStop + 1) : cut
 }
 
+function waitForAudioReady(audio: HTMLAudioElement, timeoutMs = 8000): Promise<void> {
+  if (audio.readyState >= HTMLMediaElement.HAVE_ENOUGH_DATA) {
+    return Promise.resolve()
+  }
+
+  return new Promise((resolve, reject) => {
+    const onReady = () => {
+      cleanup()
+      resolve()
+    }
+    const onError = () => {
+      cleanup()
+      reject(new Error("AUDIO_LOAD_ERROR"))
+    }
+    const timer = setTimeout(() => {
+      cleanup()
+      reject(new Error("AUDIO_LOAD_TIMEOUT"))
+    }, timeoutMs)
+
+    const cleanup = () => {
+      clearTimeout(timer)
+      audio.removeEventListener("canplaythrough", onReady)
+      audio.removeEventListener("loadeddata", onReady)
+      audio.removeEventListener("error", onError)
+    }
+
+    audio.addEventListener("canplaythrough", onReady, { once: true })
+    audio.addEventListener("loadeddata", onReady, { once: true })
+    audio.addEventListener("error", onError, { once: true })
+  })
+}
+
 export async function speakViaServerTTS(text: string): Promise<void> {
   const cleaned = truncateForTTS(cleanTextForSpeech(text))
   if (!cleaned) return
+
+  if (isMobileDevice() && !audioUnlockVerified) {
+    await unlockMobileAudio()
+  }
 
   const response = await fetch("/api/tts", {
     method: "POST",
@@ -87,38 +140,51 @@ export async function speakViaServerTTS(text: string): Promise<void> {
   })
 
   if (!response.ok) {
-    throw new Error(`TTS_API_${response.status}`)
+    let detail = ""
+    try {
+      const err = (await response.json()) as { error?: string; code?: string }
+      detail = err.error || err.code || ""
+    } catch {
+      // ignore
+    }
+    throw new Error(`TTS_API_${response.status}${detail ? `: ${detail}` : ""}`)
   }
 
   const blob = await response.blob()
+  if (!blob.size) {
+    throw new Error("TTS_EMPTY_AUDIO")
+  }
+
   const url = URL.createObjectURL(blob)
   const audio = getSharedAudioElement()
 
   stopSpeechSynthesis()
 
-  return new Promise((resolve, reject) => {
-    const cleanup = () => {
-      URL.revokeObjectURL(url)
-      audio.onended = null
-      audio.onerror = null
-    }
-
-    audio.onended = () => {
-      cleanup()
-      resolve()
-    }
-    audio.onerror = () => {
-      cleanup()
-      reject(new Error("AUDIO_PLAYBACK_ERROR"))
-    }
-
+  try {
     audio.src = url
     audio.load()
-    audio.play().catch((err) => {
-      cleanup()
-      reject(err)
+    await waitForAudioReady(audio)
+    await audio.play()
+
+    await new Promise<void>((resolve, reject) => {
+      const onEnded = () => {
+        cleanup()
+        resolve()
+      }
+      const onError = () => {
+        cleanup()
+        reject(new Error("AUDIO_PLAYBACK_ERROR"))
+      }
+      const cleanup = () => {
+        audio.removeEventListener("ended", onEnded)
+        audio.removeEventListener("error", onError)
+      }
+      audio.addEventListener("ended", onEnded, { once: true })
+      audio.addEventListener("error", onError, { once: true })
     })
-  })
+  } finally {
+    URL.revokeObjectURL(url)
+  }
 }
 
 /** Mobile → API serveur ; desktop → speechSynthesis avec repli API. */
@@ -126,18 +192,18 @@ export async function speakAssistantText(text: string): Promise<void> {
   if (!text.trim()) return
 
   if (isMobileDevice()) {
-    try {
-      await speakViaServerTTS(text)
-      return
-    } catch {
-      // Repli navigateur
-    }
+    await speakViaServerTTS(text)
+    return
   }
 
-  await speakText(text, {
-    lang: "fr-FR",
-    rate: 0.9,
-    pitch: 1.0,
-    volume: 1.0,
-  })
+  try {
+    await speakText(text, {
+      lang: "fr-FR",
+      rate: 0.9,
+      pitch: 1.0,
+      volume: 1.0,
+    })
+  } catch {
+    await speakViaServerTTS(text)
+  }
 }
