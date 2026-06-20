@@ -418,13 +418,13 @@ export default function AdminPersonnelPage() {
                             )
                           }
                           return (
-                            <div className="overflow-x-auto rounded-lg border border-slate-200">
-                              <table className="w-full border-collapse text-sm">
+                            <div className="admin-table-wrap">
+                              <table className="admin-table admin-table--grid">
                                 <thead>
-                                  <tr className="bg-slate-100">
-                                    <th className="w-16 border-b border-r border-slate-200 p-2 text-left font-medium text-slate-600">Heure</th>
+                                  <tr>
+                                    <th className="w-16 text-left">Heure</th>
                                     {DAYS.map((d) => (
-                                      <th key={d} className="border-b border-slate-200 p-2 text-center font-medium text-slate-600 min-w-[4rem]">{d}</th>
+                                      <th key={d} className="min-w-[4rem]">{d}</th>
                                     ))}
                                   </tr>
                                 </thead>

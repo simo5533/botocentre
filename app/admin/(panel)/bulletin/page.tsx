@@ -513,21 +513,17 @@ export default function AdminBulletinPage() {
                   <Badge variant="secondary">Certaines notes sont déjà validées</Badge>
                 )}
               </div>
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
-                <table className="w-full text-sm border-collapse">
+              <div className="admin-table-wrap">
+                <table className="admin-table">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200">
-                      <th className="text-left p-2 font-medium text-slate-600 sticky left-0 bg-slate-50 min-w-[140px]">
-                        Étudiant
-                      </th>
+                    <tr>
+                      <th className="admin-table-sticky min-w-[140px]">Étudiant</th>
                       {moduleNames.map((mod) => (
-                        <th key={mod} className="text-left p-2 font-medium text-slate-600 border-l border-slate-200 min-w-[100px]">
+                        <th key={mod} className="border-l border-slate-200 min-w-[100px]">
                           {mod}
                         </th>
                       ))}
-                      <th className="text-left p-2 font-medium text-slate-600 border-l border-slate-200 w-24">
-                        Moy. gén.
-                      </th>
+                      <th className="border-l border-slate-200 w-24">Moy. gén.</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -550,7 +546,7 @@ export default function AdminBulletinPage() {
                           : "–"
                       return (
                       <tr key={s.id} className="border-b border-slate-100 last:border-b-0">
-                        <td className="p-2 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">
+                        <td className="admin-table-sticky border-r border-slate-100">
                           {s.firstName} {s.lastName}
                         </td>
                         {moduleNames.map((mod) => {

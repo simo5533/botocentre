@@ -680,20 +680,20 @@ export default function AdminStudentsPage() {
                 ))}
               </div>
 
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full">
+              <div className="admin-table-wrap hidden md:block">
+                <table className="admin-table">
                   <thead>
-                    <tr className="border-b border-slate-200">
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Nom</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Photo</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Email</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Niveau</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Année</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Groupe</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Paiement</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Absences</th>
-                      <th className="text-left p-3 text-sm font-medium text-slate-700">Inscrit le</th>
-                      <th className="text-right p-3 text-sm font-medium text-slate-700">Actions</th>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Photo</th>
+                      <th>Email</th>
+                      <th>Niveau</th>
+                      <th>Année</th>
+                      <th>Groupe</th>
+                      <th>Paiement</th>
+                      <th>Absences</th>
+                      <th>Inscrit le</th>
+                      <th className="text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -702,7 +702,7 @@ export default function AdminStudentsPage() {
                         key={student.id}
                         role="button"
                         tabIndex={0}
-                        className="border-b border-slate-100 hover:bg-slate-50 cursor-pointer"
+                        className="cursor-pointer"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         onClick={() => openStudentDetail(student.id)}
@@ -713,12 +713,12 @@ export default function AdminStudentsPage() {
                           }
                         }}
                       >
-                        <td className="p-3">
+                        <td>
                           <div className="font-medium text-slate-900">
                             {student.firstName} {student.lastName}
                           </div>
                         </td>
-                        <td className="p-3 text-sm text-slate-600">
+                        <td>
                           {student.hasPhoto ? (
                             <span className="inline-flex items-center gap-1 text-blue-700">
                               <ImageIcon className="w-4 h-4" aria-hidden />
@@ -728,29 +728,29 @@ export default function AdminStudentsPage() {
                             <span className="text-slate-400">—</span>
                           )}
                         </td>
-                        <td className="p-3 text-sm text-slate-600">{student.email}</td>
-                        <td className="p-3 text-sm text-slate-600">{student.filiere}</td>
-                        <td className="p-3 text-sm text-slate-600">{student.annee}</td>
-                        <td className="p-3 text-sm text-slate-600">{student.classe?.name ?? '—'}</td>
-                        <td className="p-3 text-sm">
+                        <td>{student.email}</td>
+                        <td>{student.filiere}</td>
+                        <td>{student.annee}</td>
+                        <td>{student.classe?.name ?? '—'}</td>
+                        <td>
                           <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                              className={`admin-table-badge ${
                                 (student.financialStatus ?? 'PAID') === 'PAID'
-                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                  : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                  ? 'admin-table-badge--info'
+                                  : 'admin-table-badge--warning'
                               }`}
                             >
                               {(student.financialStatus ?? 'PAID') === 'PAID' ? 'Payé' : 'Impayé'}
                             </span>
                             {(student.isLoginBlocked ?? false) && (
-                              <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-red-50 text-red-700 border border-red-200">
+                              <span className="admin-table-badge admin-table-badge--danger">
                                 Bloqué
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="p-3 text-sm">
+                        <td>
                           {(student.absenceCount ?? 0) === 0 ? (
                             <span className="text-slate-500">0</span>
                           ) : (
@@ -764,10 +764,10 @@ export default function AdminStudentsPage() {
                             </span>
                           )}
                         </td>
-                        <td className="p-3 text-sm text-slate-500">
+                        <td className="text-slate-500">
                           {new Date(student.createdAt).toLocaleDateString('fr-FR')}
                         </td>
-                        <td className="p-3" onClick={(e) => e.stopPropagation()}>
+                        <td onClick={(e) => e.stopPropagation()}>
                           <div className="flex items-center justify-end gap-2">
                             {(student.financialStatus ?? 'PAID') === 'PAID' ? (
                               <Button
@@ -832,7 +832,7 @@ export default function AdminStudentsPage() {
 
               {/* Pagination */}
               {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-4 pt-4 border-t border-slate-200">
+                <div className="admin-table-footer mt-4">
                   <div className="text-sm text-slate-600">
                     Page {page} sur {totalPages}
                   </div>

@@ -323,28 +323,28 @@ export default function AdminAbsencesPage() {
                     <GraduationCap className="w-4 h-4" />
                     {className}
                   </h3>
-                  <div className="overflow-x-auto rounded-lg border border-slate-200">
-                    <table className="w-full text-sm">
+                  <div className="admin-table-wrap">
+                    <table className="admin-table">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200">
-                          <th className="text-left p-2 font-medium text-slate-600">Date</th>
-                          <th className="text-left p-2 font-medium text-slate-600">Créneau</th>
-                          <th className="text-left p-2 font-medium text-slate-600">Étudiant</th>
-                          <th className="text-left p-2 font-medium text-slate-600">Statut</th>
-                          <th className="text-left p-2 font-medium text-slate-600">Action</th>
+                        <tr>
+                          <th>Date</th>
+                          <th>Créneau</th>
+                          <th>Étudiant</th>
+                          <th>Statut</th>
+                          <th>Action</th>
                         </tr>
                       </thead>
                       <tbody>
                         {list.map((a) => (
-                          <tr key={a.id} className="border-b border-slate-100 last:border-b-0">
-                            <td className="p-2 text-slate-700">{a.date}</td>
-                            <td className="p-2">
+                          <tr key={a.id}>
+                            <td>{a.date}</td>
+                            <td>
                               {a.slot.subject} · {DAYS[a.slot.dayOfWeek]} {a.slot.startTime}–{a.slot.endTime}
                             </td>
-                            <td className="p-2">
+                            <td>
                               {a.student.firstName} {a.student.lastName}
                             </td>
-                            <td className="p-2">
+                            <td>
                               {a.justified === true && (
                                 <Badge variant="default" className="bg-blue-600">Justifiée</Badge>
                               )}
@@ -355,7 +355,7 @@ export default function AdminAbsencesPage() {
                                 <Badge variant="secondary">Non renseigné</Badge>
                               )}
                             </td>
-                            <td className="p-2">
+                            <td>
                               <div className="flex gap-1">
                                 <Button
                                   size="sm"

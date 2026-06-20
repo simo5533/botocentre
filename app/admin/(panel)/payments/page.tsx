@@ -473,57 +473,56 @@ export default function AdminPaymentsPage() {
             </div>
           )}
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <CardContent className="p-0 sm:p-0">
           {recapLoading ? (
-            <div className="flex items-center justify-center py-10 text-slate-500 gap-2">
+            <div className="flex items-center justify-center py-10 text-slate-500 gap-2 px-4">
               <Loader2 className="w-5 h-5 animate-spin" />
               Chargement du récapitulatif…
             </div>
           ) : recapStudents.length === 0 ? (
-            <p className="text-sm text-slate-500 py-6 text-center">Aucun élève.</p>
+            <p className="text-sm text-slate-500 py-6 text-center px-4">Aucun élève.</p>
           ) : (
-            <table className="w-full min-w-[760px] text-sm">
+            <div className="admin-table-wrap border-0 rounded-none shadow-none sm:rounded-xl sm:border sm:shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <table className="admin-table min-w-[760px]">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
-                  <th className="p-2 font-medium">Élève</th>
-                  <th className="p-2 font-medium">Classe</th>
-                  <th className="p-2 font-medium text-right">Mois ({yearMonth})</th>
-                  <th className="p-2 font-medium text-right">Remise</th>
-                  <th className="p-2 font-medium">Mode</th>
-                  <th className="p-2 font-medium text-right">Total cumulé</th>
-                  <th className="p-2 font-medium text-center">Mois payés</th>
-                  <th className="p-2 font-medium">Statut</th>
+                <tr>
+                  <th>Élève</th>
+                  <th>Classe</th>
+                  <th className="text-right">Mois ({yearMonth})</th>
+                  <th className="text-right">Remise</th>
+                  <th>Mode</th>
+                  <th className="text-right">Total cumulé</th>
+                  <th className="text-center">Mois payés</th>
+                  <th>Statut</th>
                 </tr>
               </thead>
               <tbody>
                 {recapStudents.map((st) => {
                   const isPaidThisMonth = Boolean(st.monthPayment?.amount?.trim())
                   return (
-                    <tr key={st.id} className="border-b border-slate-100 hover:bg-slate-50/80">
-                      <td className="p-2">
+                    <tr key={st.id}>
+                      <td>
                         <div className="font-medium text-slate-900">
                           {st.firstName} {st.lastName}
                         </div>
                         <div className="text-xs text-slate-500 truncate max-w-[180px]">{st.email}</div>
                       </td>
-                      <td className="p-2 text-slate-700">{st.classe?.name ?? "—"}</td>
-                      <td className="p-2 text-right font-medium text-slate-900">
+                      <td>{st.classe?.name ?? "—"}</td>
+                      <td className="text-right font-medium text-slate-900">
                         {st.monthPayment?.amount ? formatDh(st.monthPayment.amount) : "—"}
                       </td>
-                      <td className="p-2 text-right text-emerald-700">
+                      <td className="text-right text-emerald-700">
                         {st.monthPayment?.remise ? formatDh(st.monthPayment.remise) : "—"}
                       </td>
-                      <td className="p-2 text-slate-600">
-                        {paymentMethodLabel(st.monthPayment?.paymentMethod)}
-                      </td>
-                      <td className="p-2 text-right font-semibold text-indigo-800">
+                      <td>{paymentMethodLabel(st.monthPayment?.paymentMethod)}</td>
+                      <td className="text-right font-semibold text-indigo-800">
                         {formatDh(st.lifetime.totalAmount)}
                       </td>
-                      <td className="p-2 text-center text-slate-600">{st.lifetime.monthsCount}</td>
-                      <td className="p-2">
+                      <td className="text-center">{st.lifetime.monthsCount}</td>
+                      <td>
                         <span
-                          className={`inline-flex rounded-full px-2 py-0.5 text-xs font-semibold ${
-                            isPaidThisMonth ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"
+                          className={`admin-table-badge ${
+                            isPaidThisMonth ? "admin-table-badge--success" : "admin-table-badge--danger"
                           }`}
                         >
                           {isPaidThisMonth ? "Payé" : "Non payé"}
@@ -534,6 +533,7 @@ export default function AdminPaymentsPage() {
                 })}
               </tbody>
             </table>
+            </div>
           )}
         </CardContent>
       </Card>

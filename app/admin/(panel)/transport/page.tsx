@@ -401,46 +401,41 @@ export default function AdminTransportPage() {
               Aucune demande de transport pour l&apos;année en cours.
             </p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="admin-table-wrap">
+              <table className="admin-table">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700 text-left text-slate-600 dark:text-slate-400">
-                    <th className="pb-2 pr-4 font-medium">Nom</th>
-                    <th className="pb-2 pr-4 font-medium">Email</th>
-                    <th className="pb-2 pr-4 font-medium">Filière / Année</th>
-                    <th className="pb-2 pr-4 font-medium">Ville demandée</th>
-                    <th className="pb-2 pr-4 font-medium">Adresse acceptée</th>
-                    <th className="pb-2 pr-4 font-medium">Ligne live</th>
-                    <th className="pb-2 font-medium">Statut</th>
+                  <tr>
+                    <th>Nom</th>
+                    <th>Email</th>
+                    <th>Filière / Année</th>
+                    <th>Ville demandée</th>
+                    <th>Adresse acceptée</th>
+                    <th>Ligne live</th>
+                    <th>Statut</th>
                   </tr>
                 </thead>
                 <tbody>
                   {list.map((row) => (
-                    <tr
-                      key={row.id}
-                      className="border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                    >
-                      <td className="py-3 pr-4 font-medium text-slate-900 dark:text-white">
+                    <tr key={row.id}>
+                      <td>
                         {row.firstName} {row.lastName}
                       </td>
-                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-400">{row.email}</td>
-                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-400">
+                      <td className="text-slate-600">{row.email}</td>
+                      <td className="text-slate-600">
                         {row.filiere} / {row.annee}
                       </td>
-                      <td className="py-3 pr-4 text-slate-500 dark:text-slate-400">{row.address || "—"}</td>
-                      <td className="py-3 pr-4 text-slate-700 dark:text-slate-300">
+                      <td className="text-slate-500">{row.address || "—"}</td>
+                      <td className="text-slate-700">
                         {row.transportAccepted ? row.acceptedAddress || row.address || "—" : "—"}
                       </td>
-                      <td className="py-3 pr-4 text-slate-600 dark:text-slate-400">
-                        {row.liveRouteName ?? "—"}
-                      </td>
-                      <td className="py-3">
+                      <td className="text-slate-600">{row.liveRouteName ?? "—"}</td>
+                      <td>
                         {row.transportAccepted && row.transportGroup != null ? (
-                          <span className="inline-flex items-center rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 px-2.5 py-0.5 text-xs font-medium">
+                          <span className="admin-table-badge admin-table-badge--info">
                             Groupe {row.transportGroup}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 px-2.5 py-0.5 text-xs font-medium">
+                          <span className="admin-table-badge admin-table-badge--warning">
                             En attente
                           </span>
                         )}

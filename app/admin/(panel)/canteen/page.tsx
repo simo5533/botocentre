@@ -318,25 +318,25 @@ export default function AdminCanteenPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="hidden sm:block rounded-lg border overflow-x-auto">
-                  <table className="w-full min-w-[28rem] text-sm">
-                    <thead className="bg-slate-50">
+                <div className="admin-table-wrap hidden sm:block">
+                  <table className="admin-table min-w-[28rem]">
+                    <thead>
                       <tr>
-                        <th className="text-left p-2.5 font-medium text-slate-700">Mois</th>
-                        <th className="text-left p-2.5 font-medium text-slate-700">Repas réservés</th>
-                        <th className="text-left p-2.5 font-medium text-slate-700">Abonnements</th>
+                        <th>Mois</th>
+                        <th>Repas réservés</th>
+                        <th>Abonnements</th>
                       </tr>
                     </thead>
                     <tbody>
                       {reservationsByMonth.map((row) => (
-                        <tr key={row.month} className="border-t border-slate-100">
-                          <td className="p-2.5 font-medium text-slate-900">{row.month}</td>
-                          <td className="p-2.5">
+                        <tr key={row.month}>
+                          <td className="font-medium text-slate-900">{row.month}</td>
+                          <td>
                             <span className="inline-flex items-center font-semibold text-blue-800 bg-blue-50 rounded-md px-2 py-0.5">
                               {row.countReservations} repas
                             </span>
                           </td>
-                          <td className="p-2.5">
+                          <td>
                             <span className="inline-flex items-center font-medium text-slate-700 bg-slate-100 rounded-md px-2 py-0.5">
                               {row.countSubscriptions} abonnement{row.countSubscriptions !== 1 ? "s" : ""}
                             </span>
@@ -379,25 +379,25 @@ export default function AdminCanteenPage() {
                     </li>
                   ))}
                 </ul>
-                <div className="hidden sm:block rounded-lg border overflow-x-auto">
-                  <table className="w-full min-w-[32rem] text-sm">
-                    <thead className="bg-slate-50">
+                <div className="admin-table-wrap hidden sm:block">
+                  <table className="admin-table min-w-[32rem]">
+                    <thead>
                       <tr>
-                        <th className="text-left p-2.5 font-medium text-slate-700">Date</th>
-                        <th className="text-left p-2.5 font-medium text-slate-700">Repas</th>
-                        <th className="text-left p-2.5 font-medium text-slate-700">Étudiants</th>
+                        <th>Date</th>
+                        <th>Repas</th>
+                        <th>Étudiants</th>
                       </tr>
                     </thead>
                     <tbody>
                       {reservations.map((row) => (
-                        <tr key={row.date} className="border-t border-slate-100">
-                          <td className="p-2.5 font-medium text-slate-900 whitespace-nowrap">{row.date}</td>
-                          <td className="p-2.5">
+                        <tr key={row.date}>
+                          <td className="font-medium text-slate-900 whitespace-nowrap">{row.date}</td>
+                          <td>
                             <span className="inline-flex items-center font-semibold text-blue-800 bg-blue-50 rounded-md px-2 py-0.5">
                               {row.count} repas
                             </span>
                           </td>
-                          <td className="p-2.5 text-slate-600">
+                          <td className="text-slate-600">
                             {row.students.map((s) => `${s.firstName} ${s.lastName}`).join(", ") || "—"}
                           </td>
                         </tr>

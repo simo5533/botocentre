@@ -231,33 +231,33 @@ export default function AdminDecisionsPage() {
               Aucune décision pour cette année. Lancez d&apos;abord le calcul ci-dessus.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-slate-200">
-              <table className="w-full text-sm border-collapse">
+            <div className="admin-table-wrap">
+              <table className="admin-table">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200">
-                    <th className="text-left p-2 font-medium text-slate-600">Étudiant</th>
-                    <th className="text-left p-2 font-medium text-slate-600">Année actuelle</th>
-                    <th className="text-left p-2 font-medium text-slate-600">Décision</th>
-                    <th className="text-left p-2 font-medium text-slate-600">Moyenne</th>
-                    <th className="text-left p-2 font-medium text-slate-600">Orientation (classe cible)</th>
+                  <tr>
+                    <th>Étudiant</th>
+                    <th>Année actuelle</th>
+                    <th>Décision</th>
+                    <th>Moyenne</th>
+                    <th>Orientation (classe cible)</th>
                   </tr>
                 </thead>
                 <tbody>
                   {decisions.map((d) => (
-                    <tr key={d.id} className="border-b border-slate-100 last:border-b-0">
-                      <td className="p-2">
+                    <tr key={d.id}>
+                      <td>
                         {d.student.firstName} {d.student.lastName}
                       </td>
-                      <td className="p-2 text-slate-600">{d.student.annee}</td>
-                      <td className="p-2">
+                      <td>{d.student.annee}</td>
+                      <td>
                         {d.decision === "PASSAGE" ? (
                           <Badge className="bg-blue-600">Passage</Badge>
                         ) : (
                           <Badge variant="secondary">Redoublement</Badge>
                         )}
                       </td>
-                      <td className="p-2">{d.average != null ? d.average.toFixed(2) : "–"}</td>
-                      <td className="p-2 font-medium text-slate-800">{d.targetAnnee ?? "–"}</td>
+                      <td>{d.average != null ? d.average.toFixed(2) : "–"}</td>
+                      <td className="font-medium text-slate-800">{d.targetAnnee ?? "–"}</td>
                     </tr>
                   ))}
                 </tbody>

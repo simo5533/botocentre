@@ -1963,6 +1963,84 @@
   .admin-btn-primary {
     @apply h-11 w-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-[0_8px_26px_rgba(37,99,235,0.35)] hover:from-blue-700 hover:to-blue-600 sm:h-12 sm:text-base;
   }
+
+  /* Tableau admin — style SchoolApp (en-tête bleu clair, lignes aérées, badges pilule) */
+  .admin-table-wrap {
+    @apply overflow-x-auto rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)];
+  }
+
+  .admin-table {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .admin-table thead {
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  }
+
+  .admin-table thead tr {
+    @apply border-b border-slate-200;
+  }
+
+  .admin-table thead th {
+    @apply px-4 py-3 text-left text-sm font-semibold text-[#2563EB];
+  }
+
+  .admin-table tbody tr {
+    @apply border-b border-slate-100 bg-white transition-colors hover:bg-slate-50/90;
+  }
+
+  .admin-table tbody tr:last-child {
+    @apply border-b-0;
+  }
+
+  .admin-table tbody td {
+    @apply px-4 py-3.5 align-middle text-sm text-slate-700;
+  }
+
+  .admin-table-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .admin-table-badge--success {
+    @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80;
+  }
+
+  .admin-table-badge--danger {
+    @apply bg-red-50 text-red-700 ring-1 ring-red-200/80;
+  }
+
+  .admin-table-badge--warning {
+    @apply bg-amber-50 text-amber-800 ring-1 ring-amber-200/80;
+  }
+
+  .admin-table-badge--info {
+    @apply bg-blue-50 text-blue-700 ring-1 ring-blue-200/80;
+  }
+
+  .admin-table-footer {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-600;
+  }
+
+  .admin-table thead th.admin-table-sticky {
+    @apply sticky left-0 z-10;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+  }
+
+  .admin-table tbody td.admin-table-sticky {
+    @apply sticky left-0 z-[1] bg-white font-medium text-slate-800;
+  }
+
+  .admin-table tbody tr:hover td.admin-table-sticky {
+    @apply bg-slate-50/90;
+  }
+
+  .admin-table--grid thead th {
+    @apply border-r border-slate-200 text-center last:border-r-0;
+  }
+
+  .admin-table--grid tbody td {
+    @apply border-r border-slate-200 p-2 last:border-r-0;
+  }
 }
 
 @layer base {

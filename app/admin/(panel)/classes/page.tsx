@@ -1232,17 +1232,13 @@ export default function AdminClassesPage() {
               {scheduleSlots.length === 0 ? (
                 <p className="text-sm text-slate-500 mb-2">Aucun créneau. Ajoutez des cours pour cette classe.</p>
               ) : (
-                <div className="overflow-x-auto rounded-lg border border-slate-200 mb-2">
-                  <table className="w-full border-collapse text-sm">
+                <div className="admin-table-wrap mb-2">
+                  <table className="admin-table admin-table--grid">
                     <thead>
-                      <tr className="bg-slate-100">
-                        <th className="w-16 border-b border-r border-slate-200 p-2 text-left font-medium text-slate-600">
-                          Heure
-                        </th>
+                      <tr>
+                        <th className="w-16 text-left">Heure</th>
                         {DAYS.map((d) => (
-                          <th key={d} className="border-b border-slate-200 p-2 text-center font-medium text-slate-600">
-                            {d}
-                          </th>
+                          <th key={d}>{d}</th>
                         ))}
                       </tr>
                     </thead>
