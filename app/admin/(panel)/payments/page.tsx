@@ -373,7 +373,7 @@ export default function AdminPaymentsPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="admin-treasury-page space-y-6">
       <PageHeader
         title="Trésorerie"
         subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif de référence de la classe."
@@ -425,9 +425,9 @@ export default function AdminPaymentsPage() {
       <Card className="admin-data-card overflow-hidden">
         <CardHeader className="space-y-3 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Wallet className="h-5 w-5 text-blue-600" />
-              Récapitulatif — tous les élèves ({yearMonth})
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold leading-snug sm:text-lg">
+              <Wallet className="h-5 w-5 shrink-0 text-blue-600" />
+              <span>Récapitulatif — tous les élèves ({yearMonth})</span>
             </CardTitle>
             <Button
               type="button"
@@ -445,30 +445,30 @@ export default function AdminPaymentsPage() {
             </Button>
           </div>
           {recapSummary && (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 text-sm">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-                <div className="text-xs text-slate-500">Élèves</div>
-                <div className="font-semibold text-slate-900">{recapSummary.studentCount}</div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="admin-treasury-kpi border-slate-200 bg-slate-50">
+                <div className="admin-treasury-kpi__label text-slate-500">Élèves</div>
+                <div className="admin-treasury-kpi__value">{recapSummary.studentCount}</div>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2">
-                <div className="text-xs text-emerald-700">Payés ce mois</div>
-                <div className="font-semibold text-emerald-900">{recapSummary.paidThisMonthCount}</div>
+              <div className="admin-treasury-kpi border-emerald-200 bg-emerald-50">
+                <div className="admin-treasury-kpi__label text-emerald-700">Payés ce mois</div>
+                <div className="admin-treasury-kpi__value text-emerald-900">{recapSummary.paidThisMonthCount}</div>
               </div>
-              <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2">
-                <div className="text-xs text-blue-700">Total mois</div>
-                <div className="font-semibold text-blue-900">{formatDhNum(recapSummary.monthTotalAmount)}</div>
+              <div className="admin-treasury-kpi border-blue-200 bg-blue-50">
+                <div className="admin-treasury-kpi__label text-blue-700">Total mois</div>
+                <div className="admin-treasury-kpi__value text-blue-900">{formatDhNum(recapSummary.monthTotalAmount)}</div>
               </div>
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-                <div className="text-xs text-amber-700">Remises mois</div>
-                <div className="font-semibold text-amber-900">{formatDhNum(recapSummary.monthTotalRemise)}</div>
+              <div className="admin-treasury-kpi border-amber-200 bg-amber-50">
+                <div className="admin-treasury-kpi__label text-amber-700">Remises mois</div>
+                <div className="admin-treasury-kpi__value text-amber-900">{formatDhNum(recapSummary.monthTotalRemise)}</div>
               </div>
-              <div className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2">
-                <div className="text-xs text-indigo-700">Total cumulé</div>
-                <div className="font-semibold text-indigo-900">{formatDhNum(recapSummary.lifetimeTotalAmount)}</div>
+              <div className="admin-treasury-kpi border-indigo-200 bg-indigo-50">
+                <div className="admin-treasury-kpi__label text-indigo-700">Total cumulé</div>
+                <div className="admin-treasury-kpi__value text-indigo-900">{formatDhNum(recapSummary.lifetimeTotalAmount)}</div>
               </div>
-              <div className="rounded-lg border border-violet-200 bg-violet-50 px-3 py-2">
-                <div className="text-xs text-violet-700">Remises cumulées</div>
-                <div className="font-semibold text-violet-900">{formatDhNum(recapSummary.lifetimeTotalRemise)}</div>
+              <div className="admin-treasury-kpi border-violet-200 bg-violet-50">
+                <div className="admin-treasury-kpi__label text-violet-700">Remises cumulées</div>
+                <div className="admin-treasury-kpi__value text-violet-900">{formatDhNum(recapSummary.lifetimeTotalRemise)}</div>
               </div>
             </div>
           )}
@@ -482,11 +482,65 @@ export default function AdminPaymentsPage() {
           ) : recapStudents.length === 0 ? (
             <p className="text-sm text-slate-500 py-6 text-center px-4">Aucun élève.</p>
           ) : (
-            <div className="admin-table-wrap border-0 rounded-none shadow-none sm:rounded-xl sm:border sm:shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <>
+              <div className="admin-treasury-recap-cards">
+                {recapStudents.map((st) => {
+                  const isPaidThisMonth = Boolean(st.monthPayment?.amount?.trim())
+                  return (
+                    <article key={st.id} className="admin-treasury-recap-card">
+                      <div className="admin-treasury-recap-card__name">
+                        {st.firstName} {st.lastName}
+                      </div>
+                      <div className="admin-treasury-recap-card__email">{st.email}</div>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className="admin-table-badge admin-table-badge--info">{st.classe?.name ?? "—"}</span>
+                        <span
+                          className={`admin-table-badge ${
+                            isPaidThisMonth ? "admin-table-badge--success" : "admin-table-badge--danger"
+                          }`}
+                        >
+                          {isPaidThisMonth ? "Payé" : "Non payé"}
+                        </span>
+                      </div>
+                      <dl className="admin-treasury-recap-card__grid">
+                        <div>
+                          <dt className="admin-treasury-recap-card__label">Mois ({yearMonth})</dt>
+                          <dd className="admin-treasury-recap-card__value">
+                            {st.monthPayment?.amount ? formatDh(st.monthPayment.amount) : "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="admin-treasury-recap-card__label">Remise</dt>
+                          <dd className="admin-treasury-recap-card__value text-emerald-700">
+                            {st.monthPayment?.remise ? formatDh(st.monthPayment.remise) : "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="admin-treasury-recap-card__label">Mode</dt>
+                          <dd className="admin-treasury-recap-card__value">
+                            {paymentMethodLabel(st.monthPayment?.paymentMethod)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="admin-treasury-recap-card__label">Total cumulé</dt>
+                          <dd className="admin-treasury-recap-card__value text-indigo-800">
+                            {formatDh(st.lifetime.totalAmount)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="admin-treasury-recap-card__label">Mois payés</dt>
+                          <dd className="admin-treasury-recap-card__value">{st.lifetime.monthsCount}</dd>
+                        </div>
+                      </dl>
+                    </article>
+                  )
+                })}
+              </div>
+              <div className="admin-table-wrap hidden border-0 rounded-none shadow-none sm:block sm:rounded-xl sm:border sm:shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
             <table className="admin-table min-w-[760px]">
               <thead>
                 <tr>
-                  <th>Élève</th>
+                  <th className="admin-table-sticky min-w-[160px]">Élève</th>
                   <th>Classe</th>
                   <th className="text-right">Mois ({yearMonth})</th>
                   <th className="text-right">Remise</th>
@@ -501,7 +555,7 @@ export default function AdminPaymentsPage() {
                   const isPaidThisMonth = Boolean(st.monthPayment?.amount?.trim())
                   return (
                     <tr key={st.id}>
-                      <td>
+                      <td className="admin-table-sticky">
                         <div className="font-medium text-slate-900">
                           {st.firstName} {st.lastName}
                         </div>
@@ -534,6 +588,7 @@ export default function AdminPaymentsPage() {
               </tbody>
             </table>
             </div>
+            </>
           )}
         </CardContent>
       </Card>
@@ -541,15 +596,15 @@ export default function AdminPaymentsPage() {
       <Card className="admin-data-card overflow-hidden">
         <CardHeader className="space-y-4 pb-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Users className="h-5 w-5 text-blue-600" />
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base font-bold leading-snug sm:text-lg">
+              <Users className="h-5 w-5 shrink-0 text-blue-600" />
               Liste des élèves
             </CardTitle>
             <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
               {rows.length} élève{rows.length !== 1 ? "s" : ""}
             </span>
           </div>
-          <CardDescription>
+          <CardDescription className="text-sm leading-relaxed text-slate-600">
             Mois {yearMonth} — montants préremplis (tarif classe ou dernière saisie). Modifiez puis enregistrez.
           </CardDescription>
           <Button
@@ -573,7 +628,7 @@ export default function AdminPaymentsPage() {
           ) : (
             <>
               <div className="space-y-3">
-                <div className="grid grid-cols-12 gap-2 px-2 text-xs font-medium uppercase tracking-wide text-slate-500">
+                <div className="hidden grid-cols-12 gap-2 px-2 text-xs font-medium uppercase tracking-wide text-slate-500 sm:grid">
                   <span className="col-span-6">Élève</span>
                   <span className="col-span-3 text-center">Classe</span>
                   <span className="col-span-2 text-center">Montant</span>
@@ -585,30 +640,28 @@ export default function AdminPaymentsPage() {
                       <button
                         type="button"
                         onClick={() => setExpandedStudentId((prev) => (prev === r.id ? null : r.id))}
-                        className="grid w-full grid-cols-12 items-center gap-2 text-left"
+                        className="admin-treasury-student-row w-full"
                         aria-expanded={expandedStudentId === r.id}
                       >
-                        <div className="col-span-6 flex min-w-0 items-center gap-3">
-                          <UserCircle2 className="h-9 w-9 shrink-0 text-blue-300" />
+                        <div className="admin-treasury-student-row__identity">
+                          <UserCircle2 className="h-10 w-10 shrink-0 text-blue-300 sm:h-9 sm:w-9" />
                           <div className="min-w-0">
-                            <div className="truncate font-semibold text-slate-900">
+                            <div className="truncate text-base font-semibold leading-snug text-slate-900 sm:text-sm">
                               {r.firstName} {r.lastName}
                             </div>
-                            <div className="truncate text-xs text-slate-500">{r.email}</div>
+                            <div className="truncate text-xs leading-relaxed text-slate-500">{r.email}</div>
                           </div>
                         </div>
-                        <div className="col-span-3 text-center">
-                          <span className="inline-flex rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                        <div className="admin-treasury-student-row__meta">
+                          <span className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800">
                             {r.classe?.name ?? "—"}
                           </span>
-                        </div>
-                        <div className="col-span-2 text-center">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                            <Wallet className="h-3.5 w-3.5" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800">
+                            <Wallet className="h-3.5 w-3.5 shrink-0" />
                             {(amountDraft[r.id] ?? "").trim() ? `${amountDraft[r.id]} DH` : "À définir"}
                           </span>
                         </div>
-                        <div className="col-span-1 flex justify-end text-slate-400">
+                        <div className="admin-treasury-student-row__chevron">
                           {expandedStudentId === r.id ? (
                             <ChevronDown className="h-5 w-5" />
                           ) : (
@@ -755,7 +808,7 @@ export default function AdminPaymentsPage() {
                 ))}
               </datalist>
               {totalPages > 1 && (
-                <div className="flex items-center justify-between mt-4 text-sm text-slate-600">
+                <div className="admin-table-footer mt-4">
                   <span>
                     Page {page} / {totalPages}
                   </span>
