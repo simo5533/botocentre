@@ -294,7 +294,9 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Guide admin IA</p>
-                  <p className="text-xs text-slate-500">Texte ou voix — comme l&apos;assistant étudiant</p>
+                  <p className="text-xs text-slate-500">
+                    Texte ou voix — {isMobileDevice() ? "appuyez sur « Écouter » après chaque réponse" : "comme l'assistant étudiant"}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
@@ -333,7 +335,25 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                   {m.sender === "user" ? (
                     <p className="text-sm leading-relaxed">{m.text}</p>
                   ) : (
-                    <div className="space-y-1">{renderMarkdownLite(m.text)}</div>
+                    <div className="space-y-2">
+                      <div className="space-y-1">{renderMarkdownLite(m.text)}</div>
+                      {m.id !== "welcome" && voiceEnabled && speechSupported.synthesis && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1.5 border-blue-200 bg-white text-blue-700"
+                          onClick={async () => {
+                            await unlockMobileAudio()
+                            setHasUserInteracted(true)
+                            void speakAnswer(m.text)
+                          }}
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                          {isMobileDevice() ? "Appuyer pour écouter" : "Écouter"}
+                        </Button>
+                      )}
+                    </div>
                   )}
                 </div>
               ))}

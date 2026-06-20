@@ -13,6 +13,7 @@ import {
   UtensilsCrossed,
   PackageSearch,
   Compass,
+  Images,
 } from "lucide-react"
 import type { DashboardSection } from "@/lib/types"
 
@@ -32,6 +33,13 @@ export const STUDENT_DASHBOARD_NAV: StudentDashboardNavEntry[] = [
   { id: "absences", label: "Absences", icon: ClipboardList, section: "absences" },
   { id: "class", label: "Messages de la classe", icon: Users, section: "class" },
   { id: "calendar", label: "Calendrier", icon: Calendar, section: "calendar" },
+  {
+    id: "gallery",
+    label: "Galerie",
+    icon: Images,
+    section: "overview",
+    href: "/dashboard/gallery",
+  },
   {
     id: "orientation",
     label: "Orientation & Concours",

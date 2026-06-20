@@ -1,0 +1,389 @@
+"use client"
+
+import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
+import { Images, Loader2, Plus, Trash2, Eye, Archive } from "lucide-react"
+import { Button } from "@/frontend/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import { Input } from "@/frontend/components/ui/input"
+import { Label } from "@/frontend/components/ui/label"
+import { LostFoundPhotoField } from "@/frontend/components/lost-found/LostFoundPhotoField"
+import { PageHeader, AdminFilterPanel, AdminFilterField } from "@/frontend/components/admin-ui"
+
+type ClassRow = { id: number; name: string; filiere?: string | null; annee?: string | null }
+
+type AlbumRow = {
+  id: number
+  title: string
+  description: string | null
+  status: string
+  targetAllClasses: boolean
+  visibilityStudents: boolean
+  visibilityParents: boolean
+  eventDate: string | null
+  publishedAt: string | null
+  createdAt: string
+  classes: { id: number; name: string }[]
+  coverPhotoUrl: string | null
+  photoCount: number
+}
+
+type PhotoDraft = { id: string; dataUrl: string; caption: string }
+
+const STATUS_LABEL: Record<string, string> = {
+  DRAFT: "Brouillon",
+  PUBLISHED: "Publié",
+  ARCHIVED: "Archivé",
+}
+
+export default function AdminGalleryPage() {
+  const [albums, setAlbums] = useState<AlbumRow[]>([])
+  const [classes, setClasses] = useState<ClassRow[]>([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [filterStatus, setFilterStatus] = useState<"" | "DRAFT" | "PUBLISHED" | "ARCHIVED">("")
+  const [showForm, setShowForm] = useState(false)
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    eventDate: "",
+    targetAllClasses: true,
+    classIds: [] as number[],
+    visibilityStudents: true,
+    visibilityParents: true,
+    publishNow: true,
+  })
+  const [photoDrafts, setPhotoDrafts] = useState<PhotoDraft[]>([])
+
+  const load = useCallback(async () => {
+    try {
+      const params = filterStatus ? `?status=${filterStatus}` : ""
+      const res = await fetch(`/api/admin/gallery${params}`, { credentials: "include" })
+      const json = await res.json()
+      if (json.success) setAlbums(json.data ?? [])
+    } finally {
+      setLoading(false)
+    }
+  }, [filterStatus])
+
+  useEffect(() => {
+    setLoading(true)
+    load()
+  }, [load])
+
+  useEffect(() => {
+    fetch("/api/admin/classes", { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && Array.isArray(d.data?.classes)) {
+          setClasses(d.data.classes)
+        } else if (d.success && Array.isArray(d.data)) {
+          setClasses(d.data)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  const addPhotoDraft = (dataUrl: string | null) => {
+    if (!dataUrl) return
+    setPhotoDrafts((prev) => [...prev, { id: `p-${Date.now()}-${prev.length}`, dataUrl, caption: "" }])
+  }
+
+  const createAlbum = async () => {
+    if (!form.title.trim() || photoDrafts.length === 0) return
+    if (!form.targetAllClasses && form.classIds.length === 0) return
+    setSaving(true)
+    try {
+      const res = await fetch("/api/admin/gallery", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: form.title.trim(),
+          description: form.description.trim() || undefined,
+          eventDate: form.eventDate || undefined,
+          targetAllClasses: form.targetAllClasses,
+          classIds: form.targetAllClasses ? [] : form.classIds,
+          visibilityStudents: form.visibilityStudents,
+          visibilityParents: form.visibilityParents,
+          status: form.publishNow ? "PUBLISHED" : "DRAFT",
+          photos: photoDrafts.map((p) => ({ imageDataUrl: p.dataUrl, caption: p.caption || undefined })),
+        }),
+      })
+      const json = await res.json()
+      if (json.success) {
+        setShowForm(false)
+        setForm({
+          title: "",
+          description: "",
+          eventDate: "",
+          targetAllClasses: true,
+          classIds: [],
+          visibilityStudents: true,
+          visibilityParents: true,
+          publishNow: true,
+        })
+        setPhotoDrafts([])
+        await load()
+      }
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const updateStatus = async (id: number, status: string) => {
+    setSaving(true)
+    try {
+      await fetch(`/api/admin/gallery/${id}`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      })
+      await load()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const deleteAlbum = async (id: number) => {
+    if (!window.confirm("Supprimer cet album et toutes ses photos ?")) return
+    setSaving(true)
+    try {
+      await fetch(`/api/admin/gallery/${id}`, { method: "DELETE", credentials: "include" })
+      await load()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const toggleClass = (classId: number) => {
+    setForm((f) => ({
+      ...f,
+      classIds: f.classIds.includes(classId)
+        ? f.classIds.filter((id) => id !== classId)
+        : [...f.classIds, classId],
+    }))
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Galerie photos"
+        subtitle="Publiez des photos de sorties, événements ou activités — visibles par les élèves et parents des classes ciblées."
+        actions={
+          <Button onClick={() => setShowForm((v) => !v)} className="gap-2">
+            <Plus className="h-4 w-4" />
+            Nouvel album
+          </Button>
+        }
+      />
+
+      {showForm && (
+        <Card className="admin-data-card">
+          <CardHeader>
+            <CardTitle className="text-base">Créer un album</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Titre *</Label>
+                <Input
+                  value={form.title}
+                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                  placeholder="Ex. Sortie au musée"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Date de l&apos;événement</Label>
+                <Input
+                  type="date"
+                  value={form.eventDate}
+                  onChange={(e) => setForm((f) => ({ ...f, eventDate: e.target.value }))}
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Description</Label>
+              <textarea
+                className="admin-filter-input min-h-[80px] w-full resize-y"
+                value={form.description}
+                onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                placeholder="Courte description de l'album…"
+              />
+            </div>
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+              <p className="text-sm font-medium text-slate-800">Diffusion</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={form.targetAllClasses}
+                  onChange={(e) => setForm((f) => ({ ...f, targetAllClasses: e.target.checked }))}
+                />
+                Toutes les classes
+              </label>
+              {!form.targetAllClasses && (
+                <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
+                  {classes.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => toggleClass(c.id)}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                        form.classIds.includes(c.id)
+                          ? "border-blue-600 bg-blue-600 text-white"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-blue-300"
+                      }`}
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex flex-wrap gap-4 text-sm">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.visibilityStudents}
+                    onChange={(e) => setForm((f) => ({ ...f, visibilityStudents: e.target.checked }))}
+                  />
+                  Visible élèves
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.visibilityParents}
+                    onChange={(e) => setForm((f) => ({ ...f, visibilityParents: e.target.checked }))}
+                  />
+                  Visible parents
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={form.publishNow}
+                    onChange={(e) => setForm((f) => ({ ...f, publishNow: e.target.checked }))}
+                  />
+                  Publier immédiatement
+                </label>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <Label>Photos * ({photoDrafts.length})</Label>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {photoDrafts.map((p) => (
+                  <div key={p.id} className="rounded-lg border border-slate-200 p-2 space-y-2">
+                    <img src={p.dataUrl} alt="" className="h-32 w-full rounded-md object-cover" />
+                    <Input
+                      placeholder="Légende (optionnel)"
+                      value={p.caption}
+                      onChange={(e) =>
+                        setPhotoDrafts((prev) =>
+                          prev.map((x) => (x.id === p.id ? { ...x, caption: e.target.value } : x)),
+                        )
+                      }
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPhotoDrafts((prev) => prev.filter((x) => x.id !== p.id))}
+                    >
+                      Retirer
+                    </Button>
+                  </div>
+                ))}
+              </div>
+              <LostFoundPhotoField value={null} onChange={addPhotoDraft} disabled={saving} />
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={() => void createAlbum()} disabled={saving || !form.title.trim() || photoDrafts.length === 0}>
+                {saving ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                Enregistrer l&apos;album
+              </Button>
+              <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+                Annuler
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <AdminFilterPanel>
+        <AdminFilterField label="Statut">
+          <select
+            className="admin-filter-input"
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value as typeof filterStatus)}
+          >
+            <option value="">Tous</option>
+            <option value="PUBLISHED">Publiés</option>
+            <option value="DRAFT">Brouillons</option>
+            <option value="ARCHIVED">Archivés</option>
+          </select>
+        </AdminFilterField>
+      </AdminFilterPanel>
+
+      {loading ? (
+        <div className="flex justify-center py-16">
+          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        </div>
+      ) : albums.length === 0 ? (
+        <p className="text-center text-slate-500 py-12">Aucun album pour le moment.</p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {albums.map((album) => (
+            <Card key={album.id} className="admin-data-card overflow-hidden">
+              {album.coverPhotoUrl ? (
+                <img src={album.coverPhotoUrl} alt="" className="h-40 w-full object-cover" />
+              ) : (
+                <div className="flex h-40 items-center justify-center bg-slate-100">
+                  <Images className="h-10 w-10 text-slate-300" />
+                </div>
+              )}
+              <CardContent className="p-4 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold text-slate-900">{album.title}</h3>
+                    <p className="text-xs text-slate-500">
+                      {album.photoCount} photo{album.photoCount !== 1 ? "s" : ""} ·{" "}
+                      {STATUS_LABEL[album.status] ?? album.status}
+                    </p>
+                  </div>
+                </div>
+                {album.description && (
+                  <p className="text-sm text-slate-600 line-clamp-2">{album.description}</p>
+                )}
+                <p className="text-xs text-slate-500">
+                  {album.targetAllClasses
+                    ? "Toutes les classes"
+                    : album.classes.map((c) => c.name).join(", ") || "Aucune classe"}
+                </p>
+                <div className="flex flex-wrap gap-1 pt-1">
+                  {album.status !== "PUBLISHED" && (
+                    <Button size="sm" variant="outline" disabled={saving} onClick={() => void updateStatus(album.id, "PUBLISHED")}>
+                      <Eye className="h-3.5 w-3.5 mr-1" />
+                      Publier
+                    </Button>
+                  )}
+                  {album.status === "PUBLISHED" && (
+                    <Button size="sm" variant="outline" disabled={saving} onClick={() => void updateStatus(album.id, "ARCHIVED")}>
+                      <Archive className="h-3.5 w-3.5 mr-1" />
+                      Archiver
+                    </Button>
+                  )}
+                  <Button size="sm" variant="destructive" disabled={saving} onClick={() => void deleteAlbum(album.id)}>
+                    <Trash2 className="h-3.5 w-3.5 mr-1" />
+                    Supprimer
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

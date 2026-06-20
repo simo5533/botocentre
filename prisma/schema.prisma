@@ -440,6 +440,7 @@ model Classe {
   scheduleSlots ClassScheduleSlot[]
   classMessages ClassMessage[]
   professorReports ProfessorStudentReport[]
+  galleryAlbumClasses GalleryAlbumClass[]
 
   @@index([name])
   @@index([filiere])
@@ -600,6 +601,7 @@ model Admin {
   lostFoundItemsRegistered LostFoundItem[] @relation("LostFoundRegisteredBy")
   enrollmentRequestsReviewed StudentEnrollmentRequest[] @relation("EnrollmentReviewedBy")
   lunchGuardPaymentsRecorded LunchGuardPayment[] @relation("AdminLunchGuardPayments")
+  galleryAlbums            GalleryAlbum[]
 
   @@index([email])
   @@index([role])
@@ -1395,4 +1397,58 @@ model OrientationNotification {
   @@index([targetAdminId])
   @@index([readAt])
   @@map("orientation_notifications")
+}
+
+// ============================================================================
+// GALERIE — albums photos (sorties, événements) ciblés par classe(s)
+// ============================================================================
+
+model GalleryAlbum {
+  id                 Int       @id @default(autoincrement())
+  title              String
+  description        String?   @db.Text
+  status             String    @default("DRAFT") // DRAFT | PUBLISHED | ARCHIVED
+  targetAllClasses   Boolean   @default(true)
+  visibilityStudents Boolean   @default(true)
+  visibilityParents  Boolean   @default(true)
+  eventDate          DateTime?
+  sortOrder          Int       @default(0)
+  adminId            Int?
+  publishedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  admin   Admin?              @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  classes GalleryAlbumClass[]
+  photos  GalleryPhoto[]
+
+  @@index([status, publishedAt])
+  @@index([createdAt])
+  @@map("gallery_albums")
+}
+
+model GalleryAlbumClass {
+  albumId Int
+  classId Int
+
+  album  GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  classe Classe       @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@id([albumId, classId])
+  @@index([classId])
+  @@map("gallery_album_classes")
+}
+
+model GalleryPhoto {
+  id        Int      @id @default(autoincrement())
+  albumId   Int
+  caption   String?
+  imageUrl  String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  album GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, sortOrder])
+  @@map("gallery_photos")
 }

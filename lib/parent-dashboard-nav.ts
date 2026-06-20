@@ -7,6 +7,7 @@ import {
   Bus,
   Users,
   PackageSearch,
+  Images,
 } from "lucide-react"
 
 export type ParentNavEntry = {
@@ -20,6 +21,7 @@ export const PARENT_DASHBOARD_NAV: ParentNavEntry[] = [
   { label: "Absences", href: "/parent/absences", icon: ClipboardList },
   { label: "Communication", href: "/parent/communication", icon: MessageSquare },
   { label: "Orientation & Concours", href: "/parent/orientation", icon: Compass },
+  { label: "Galerie", href: "/parent/gallery", icon: Images },
   { label: "Transport", href: "/parent/transport", icon: Bus },
   { label: "Association parents", href: "/parent/association", icon: Users },
   { label: "Objets perdus", href: "/parent/objets-perdus", icon: PackageSearch },

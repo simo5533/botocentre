@@ -40,6 +40,7 @@ import {
   Link2,
   UserPlus,
   Compass,
+  Images,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -77,13 +78,13 @@ interface AdminShellProps {
 
 const navigation = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Shield },
+  { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Étudiants", href: "/admin/students", icon: Users },
   { name: "Inscriptions", href: "/admin/inscriptions", icon: UserPlus },
   { name: "Classes", href: "/admin/classes", icon: GraduationCap },
   { name: "Archives effectifs", href: "/admin/archives", icon: Archive },
   { name: "Gestion des absences", href: "/admin/absences", icon: ClipboardList },
   { name: "Bulletin", href: "/admin/bulletin", icon: FileCheck },
-  { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Communication & rapports", href: "/admin/parent-messages", icon: Mail },
   { name: "Association Parents", href: "/admin/association-parents", icon: Users },
   { name: "Modules par année", href: "/admin/modules-par-annee", icon: Library },
@@ -92,6 +93,7 @@ const navigation = [
   { name: "Attestations", href: "/admin/attestations", icon: FileText },
   { name: "MASSAR", href: "/admin/massar", icon: Link2 },
   { name: "Calendrier", href: "/admin/calendar", icon: Calendar },
+  { name: "Galerie", href: "/admin/gallery", icon: Images },
   { name: "Cantine", href: "/admin/canteen", icon: UtensilsCrossed },
   { name: "Garde Déjeuner", href: "/admin/garde-dejeuner", icon: Sandwich },
   { name: "Transport", href: "/admin/transport", icon: Bus },

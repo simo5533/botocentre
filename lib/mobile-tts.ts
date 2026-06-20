@@ -128,7 +128,7 @@ export async function speakViaServerTTS(text: string): Promise<void> {
   const cleaned = truncateForTTS(cleanTextForSpeech(text))
   if (!cleaned) return
 
-  if (isMobileDevice() && !audioUnlockVerified) {
+  if (isMobileDevice()) {
     await unlockMobileAudio()
   }
 
@@ -192,7 +192,18 @@ export async function speakAssistantText(text: string): Promise<void> {
   if (!text.trim()) return
 
   if (isMobileDevice()) {
-    await speakViaServerTTS(text)
+    try {
+      await speakViaServerTTS(text)
+      return
+    } catch {
+      await unlockMobileAudio()
+      await speakText(text, {
+        lang: "fr-FR",
+        rate: 0.9,
+        pitch: 1.0,
+        volume: 1.0,
+      })
+    }
     return
   }
 
