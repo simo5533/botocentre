@@ -86,6 +86,11 @@ export default function AdminBulletinPage() {
   const [pdfExtractFile, setPdfExtractFile] = useState<File | null>(null)
   const [bulletinNiveau, setBulletinNiveau] = useState<Niveau | null>(null)
   const [bulletinAnnee, setBulletinAnnee] = useState<string | null>(null)
+  const [extractConfig, setExtractConfig] = useState<{
+    ready: boolean
+    pdfCoMessage: string
+    openAiConfigured: boolean
+  } | null>(null)
 
   const filteredBulletinClasses = useMemo(() => {
     if (!bulletinNiveau || !bulletinAnnee) return []
@@ -134,6 +139,27 @@ export default function AdminBulletinPage() {
 
   useEffect(() => {
     refreshPeriodFromConfig()
+  }, [])
+
+  useEffect(() => {
+    fetch("/api/admin/bulletin/extract-pdf", { credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.data) {
+          setExtractConfig({
+            ready: Boolean(d.data.ready),
+            pdfCoMessage: String(d.data.pdfCoMessage ?? ""),
+            openAiConfigured: Boolean(d.data.openAiConfigured),
+          })
+          if (!d.data.ready) {
+            const parts = [d.data.pdfCoMessage, !d.data.openAiConfigured ? "OPENAI_API_KEY manquante." : null].filter(
+              Boolean,
+            )
+            setPdfMessage({ type: "error", text: parts.join(" ") })
+          }
+        }
+      })
+      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -291,7 +317,7 @@ export default function AdminBulletinPage() {
             <Button
               type="button"
               className="w-full sm:w-auto gap-2"
-              disabled={!pdfExtractFile || pdfExtractLoading}
+              disabled={!pdfExtractFile || pdfExtractLoading || extractConfig?.ready === false}
               onClick={async () => {
                 if (!pdfExtractFile) return
                 setPdfExtractLoading(true)

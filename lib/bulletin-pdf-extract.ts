@@ -129,9 +129,45 @@ type PdfCoResponse = {
   status?: number | string
 }
 
+function normalizeApiKey(raw: string | undefined): string {
+  return (raw?.trim() ?? "").replace(/^["']|["']$/g, "").trim()
+}
+
+export function isPdfCoApiKeyConfigured(): boolean {
+  return normalizeApiKey(process.env.PDF_CO_API_KEY).length > 0
+}
+
+export function isOpenAiApiKeyConfigured(): boolean {
+  return normalizeApiKey(process.env.OPENAI_API_KEY).length > 0
+}
+
+/** Vérifie que pdf.co accepte la clé configurée (appel léger). */
+export async function verifyPdfCoApiKey(): Promise<{ ok: boolean; message: string }> {
+  if (!isPdfCoApiKeyConfigured()) {
+    return {
+      ok: false,
+      message:
+        "PDF_CO_API_KEY non définie. Local : .env.local à la racine du projet. Production : Vercel → Settings → Environment Variables → Redeploy.",
+    }
+  }
+  const apiKey = getPdfCoApiKey()
+  try {
+    const res = await fetch(
+      `${PDF_CO_PRESIGNED_URL}?contenttype=application/pdf&name=ping.pdf`,
+      { method: "GET", headers: { "x-api-key": apiKey } },
+    )
+    const data = (await res.json().catch(() => ({}))) as PdfCoResponse
+    if (data.error === false && data.url) {
+      return { ok: true, message: "Clé PDF.co valide." }
+    }
+    return { ok: false, message: pdfCoErrorMessage(data, "Clé PDF.co refusée par pdf.co.") }
+  } catch {
+    return { ok: false, message: "Impossible de contacter pdf.co. Réessayez plus tard." }
+  }
+}
+
 function getPdfCoApiKey(): string {
-  const raw = process.env.PDF_CO_API_KEY?.trim() ?? ""
-  const key = raw.replace(/^["']|["']$/g, "").trim()
+  const key = normalizeApiKey(process.env.PDF_CO_API_KEY)
   if (!key) {
     throw new Error(
       "PDF_CO_API_KEY manquant. Ajoutez-la dans .env.local (local) ou Vercel → Settings → Environment Variables (production), puis redémarrez le serveur.",
@@ -241,7 +277,6 @@ async function uploadPdfViaPresignedUrl(buffer: Buffer, filename: string, apiKey
   const putRes = await fetch(data.presignedUrl, {
     method: "PUT",
     headers: {
-      "x-api-key": apiKey,
       "Content-Type": "application/pdf",
     },
     body: new Uint8Array(buffer),

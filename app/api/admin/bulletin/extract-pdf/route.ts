@@ -8,15 +8,53 @@ import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
 import { errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
-import { extractBulletinPdfToExcel } from "@/lib/bulletin-pdf-extract"
+import { extractBulletinPdfToExcel, isOpenAiApiKeyConfigured, isPdfCoApiKeyConfigured, verifyPdfCoApiKey } from "@/lib/bulletin-pdf-extract"
 
 const MAX_PDF_BYTES = 15 * 1024 * 1024
 export const runtime = "nodejs"
 export const maxDuration = 180
 
+export async function GET() {
+  try {
+    await requireAdmin()
+    const pdfCoConfigured = isPdfCoApiKeyConfigured()
+    const openAiConfigured = isOpenAiApiKeyConfigured()
+    const pdfCoCheck = pdfCoConfigured ? await verifyPdfCoApiKey() : { ok: false, message: "PDF_CO_API_KEY non définie." }
+
+    return Response.json({
+      success: true,
+      data: {
+        pdfCoConfigured,
+        openAiConfigured,
+        pdfCoValid: pdfCoCheck.ok,
+        pdfCoMessage: pdfCoCheck.message,
+        ready: pdfCoCheck.ok && openAiConfigured,
+      },
+    })
+  } catch (e) {
+    const message = e instanceof Error ? e.message : "Erreur vérification configuration"
+    return errorResponse(message, 500)
+  }
+}
+
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin()
+
+    if (!isPdfCoApiKeyConfigured()) {
+      return errorResponse(
+        "PDF_CO_API_KEY manquante côté serveur. Ajoutez-la dans .env.local (local) ou Vercel → Environment Variables (production), puis redémarrez / redéployez.",
+        503,
+        "PDF_CO_API_KEY_MISSING",
+      )
+    }
+    if (!isOpenAiApiKeyConfigured()) {
+      return errorResponse(
+        "OPENAI_API_KEY manquante côté serveur. Ajoutez-la dans .env.local (local) ou Vercel → Environment Variables (production), puis redémarrez / redéployez.",
+        503,
+        "OPENAI_API_KEY_MISSING",
+      )
+    }
 
     const form = await req.formData()
     const file = form.get("file")
