@@ -5,7 +5,8 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import { FileCheck, GraduationCap, Loader2, CheckCircle, Download, RefreshCw, X, FileSpreadsheet, Upload } from "lucide-react"
+import Link from "next/link"
+import { GraduationCap, Loader2, CheckCircle, Download, RefreshCw, X, FileSpreadsheet, Upload } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
@@ -17,11 +18,37 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/frontend/components/ui/select"
-import { TOUTES_ANNEES, NIVEAUX, ANNEE_PAR_NIVEAU, type Niveau } from "@/lib/school-levels"
+import { TOUTES_ANNEES, NIVEAUX, ANNEE_PAR_NIVEAU, getNiveauForAnnee, type Niveau } from "@/lib/school-levels"
 import { PageHeader } from "@/frontend/components/admin-ui"
 
 const ANNEES = TOUTES_ANNEES
 const FILTER_NONE = "__aucun__"
+
+type FlashMessage = { type: "error" | "success"; text: string }
+
+function toUserMessage(value: unknown, fallback: string): string {
+  if (typeof value === "string" && value.trim()) return value.trim()
+  if (typeof value === "number" && !Number.isNaN(value)) return String(value)
+  return fallback
+}
+
+function parseApiErrorBody(body: unknown, fallback: string): string {
+  if (body && typeof body === "object") {
+    const record = body as Record<string, unknown>
+    const fromError = toUserMessage(record.error, "")
+    if (fromError) return fromError
+    const fromMessage = toUserMessage(record.message, "")
+    if (fromMessage) return fromMessage
+  }
+  return fallback
+}
+
+function classNiveau(classe: { filiere?: string; annee?: string | null }): Niveau | null {
+  if (classe.filiere && (NIVEAUX as readonly string[]).includes(classe.filiere)) {
+    return classe.filiere as Niveau
+  }
+  return classe.annee ? getNiveauForAnnee(classe.annee) : null
+}
 
 interface ClasseOption {
   id: number
@@ -51,7 +78,8 @@ export default function AdminBulletinPage() {
   const [loading, setLoading] = useState(false)
   const [validating, setValidating] = useState(false)
   const [validatingAnnee, setValidatingAnnee] = useState<string | null>(null)
-  const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null)
+  const [pdfMessage, setPdfMessage] = useState<FlashMessage | null>(null)
+  const [bulletinMessage, setBulletinMessage] = useState<FlashMessage | null>(null)
   const [pdfLoading, setPdfLoading] = useState(false)
   const [pdfExtractLoading, setPdfExtractLoading] = useState(false)
   const [pdfExtractFile, setPdfExtractFile] = useState<File | null>(null)
@@ -60,7 +88,7 @@ export default function AdminBulletinPage() {
 
   const filteredBulletinClasses = useMemo(() => {
     if (!bulletinNiveau || !bulletinAnnee) return []
-    return classes.filter((c) => c.filiere === bulletinNiveau && c.annee === bulletinAnnee)
+    return classes.filter((c) => classNiveau(c) === bulletinNiveau && c.annee === bulletinAnnee)
   }, [classes, bulletinNiveau, bulletinAnnee])
 
   useEffect(() => {
@@ -115,7 +143,7 @@ export default function AdminBulletinPage() {
       return
     }
     setLoading(true)
-    setMessage(null)
+    setBulletinMessage(null)
     fetch(`/api/admin/bulletin?classId=${classId}&semester=${semester === "all" ? "all" : semester}`, { credentials: "include" })
       .then((r) => r.json())
       .then((d) => {
@@ -133,7 +161,7 @@ export default function AdminBulletinPage() {
         setClassInfo(null)
         setStudents([])
         setModuleNames([])
-        setMessage({ type: "error", text: "Erreur chargement" })
+        setBulletinMessage({ type: "error", text: "Erreur lors du chargement du bulletin." })
       })
       .finally(() => setLoading(false))
   }, [classId, semester])
@@ -141,36 +169,39 @@ export default function AdminBulletinPage() {
   const handleValidate = () => {
     if (!classId) return
     setValidating(true)
-    setMessage(null)
+    setBulletinMessage(null)
     fetch("/api/admin/bulletin/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({ classId: Number(classId), semester }),
     })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.success) {
-          setMessage({ type: "success", text: `Bulletin semestre ${semester} : ${d.data?.updated ?? 0} note(s) validée(s). Elles sont maintenant visibles pour les étudiants et parents.` })
-          if (classId) {
-            return fetch(`/api/admin/bulletin?classId=${classId}&semester=${semester}`, { credentials: "include" }).then((r) => r.json())
-          }
-        } else {
-          setMessage({ type: "error", text: d.error ?? "Erreur" })
+    .then((r) => r.json())
+    .then((d) => {
+      if (d.success) {
+        setBulletinMessage({
+          type: "success",
+          text: `Bulletin semestre ${semester} : ${d.data?.updated ?? 0} note(s) validée(s). Elles sont maintenant visibles pour les étudiants et parents.`,
+        })
+        if (classId) {
+          return fetch(`/api/admin/bulletin?classId=${classId}&semester=${semester}`, { credentials: "include" }).then((r) => r.json())
         }
-      })
+      } else {
+        setBulletinMessage({ type: "error", text: parseApiErrorBody(d, "Erreur lors de la validation.") })
+      }
+    })
       .then((refetch) => {
         if (refetch?.success && refetch?.data) {
           setStudents(refetch.data.students ?? [])
         }
       })
-      .catch(() => setMessage({ type: "error", text: "Erreur réseau" }))
+      .catch(() => setBulletinMessage({ type: "error", text: "Erreur réseau." }))
       .finally(() => setValidating(false))
   }
 
   const handleValidateByAnnee = (annee: string) => {
     setValidatingAnnee(annee)
-    setMessage(null)
+    setBulletinMessage(null)
     fetch("/api/admin/bulletin/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -180,12 +211,16 @@ export default function AdminBulletinPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d.success) {
-          setMessage({ type: "success", text: d.data?.message ?? `${d.data?.updated ?? 0} note(s) validée(s) pour ${annee}.` })
+          const text = toUserMessage(
+            d.data?.message,
+            `${d.data?.updated ?? 0} note(s) validée(s) pour ${annee}.`,
+          )
+          setBulletinMessage({ type: "success", text })
           if (classId) {
             return fetch(`/api/admin/bulletin?classId=${classId}`, { credentials: "include" }).then((r) => r.json())
           }
         } else {
-          setMessage({ type: "error", text: d.error ?? "Erreur" })
+          setBulletinMessage({ type: "error", text: parseApiErrorBody(d, "Erreur lors de la validation.") })
         }
       })
       .then((refetch) => {
@@ -193,7 +228,7 @@ export default function AdminBulletinPage() {
           setStudents(refetch.data.students ?? [])
         }
       })
-      .catch(() => setMessage({ type: "error", text: "Erreur réseau" }))
+      .catch(() => setBulletinMessage({ type: "error", text: "Erreur réseau." }))
       .finally(() => setValidatingAnnee(null))
   }
 
@@ -232,10 +267,15 @@ export default function AdminBulletinPage() {
             Importer un bulletin scanné (PDF → Excel)
           </CardTitle>
           <CardDescription>
-            Téléversez un bulletin papier scanné en PDF. L&apos;OCR (pdf.co) et l&apos;IA extraient les infos élève et le tableau des notes, puis génèrent un fichier Excel (.xlsx).
+            Téléversez un bulletin papier scanné en PDF. L&apos;OCR (pdf.co) et l&apos;IA extraient les infos élève et le tableau des notes, puis génèrent un fichier Excel (.xlsx) à télécharger. Cela n&apos;importe pas automatiquement les notes dans le portail.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {pdfMessage && (
+            <p className={`text-sm ${pdfMessage.type === "error" ? "text-red-600" : "text-blue-600"}`}>
+              {pdfMessage.text}
+            </p>
+          )}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1 space-y-2">
               <Label htmlFor="bulletin-pdf-extract">Fichier PDF</Label>
@@ -254,7 +294,7 @@ export default function AdminBulletinPage() {
               onClick={async () => {
                 if (!pdfExtractFile) return
                 setPdfExtractLoading(true)
-                setMessage(null)
+                setPdfMessage(null)
                 try {
                   const form = new FormData()
                   form.append("file", pdfExtractFile)
@@ -263,22 +303,26 @@ export default function AdminBulletinPage() {
                     credentials: "include",
                     body: form,
                   })
-                  if (!res.ok) {
-                    const err = await res.json().catch(() => ({}))
-                    throw new Error((err as { error?: string }).error ?? "Extraction impossible")
+                  const contentType = res.headers.get("content-type") ?? ""
+                  if (!res.ok || contentType.includes("application/json")) {
+                    const err = await res.json().catch(() => null)
+                    throw new Error(parseApiErrorBody(err, `Extraction impossible (${res.status}).`))
                   }
                   const blob = await res.blob()
+                  if (blob.size === 0) {
+                    throw new Error("Le fichier Excel généré est vide.")
+                  }
                   const url = URL.createObjectURL(blob)
                   const a = document.createElement("a")
                   a.href = url
                   a.download = `${pdfExtractFile.name.replace(/\.pdf$/i, "")}_extrait.xlsx`
                   a.click()
                   URL.revokeObjectURL(url)
-                  setMessage({ type: "success", text: "Bulletin extrait : fichier Excel téléchargé." })
+                  setPdfMessage({ type: "success", text: "Bulletin extrait : fichier Excel téléchargé." })
                 } catch (e) {
-                  setMessage({
+                  setPdfMessage({
                     type: "error",
-                    text: e instanceof Error ? e.message : "Erreur lors de l'extraction PDF",
+                    text: e instanceof Error ? e.message : "Erreur lors de l'extraction PDF.",
                   })
                 } finally {
                   setPdfExtractLoading(false)
@@ -445,9 +489,9 @@ export default function AdminBulletinPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {message && (
-            <p className={`text-sm mb-4 ${message.type === "error" ? "text-red-600" : "text-blue-600"}`}>
-              {message.text}
+          {bulletinMessage && (
+            <p className={`text-sm mb-4 ${bulletinMessage.type === "error" ? "text-red-600" : "text-blue-600"}`}>
+              {bulletinMessage.text}
             </p>
           )}
 
@@ -461,7 +505,17 @@ export default function AdminBulletinPage() {
               Aucune donnée affichée : choisissez d&apos;abord un <strong>niveau</strong> et une <strong>année</strong>, puis une <strong>section</strong>. Le bulletin n&apos;est chargé qu&apos;après le choix de la section.
             </p>
           ) : !classId ? (
-            <p className="text-slate-500 py-6">Choisissez une section (classe) pour afficher le bulletin.</p>
+            filteredBulletinClasses.length === 0 ? (
+              <p className="text-slate-500 py-6 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-4">
+                Aucune section pour ce niveau et cette année.{" "}
+                <Link href="/admin/classes" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">
+                  Créez ou mettez à jour une classe
+                </Link>{" "}
+                (Admin → Classes) avec la bonne année scolaire, puis revenez ici.
+              </p>
+            ) : (
+              <p className="text-slate-500 py-6">Choisissez une section (classe) pour afficher le bulletin.</p>
+            )
           ) : students.length === 0 ? (
             <p className="text-slate-500 py-6">Aucun étudiant dans cette classe.</p>
           ) : !anyGrades ? (
