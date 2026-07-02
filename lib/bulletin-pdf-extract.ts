@@ -7,7 +7,8 @@ import * as XLSX from "xlsx"
 import OpenAI from "openai"
 
 const PDF_CO_UPLOAD = "https://api.pdf.co/v1/file/upload"
-const PDF_CO_TO_JSON = "https://api.pdf.co/v1/pdf/convert/to/json"
+const PDF_CO_TO_JSON = "https://api.pdf.co/v1/pdf/convert/to/json2"
+const PDF_CO_TO_TEXT = "https://api.pdf.co/v1/pdf/convert/to/text"
 
 const EXTRACTION_MODEL = "gpt-4o"
 const MAX_OCR_JSON_CHARS_FOR_LLM = 120_000
@@ -118,12 +119,41 @@ function toOpenAiUserError(error: unknown): Error {
   return new Error("Erreur lors de l'appel OpenAI")
 }
 
+type PdfCoResponse = {
+  error?: boolean
+  message?: string
+  url?: string
+  body?: unknown
+  status?: number | string
+}
+
 function getPdfCoApiKey(): string {
   const key = process.env.PDF_CO_API_KEY?.trim()
   if (!key) {
     throw new Error("PDF_CO_API_KEY manquant. Configurez la clé API pdf.co dans les variables d'environnement.")
   }
   return key
+}
+
+function pdfCoErrorMessage(data: PdfCoResponse, fallback: string): string {
+  if (typeof data.message === "string" && data.message.trim()) return data.message.trim()
+  return fallback
+}
+
+function assertPdfCoSuccess(res: Response, data: PdfCoResponse, fallback: string): void {
+  if (data.error === true || (!res.ok && data.error !== false)) {
+    throw new Error(pdfCoErrorMessage(data, fallback))
+  }
+}
+
+async function fetchPdfCoResultBody(data: PdfCoResponse, fallback: string): Promise<unknown> {
+  if (data.body != null) return data.body
+  if (!data.url) throw new Error(pdfCoErrorMessage(data, fallback))
+  const resultRes = await fetch(data.url)
+  if (!resultRes.ok) throw new Error("Impossible de télécharger le résultat pdf.co")
+  const contentType = resultRes.headers.get("content-type") ?? ""
+  if (contentType.includes("application/json")) return resultRes.json()
+  return resultRes.text()
 }
 
 function buildOcrPayloadForLlm(ocrJson: unknown): string {
@@ -158,14 +188,15 @@ export async function uploadPdfToPdfCo(buffer: Buffer, filename: string): Promis
     headers: { "x-api-key": apiKey },
     body: form,
   })
-  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; message?: string }
-  if (!res.ok || !data.url) {
-    throw new Error(data.error || data.message || "Échec upload PDF vers pdf.co")
+  const data = (await res.json().catch(() => ({}))) as PdfCoResponse
+  assertPdfCoSuccess(res, data, "Échec upload PDF vers pdf.co")
+  if (!data.url) {
+    throw new Error(pdfCoErrorMessage(data, "pdf.co n'a pas renvoyé d'URL de fichier"))
   }
   return data.url
 }
 
-export async function convertPdfUrlToJson(uploadedUrl: string): Promise<unknown> {
+async function convertPdfUrlToJsonViaPdfCo(uploadedUrl: string): Promise<unknown> {
   const apiKey = getPdfCoApiKey()
   const res = await fetch(PDF_CO_TO_JSON, {
     method: "POST",
@@ -173,19 +204,47 @@ export async function convertPdfUrlToJson(uploadedUrl: string): Promise<unknown>
       "x-api-key": apiKey,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ url: uploadedUrl, async: false }),
+    body: JSON.stringify({
+      url: uploadedUrl,
+      async: false,
+      inline: true,
+      lang: "fra",
+      profiles: JSON.stringify({ OCRMode: "Auto" }),
+    }),
   })
-  const data = (await res.json().catch(() => ({}))) as { url?: string; body?: unknown; error?: string; message?: string }
-  if (!res.ok) {
-    throw new Error(data.error || data.message || "Échec conversion PDF → JSON")
+  const data = (await res.json().catch(() => ({}))) as PdfCoResponse
+  assertPdfCoSuccess(res, data, "Échec conversion PDF → JSON (OCR)")
+  return fetchPdfCoResultBody(data, "pdf.co n'a pas renvoyé de contenu JSON")
+}
+
+async function convertPdfUrlToTextViaPdfCo(uploadedUrl: string): Promise<unknown> {
+  const apiKey = getPdfCoApiKey()
+  const res = await fetch(PDF_CO_TO_TEXT, {
+    method: "POST",
+    headers: {
+      "x-api-key": apiKey,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      url: uploadedUrl,
+      async: false,
+      inline: true,
+      lang: "fra",
+      profiles: JSON.stringify({ OCRMode: "Auto" }),
+    }),
+  })
+  const data = (await res.json().catch(() => ({}))) as PdfCoResponse
+  assertPdfCoSuccess(res, data, "Échec OCR texte du PDF")
+  const body = await fetchPdfCoResultBody(data, "pdf.co n'a pas renvoyé de texte OCR")
+  return typeof body === "string" ? { ocrText: body } : body
+}
+
+export async function convertPdfUrlToJson(uploadedUrl: string): Promise<unknown> {
+  try {
+    return await convertPdfUrlToJsonViaPdfCo(uploadedUrl)
+  } catch {
+    return convertPdfUrlToTextViaPdfCo(uploadedUrl)
   }
-
-  if (data.body != null) return data.body
-  if (!data.url) throw new Error("pdf.co n'a pas renvoyé d'URL JSON")
-
-  const jsonRes = await fetch(data.url)
-  if (!jsonRes.ok) throw new Error("Impossible de télécharger le JSON extrait")
-  return jsonRes.json()
 }
 
 function collectStrings(node: unknown, seen = new Set<object>(), out: string[] = []): string[] {
@@ -388,6 +447,16 @@ export function buildBulletinExtractXlsxBuffer(data: BulletinExtractResult): Buf
   return XLSX.write(wb, { type: "buffer", bookType: "xlsx" }) as Buffer
 }
 
+function bulletinExtractHasContent(data: BulletinExtractResult): boolean {
+  const infosFilled = data.sheets.Infos_Eleve.some((row) =>
+    Object.values(row).some((v) => String(v).trim().length > 0),
+  )
+  const notesFilled = data.sheets.Notes.some(
+    (row) => row.Discipline.trim().length > 0 || row["Moyenne eleve"].trim().length > 0,
+  )
+  return infosFilled || notesFilled
+}
+
 /** Pipeline complet : PDF binaire → classeur Excel structuré */
 export async function extractBulletinPdfToExcel(pdfBuffer: Buffer, filename: string): Promise<{
   data: BulletinExtractResult
@@ -397,6 +466,11 @@ export async function extractBulletinPdfToExcel(pdfBuffer: Buffer, filename: str
   const ocrJson = await convertPdfUrlToJson(uploadedUrl)
   const structured = await extractBulletinStructureFromOcr(ocrJson)
   const data = cleanAndFormatBulletinSheets(structured)
+  if (!bulletinExtractHasContent(data)) {
+    throw new Error(
+      "Aucune note de bulletin détectée dans ce PDF. Utilisez un bulletin scolaire scanné (pas un reçu de paiement ou autre document).",
+    )
+  }
   const xlsx = buildBulletinExtractXlsxBuffer(data)
   return { data, xlsx }
 }

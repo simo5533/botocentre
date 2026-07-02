@@ -29,16 +29,17 @@ type FlashMessage = { type: "error" | "success"; text: string }
 function toUserMessage(value: unknown, fallback: string): string {
   if (typeof value === "string" && value.trim()) return value.trim()
   if (typeof value === "number" && !Number.isNaN(value)) return String(value)
+  if (value === true) return fallback
   return fallback
 }
 
 function parseApiErrorBody(body: unknown, fallback: string): string {
   if (body && typeof body === "object") {
     const record = body as Record<string, unknown>
-    const fromError = toUserMessage(record.error, "")
-    if (fromError) return fromError
     const fromMessage = toUserMessage(record.message, "")
-    if (fromMessage) return fromMessage
+    if (fromMessage && record.message !== true) return fromMessage
+    const fromError = toUserMessage(record.error, "")
+    if (fromError && record.error !== true) return fromError
   }
   return fallback
 }
