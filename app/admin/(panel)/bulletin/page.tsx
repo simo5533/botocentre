@@ -339,7 +339,7 @@ export default function AdminBulletinPage() {
             </Button>
           </div>
           <p className="text-xs text-slate-500">
-            Nécessite PDF_CO_API_KEY et OPENAI_API_KEY côté serveur. Durée typique : 30 s à 2 min selon le scan.
+            Nécessite PDF_CO_API_KEY et OPENAI_API_KEY côté serveur (.env.local en local, variables Vercel en production). Durée typique : 30 s à 2 min selon le scan.
           </p>
         </CardContent>
       </Card>

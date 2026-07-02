@@ -7,8 +7,10 @@ import * as XLSX from "xlsx"
 import OpenAI from "openai"
 
 const PDF_CO_UPLOAD = "https://api.pdf.co/v1/file/upload"
+const PDF_CO_PRESIGNED_URL = "https://api.pdf.co/v1/file/upload/get-presigned-url"
 const PDF_CO_TO_JSON = "https://api.pdf.co/v1/pdf/convert/to/json2"
 const PDF_CO_TO_TEXT = "https://api.pdf.co/v1/pdf/convert/to/text"
+const PDF_CO_SMALL_UPLOAD_MAX_BYTES = 100 * 1024
 
 const EXTRACTION_MODEL = "gpt-4o"
 const MAX_OCR_JSON_CHARS_FOR_LLM = 120_000
@@ -128,15 +130,24 @@ type PdfCoResponse = {
 }
 
 function getPdfCoApiKey(): string {
-  const key = process.env.PDF_CO_API_KEY?.trim()
+  const raw = process.env.PDF_CO_API_KEY?.trim() ?? ""
+  const key = raw.replace(/^["']|["']$/g, "").trim()
   if (!key) {
-    throw new Error("PDF_CO_API_KEY manquant. Configurez la clé API pdf.co dans les variables d'environnement.")
+    throw new Error(
+      "PDF_CO_API_KEY manquant. Ajoutez-la dans .env.local (local) ou Vercel → Settings → Environment Variables (production), puis redémarrez le serveur.",
+    )
   }
   return key
 }
 
 function pdfCoErrorMessage(data: PdfCoResponse, fallback: string): string {
-  if (typeof data.message === "string" && data.message.trim()) return data.message.trim()
+  if (typeof data.message === "string" && data.message.trim()) {
+    const msg = data.message.trim()
+    if (/x-api-key|api key|provide your api key/i.test(msg)) {
+      return "Clé PDF.co absente ou invalide côté serveur. Vérifiez PDF_CO_API_KEY dans .env.local (dev) ou sur Vercel (prod). Obtenez la clé sur https://app.pdf.co/account"
+    }
+    return msg
+  }
   return fallback
 }
 
@@ -180,8 +191,22 @@ function buildOcrPayloadForLlm(ocrJson: unknown): string {
 
 export async function uploadPdfToPdfCo(buffer: Buffer, filename: string): Promise<string> {
   const apiKey = getPdfCoApiKey()
+  const safeFilename = filename || "bulletin.pdf"
+
+  if (buffer.length > PDF_CO_SMALL_UPLOAD_MAX_BYTES) {
+    return uploadPdfViaPresignedUrl(buffer, safeFilename, apiKey)
+  }
+
+  try {
+    return await uploadPdfViaSmallEndpoint(buffer, safeFilename, apiKey)
+  } catch {
+    return uploadPdfViaPresignedUrl(buffer, safeFilename, apiKey)
+  }
+}
+
+async function uploadPdfViaSmallEndpoint(buffer: Buffer, filename: string, apiKey: string): Promise<string> {
   const form = new FormData()
-  form.append("file", new Blob([new Uint8Array(buffer)], { type: "application/pdf" }), filename || "bulletin.pdf")
+  form.append("file", new Blob([new Uint8Array(buffer)], { type: "application/pdf" }), filename)
 
   const res = await fetch(PDF_CO_UPLOAD, {
     method: "POST",
@@ -192,6 +217,37 @@ export async function uploadPdfToPdfCo(buffer: Buffer, filename: string): Promis
   assertPdfCoSuccess(res, data, "Échec upload PDF vers pdf.co")
   if (!data.url) {
     throw new Error(pdfCoErrorMessage(data, "pdf.co n'a pas renvoyé d'URL de fichier"))
+  }
+  return data.url
+}
+
+async function uploadPdfViaPresignedUrl(buffer: Buffer, filename: string, apiKey: string): Promise<string> {
+  const encodedName = encodeURIComponent(filename)
+  const presignedRes = await fetch(
+    `${PDF_CO_PRESIGNED_URL}?contenttype=application/pdf&name=${encodedName}`,
+    {
+      method: "GET",
+      headers: { "x-api-key": apiKey },
+    },
+  )
+  const data = (await presignedRes.json().catch(() => ({}))) as PdfCoResponse & {
+    presignedUrl?: string
+  }
+  assertPdfCoSuccess(presignedRes, data, "Impossible d'obtenir l'URL d'upload pdf.co")
+  if (!data.presignedUrl || !data.url) {
+    throw new Error(pdfCoErrorMessage(data, "pdf.co n'a pas renvoyé presignedUrl/url"))
+  }
+
+  const putRes = await fetch(data.presignedUrl, {
+    method: "PUT",
+    headers: {
+      "x-api-key": apiKey,
+      "Content-Type": "application/pdf",
+    },
+    body: new Uint8Array(buffer),
+  })
+  if (!putRes.ok) {
+    throw new Error(`Échec upload du PDF vers pdf.co (${putRes.status}).`)
   }
   return data.url
 }
