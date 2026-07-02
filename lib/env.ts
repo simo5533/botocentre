@@ -11,6 +11,8 @@ const envSchema = z.object({
   
   // OpenAI (optional - fallback available)
   OPENAI_API_KEY: z.string().optional(),
+  // Modèle OpenAI pour extraction bulletin PDF (défaut : gpt-4o-mini)
+  OPENAI_BULLETIN_MODEL: z.string().optional(),
 
   // pdf.co – extraction OCR bulletins scannés (optionnel)
   PDF_CO_API_KEY: z.string().optional(),
@@ -47,6 +49,7 @@ function getEnv(): Env {
     const parsed = envSchema.parse({
       DATABASE_URL: process.env.DATABASE_URL,
       OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+      OPENAI_BULLETIN_MODEL: process.env.OPENAI_BULLETIN_MODEL,
       PDF_CO_API_KEY: process.env.PDF_CO_API_KEY,
       JWT_SECRET: process.env.JWT_SECRET,
       JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
@@ -90,6 +93,10 @@ if (env.NODE_ENV === 'production' && !env.JWT_REFRESH_SECRET) {
 // Warn if OPENAI_API_KEY is missing (but not required due to fallback)
 if (!env.OPENAI_API_KEY) {
   console.warn('ℹ️  INFO: OPENAI_API_KEY not set. Chat will use local fallback assistant.')
+}
+
+if (!env.PDF_CO_API_KEY) {
+  console.warn('ℹ️  INFO: PDF_CO_API_KEY not set. Extraction bulletin PDF → Excel désactivée.')
 }
 
 // Warn if DATABASE_URL looks insecure

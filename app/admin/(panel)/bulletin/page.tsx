@@ -298,6 +298,44 @@ export default function AdminBulletinPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          {extractConfig?.ready === false && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <p className="font-medium">Configuration serveur requise (PDF.co + OpenAI)</p>
+              <p className="mt-1 text-amber-900">{extractConfig.pdfCoMessage}</p>
+              {!extractConfig.openAiConfigured && (
+                <p className="mt-1 text-amber-900">OPENAI_API_KEY manquante côté serveur.</p>
+              )}
+              <ol className="mt-2 list-decimal list-inside space-y-1 text-amber-900">
+                <li>
+                  <strong>Production (Vercel)</strong> :{" "}
+                  <a
+                    href="https://vercel.com/dashboard"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    vercel.com
+                  </a>{" "}
+                  → projet → Settings → Environment Variables
+                </li>
+                <li>Ajoutez <code className="text-xs">PDF_CO_API_KEY</code> et <code className="text-xs">OPENAI_API_KEY</code> (sans guillemets)</li>
+                <li>Clé PDF.co :{" "}
+                  <a
+                    href="https://app.pdf.co/account"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline underline-offset-2"
+                  >
+                    app.pdf.co/account
+                  </a>
+                </li>
+                <li><strong>Redeploy</strong> obligatoire après ajout des variables</li>
+                <li>
+                  <strong>Local</strong> : fichier <code className="text-xs">.env.local</code> à la racine, puis redémarrer <code className="text-xs">npm run dev</code>
+                </li>
+              </ol>
+            </div>
+          )}
           {pdfMessage && (
             <p className={`text-sm ${pdfMessage.type === "error" ? "text-red-600" : "text-blue-600"}`}>
               {pdfMessage.text}

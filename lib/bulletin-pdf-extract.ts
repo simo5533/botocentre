@@ -5,6 +5,7 @@
 
 import * as XLSX from "xlsx"
 import OpenAI from "openai"
+import { env } from "@/lib/env"
 
 const PDF_CO_UPLOAD = "https://api.pdf.co/v1/file/upload"
 const PDF_CO_PRESIGNED_URL = "https://api.pdf.co/v1/file/upload/get-presigned-url"
@@ -12,8 +13,13 @@ const PDF_CO_TO_JSON = "https://api.pdf.co/v1/pdf/convert/to/json2"
 const PDF_CO_TO_TEXT = "https://api.pdf.co/v1/pdf/convert/to/text"
 const PDF_CO_SMALL_UPLOAD_MAX_BYTES = 100 * 1024
 
-const EXTRACTION_MODEL = "gpt-4o"
+const DEFAULT_EXTRACTION_MODEL = "gpt-4o-mini"
 const MAX_OCR_JSON_CHARS_FOR_LLM = 120_000
+
+function getExtractionModel(): string {
+  const custom = normalizeApiKey(process.env.OPENAI_BULLETIN_MODEL ?? env.OPENAI_BULLETIN_MODEL)
+  return custom || DEFAULT_EXTRACTION_MODEL
+}
 
 const EXTRACTION_INSTRUCTIONS = `Tu es un moteur d'extraction de bulletins scolaires scannés en français.
 
@@ -97,7 +103,7 @@ export type BulletinExtractResult = {
 }
 
 function getOpenAiClient(): OpenAI {
-  const key = process.env.OPENAI_API_KEY?.trim()
+  const key = readOpenAiApiKeyRaw()
   if (!key) {
     throw new Error("OPENAI_API_KEY manquant. L'extraction IA nécessite OpenAI.")
   }
@@ -108,13 +114,15 @@ function toOpenAiUserError(error: unknown): Error {
   if (error && typeof error === "object" && "status" in error) {
     const status = (error as { status?: number }).status
     const message = (error as { message?: string }).message ?? ""
-    if (status === 429 || /quota|rate limit/i.test(message)) {
+    if (status === 429 || /quota|rate limit|insufficient_quota/i.test(message)) {
       return new Error(
-        "Quota OpenAI épuisé. Vérifiez votre facturation sur platform.openai.com (Billing → crédits ou limite de dépense), puis réessayez.",
+        "Quota OpenAI épuisé pour le compte lié à OPENAI_API_KEY. Ajoutez des crédits sur platform.openai.com (Billing), ou mettez à jour OPENAI_API_KEY sur Vercel avec une clé d'un compte crédité, puis redéployez.",
       )
     }
     if (status === 401) {
-      return new Error("Clé OpenAI invalide. Vérifiez OPENAI_API_KEY dans vos variables d'environnement.")
+      return new Error(
+        "Clé OpenAI invalide. Vérifiez OPENAI_API_KEY dans .env.local (dev) ou Vercel → Environment Variables (prod).",
+      )
     }
   }
   if (error instanceof Error) return error
@@ -130,15 +138,26 @@ type PdfCoResponse = {
 }
 
 function normalizeApiKey(raw: string | undefined): string {
-  return (raw?.trim() ?? "").replace(/^["']|["']$/g, "").trim()
+  return (raw?.trim() ?? "")
+    .replace(/^["']|["']$/g, "")
+    .replace(/[\r\n\u200b]/g, "")
+    .trim()
+}
+
+function readPdfCoApiKeyRaw(): string {
+  return normalizeApiKey(env.PDF_CO_API_KEY ?? process.env.PDF_CO_API_KEY)
+}
+
+function readOpenAiApiKeyRaw(): string {
+  return normalizeApiKey(env.OPENAI_API_KEY ?? process.env.OPENAI_API_KEY)
 }
 
 export function isPdfCoApiKeyConfigured(): boolean {
-  return normalizeApiKey(process.env.PDF_CO_API_KEY).length > 0
+  return readPdfCoApiKeyRaw().length > 0
 }
 
 export function isOpenAiApiKeyConfigured(): boolean {
-  return normalizeApiKey(process.env.OPENAI_API_KEY).length > 0
+  return readOpenAiApiKeyRaw().length > 0
 }
 
 /** Vérifie que pdf.co accepte la clé configurée (appel léger). */
@@ -167,7 +186,7 @@ export async function verifyPdfCoApiKey(): Promise<{ ok: boolean; message: strin
 }
 
 function getPdfCoApiKey(): string {
-  const key = normalizeApiKey(process.env.PDF_CO_API_KEY)
+  const key = readPdfCoApiKeyRaw()
   if (!key) {
     throw new Error(
       "PDF_CO_API_KEY manquant. Ajoutez-la dans .env.local (local) ou Vercel → Settings → Environment Variables (production), puis redémarrez le serveur.",
@@ -180,7 +199,7 @@ function pdfCoErrorMessage(data: PdfCoResponse, fallback: string): string {
   if (typeof data.message === "string" && data.message.trim()) {
     const msg = data.message.trim()
     if (/x-api-key|api key|provide your api key/i.test(msg)) {
-      return "Clé PDF.co absente ou invalide côté serveur. Vérifiez PDF_CO_API_KEY dans .env.local (dev) ou sur Vercel (prod). Obtenez la clé sur https://app.pdf.co/account"
+      return "Clé PDF.co refusée par pdf.co. Sur Vercel : Settings → Environment Variables → PDF_CO_API_KEY (sans guillemets), puis Redeploy. Clé : https://app.pdf.co/account"
     }
     return msg
   }
@@ -387,7 +406,7 @@ export async function extractBulletinStructureFromOcr(ocrJson: unknown): Promise
   let completion
   try {
     completion = await openai.chat.completions.create({
-      model: EXTRACTION_MODEL,
+      model: getExtractionModel(),
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
