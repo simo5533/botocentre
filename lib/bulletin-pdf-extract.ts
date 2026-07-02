@@ -10,6 +10,7 @@ const PDF_CO_UPLOAD = "https://api.pdf.co/v1/file/upload"
 const PDF_CO_TO_JSON = "https://api.pdf.co/v1/pdf/convert/to/json"
 
 const EXTRACTION_MODEL = "gpt-4o"
+const MAX_OCR_JSON_CHARS_FOR_LLM = 120_000
 
 const EXTRACTION_INSTRUCTIONS = `Tu es un moteur d'extraction de bulletins scolaires scannés en français.
 
@@ -125,6 +126,28 @@ function getPdfCoApiKey(): string {
   return key
 }
 
+function buildOcrPayloadForLlm(ocrJson: unknown): string {
+  const full = JSON.stringify(ocrJson)
+  if (full.length <= MAX_OCR_JSON_CHARS_FOR_LLM) return full
+
+  const extracted = collectStrings(ocrJson)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 1)
+    .join("\n")
+  const condensed = extracted.slice(0, MAX_OCR_JSON_CHARS_FOR_LLM)
+
+  if (condensed.length > 0) {
+    return JSON.stringify({
+      __truncated: true,
+      note:
+        "OCR JSON tronqué pour rester dans la limite de tokens. Contenu condensé issu des champs texte OCR.",
+      text: condensed,
+    })
+  }
+
+  return full.slice(0, MAX_OCR_JSON_CHARS_FOR_LLM)
+}
+
 export async function uploadPdfToPdfCo(buffer: Buffer, filename: string): Promise<string> {
   const apiKey = getPdfCoApiKey()
   const form = new FormData()
@@ -209,6 +232,7 @@ export function findParsedSheetsJson(input: unknown): { sheets: Array<{ name?: s
 
 export async function extractBulletinStructureFromOcr(ocrJson: unknown): Promise<{ sheets: Array<{ name?: string; rows?: Record<string, string>[] }> }> {
   const openai = getOpenAiClient()
+  const ocrPayload = buildOcrPayloadForLlm(ocrJson)
 
   let completion
   try {
@@ -220,7 +244,7 @@ export async function extractBulletinStructureFromOcr(ocrJson: unknown): Promise
         { role: "system", content: EXTRACTION_INSTRUCTIONS },
         {
           role: "user",
-          content: `Voici le contenu OCR/JSON du bulletin scolaire à extraire.\nAnalyse-le et retourne uniquement le JSON final au format imposé dans les instructions.\n\nDonnées source :\n${JSON.stringify(ocrJson)}`,
+          content: `Voici le contenu OCR/JSON du bulletin scolaire à extraire.\nAnalyse-le et retourne uniquement le JSON final au format imposé dans les instructions.\n\nDonnées source :\n${ocrPayload}`,
         },
       ],
     })

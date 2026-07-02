@@ -11,6 +11,8 @@ import { logger } from "@/lib/logger"
 import { extractBulletinPdfToExcel } from "@/lib/bulletin-pdf-extract"
 
 const MAX_PDF_BYTES = 15 * 1024 * 1024
+export const runtime = "nodejs"
+export const maxDuration = 180
 
 export async function POST(req: NextRequest) {
   try {
