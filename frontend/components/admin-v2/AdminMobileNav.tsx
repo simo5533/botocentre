@@ -98,13 +98,11 @@ export function AdminMobileNav({ items, className }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="portal-services-btn portal-services-btn-admin touch-target flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-blue-900"
+        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
         aria-label="Ouvrir tous les services"
       >
-        <span className="inline-flex items-center gap-2">
-          <Menu className="h-5 w-5" />
-          Tous les services
-        </span>
+        <Menu className="h-5 w-5" />
+        Tous les services
       </button>
       {drawer}
     </div>

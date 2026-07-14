@@ -762,13 +762,13 @@
   /* ——— ServiceMenuCard — cartes menu latéral premium 3D ——— */
   .service-menu-card {
     --smc-text: #102a63;
-    --smc-radius: 24px;
-    --smc-icon-size: 52px;
-    --smc-icon-radius: 17px;
-    --smc-min-h: 76px;
-    --smc-gap: 0.75rem;
-    --smc-shadow: 0 8px 18px rgba(39, 91, 180, 0.14), 0 2px 4px rgba(16, 42, 99, 0.06);
-    --smc-shadow-hover: 0 12px 24px rgba(39, 91, 180, 0.18), 0 3px 6px rgba(16, 42, 99, 0.08);
+    --smc-radius: 18px;
+    --smc-icon-size: 40px;
+    --smc-icon-radius: 12px;
+    --smc-min-h: 56px;
+    --smc-gap: 0.6rem;
+    --smc-shadow: 0 5px 12px rgba(39, 91, 180, 0.12), 0 1px 3px rgba(16, 42, 99, 0.05);
+    --smc-shadow-hover: 0 8px 16px rgba(39, 91, 180, 0.16), 0 2px 4px rgba(16, 42, 99, 0.07);
 
     position: relative;
     display: flex;
@@ -777,7 +777,7 @@
     min-width: 0;
     align-items: center;
     gap: var(--smc-gap);
-    padding: 0.7rem 0.85rem;
+    padding: 0.45rem 0.65rem;
     border-radius: var(--smc-radius);
     border: 1px solid rgba(255, 255, 255, 0.85);
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(238, 244, 255, 0.92));
@@ -844,13 +844,13 @@
     border-radius: var(--smc-icon-radius);
     border: 1px solid rgba(255, 255, 255, 0.75);
     box-shadow:
-      0 6px 14px rgba(39, 91, 180, 0.12),
+      0 4px 10px rgba(39, 91, 180, 0.1),
       inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
 
   .service-menu-card__glyph {
-    width: 1.7rem;
-    height: 1.7rem;
+    width: 1.25rem;
+    height: 1.25rem;
   }
 
   .service-menu-card__text {
@@ -858,33 +858,33 @@
     min-width: 0;
     flex: 1;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.05rem;
     text-align: left;
   }
 
   .service-menu-card__label {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
     color: var(--smc-text);
     word-break: break-word;
     overflow-wrap: anywhere;
   }
 
   .service-menu-card__desc {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 500;
-    line-height: 1.25;
+    line-height: 1.2;
     color: rgba(16, 42, 99, 0.62);
   }
 
   .service-menu-card__active-dot {
     position: absolute;
-    top: 0.75rem;
-    right: 0.85rem;
-    width: 0.45rem;
-    height: 0.45rem;
+    top: 0.55rem;
+    right: 0.65rem;
+    width: 0.4rem;
+    height: 0.4rem;
     border-radius: 999px;
     background: currentColor;
     opacity: 0.85;
@@ -935,8 +935,8 @@
     --smc-shadow: 0 8px 16px rgba(8, 145, 178, 0.12), 0 2px 4px rgba(16, 42, 99, 0.06);
   }
   .service-menu-card--admin {
-    --smc-radius: 22px;
-    --smc-shadow: 0 7px 16px rgba(11, 58, 103, 0.12), 0 1px 3px rgba(16, 42, 99, 0.06);
+    --smc-radius: 16px;
+    --smc-shadow: 0 5px 12px rgba(11, 58, 103, 0.1), 0 1px 2px rgba(16, 42, 99, 0.05);
   }
 
   /* État actif — bleu royal type « Tableau de bord » */
@@ -982,7 +982,7 @@
   .service-menu-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.35rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -996,14 +996,14 @@
 
   @media (max-width: 360px) {
     .service-menu-card {
-      --smc-icon-size: 48px;
-      --smc-min-h: 72px;
-      padding: 0.6rem 0.7rem;
-      gap: 0.65rem;
+      --smc-icon-size: 36px;
+      --smc-min-h: 52px;
+      padding: 0.4rem 0.55rem;
+      gap: 0.5rem;
     }
     .service-menu-card__glyph {
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 1.15rem;
+      height: 1.15rem;
     }
   }
 
