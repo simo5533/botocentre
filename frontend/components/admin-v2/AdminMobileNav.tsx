@@ -2,13 +2,14 @@
 
 import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
 import { Menu } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { StudentServicesDrawerHeader } from "@/frontend/components/portal/StudentServicesDrawerHeader"
+import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
 import { cn } from "@/lib/utils"
+import { resolveServiceMenuColor } from "@/lib/service-menu-card"
 
 type AdminNavItem = {
   name: string
@@ -60,7 +61,7 @@ export function AdminMobileNav({ items, className }: Props) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="services-sidebar portal-sidebar-dark fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col shadow-2xl safe-top safe-bottom sm:max-w-xs"
+              className="services-sidebar portal-sidebar-dark services-sidebar-admin fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col shadow-2xl safe-top safe-bottom sm:max-w-xs"
               role="dialog"
               aria-label="Menu administration"
             >
@@ -68,25 +69,20 @@ export function AdminMobileNav({ items, className }: Props) {
                 onClose={() => setOpen(false)}
                 logoHref="/admin/dashboard"
               />
-              <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
+              <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 p-3 safe-bottom">
                 {items.map((entry) => {
-                  const Icon = entry.icon
                   const active = pathname === entry.href || pathname.startsWith(`${entry.href}/`)
                   return (
-                    <Link
+                    <ServiceMenuCard
                       key={entry.href}
+                      label={entry.name}
+                      icon={entry.icon}
                       href={entry.href}
+                      active={active}
+                      color={resolveServiceMenuColor(entry.name)}
+                      variant="admin"
                       onClick={() => setOpen(false)}
-                      className={cn(
-                        "relative flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition active:scale-[0.98]",
-                        active
-                          ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md"
-                          : "text-slate-700 hover:bg-blue-50",
-                      )}
-                    >
-                      <Icon className={cn("h-5 w-5 shrink-0", active ? "text-white" : "text-blue-600")} />
-                      <span>{entry.name}</span>
-                    </Link>
+                    />
                   )
                 })}
               </nav>
@@ -102,11 +98,13 @@ export function AdminMobileNav({ items, className }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
+        className="portal-services-btn portal-services-btn-admin touch-target flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-blue-900"
         aria-label="Ouvrir tous les services"
       >
-        <Menu className="h-5 w-5" />
-        Tous les services
+        <span className="inline-flex items-center gap-2">
+          <Menu className="h-5 w-5" />
+          Tous les services
+        </span>
       </button>
       {drawer}
     </div>

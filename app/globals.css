@@ -667,6 +667,346 @@
     opacity: 0.34;
   }
 
+  /** Fonds rôle — menu / barre services (photos dédiées) */
+  .services-sidebar-student::after,
+  .portal-sidebar-dark.services-sidebar-student::after {
+    background-image: url("/images/service-bar-student.png");
+    background-position: center bottom;
+    opacity: 0.48;
+  }
+
+  .services-sidebar-admin::after,
+  .portal-sidebar-dark.services-sidebar-admin::after,
+  .admin-sidebar-panel.services-sidebar-admin::after {
+    background-image: url("/images/service-bar-admin.png");
+    background-position: center bottom;
+    opacity: 0.48;
+  }
+
+  .services-sidebar-prof::after,
+  .portal-sidebar-dark.services-sidebar-prof::after {
+    background-image: url("/images/service-bar-prof.png");
+    background-position: center bottom;
+    opacity: 0.48;
+  }
+
+  .services-sidebar-parent::after,
+  .portal-sidebar-dark.services-sidebar-parent::after {
+    background-image: url("/images/service-bar-parent.png");
+    background-position: center bottom;
+    opacity: 0.48;
+  }
+
+  .services-sidebar-student::before,
+  .services-sidebar-admin::before,
+  .services-sidebar-prof::before,
+  .services-sidebar-parent::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(248, 251, 255, 0.78) 42%,
+      rgba(240, 247, 255, 0.74) 100%
+    );
+  }
+
+  /** Bouton barre « Tous les services » — fond photo par rôle */
+  .portal-services-btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(29, 111, 255, 0.16);
+    background-color: #f4f8ff;
+    background-position: center bottom;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow: 0 2px 10px rgba(11, 58, 103, 0.08);
+  }
+
+  .portal-services-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(248, 251, 255, 0.72) 55%,
+      rgba(234, 244, 255, 0.58) 100%
+    );
+  }
+
+  .portal-services-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .portal-services-btn-student {
+    background-image: url("/images/service-bar-student.png");
+  }
+
+  .portal-services-btn-admin {
+    background-image: url("/images/service-bar-admin.png");
+  }
+
+  .portal-services-btn-prof {
+    background-image: url("/images/service-bar-prof.png");
+  }
+
+  .portal-services-btn-parent {
+    background-image: url("/images/service-bar-parent.png");
+  }
+
+  /* ——— ServiceMenuCard — cartes menu latéral premium 3D ——— */
+  .service-menu-card {
+    --smc-text: #102a63;
+    --smc-radius: 24px;
+    --smc-icon-size: 52px;
+    --smc-icon-radius: 17px;
+    --smc-min-h: 76px;
+    --smc-gap: 0.75rem;
+    --smc-shadow: 0 8px 18px rgba(39, 91, 180, 0.14), 0 2px 4px rgba(16, 42, 99, 0.06);
+    --smc-shadow-hover: 0 12px 24px rgba(39, 91, 180, 0.18), 0 3px 6px rgba(16, 42, 99, 0.08);
+
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: var(--smc-min-h);
+    min-width: 0;
+    align-items: center;
+    gap: var(--smc-gap);
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--smc-radius);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(238, 244, 255, 0.92));
+    box-shadow: var(--smc-shadow);
+    color: var(--smc-text);
+    text-decoration: none;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      background 200ms ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .service-menu-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.55) 0%,
+      rgba(255, 255, 255, 0) 42%
+    );
+  }
+
+  .service-menu-card > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .service-menu-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--smc-shadow-hover);
+  }
+
+  .service-menu-card:active {
+    transform: scale(0.985);
+  }
+
+  .service-menu-card:focus-visible {
+    outline: 2px solid #1d6fff;
+    outline-offset: 2px;
+  }
+
+  .service-menu-card--disabled {
+    opacity: 0.55;
+    pointer-events: none;
+    box-shadow: none;
+  }
+
+  .service-menu-card__icon {
+    display: flex;
+    width: var(--smc-icon-size);
+    height: var(--smc-icon-size);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--smc-icon-radius);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    box-shadow:
+      0 6px 14px rgba(39, 91, 180, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .service-menu-card__glyph {
+    width: 1.7rem;
+    height: 1.7rem;
+  }
+
+  .service-menu-card__text {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    text-align: left;
+  }
+
+  .service-menu-card__label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--smc-text);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .service-menu-card__desc {
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: rgba(16, 42, 99, 0.62);
+  }
+
+  .service-menu-card__active-dot {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.85rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.85;
+  }
+
+  /* Accents icône pastel */
+  .service-menu-card__icon--blue {
+    background: linear-gradient(145deg, #e8f1ff, #d6e8ff);
+    color: #1d6fff;
+  }
+  .service-menu-card__icon--orange {
+    background: linear-gradient(145deg, #fff1e6, #ffe0cc);
+    color: #e67a2e;
+  }
+  .service-menu-card__icon--green {
+    background: linear-gradient(145deg, #e7faf3, #d2f3e8);
+    color: #0d9f7a;
+  }
+  .service-menu-card__icon--purple {
+    background: linear-gradient(145deg, #f1e9ff, #e4d6ff);
+    color: #7c4dff;
+  }
+  .service-menu-card__icon--pink {
+    background: linear-gradient(145deg, #ffe8f1, #ffd4e4);
+    color: #e04080;
+  }
+  .service-menu-card__icon--cyan {
+    background: linear-gradient(145deg, #e6f9ff, #d0f1ff);
+    color: #0891b2;
+  }
+  .service-menu-card__icon--lavender {
+    background: linear-gradient(145deg, #eee8ff, #ddd4ff);
+    color: #6b5ce0;
+  }
+  .service-menu-card__icon--slate {
+    background: linear-gradient(145deg, #eef2f7, #e2e8f0);
+    color: #475569;
+  }
+
+  /* Variantes tonales discrètes */
+  .service-menu-card--student {
+    --smc-shadow: 0 8px 18px rgba(39, 91, 180, 0.15), 0 2px 4px rgba(16, 42, 99, 0.05);
+  }
+  .service-menu-card--parent {
+    --smc-shadow: 0 8px 16px rgba(39, 91, 180, 0.12), 0 2px 4px rgba(16, 42, 99, 0.05);
+  }
+  .service-menu-card--teacher {
+    --smc-shadow: 0 8px 16px rgba(8, 145, 178, 0.12), 0 2px 4px rgba(16, 42, 99, 0.06);
+  }
+  .service-menu-card--admin {
+    --smc-radius: 22px;
+    --smc-shadow: 0 7px 16px rgba(11, 58, 103, 0.12), 0 1px 3px rgba(16, 42, 99, 0.06);
+  }
+
+  /* État actif — bleu royal type « Tableau de bord » */
+  .service-menu-card--active {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: linear-gradient(135deg, #1d6fff 0%, #0b57d0 55%, #0a4bb8 100%);
+    color: #ffffff;
+    box-shadow:
+      0 10px 22px rgba(29, 111, 255, 0.32),
+      0 3px 8px rgba(11, 58, 103, 0.18);
+  }
+
+  .service-menu-card--active::before {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0) 50%
+    );
+  }
+
+  .service-menu-card--active .service-menu-card__label,
+  .service-menu-card--active .service-menu-card__desc {
+    color: #ffffff;
+  }
+
+  .service-menu-card--active .service-menu-card__desc {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .service-menu-card__icon--active {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .service-menu-card--active:hover {
+    box-shadow:
+      0 14px 28px rgba(29, 111, 255, 0.36),
+      0 4px 10px rgba(11, 58, 103, 0.2);
+  }
+
+  .service-menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-menu-card,
+    .service-menu-card:hover,
+    .service-menu-card:active {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .service-menu-card {
+      --smc-icon-size: 48px;
+      --smc-min-h: 72px;
+      padding: 0.6rem 0.7rem;
+      gap: 0.65rem;
+    }
+    .service-menu-card__glyph {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
   .services-sidebar::before,
   .portal-sidebar-dark::before,
   .admin-sidebar-panel::before {

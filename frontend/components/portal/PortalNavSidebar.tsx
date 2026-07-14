@@ -5,6 +5,8 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
+import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
+import { resolveServiceMenuColor } from "@/lib/service-menu-card"
 import { cn } from "@/lib/utils"
 
 export type PortalNavItem = {
@@ -16,13 +18,24 @@ export type PortalNavItem = {
 interface PortalNavSidebarProps {
   items: PortalNavItem[]
   logoHref?: string
+  /** Rôle portail — fond photo dédié + variante de carte */
+  serviceRole?: "student" | "admin" | "prof" | "parent"
+}
+
+function toCardVariant(role: PortalNavSidebarProps["serviceRole"]) {
+  if (role === "prof") return "teacher" as const
+  if (role === "admin") return "admin" as const
+  if (role === "student") return "student" as const
+  return "parent" as const
 }
 
 export function PortalNavSidebar({
   items,
   logoHref = "/parent/dashboard",
+  serviceRole = "parent",
 }: PortalNavSidebarProps) {
   const pathname = usePathname() ?? ""
+  const variant = toCardVariant(serviceRole)
 
   const isActive = (href: string) => {
     if (href === pathname) return true
@@ -35,7 +48,10 @@ export function PortalNavSidebar({
       initial={{ x: -20, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="services-sidebar portal-sidebar-dark hidden h-screen w-64 shrink-0 flex-col sticky top-0 lg:flex"
+      className={cn(
+        "services-sidebar portal-sidebar-dark hidden h-screen w-64 shrink-0 flex-col sticky top-0 lg:flex",
+        `services-sidebar-${serviceRole}`,
+      )}
       role="complementary"
       aria-label="Navigation latérale"
     >
@@ -50,37 +66,24 @@ export function PortalNavSidebar({
         </Link>
       </motion.div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-4" role="navigation">
+      <nav className="service-menu-nav portal-scroll-y flex-1 overflow-y-auto p-3" role="navigation">
         {items.map((item, idx) => {
-          const Icon = item.icon
           const active = isActive(item.href)
           return (
             <motion.div
               key={item.href}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 + idx * 0.05 }}
-              whileHover={{ x: 2 }}
+              transition={{ delay: Math.min(0.05 + idx * 0.03, 0.35) }}
             >
-              <Link
+              <ServiceMenuCard
+                label={item.label}
+                icon={item.icon}
                 href={item.href}
-                className={cn(
-                  "services-nav-link group relative flex w-full items-center gap-3 rounded-xl px-4 py-3 transition-all duration-200",
-                  active && "services-nav-link-active portal-nav-active",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon className={cn("h-5 w-5", active ? "text-[#1D6FFF]" : "text-[#0B3A67]/70")} />
-                <span className="text-sm font-semibold">{item.label}</span>
-                {active && (
-                  <motion.div
-                    layoutId="portal-nav-active"
-                    className="absolute right-2 h-1.5 w-1.5 rounded-full bg-[#1D6FFF]"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                  />
-                )}
-              </Link>
+                active={active}
+                color={resolveServiceMenuColor(item.label)}
+                variant={variant}
+              />
             </motion.div>
           )
         })}

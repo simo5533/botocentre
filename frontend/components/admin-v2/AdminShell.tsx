@@ -8,6 +8,8 @@ import { useState, useEffect } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import Link from "next/link"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
+import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
+import { resolveServiceMenuColor } from "@/lib/service-menu-card"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Users,
@@ -228,7 +230,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       {/* Sidebar — slide mobile ; fixe desktop */}
       <aside
         className={cn(
-          "admin-sidebar-panel services-sidebar portal-sidebar-dark transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "admin-sidebar-panel services-sidebar portal-sidebar-dark services-sidebar-admin transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
           "lg:rounded-none lg:w-64 lg:max-w-none lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
@@ -255,9 +257,8 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         </div>
 
         {/* Navigation */}
-        <nav className="portal-scroll-y relative z-10 flex-1 space-y-0.5 px-3 py-3 sm:px-4 safe-bottom">
+        <nav className="service-menu-nav portal-scroll-y relative z-10 flex-1 px-3 py-3 sm:px-4 safe-bottom">
           {navItems.map((item, idx) => {
-            const Icon = item.icon
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
             return (
               <motion.div
@@ -266,21 +267,15 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: Math.min(idx * 0.025, 0.35), duration: 0.25 }}
               >
-                <Link
+                <ServiceMenuCard
+                  label={item.name}
+                  icon={item.icon}
                   href={item.href}
-                  prefetch
+                  active={isActive}
+                  color={resolveServiceMenuColor(item.name)}
+                  variant="admin"
                   onClick={() => setSidebarOpen(false)}
-                  className={cn("admin-nav-link", isActive && "admin-nav-link-active")}
-                >
-                  <Icon
-                    className={cn(
-                      "h-5 w-5 shrink-0",
-                      isActive ? "text-[#1D6FFF]" : "text-[#0B3A67]/70",
-                    )}
-                    strokeWidth={isActive ? 2.25 : 2}
-                  />
-                  <span className="leading-snug">{item.name}</span>
-                </Link>
+                />
               </motion.div>
             )
           })}

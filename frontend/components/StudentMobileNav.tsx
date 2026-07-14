@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
-import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Menu } from "lucide-react"
 import { StudentServicesDrawerHeader } from "@/frontend/components/portal/StudentServicesDrawerHeader"
+import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   STUDENT_DASHBOARD_NAV,
@@ -13,6 +13,7 @@ import {
   studentNavHref,
 } from "@/lib/student-dashboard-nav"
 import { MessagesClasseNavLabel } from "@/frontend/components/MessagesClasseNavLabel"
+import { resolveServiceMenuColor } from "@/lib/service-menu-card"
 import { cn } from "@/lib/utils"
 
 type Props = {
@@ -60,45 +61,38 @@ export function StudentMobileNav({ className }: Props) {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="services-sidebar portal-sidebar-dark fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col shadow-2xl safe-top safe-bottom sm:max-w-xs"
+              className="services-sidebar portal-sidebar-dark services-sidebar-student fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col shadow-2xl safe-top safe-bottom sm:max-w-xs"
               role="dialog"
               aria-label="Services du portail étudiant"
             >
               <StudentServicesDrawerHeader onClose={() => setOpen(false)} />
-              <nav className="portal-scroll-y min-h-0 flex-1 space-y-0.5 p-3 safe-bottom">
+              <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 p-3 safe-bottom">
                 {STUDENT_DASHBOARD_NAV.map((entry) => {
-                  const Icon = entry.icon
                   const active = isStudentNavEntryActive(entry, pathname, searchSection)
                   const href = studentNavHref(entry)
-
-                  const itemClass = cn(
-                    "relative flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium transition active:scale-[0.98]",
-                    active
-                      ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md"
-                      : "text-slate-700 hover:bg-blue-50",
-                  )
-
                   return (
-                    <Link
+                    <ServiceMenuCard
                       key={entry.id}
+                      label={entry.label}
+                      labelContent={
+                        entry.section === "class" ? (
+                          <MessagesClasseNavLabel
+                            isActive={active}
+                            className={
+                              active
+                                ? "text-sm font-semibold text-white"
+                                : "text-sm font-semibold text-[#102A63]"
+                            }
+                          />
+                        ) : undefined
+                      }
+                      icon={entry.icon}
                       href={href}
+                      active={active}
+                      color={resolveServiceMenuColor(entry.id + " " + entry.label)}
+                      variant="student"
                       onClick={() => setOpen(false)}
-                      className={itemClass}
-                    >
-                      <Icon className={cn("h-5 w-5 shrink-0", active ? "text-white" : "text-blue-600")} />
-                      {entry.section === "class" ? (
-                        <MessagesClasseNavLabel
-                          isActive={active}
-                          className={
-                            active
-                              ? "text-sm font-semibold text-white"
-                              : "text-sm font-semibold text-slate-700"
-                          }
-                        />
-                      ) : (
-                        <span>{entry.label}</span>
-                      )}
-                    </Link>
+                    />
                   )
                 })}
               </nav>
@@ -114,11 +108,13 @@ export function StudentMobileNav({ className }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
+        className="portal-services-btn portal-services-btn-student touch-target flex w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold text-blue-900"
         aria-label="Ouvrir tous les services"
       >
-        <Menu className="h-5 w-5" />
-        Tous les services
+        <span className="inline-flex items-center gap-2">
+          <Menu className="h-5 w-5" />
+          Tous les services
+        </span>
       </button>
       {drawer}
     </div>

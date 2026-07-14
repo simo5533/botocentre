@@ -17,6 +17,7 @@ import {
 } from "@/lib/payment-methods"
 import { PAYMENT_MOTIF_SUGGESTIONS } from "@/lib/payment-motifs"
 import { PageHeader, AdminFilterPanel, AdminFilterField, AdminSearchInput } from "@/frontend/components/admin-ui"
+import { TreasuryAnalyticsBot } from "@/frontend/components/admin/TreasuryAnalyticsBot"
 
 type MonthRow = {
   id: number
@@ -414,6 +415,8 @@ export default function AdminPaymentsPage() {
           Rafraîchir
         </Button>
       </div>
+
+      <TreasuryAnalyticsBot yearMonth={yearMonth} search={search} />
 
       {error && (
         <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-800 text-sm">{error}</div>
