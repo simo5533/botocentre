@@ -900,7 +900,8 @@ export default function AdminClassesPage() {
             Importer l&apos;emploi du temps (Excel)
           </CardTitle>
           <CardDescription>
-            Feuille <strong>DATA_COURS</strong> (+ DATA_PROFS) : crée classes, modules, professeurs et emploi du temps.
+            Formats acceptés : <strong>DATA_COURS</strong>, ou grille <strong>Emploi du temps</strong> + feuille Professeurs.
+            Les classes (ex. 6e) sont classées automatiquement en <strong>Collège</strong> / Lycée / Primaire.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -926,13 +927,24 @@ export default function AdminClassesPage() {
                 })
                 const data = await res.json()
                 if (data.success && (data.data?.created ?? 0) > 0) {
-                  setEdtImportMessage(data.data?.message ?? "Import réussi.")
+                  const imported = data.data?.classes?.[0] as
+                    | { classId?: number; filiere?: string; name?: string }
+                    | undefined
+                  setEdtImportMessage(
+                    `${data.data?.message ?? "Import réussi."}${
+                      imported?.filiere ? ` → Niveau : ${imported.filiere}.` : ""
+                    }`
+                  )
                   await fetchClasses()
-                  const firstImportedId = data.data?.classes?.[0]?.classId as number | undefined
+                  if (imported?.filiere && (NIVEAUX as readonly string[]).includes(imported.filiere)) {
+                    setFilterNiveau(imported.filiere as Niveau)
+                  }
+                  const firstImportedId = imported?.classId
                   if (firstImportedId) {
                     const clsRes = await fetch(`/api/admin/classes/${firstImportedId}`, { credentials: "include" })
                     const clsData = await clsRes.json()
                     if (clsData.success && clsData.data) {
+                      if (clsData.data.annee) setFilterAnnee(clsData.data.annee)
                       setSelectedClass({
                         id: clsData.data.id,
                         name: clsData.data.name,

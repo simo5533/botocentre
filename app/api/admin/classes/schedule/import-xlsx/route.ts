@@ -22,8 +22,13 @@ const BUNDLED_XLSX = join(
 )
 
 function formatImportMessage(result: Awaited<ReturnType<typeof importEdtFromExcelBuffer>>) {
+  const classHint = result.classes
+    .map((c) => `${c.name}${c.filiere ? ` (${c.filiere})` : ''}`)
+    .slice(0, 5)
+    .join(', ')
   return [
-    `${result.created} créneau(x) importé(s) pour ${result.classes.length} classe(s).`,
+    result.format ? `Format ${result.format}.` : '',
+    `${result.created} créneau(x) importé(s) pour ${result.classes.length} classe(s)${classHint ? ` : ${classHint}` : ''}.`,
     `${result.modulesUpserted} module(s) mis à jour.`,
     `${result.professorsCreated} professeur(s) créé(s), ${result.professorsMatched} lien(s) prof sur les créneaux.`,
     result.classesCreated > 0 ? `${result.classesCreated} classe(s) créée(s).` : '',

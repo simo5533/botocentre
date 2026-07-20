@@ -1,9 +1,8 @@
 /**
  * Import complet EDT depuis Excel :
- * - classes (DATA_COURS)
- * - modules par année
- * - professeurs (DATA_PROFS + colonne prof)
- * - créneaux emploi du temps
+ * - format DATA_COURS (+ DATA_PROFS)
+ * - format grille « Emploi du temps » (+ « Professeurs »)
+ * Crée classes (avec filière Collège/Lycée/Primaire), modules, professeurs, créneaux.
  */
 
 import * as XLSX from 'xlsx'
@@ -39,9 +38,8 @@ const DAY_MAP: Record<string, number> = {
 }
 
 const SKIP_PROF_PATTERNS = [
+  'a designer',
   'designer',
-  'designer',
-  'vacataire',
   'equipe eps',
   'professeur fle',
   'professeur maths',
@@ -49,22 +47,41 @@ const SKIP_PROF_PATTERNS = [
   'professeur ses',
   'professeur musique',
   'prof soutien',
-  'a designer',
-  'bloc',
+]
+
+const SKIP_CELL_PATTERNS = [
+  'recreation',
+  'pause dejeuner',
+  'pause',
+  'dejeuner',
 ]
 
 export type EdtImportSummary = {
   created: number
   skipped: number
-  classes: { name: string; slots: number; classId: number }[]
+  classes: { name: string; slots: number; classId: number; filiere?: string }[]
   warnings: string[]
   professorsCreated: number
   professorsMatched: number
   modulesUpserted: number
   classesCreated: number
+  format?: string
 }
 
 type ExcelRow = Record<string, unknown>
+
+/** Ligne de cours normalisée (commun aux 2 formats Excel) */
+type CourseRow = {
+  classe: string
+  jour: string
+  debut: string
+  fin: string
+  matiere: string
+  professeur: string
+  salle: string | null
+  type?: string
+  dureeH?: number
+}
 
 type ProfessorRow = {
   id: number
@@ -99,7 +116,6 @@ function slugify(str: string): string {
   return normalize(str).replace(/\s+/g, '.').replace(/[^a-z0-9.]/g, '')
 }
 
-/** Lecture tolérante des en-têtes Excel (accents / encodage). */
 export function getRowField(row: ExcelRow, ...labels: string[]): unknown {
   for (const label of labels) {
     if (row[label] !== undefined && row[label] !== '') return row[label]
@@ -114,16 +130,35 @@ export function getRowField(row: ExcelRow, ...labels: string[]): unknown {
 }
 
 export function parseEdtTime(raw: unknown): string | null {
-  const s = String(raw ?? '').trim().replace(/h/gi, ':')
+  const s = String(raw ?? '')
+    .trim()
+    .replace(/h/gi, ':')
+    .replace(/\./g, ':')
   const m = s.match(/^(\d{1,2}):(\d{2})$/)
   if (!m) return null
   return `${m[1].padStart(2, '0')}:${m[2]}`
+}
+
+function parseTimeRange(raw: unknown): { start: string; end: string } | null {
+  const s = String(raw ?? '').trim()
+  const m = s.match(/(\d{1,2})\s*[:hH]\s*(\d{2})\s*[–—\-]\s*(\d{1,2})\s*[:hH]\s*(\d{2})/)
+  if (!m) return null
+  return {
+    start: `${m[1].padStart(2, '0')}:${m[2]}`,
+    end: `${m[3].padStart(2, '0')}:${m[4]}`,
+  }
 }
 
 function shouldSkipProfessorName(name: string): boolean {
   const norm = normalize(name)
   if (!norm) return true
   return SKIP_PROF_PATTERNS.some((p) => norm.includes(normalize(p)))
+}
+
+function shouldSkipCell(text: string): boolean {
+  const norm = normalize(text)
+  if (!norm) return true
+  return SKIP_CELL_PATTERNS.some((p) => norm.includes(p) || norm === p)
 }
 
 function parsePersonName(raw: string): { firstName: string; lastName: string } | null {
@@ -136,74 +171,267 @@ function parsePersonName(raw: string): { firstName: string; lastName: string } |
   return { firstName: parts[0]!, lastName: parts.slice(1).join(' ') }
 }
 
-function subjectLabel(row: ExcelRow): string {
-  const matiere = String(getRowField(row, 'Matière', 'Matiere') ?? '').trim()
-  const type = String(getRowField(row, 'Type') ?? '').trim()
-  if (type && type !== 'officiel' && matiere && !matiere.includes('(')) {
-    return `${matiere} (${type})`
+/** Parse cellule grille : Matière / Prof / Salle (séparés par sauts de ligne) */
+function parseGridCell(raw: unknown): { matiere: string; professeur: string; salle: string | null } | null {
+  const text = String(raw ?? '').trim()
+  if (!text || shouldSkipCell(text)) return null
+  const lines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  if (lines.length === 0) return null
+  const matiere = lines[0]!
+  if (shouldSkipCell(matiere)) return null
+  let professeur = ''
+  let salle: string | null = null
+  for (let i = 1; i < lines.length; i++) {
+    const line = lines[i]!
+    const n = normalize(line)
+    if (n.startsWith('salle') || n.startsWith('labo') || n.startsWith('terrain') || n.startsWith('amphi')) {
+      salle = line
+    } else if (!professeur && (n.startsWith('m ') || n.startsWith('mme ') || n.startsWith('m.') || /^[a-z]/i.test(line))) {
+      professeur = line
+    } else if (!salle) {
+      salle = line
+    }
   }
-  return matiere
+  return { matiere, professeur, salle }
 }
 
-function baseModuleName(row: ExcelRow): string {
-  const matiere = String(getRowField(row, 'Matière', 'Matiere') ?? '').trim()
-  const base = matiere.split(/[—–-]/)[0]?.trim()
-  if (base) return base
-  const cat = String(getRowField(row, 'Catégorie', 'Categorie') ?? '').trim()
-  return cat || matiere
+/**
+ * Classe Excel → { name, filiere (Primaire|Collège|Lycée), annee }
+ * Ex. « 6e A » / « college » → filiere Collège
+ */
+export function resolveClassDef(excelName: string): { name: string; filiere: string; annee: string } {
+  const cleaned = excelName.replace(/^classe\s*:\s*/i, '').trim()
+  if (EDT_CLASS_DEFS[cleaned]) return EDT_CLASS_DEFS[cleaned]
+
+  const lower = normalize(cleaned)
+
+  if (lower.includes('primaire') || lower.includes('cp') || lower.includes('ce1') || lower.includes('ce2') || lower.includes('cm1') || lower.includes('cm2')) {
+    return { name: cleaned, filiere: 'Primaire', annee: '4ème année primaire' }
+  }
+
+  if (
+    lower.includes('college') ||
+    lower.includes('6e') ||
+    lower.includes('5e') ||
+    lower.includes('4e') ||
+    lower.includes('3e') ||
+    lower.includes('6eme') ||
+    lower.includes('5eme') ||
+    lower.includes('4eme') ||
+    lower.includes('3eme')
+  ) {
+    let annee = '1ère année collège'
+    if (lower.includes('5e') || lower.includes('5eme') || lower.includes('2eme annee college') || lower.includes('2e annee')) {
+      annee = '2ème année collège'
+    } else if (lower.includes('4e') || lower.includes('3e') || lower.includes('4eme') || lower.includes('3eme')) {
+      annee = '3ème année collège'
+    }
+    if (lower.startsWith('5e') || lower.includes(' 5e')) annee = '2ème année collège'
+    if (lower.startsWith('4e') || lower.startsWith('3e') || lower.includes(' 4e') || lower.includes(' 3e')) {
+      annee = '3ème année collège'
+    }
+    return { name: cleaned, filiere: 'Collège', annee }
+  }
+
+  if (
+    lower.includes('lycee') ||
+    lower.includes('2de') ||
+    lower.includes('2nde') ||
+    lower.includes('1re') ||
+    lower.includes('1ere') ||
+    lower.includes('tle') ||
+    lower.includes('terminale') ||
+    lower.includes('bac')
+  ) {
+    if (lower.includes('tle') || lower.includes('terminale') || lower.includes('2eme bac') || lower.includes('2e bac')) {
+      return { name: cleaned, filiere: 'Lycée', annee: '2ème Bac Sciences de la Vie et de la Terre' }
+    }
+    if (lower.includes('1re') || lower.includes('1ere') || lower.includes('1ere bac')) {
+      return { name: cleaned, filiere: 'Lycée', annee: '1ère Bac Sciences de la Vie et de la Terre' }
+    }
+    return { name: cleaned, filiere: 'Lycée', annee: 'Tronc commun Technologique' }
+  }
+
+  // Défaut collège si nom scolaire ambigu
+  return { name: cleaned, filiere: 'Collège', annee: '1ère année collège' }
 }
 
-function sessionDurationHours(row: ExcelRow, startTime: string, endTime: string): number {
-  const raw = getRowField(row, 'Durée h', 'Duree h', 'Durée', 'Duree')
-  const n = Number(raw)
-  if (Number.isFinite(n) && n > 0) return Math.min(4, Math.max(1, Math.round(n)))
-  const [sh, sm] = startTime.split(':').map(Number)
-  const [eh, em] = endTime.split(':').map(Number)
-  const mins = eh * 60 + em - (sh * 60 + sm)
-  return Math.min(4, Math.max(1, Math.round(mins / 60) || 1))
+function extractClassNameFromGrid(matrix: unknown[][]): string | null {
+  for (const row of matrix) {
+    for (const cell of row) {
+      const s = String(cell ?? '')
+      const m = s.match(/classe\s*:\s*(.+)/i)
+      if (m?.[1]) return m[1].trim()
+    }
+  }
+  return null
 }
 
-function profLabel(row: ExcelRow): string {
-  return String(getRowField(row, 'Professeur / bloc', 'Professeur') ?? '').trim()
-}
+function parseDataCoursFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHints: CourseRow[]; format: string } {
+  const coursSheet =
+    wb.SheetNames.find((n) => normalize(n) === 'data cours') ??
+    wb.SheetNames.find((n) => normalize(n).includes('data cours'))
+  if (!coursSheet) throw new Error('Feuille DATA_COURS introuvable')
 
-function resolveClassDef(excelName: string): { name: string; filiere: string; annee: string } {
-  if (EDT_CLASS_DEFS[excelName]) return EDT_CLASS_DEFS[excelName]
-  const lower = excelName.toLowerCase()
-  if (lower.includes('primaire')) {
-    return { name: excelName, filiere: 'Primaire', annee: '4ème année primaire' }
+  const rows = XLSX.utils.sheet_to_json<ExcelRow>(wb.Sheets[coursSheet]!, { defval: '' })
+  const courses: CourseRow[] = []
+  for (const row of rows) {
+    const classe = String(getRowField(row, 'Classe') ?? '').trim()
+    const jour = String(getRowField(row, 'Jour') ?? '').trim()
+    const debut = String(getRowField(row, 'Début', 'Debut') ?? '').trim()
+    const fin = String(getRowField(row, 'Fin') ?? '').trim()
+    const matiere = String(getRowField(row, 'Matière', 'Matiere') ?? '').trim()
+    const professeur = String(getRowField(row, 'Professeur / bloc', 'Professeur') ?? '').trim()
+    const type = String(getRowField(row, 'Type') ?? '').trim()
+    if (!classe || !matiere) continue
+    courses.push({ classe, jour, debut, fin, matiere, professeur, salle: null, type })
   }
-  if (lower.includes('tle') || lower.includes('terminale')) {
-    return { name: excelName, filiere: 'Lycée', annee: '2ème Bac Sciences de la Vie et de la Terre' }
-  }
-  if (lower.includes('1re') || lower.includes('1ère')) {
-    return { name: excelName, filiere: 'Lycée', annee: '1ère Bac Sciences de la Vie et de la Terre' }
-  }
-  if (lower.includes('2de') || lower.includes('2nde')) {
-    return { name: excelName, filiere: 'Lycée', annee: 'Tronc commun Technologique' }
-  }
-  if (lower.startsWith('6e')) {
-    return { name: excelName, filiere: 'Collège', annee: '1ère année collège' }
-  }
-  if (lower.startsWith('5e')) {
-    return { name: excelName, filiere: 'Collège', annee: '2ème année collège' }
-  }
-  if (lower.startsWith('4e') || lower.startsWith('3e')) {
-    return { name: excelName, filiere: 'Collège', annee: '3ème année collège' }
-  }
-  return { name: excelName, filiere: 'Collège', annee: '1ère année collège' }
-}
 
-function parseWorkbook(buffer: Buffer): { coursRows: ExcelRow[]; profRows: ExcelRow[] } {
-  const wb = XLSX.read(buffer, { type: 'buffer', cellDates: false })
-  const coursSheet = wb.SheetNames.find((n) => normalize(n) === 'data cours') ?? wb.SheetNames[0]
   const profSheet = wb.SheetNames.find((n) => normalize(n) === 'data profs')
-  if (!coursSheet) throw new Error('Feuille DATA_COURS introuvable dans le fichier Excel.')
-  const coursRows = XLSX.utils.sheet_to_json<ExcelRow>(wb.Sheets[coursSheet]!, { defval: '' })
-  const profRows = profSheet
-    ? XLSX.utils.sheet_to_json<ExcelRow>(wb.Sheets[profSheet]!, { defval: '' })
-    : []
-  return { coursRows, profRows }
+  const profHints: CourseRow[] = []
+  if (profSheet) {
+    const profRows = XLSX.utils.sheet_to_json<ExcelRow>(wb.Sheets[profSheet]!, { defval: '' })
+    for (const row of profRows) {
+      const professeur = String(getRowField(row, 'Professeur') ?? '').trim()
+      const matiere = String(getRowField(row, 'Matière', 'Matiere') ?? '').trim()
+      const classe = String(getRowField(row, 'Classe') ?? '').trim()
+      if (!professeur) continue
+      profHints.push({
+        classe,
+        jour: String(getRowField(row, 'Jour') ?? ''),
+        debut: String(getRowField(row, 'Début', 'Debut') ?? ''),
+        fin: String(getRowField(row, 'Fin') ?? ''),
+        matiere,
+        professeur,
+        salle: null,
+      })
+    }
+  }
+
+  return { courses, profHints, format: 'DATA_COURS' }
+}
+
+function parseGridFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHints: CourseRow[]; format: string } {
+  const sheetName =
+    wb.SheetNames.find((n) => normalize(n).includes('emploi')) ??
+    wb.SheetNames.find((n) => normalize(n).includes('edt')) ??
+    wb.SheetNames[0]
+  if (!sheetName) throw new Error('Aucune feuille emploi du temps trouvée')
+
+  const matrix = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[sheetName]!, {
+    header: 1,
+    defval: '',
+    raw: false,
+  }) as unknown[][]
+
+  const className = extractClassNameFromGrid(matrix)
+  if (!className) {
+    throw new Error('Classe introuvable dans le fichier (cherchez une cellule « Classe : 6e A »).')
+  }
+
+  // Trouver la ligne d'en-têtes jours
+  let headerRowIdx = -1
+  for (let i = 0; i < matrix.length; i++) {
+    const cells = (matrix[i] ?? []).map((c) => normalize(String(c ?? '')))
+    if (cells.some((c) => c === 'lundi' || c === 'mardi')) {
+      headerRowIdx = i
+      break
+    }
+  }
+  if (headerRowIdx < 0) throw new Error('En-tête des jours (Lundi…Vendredi) introuvable.')
+
+  const header = (matrix[headerRowIdx] ?? []).map((c) => String(c ?? '').trim())
+  const dayCols: { col: number; day: string }[] = []
+  header.forEach((h, col) => {
+    const n = normalize(h)
+    if (DAY_MAP[n] !== undefined) dayCols.push({ col, day: h })
+  })
+  if (dayCols.length === 0) throw new Error('Colonnes de jours introuvables.')
+
+  const courses: CourseRow[] = []
+  for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+    const row = matrix[r] ?? []
+    const range = parseTimeRange(row[0])
+    if (!range) continue
+
+    for (const { col, day } of dayCols) {
+      const parsed = parseGridCell(row[col])
+      if (!parsed) continue
+      courses.push({
+        classe: className,
+        jour: day,
+        debut: range.start,
+        fin: range.end,
+        matiere: parsed.matiere,
+        professeur: parsed.professeur,
+        salle: parsed.salle,
+      })
+    }
+  }
+
+  // Feuille Professeurs (liste)
+  const profHints: CourseRow[] = []
+  const profSheet = wb.SheetNames.find((n) => normalize(n).includes('professeur'))
+  if (profSheet) {
+    const raw = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[profSheet]!, {
+      header: 1,
+      defval: '',
+      raw: false,
+    }) as unknown[][]
+    let start = 0
+    for (let i = 0; i < raw.length; i++) {
+      const cells = (raw[i] ?? []).map((c) => normalize(String(c ?? '')))
+      if (cells.some((c) => c === 'professeur' || c === 'matiere')) {
+        start = i + 1
+        break
+      }
+    }
+    for (let i = start; i < raw.length; i++) {
+      const row = raw[i] ?? []
+      // N°, Professeur, Matière, Salle, Email
+      const professeur = String(row[1] ?? '').trim()
+      const matiere = String(row[2] ?? '').trim()
+      const salle = String(row[3] ?? '').trim() || null
+      if (!professeur || /^\d+$/.test(professeur)) continue
+      if (normalize(professeur) === 'professeur') continue
+      profHints.push({
+        classe: className,
+        jour: '',
+        debut: '',
+        fin: '',
+        matiere,
+        professeur,
+        salle,
+      })
+    }
+  }
+
+  return { courses, profHints, format: 'GRILLE_EMPLOI' }
+}
+
+function parseWorkbook(buffer: Buffer): { courses: CourseRow[]; profHints: CourseRow[]; format: string } {
+  const wb = XLSX.read(buffer, { type: 'buffer', cellDates: false })
+  const names = wb.SheetNames.map((n) => normalize(n))
+
+  if (names.some((n) => n === 'data cours' || n.includes('data cours'))) {
+    return parseDataCoursFormat(wb)
+  }
+  if (
+    names.some((n) => n.includes('emploi') || n.includes('edt')) ||
+    names.some((n) => n.includes('professeur'))
+  ) {
+    return parseGridFormat(wb)
+  }
+
+  // Fallback : tenter grille puis DATA_COURS
+  try {
+    return parseGridFormat(wb)
+  } catch {
+    return parseDataCoursFormat(wb)
+  }
 }
 
 export function findProfessorIdForEdt(
@@ -217,44 +445,18 @@ export function findProfessorIdForEdt(
   const fromMap = byNormName.get(norm)
   if (fromMap) return fromMap
 
+  // Sans préfixe Mme / M.
+  const stripped = normalize(profText.replace(/^M(me|\.)\s+/i, ''))
+  if (byNormName.get(stripped)) return byNormName.get(stripped)!
+
   for (const p of professors) {
     const full = normalize(`${p.firstName ?? ''} ${p.lastName ?? ''}`)
     const rev = normalize(`${p.lastName ?? ''} ${p.firstName ?? ''}`)
-    if (full && (norm.includes(full) || full.includes(norm) || norm.includes(rev))) {
+    if (full && (norm.includes(full) || full.includes(norm) || stripped.includes(full) || full.includes(stripped) || norm.includes(rev))) {
       return p.id
     }
     const parts = full.split(' ').filter(Boolean)
-    if (parts.length >= 2 && parts.every((pt) => norm.includes(pt))) return p.id
-  }
-
-  const aliasTokens: Record<string, string[]> = {
-    'fall tahir': ['fall', 'tahir'],
-    'mme aude': ['aude'],
-    'm badr': ['badr'],
-    'saloua dchieche': ['saloua', 'dchieche'],
-    'lisa marie frachebois': ['lisa', 'frachebois'],
-    'diallo mamadou lamine': ['diallo', 'lamine'],
-    'imzil brahim': ['imzil', 'brahim'],
-    'carine roulette': ['carine', 'roulette'],
-    bensaleh: ['bensaleh'],
-    harrak: ['harrak'],
-    lakhdar: ['lakhdar'],
-    cherti: ['cherti'],
-    gibson: ['gibson'],
-    mouna: ['mouna'],
-    maiga: ['maiga'],
-    'vacataire maths college': ['maths'],
-    'vacataire pc college': ['badr'],
-    'vacataire pc lycee': ['badr'],
-  }
-
-  for (const [key, tokens] of Object.entries(aliasTokens)) {
-    if (!norm.includes(key) && !key.includes(norm)) continue
-    for (const p of professors) {
-      const full = normalize(`${p.firstName ?? ''} ${p.lastName ?? ''}`)
-      if (tokens.length === 0) continue
-      if (tokens.every((t) => full.includes(t))) return p.id
-    }
+    if (parts.length >= 2 && parts.every((pt) => norm.includes(pt) || stripped.includes(pt))) return p.id
   }
 
   return null
@@ -262,17 +464,15 @@ export function findProfessorIdForEdt(
 
 async function ensureClasses(
   prisma: PrismaClient,
-  coursRows: ExcelRow[],
+  courses: CourseRow[],
   dryRun: boolean
-): Promise<{ map: Map<string, { id: number; name: string; annee: string }>; created: number }> {
+): Promise<{ map: Map<string, { id: number; name: string; annee: string; filiere: string }>; created: number }> {
   const excelNames = new Set<string>()
-  for (const row of coursRows) {
-    const n = String(getRowField(row, 'Classe') ?? '').trim()
-    if (n) excelNames.add(n)
+  for (const row of courses) {
+    if (row.classe.trim()) excelNames.add(row.classe.trim())
   }
-  for (const k of Object.keys(EDT_CLASS_DEFS)) excelNames.add(k)
 
-  const map = new Map<string, { id: number; name: string; annee: string }>()
+  const map = new Map<string, { id: number; name: string; annee: string; filiere: string }>()
   let created = 0
 
   for (const excelName of excelNames) {
@@ -289,16 +489,20 @@ async function ensureClasses(
       })
       created++
     } else if (cls && !dryRun) {
+      // Toujours aligner filière / année (ex. Collège pour 6e)
       cls = await prisma.classe.update({
         where: { id: cls.id },
         data: {
-          annee: cls.annee ?? def.annee,
-          filiere: cls.filiere ?? def.filiere,
+          annee: def.annee,
+          filiere: def.filiere,
         },
       })
     }
-    if (cls) map.set(excelName, { id: cls.id, name: cls.name, annee: def.annee })
-    else if (dryRun) map.set(excelName, { id: -1, name: def.name, annee: def.annee })
+    if (cls) {
+      map.set(excelName, { id: cls.id, name: cls.name, annee: def.annee, filiere: def.filiere })
+    } else if (dryRun) {
+      map.set(excelName, { id: -1, name: def.name, annee: def.annee, filiere: def.filiere })
+    }
   }
 
   return { map, created }
@@ -308,21 +512,20 @@ type ModuleHint = { moduleName: string; niveau: Niveau }
 
 async function ensureProfessors(
   prisma: PrismaClient,
-  coursRows: ExcelRow[],
-  profRows: ExcelRow[],
-  classMap: Map<string, { id: number; name: string; annee: string }>,
+  courses: CourseRow[],
+  profHints: CourseRow[],
+  classMap: Map<string, { id: number; name: string; annee: string; filiere: string }>,
   dryRun: boolean
 ): Promise<{ professors: ProfessorRow[]; created: number; byNormName: Map<string, number> }> {
   const names = new Set<string>()
   const hints = new Map<string, ModuleHint[]>()
 
-  const addHint = (profName: string, row: ExcelRow) => {
+  const addHint = (profName: string, matiere: string, excelClass: string) => {
     if (!profName || shouldSkipProfessorName(profName)) return
     names.add(profName.trim())
-    const excelClass = String(getRowField(row, 'Classe') ?? '').trim()
     const cls = classMap.get(excelClass)
-    const niveau = cls ? getNiveauForAnnee(cls.annee) : null
-    const moduleName = baseModuleName(row)
+    const niveau = cls ? getNiveauForAnnee(cls.annee) : ('Collège' as Niveau)
+    const moduleName = matiere.split(/[—–-]/)[0]?.trim() || matiere
     if (!moduleName || !niveau) return
     const list = hints.get(profName.trim()) ?? []
     if (!list.some((h) => h.moduleName === moduleName && h.niveau === niveau)) {
@@ -331,10 +534,9 @@ async function ensureProfessors(
     }
   }
 
-  for (const row of coursRows) addHint(profLabel(row), row)
-  for (const row of profRows) {
-    const p = String(getRowField(row, 'Professeur') ?? '').trim()
-    if (p) addHint(p, row)
+  for (const row of courses) addHint(row.professeur, row.matiere, row.classe)
+  for (const row of profHints) {
+    addHint(row.professeur, row.matiere, row.classe || [...classMap.keys()][0] || '')
   }
 
   let professors = await prisma.admin.findMany({
@@ -383,6 +585,7 @@ async function ensureProfessors(
         lastName: parsed.lastName,
         role: 'PROFESSEUR',
         isActive: true,
+        department: moduleHints[0]?.niveau ?? 'Collège',
         modules: modulesStr,
         ...(modulesDetail ? { modulesDetail: modulesDetail as object } : {}),
       },
@@ -391,10 +594,10 @@ async function ensureProfessors(
     professors.push(admin)
     byNormName.set(normalize(`${admin.firstName ?? ''} ${admin.lastName ?? ''}`), admin.id)
     byNormName.set(normalize(displayName), admin.id)
+    byNormName.set(normalize(displayName.replace(/^M(me|\.)\s+/i, '')), admin.id)
     created++
   }
 
-  // Enrichir modules des profs existants
   if (!dryRun) {
     for (const [displayName, moduleHints] of hints) {
       const id = findProfessorIdForEdt(displayName, professors, byNormName)
@@ -407,9 +610,7 @@ async function ensureProfessors(
         : []
       const merged = [...existing]
       for (const h of moduleHints) {
-        const idx = merged.findIndex(
-          (m) => normalize(m.moduleName) === normalize(h.moduleName)
-        )
+        const idx = merged.findIndex((m) => normalize(m.moduleName) === normalize(h.moduleName))
         if (idx >= 0) {
           const nv = new Set(merged[idx]!.niveaux)
           nv.add(h.niveau)
@@ -433,25 +634,26 @@ async function ensureProfessors(
   return { professors, created, byNormName }
 }
 
-async function upsertModulesFromRows(
+async function upsertModulesFromCourses(
   prisma: PrismaClient,
-  coursRows: ExcelRow[],
-  classMap: Map<string, { id: number; name: string; annee: string }>,
+  courses: CourseRow[],
+  classMap: Map<string, { id: number; name: string; annee: string; filiere: string }>,
   dryRun: boolean
 ): Promise<number> {
   const counts = new Map<string, { annee: string; moduleName: string; sessions: number; duree: number }>()
 
-  for (const row of coursRows) {
-    const excelClass = String(getRowField(row, 'Classe') ?? '').trim()
-    const cls = classMap.get(excelClass)
+  for (const row of courses) {
+    const cls = classMap.get(row.classe)
     if (!cls) continue
-    const moduleName = baseModuleName(row)
+    const moduleName = row.matiere.split(/[—–-]/)[0]?.trim() || row.matiere
     if (!moduleName) continue
-    const startTime = parseEdtTime(getRowField(row, 'Début', 'Debut'))
-    const endTime = parseEdtTime(getRowField(row, 'Fin'))
+    const startTime = parseEdtTime(row.debut) ?? parseTimeRange(`${row.debut}-${row.fin}`)?.start
+    const endTime = parseEdtTime(row.fin) ?? parseTimeRange(`${row.debut}-${row.fin}`)?.end
     if (!startTime || !endTime) continue
+    const [sh, sm] = startTime.split(':').map(Number)
+    const [eh, em] = endTime.split(':').map(Number)
+    const duree = Math.min(4, Math.max(1, Math.round((eh * 60 + em - (sh * 60 + sm)) / 60) || 1))
     const key = `${cls.annee}::${moduleName}`
-    const duree = sessionDurationHours(row, startTime, endTime)
     const prev = counts.get(key)
     if (prev) {
       prev.sessions++
@@ -486,56 +688,88 @@ async function upsertModulesFromRows(
   return upserted
 }
 
+async function ensureRooms(
+  prisma: PrismaClient,
+  courses: CourseRow[],
+  dryRun: boolean
+): Promise<void> {
+  if (dryRun) return
+  const rooms = new Set<string>()
+  for (const c of courses) {
+    if (c.salle?.trim()) rooms.add(c.salle.trim())
+  }
+  for (const name of rooms) {
+    const existing = await prisma.room.findFirst({ where: { name, zone: null } })
+    if (!existing) {
+      try {
+        await prisma.room.create({ data: { name, zone: null, capacity: 30 } })
+      } catch {
+        // unique constraint / déjà existant avec zone
+      }
+    }
+  }
+}
+
 export async function importEdtFromExcelBuffer(
   prisma: PrismaClient,
   buffer: Buffer,
   options?: { dryRun?: boolean }
 ): Promise<EdtImportSummary> {
   const dryRun = options?.dryRun ?? false
-  const { coursRows, profRows } = parseWorkbook(buffer)
-  if (coursRows.length === 0) {
-    throw new Error('Aucune ligne de cours trouvée (feuille DATA_COURS vide).')
+  const { courses, profHints, format } = parseWorkbook(buffer)
+  if (courses.length === 0) {
+    throw new Error(
+      'Aucun créneau trouvé. Formats acceptés : feuille DATA_COURS, ou grille « Emploi du temps » (Horaires × Lundi…Vendredi).'
+    )
   }
 
   const warnings: string[] = []
   let skipped = 0
 
-  const { map: classMap, created: classesCreated } = await ensureClasses(prisma, coursRows, dryRun)
+  const { map: classMap, created: classesCreated } = await ensureClasses(prisma, courses, dryRun)
   const { professors, created: professorsCreated, byNormName } = await ensureProfessors(
     prisma,
-    coursRows,
-    profRows,
+    courses,
+    profHints,
     classMap,
     dryRun
   )
-  const modulesUpserted = await upsertModulesFromRows(prisma, coursRows, classMap, dryRun)
+  const modulesUpserted = await upsertModulesFromCourses(prisma, courses, classMap, dryRun)
+  await ensureRooms(prisma, courses, dryRun)
 
   const slotsByClass = new Map<number, SlotInput[]>()
   let professorsMatched = 0
 
-  for (const row of coursRows) {
-    const excelClass = String(getRowField(row, 'Classe') ?? '').trim()
-    if (!excelClass) continue
-
-    const cls = classMap.get(excelClass)
+  for (const row of courses) {
+    const cls = classMap.get(row.classe)
     if (!cls) {
-      warnings.push(`Classe Excel non mappée : ${excelClass}`)
+      warnings.push(`Classe Excel non mappée : ${row.classe}`)
       skipped++
       continue
     }
 
-    const dayOfWeek = DAY_MAP[normalize(String(getRowField(row, 'Jour') ?? ''))]
-    const startTime = parseEdtTime(getRowField(row, 'Début', 'Debut'))
-    const endTime = parseEdtTime(getRowField(row, 'Fin'))
-    const subject = subjectLabel(row)
+    const dayOfWeek = DAY_MAP[normalize(row.jour)]
+    let startTime = parseEdtTime(row.debut)
+    let endTime = parseEdtTime(row.fin)
+    if ((!startTime || !endTime) && row.debut.includes('–')) {
+      const range = parseTimeRange(row.debut)
+      if (range) {
+        startTime = range.start
+        endTime = range.end
+      }
+    }
+    const subject =
+      row.type && row.type !== 'officiel' && !row.matiere.includes('(')
+        ? `${row.matiere} (${row.type})`
+        : row.matiere
 
     if (dayOfWeek === undefined || !startTime || !endTime || !subject) {
-      warnings.push(`Ligne ignorée (${excelClass}) : jour/horaire/matière manquant`)
+      warnings.push(`Ligne ignorée (${row.classe}) : jour/horaire/matière manquant`)
       skipped++
       continue
     }
 
-    const professorId = findProfessorIdForEdt(profLabel(row), professors, byNormName)
+    const professorId = findProfessorIdForEdt(row.professeur, professors, byNormName)
     if (professorId) professorsMatched++
 
     const slot: SlotInput = {
@@ -544,7 +778,7 @@ export async function importEdtFromExcelBuffer(
       startTime,
       endTime,
       subject,
-      room: null,
+      room: row.salle,
       professorId,
     }
 
@@ -561,13 +795,23 @@ export async function importEdtFromExcelBuffer(
       await prisma.classScheduleSlot.deleteMany({ where: { classId } })
       await prisma.classScheduleSlot.createMany({ data: slots })
       created += slots.length
-      const name = [...classMap.values()].find((c) => c.id === classId)?.name ?? String(classId)
-      classes.push({ name, slots: slots.length, classId })
+      const info = [...classMap.values()].find((c) => c.id === classId)
+      classes.push({
+        name: info?.name ?? String(classId),
+        slots: slots.length,
+        classId,
+        filiere: info?.filiere,
+      })
     }
   } else {
     for (const [classId, slots] of slotsByClass) {
-      const name = [...classMap.values()].find((c) => c.id === classId)?.name ?? String(classId)
-      classes.push({ name, slots: slots.length, classId })
+      const info = [...classMap.values()].find((c) => c.id === classId)
+      classes.push({
+        name: info?.name ?? String(classId),
+        slots: slots.length,
+        classId,
+        filiere: info?.filiere,
+      })
       created += slots.length
     }
   }
@@ -581,5 +825,6 @@ export async function importEdtFromExcelBuffer(
     professorsMatched,
     modulesUpserted,
     classesCreated,
+    format,
   }
 }
