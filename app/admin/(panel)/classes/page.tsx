@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
-import { GraduationCap, Plus, Users, UserPlus, X, CalendarClock, Trash2, MessageSquare, Send, Building2, UserX, UserCheck, Sparkles, AlertTriangle } from "lucide-react"
+import { GraduationCap, Plus, Users, UserPlus, X, CalendarClock, Trash2, MessageSquare, Send, Building2, UserX, UserCheck, Sparkles, AlertTriangle, Upload, Loader2 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Input } from "@/frontend/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -154,6 +154,10 @@ export default function AdminClassesPage() {
 
   const [generateScheduleLoading, setGenerateScheduleLoading] = useState(false)
   const [generateScheduleError, setGenerateScheduleError] = useState("")
+  const [edtImportLoading, setEdtImportLoading] = useState(false)
+  const [edtImportMessage, setEdtImportMessage] = useState("")
+  const [edtImportError, setEdtImportError] = useState("")
+  const edtImportInputRef = useRef<HTMLInputElement>(null)
 
   const DELETE_ALL_CONFIRM = "TOUTES_LES_CLASSES"
   const [deleteAllOpen, setDeleteAllOpen] = useState(false)
@@ -875,6 +879,83 @@ export default function AdminClassesPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Upload className="w-5 h-5" />
+            Importer l&apos;emploi du temps (Excel)
+          </CardTitle>
+          <CardDescription>
+            Fichier <strong>DATA_COURS</strong> (ex. EDT 2026-2027). Crée les classes manquantes (6e A, 5e, 2de GT…) et remplace l&apos;emploi du temps de chaque classe importée.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <input
+            ref={edtImportInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              setEdtImportError("")
+              setEdtImportMessage("")
+              setEdtImportLoading(true)
+              try {
+                const fd = new FormData()
+                fd.append("file", file)
+                const res = await fetch("/api/admin/classes/schedule/import-xlsx", {
+                  method: "POST",
+                  credentials: "include",
+                  body: fd,
+                })
+                const data = await res.json()
+                if (data.success) {
+                  setEdtImportMessage(data.data?.message ?? "Import réussi.")
+                  await fetchClasses()
+                  if (selectedClass?.id) {
+                    const schedRes = await fetch(`/api/admin/classes/${selectedClass.id}/schedule`, {
+                      credentials: "include",
+                    })
+                    const schedData = await schedRes.json()
+                    if (schedData.success && Array.isArray(schedData.data)) {
+                      setScheduleSlots(schedData.data)
+                    }
+                  }
+                } else {
+                  setEdtImportError(data?.error ?? "Erreur lors de l'import.")
+                }
+              } catch {
+                setEdtImportError("Erreur réseau.")
+              } finally {
+                setEdtImportLoading(false)
+                if (edtImportInputRef.current) edtImportInputRef.current.value = ""
+              }
+            }}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={edtImportLoading}
+            onClick={() => edtImportInputRef.current?.click()}
+          >
+            {edtImportLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Import en cours…
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4 mr-2" />
+                Choisir le fichier Excel
+              </>
+            )}
+          </Button>
+          {edtImportMessage && <p className="text-sm text-emerald-700">{edtImportMessage}</p>}
+          {edtImportError && <p className="text-sm text-red-600">{edtImportError}</p>}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
