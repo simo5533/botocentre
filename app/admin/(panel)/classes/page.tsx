@@ -900,8 +900,10 @@ export default function AdminClassesPage() {
             Importer l&apos;emploi du temps (Excel)
           </CardTitle>
           <CardDescription>
-            Formats acceptés : <strong>DATA_COURS</strong>, ou grille <strong>Emploi du temps</strong> + feuille Professeurs.
-            Les classes (ex. 6e) sont classées automatiquement en <strong>Collège</strong> / Lycée / Primaire.
+            1) Cliquez <strong>Choisir le fichier Excel</strong> et sélectionnez votre fichier
+            (grille « Emploi du temps » ou feuille DATA_COURS).
+            2) La classe (ex. 6e A) est rangée en <strong>Collège</strong> automatiquement.
+            Attendez la fin du déploiement Vercel si le texte ci-dessous ne correspond pas.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

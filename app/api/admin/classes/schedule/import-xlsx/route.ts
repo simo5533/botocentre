@@ -41,7 +41,9 @@ async function runImport(buffer: Buffer) {
   const result = await importEdtFromExcelBuffer(prisma, buffer)
 
   if (result.created === 0) {
-    const detail = result.warnings.slice(0, 5).join(' · ') || 'Aucune ligne valide dans DATA_COURS.'
+    const detail =
+      result.warnings.slice(0, 5).join(' · ') ||
+      `Format détecté : ${result.format ?? '?'}. Aucun créneau valide (vérifiez Classe / jours / horaires).`
     throw new Error(`Import impossible : 0 créneau créé. ${detail}`)
   }
 

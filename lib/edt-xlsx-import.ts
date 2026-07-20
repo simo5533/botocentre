@@ -317,7 +317,7 @@ function parseDataCoursFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHi
 function parseGridFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHints: CourseRow[]; format: string } {
   const sheetName =
     wb.SheetNames.find((n) => normalize(n).includes('emploi')) ??
-    wb.SheetNames.find((n) => normalize(n).includes('edt')) ??
+    wb.SheetNames.find((n) => sheetLooksLikeGrid(wb, n)) ??
     wb.SheetNames[0]
   if (!sheetName) throw new Error('Aucune feuille emploi du temps trouvée')
 
@@ -329,19 +329,26 @@ function parseGridFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHints: 
 
   const className = extractClassNameFromGrid(matrix)
   if (!className) {
-    throw new Error('Classe introuvable dans le fichier (cherchez une cellule « Classe : 6e A »).')
+    throw new Error(
+      `Classe introuvable dans la feuille « ${sheetName} ». Ajoutez une cellule du type « Classe : 6e A ».`
+    )
   }
 
-  // Trouver la ligne d'en-têtes jours
+  // Trouver la ligne d'en-têtes jours (Horaires | Lundi | Mardi | ...)
   let headerRowIdx = -1
   for (let i = 0; i < matrix.length; i++) {
     const cells = (matrix[i] ?? []).map((c) => normalize(String(c ?? '')))
-    if (cells.some((c) => c === 'lundi' || c === 'mardi')) {
+    const dayCount = cells.filter((c) => DAY_MAP[c] !== undefined).length
+    if (dayCount >= 3 || (cells.some((c) => c === 'lundi') && cells.some((c) => c.includes('horaire')))) {
       headerRowIdx = i
       break
     }
   }
-  if (headerRowIdx < 0) throw new Error('En-tête des jours (Lundi…Vendredi) introuvable.')
+  if (headerRowIdx < 0) {
+    throw new Error(
+      `En-tête des jours introuvable dans « ${sheetName} ». Attendu : Horaires | Lundi | Mardi | Mercredi | Jeudi | Vendredi.`
+    )
+  }
 
   const header = (matrix[headerRowIdx] ?? []).map((c) => String(c ?? '').trim())
   const dayCols: { col: number; day: string }[] = []
@@ -412,25 +419,82 @@ function parseGridFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHints: 
   return { courses, profHints, format: 'GRILLE_EMPLOI' }
 }
 
+function sheetLooksLikeDataCours(wb: XLSX.WorkBook, sheetName: string): boolean {
+  const rows = XLSX.utils.sheet_to_json<ExcelRow>(wb.Sheets[sheetName]!, { defval: '' })
+  if (rows.length === 0) return false
+  const keys = Object.keys(rows[0] ?? {}).map((k) => normalize(k))
+  return keys.includes('classe') && (keys.includes('jour') || keys.includes('debut') || keys.includes('matiere'))
+}
+
+function sheetLooksLikeGrid(wb: XLSX.WorkBook, sheetName: string): boolean {
+  const matrix = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[sheetName]!, {
+    header: 1,
+    defval: '',
+    raw: false,
+  }) as unknown[][]
+  for (let i = 0; i < Math.min(matrix.length, 25); i++) {
+    const cells = (matrix[i] ?? []).map((c) => normalize(String(c ?? '')))
+    const hasLundi = cells.some((c) => c === 'lundi')
+    const hasHoraires = cells.some((c) => c.includes('horaire'))
+    // Grille : ligne avec Horaires + Lundi, ou plusieurs jours côte à côte
+    const dayCount = cells.filter((c) => DAY_MAP[c] !== undefined).length
+    if (hasLundi && (hasHoraires || dayCount >= 3)) return true
+  }
+  return false
+}
+
+function detectWorkbookFormat(wb: XLSX.WorkBook): 'DATA_COURS' | 'GRILLE_EMPLOI' {
+  // 1) Feuille nommée DATA_COURS avec bonnes colonnes → priorité
+  const dataCoursName = wb.SheetNames.find((n) => {
+    const nn = normalize(n)
+    return nn === 'data cours' || nn.includes('data cours')
+  })
+  if (dataCoursName && sheetLooksLikeDataCours(wb, dataCoursName)) return 'DATA_COURS'
+
+  // 2) Feuille « Emploi du temps » / grille Horaires × jours
+  const gridCandidate =
+    wb.SheetNames.find((n) => normalize(n).includes('emploi')) ??
+    wb.SheetNames.find((n) => normalize(n) === 'edt' || normalize(n).startsWith('edt ')) ??
+    wb.SheetNames.find((n) => sheetLooksLikeGrid(wb, n))
+
+  if (gridCandidate && sheetLooksLikeGrid(wb, gridCandidate)) return 'GRILLE_EMPLOI'
+
+  // 3) Fallback contenu
+  for (const name of wb.SheetNames) {
+    if (sheetLooksLikeDataCours(wb, name)) return 'DATA_COURS'
+  }
+  for (const name of wb.SheetNames) {
+    if (sheetLooksLikeGrid(wb, name)) return 'GRILLE_EMPLOI'
+  }
+
+  throw new Error(
+    `Format Excel non reconnu. Feuilles trouvées : ${wb.SheetNames.join(', ')}. ` +
+      `Attendu : DATA_COURS (colonnes Classe/Jour/Début/Fin/Matière) ou grille « Emploi du temps » (Horaires × Lundi…Vendredi, cellule « Classe : 6e A »).`
+  )
+}
+
 function parseWorkbook(buffer: Buffer): { courses: CourseRow[]; profHints: CourseRow[]; format: string } {
-  const wb = XLSX.read(buffer, { type: 'buffer', cellDates: false })
-  const names = wb.SheetNames.map((n) => normalize(n))
+  const wb = XLSX.read(buffer, { type: 'buffer', cellDates: false, cellText: true })
+  if (!wb.SheetNames.length) throw new Error('Fichier Excel vide (aucune feuille).')
 
-  if (names.some((n) => n === 'data cours' || n.includes('data cours'))) {
-    return parseDataCoursFormat(wb)
-  }
-  if (
-    names.some((n) => n.includes('emploi') || n.includes('edt')) ||
-    names.some((n) => n.includes('professeur'))
-  ) {
-    return parseGridFormat(wb)
-  }
+  const format = detectWorkbookFormat(wb)
+  if (format === 'DATA_COURS') return parseDataCoursFormat(wb)
+  return parseGridFormat(wb)
+}
 
-  // Fallback : tenter grille puis DATA_COURS
-  try {
-    return parseGridFormat(wb)
-  } catch {
-    return parseDataCoursFormat(wb)
+/** Aperçu sans base de données (debug / tests) */
+export function previewEdtExcelBuffer(buffer: Buffer): {
+  format: string
+  courseCount: number
+  classes: string[]
+  sample: CourseRow[]
+} {
+  const { courses, format } = parseWorkbook(buffer)
+  return {
+    format,
+    courseCount: courses.length,
+    classes: [...new Set(courses.map((c) => c.classe))],
+    sample: courses.slice(0, 3),
   }
 }
 
