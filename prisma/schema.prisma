@@ -554,6 +554,7 @@ model Room {
   id        Int      @id @default(autoincrement())
   name      String   // ex. "Amphi A", "Salle 8"
   zone      String?  // ex. "Campus Nord", "Campus Sud" (plusieurs campus)
+  capacity  Int      @default(30) // nombre max d'élèves dans la salle
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

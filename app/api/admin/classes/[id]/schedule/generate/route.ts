@@ -20,6 +20,11 @@ import {
   timeOverlap,
   overlapsLunchBreak,
 } from "@/lib/schedule-config"
+import {
+  classHeadcountForRoom,
+  pickRoomForClassHeadcount,
+  type ScheduleRoom,
+} from "@/lib/schedule-room"
 
 const TIME_OPTIONS = [...SCHEDULE_TIME_OPTIONS] as string[]
 
@@ -67,8 +72,13 @@ export async function POST(
     const classId = parseInt(idParam, 10)
     if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
 
-    const classe = await prisma.classe.findUnique({ where: { id: classId } })
+    const classe = await prisma.classe.findUnique({
+      where: { id: classId },
+      include: { _count: { select: { students: true } } },
+    })
     if (!classe) return errorResponse("Classe introuvable", 404)
+
+    const classHeadcount = classHeadcountForRoom(classe._count.students, classe.capacity)
 
     if (!isAnneeValide(classe.annee)) {
       return errorResponse(
@@ -93,15 +103,22 @@ export async function POST(
       prisma.classScheduleSlot.findMany({
         select: { classId: true, professorId: true, dayOfWeek: true, startTime: true, endTime: true, room: true },
       }),
-      prisma.room.findMany({ orderBy: [{ zone: "asc" }, { name: "asc" }] }),
+      prisma.room.findMany({
+        orderBy: [{ zone: "asc" }, { name: "asc" }],
+        select: { name: true, zone: true, capacity: true },
+      }),
     ])
 
+    const scheduleRooms: ScheduleRoom[] = rooms.map((r) => ({
+      name: r.name,
+      zone: r.zone,
+      capacity: r.capacity,
+    }))
     const modulesWithHeuresFromAnnee = modulesRows.map((r) => ({
       moduleName: r.moduleName,
       heures: r.heures ?? 1,
       dureeSeanceHeures: Math.max(1, Math.min(4, r.dureeSeanceHeures ?? 1)),
     }))
-    const roomDisplayList = rooms.map((r) => (r.zone ? `${r.name} · ${r.zone}` : r.name))
     const niveauClasse = getNiveauForAnnee(anneeClasse)
     const profByModule: Record<string, number[]> = {}
     for (const p of professors) {
@@ -187,8 +204,11 @@ export async function POST(
           }
         }
         if (profId !== null && isProfBusy(profId, day, startTime, endTime)) continue
-        const freeRooms = roomDisplayList.filter((r) => !isRoomBusy(day, startTime, endTime, r))
-        const roomAssigned: string | null = freeRooms.length > 0 ? freeRooms[Math.floor(Math.random() * freeRooms.length)]! : null
+        const roomAssigned = pickRoomForClassHeadcount(
+          scheduleRooms,
+          classHeadcount,
+          (display) => isRoomBusy(day, startTime, endTime, display)
+        )
         await prisma.classScheduleSlot.create({
             data: {
               classId,

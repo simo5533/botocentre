@@ -14,6 +14,7 @@ import { z } from "zod"
 const createRoomSchema = z.object({
   name: z.string().min(1, "Le nom de la salle est requis"),
   zone: z.string().optional().nullable(),
+  capacity: z.number().int().min(1).max(500).optional().default(30),
 })
 
 export async function GET(req: NextRequest) {
@@ -53,7 +54,11 @@ export async function POST(req: NextRequest) {
       )
     }
     const room = await prisma.room.create({
-      data: { name, zone },
+      data: {
+        name,
+        zone,
+        capacity: parsed.data.capacity ?? 30,
+      },
     })
     return successResponse(room, 201)
   } catch (error) {

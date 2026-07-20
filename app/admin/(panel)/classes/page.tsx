@@ -115,7 +115,7 @@ export default function AdminClassesPage() {
   const [scheduleSaving, setScheduleSaving] = useState(false)
   const [unavailableRooms, setUnavailableRooms] = useState<string[]>([])
 
-  const [rooms, setRooms] = useState<{ id: number; name: string; zone: string | null }[]>([])
+  const [rooms, setRooms] = useState<{ id: number; name: string; zone: string | null; capacity: number }[]>([])
   const [professors, setProfessors] = useState<
     {
       id: number
@@ -129,6 +129,7 @@ export default function AdminClassesPage() {
   const [addRoomOpen, setAddRoomOpen] = useState(false)
   const [addRoomName, setAddRoomName] = useState("")
   const [addRoomZone, setAddRoomZone] = useState("")
+  const [addRoomCapacity, setAddRoomCapacity] = useState(30)
   const [addRoomError, setAddRoomError] = useState("")
   const [addRoomSaving, setAddRoomSaving] = useState(false)
 
@@ -286,6 +287,14 @@ export default function AdminClassesPage() {
   }, [])
 
   // Matières proposées pour l'emploi du temps : selon le cycle de la classe sélectionnée
+  const scheduleHeadcount = useMemo(() => {
+    const classId = scheduleForm.classId ?? selectedClass?.id
+    const cls = classes.find((c) => c.id === classId) ?? selectedClass
+    if (!cls) return 30
+    const enrolled = cls.studentCount ?? 0
+    return enrolled > 0 ? enrolled : cls.capacity
+  }, [scheduleForm.classId, selectedClass, classes])
+
   const scheduleModulesList = useMemo(() => {
     const set = new Set<string>()
     const annee = selectedClass?.annee ?? null
@@ -669,7 +678,10 @@ export default function AdminClassesPage() {
     setAddRoomSaving(true)
     setAddRoomError("")
     try {
-      const body: { name: string; zone?: string } = { name }
+      const body: { name: string; zone?: string; capacity: number } = {
+        name,
+        capacity: addRoomCapacity,
+      }
       if (addRoomZone.trim()) body.zone = addRoomZone.trim()
       const res = await fetch("/api/admin/rooms", {
         method: "POST",
@@ -682,6 +694,7 @@ export default function AdminClassesPage() {
         setAddRoomOpen(false)
         setAddRoomName("")
         setAddRoomZone("")
+        setAddRoomCapacity(30)
         fetchRooms()
       } else {
         setAddRoomError(data?.error || "Erreur")
@@ -887,10 +900,11 @@ export default function AdminClassesPage() {
             Importer l&apos;emploi du temps (Excel)
           </CardTitle>
           <CardDescription>
-            Fichier <strong>DATA_COURS</strong> (ex. EDT 2026-2027). Crée les classes manquantes (6e A, 5e, 2de GT…) et remplace l&apos;emploi du temps de chaque classe importée.
+            Feuille <strong>DATA_COURS</strong> (+ DATA_PROFS) : crée classes, modules, professeurs et emploi du temps.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:flex-wrap">
           <input
             ref={edtImportInputRef}
             type="file"
@@ -911,10 +925,25 @@ export default function AdminClassesPage() {
                   body: fd,
                 })
                 const data = await res.json()
-                if (data.success) {
+                if (data.success && (data.data?.created ?? 0) > 0) {
                   setEdtImportMessage(data.data?.message ?? "Import réussi.")
                   await fetchClasses()
-                  if (selectedClass?.id) {
+                  const firstImportedId = data.data?.classes?.[0]?.classId as number | undefined
+                  if (firstImportedId) {
+                    const clsRes = await fetch(`/api/admin/classes/${firstImportedId}`, { credentials: "include" })
+                    const clsData = await clsRes.json()
+                    if (clsData.success && clsData.data) {
+                      setSelectedClass({
+                        id: clsData.data.id,
+                        name: clsData.data.name,
+                        filiere: clsData.data.filiere,
+                        annee: clsData.data.annee,
+                        capacity: clsData.data.capacity,
+                        studentCount: clsData.data.students?.length ?? 0,
+                        referenceMonthlyFee: clsData.data.referenceMonthlyFee,
+                      })
+                    }
+                  } else if (selectedClass?.id) {
                     const schedRes = await fetch(`/api/admin/classes/${selectedClass.id}/schedule`, {
                       credentials: "include",
                     })
@@ -923,6 +952,8 @@ export default function AdminClassesPage() {
                       setScheduleSlots(schedData.data)
                     }
                   }
+                } else if (data.success) {
+                  setEdtImportError(data.data?.message ?? "Aucun créneau importé.")
                 } else {
                   setEdtImportError(data?.error ?? "Erreur lors de l'import.")
                 }
@@ -952,6 +983,38 @@ export default function AdminClassesPage() {
               </>
             )}
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={edtImportLoading}
+            onClick={async () => {
+              setEdtImportError("")
+              setEdtImportMessage("")
+              setEdtImportLoading(true)
+              try {
+                const res = await fetch("/api/admin/classes/schedule/import-xlsx", {
+                  method: "POST",
+                  credentials: "include",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ useBundled: true }),
+                })
+                const data = await res.json()
+                if (data.success && (data.data?.created ?? 0) > 0) {
+                  setEdtImportMessage(data.data?.message ?? "Import réussi.")
+                  await fetchClasses()
+                } else {
+                  setEdtImportError(data?.error ?? data.data?.message ?? "Erreur import serveur.")
+                }
+              } catch {
+                setEdtImportError("Erreur réseau.")
+              } finally {
+                setEdtImportLoading(false)
+              }
+            }}
+          >
+            Importer EDT 2026-2027 (serveur)
+          </Button>
+          </div>
           {edtImportMessage && <p className="text-sm text-emerald-700">{edtImportMessage}</p>}
           {edtImportError && <p className="text-sm text-red-600">{edtImportError}</p>}
         </CardContent>
@@ -1103,7 +1166,7 @@ export default function AdminClassesPage() {
             Salles de l&apos;école
           </CardTitle>
           <CardDescription>
-            Liste des salles utilisables dans l&apos;emploi du temps. Une salle ne peut pas être utilisée par deux classes au même créneau.
+            Liste des salles utilisables dans l&apos;emploi du temps. Indiquez le nombre de places par salle : la génération automatique choisit une salle adaptée à l&apos;effectif de la classe.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1116,6 +1179,7 @@ export default function AdminClassesPage() {
                 setAddRoomError("")
                 setAddRoomName("")
                 setAddRoomZone("")
+                setAddRoomCapacity(30)
                 setAddRoomOpen(true)
               }}
             >
@@ -1132,6 +1196,7 @@ export default function AdminClassesPage() {
                   <Badge variant="secondary" className="font-normal">
                     {r.name}
                     {r.zone ? ` · ${r.zone}` : ""}
+                    {` · ${r.capacity} places`}
                   </Badge>
                 </li>
               ))}
@@ -1713,7 +1778,7 @@ export default function AdminClassesPage() {
           <div ref={roomSelectRef}>
             <Label>Salle</Label>
             <p className="text-xs text-slate-500 mb-1.5">
-              Choisissez une salle ou saisissez librement. Une salle ne peut pas être utilisée par deux classes au même créneau.
+              Effectif de la classe pour ce créneau : {scheduleHeadcount} élève(s). Les salles trop petites sont grisées.
             </p>
             <select
               value={
@@ -1728,11 +1793,13 @@ export default function AdminClassesPage() {
               }
               className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
             >
+              <option value="">— Choisir une salle —</option>
               {rooms.map((r) => {
                 const roomValue = r.zone ? `${r.name} · ${r.zone}` : r.name
+                const tooSmall = r.capacity < scheduleHeadcount
                 return (
-                  <option key={r.id} value={roomValue}>
-                    {roomValue}
+                  <option key={r.id} value={roomValue} disabled={tooSmall}>
+                    {roomValue} ({r.capacity} places){tooSmall ? " — trop petite" : ""}
                   </option>
                 )
               })}
@@ -1821,7 +1888,7 @@ export default function AdminClassesPage() {
             </select>
           </div>
           <div>
-            <Label>Nombre de places (capacité)</Label>
+            <Label>Effectif prévu (places max)</Label>
             <Input
               type="number"
               min={1}
@@ -1830,6 +1897,9 @@ export default function AdminClassesPage() {
               onChange={(e) => setCreateCapacity(parseInt(e.target.value, 10) || 30)}
               placeholder="30"
             />
+            <p className="text-xs text-slate-500 mt-1">
+              Utilisé pour limiter les inscriptions et choisir une salle adaptée lors de la génération de l&apos;emploi du temps.
+            </p>
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Annuler</Button>
@@ -1849,7 +1919,7 @@ export default function AdminClassesPage() {
           <div>
             <h2 className="text-lg font-semibold text-slate-900">Ajouter une salle</h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              Nom et zone (campus) si plusieurs sites. Disponible dans l&apos;emploi du temps.
+              Nom, zone (campus) et nombre de places. La génération de l&apos;emploi du temps choisira une salle adaptée à l&apos;effectif.
             </p>
           </div>
           <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={() => setAddRoomOpen(false)} aria-label="Fermer">
@@ -1872,6 +1942,18 @@ export default function AdminClassesPage() {
               value={addRoomName}
               onChange={(e) => setAddRoomName(e.target.value)}
               placeholder="Ex. Amphi A, Salle 8"
+              required
+            />
+          </div>
+          <div>
+            <Label>Nombre de places (élèves max)</Label>
+            <Input
+              type="number"
+              min={1}
+              max={500}
+              value={addRoomCapacity}
+              onChange={(e) => setAddRoomCapacity(parseInt(e.target.value, 10) || 30)}
+              placeholder="30"
               required
             />
           </div>

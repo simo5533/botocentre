@@ -10,6 +10,12 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
+import {
+  classHeadcountForRoom,
+  findRoomByDisplayName,
+  isRoomLargeEnoughForHeadcount,
+  type ScheduleRoom,
+} from "@/lib/schedule-room"
 
 const createSlotSchema = z.object({
   dayOfWeek: z.number().int().min(0).max(5), // 0 = Lundi, 5 = Samedi
@@ -65,8 +71,13 @@ export async function POST(
     const classId = parseInt(idParam, 10)
     if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
 
-    const exists = await prisma.classe.findUnique({ where: { id: classId } })
+    const exists = await prisma.classe.findUnique({
+      where: { id: classId },
+      include: { _count: { select: { students: true } } },
+    })
     if (!exists) return errorResponse("Classe introuvable", 404)
+
+    const headcount = classHeadcountForRoom(exists._count.students, exists.capacity)
 
     const body = await req.json()
     const parsed = createSlotSchema.safeParse(body)
@@ -81,6 +92,22 @@ export async function POST(
     const professorId = parsed.data.professorId ?? null
 
     if (roomTrim) {
+      const roomRows = await prisma.room.findMany({
+        select: { name: true, zone: true, capacity: true },
+      })
+      const scheduleRooms: ScheduleRoom[] = roomRows.map((r) => ({
+        name: r.name,
+        zone: r.zone,
+        capacity: r.capacity,
+      }))
+      const matchedRoom = findRoomByDisplayName(scheduleRooms, roomTrim)
+      if (matchedRoom && !isRoomLargeEnoughForHeadcount(matchedRoom, headcount)) {
+        return errorResponse(
+          `La salle « ${roomTrim} » (${matchedRoom.capacity} places) est trop petite pour cette classe (${headcount} élève(s)).`,
+          400
+        )
+      }
+
       const existing = await prisma.classScheduleSlot.findMany({
         where: {
           dayOfWeek: parsed.data.dayOfWeek,

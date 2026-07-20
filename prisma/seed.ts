@@ -201,18 +201,18 @@ async function main() {
   // ============================================================================
   // 2e. SALLES (pour EDT)
   // ============================================================================
-  const roomNames: { name: string; zone: string | null }[] = [
-    { name: 'Salle 101', zone: 'Bâtiment A' },
-    { name: 'Salle 102', zone: 'Bâtiment A' },
-    { name: 'Amphi 1', zone: '—' },
-    { name: 'Labo Maths', zone: 'Bâtiment B' },
+  const roomNames: { name: string; zone: string | null; capacity: number }[] = [
+    { name: 'Salle 101', zone: 'Bâtiment A', capacity: 30 },
+    { name: 'Salle 102', zone: 'Bâtiment A', capacity: 28 },
+    { name: 'Amphi 1', zone: '—', capacity: 120 },
+    { name: 'Labo Maths', zone: 'Bâtiment B', capacity: 24 },
   ]
   for (const r of roomNames) {
     const zone = r.zone ?? '—'
     await prisma.room.upsert({
       where: { name_zone: { name: r.name, zone } },
-      create: { name: r.name, zone },
-      update: {},
+      create: { name: r.name, zone, capacity: r.capacity },
+      update: { capacity: r.capacity },
     })
   }
   console.log('✅ Salles créées/vérifiées')
