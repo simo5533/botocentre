@@ -4,9 +4,9 @@
 
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { UserCog, Plus, Mail, Phone, BookOpen, Building2, X, CalendarDays, ChevronDown, ChevronUp, Clock, Trash2 } from "lucide-react"
-import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
+import { SCHEDULE_DISPLAY_TIME_OPTIONS, buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Input } from "@/frontend/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -37,12 +37,7 @@ const ROLE_LABELS: Record<string, string> = {
 }
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
-const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
-
-function timeToRow(t: string): number {
-  const i = TIME_OPTIONS.indexOf(t)
-  return i >= 0 ? i : 0
-}
+const FORM_TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
 
 type ProfessorSlot = {
   id: number
@@ -429,7 +424,9 @@ export default function AdminPersonnelPage() {
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {TIME_OPTIONS.map((timeLabel, rowIndex) => (
+                                  {(() => {
+                                    const axis = buildScheduleTimeAxis(slots)
+                                    return axis.map((timeLabel, rowIndex) => (
                                     <tr key={timeLabel} className="border-b border-slate-100 last:border-b-0">
                                       <td className="border-r border-slate-200 p-1.5 text-slate-500 font-medium w-16">{timeLabel}</td>
                                       {DAYS.map((_dayLabel, dayIndex) =>
@@ -437,13 +434,16 @@ export default function AdminPersonnelPage() {
                                           const slot = slots.find(
                                             (s) =>
                                               s.dayOfWeek === dayIndex &&
-                                              rowIndex >= timeToRow(s.startTime) &&
-                                              rowIndex < timeToRow(s.endTime)
+                                              rowIndex >= timeToRowIndex(s.startTime, axis) &&
+                                              rowIndex < timeToRowIndex(s.endTime, axis)
                                           )
-                                          const isStart = slot && rowIndex === timeToRow(slot.startTime)
+                                          const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, axis)
                                           if (slot && !isStart) return null
                                           if (slot && isStart) {
-                                            const rowSpan = timeToRow(slot.endTime) - timeToRow(slot.startTime)
+                                            const rowSpan = Math.max(
+                                              1,
+                                              timeToRowIndex(slot.endTime, axis) - timeToRowIndex(slot.startTime, axis)
+                                            )
                                             return (
                                               <td
                                                 key={dayIndex}
@@ -463,7 +463,8 @@ export default function AdminPersonnelPage() {
                                         })()
                                       )}
                                     </tr>
-                                  ))}
+                                  ))
+                                  })()}
                                 </tbody>
                               </table>
                             </div>
@@ -522,7 +523,7 @@ export default function AdminPersonnelPage() {
                                   onChange={(e) => setDispoForm((p) => ({ ...p, startTime: e.target.value }))}
                                   className="flex h-8 w-[80px] rounded-md border border-slate-200 bg-white px-2 py-1 text-sm"
                                 >
-                                  {TIME_OPTIONS.map((t) => (
+                                  {FORM_TIME_OPTIONS.map((t) => (
                                     <option key={t} value={t}>{t}</option>
                                   ))}
                                 </select>
@@ -534,7 +535,7 @@ export default function AdminPersonnelPage() {
                                   onChange={(e) => setDispoForm((p) => ({ ...p, endTime: e.target.value }))}
                                   className="flex h-8 w-[80px] rounded-md border border-slate-200 bg-white px-2 py-1 text-sm"
                                 >
-                                  {TIME_OPTIONS.map((t) => (
+                                  {FORM_TIME_OPTIONS.map((t) => (
                                     <option key={t} value={t}>{t}</option>
                                   ))}
                                 </select>

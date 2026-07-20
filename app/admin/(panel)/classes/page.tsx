@@ -31,7 +31,7 @@ import {
 
 import { NIVEAUX, TOUTES_ANNEES, ANNEE_PAR_NIVEAU, type Niveau, getNiveauForAnnee } from "@/lib/school-levels"
 import { normalizeProfessorModulesDetail, professorTeachesModuleForAnnee } from "@/lib/professor-modules"
-import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
+import { SCHEDULE_DISPLAY_TIME_OPTIONS, buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
 
 const FILIERES = NIVEAUX
 const ANNEES = TOUTES_ANNEES
@@ -72,13 +72,8 @@ interface ScheduleSlot {
 }
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
-/** Grille affichage (jusqu’à 16:00 + anciens créneaux éventuels) */
-const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
-
-function timeToRow(t: string): number {
-  const i = TIME_OPTIONS.indexOf(t)
-  return i >= 0 ? i : 0
-}
+/** Options du formulaire d’ajout de créneau (grille complète) */
+const FORM_TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
 
 export default function AdminClassesPage() {
   const [classes, setClasses] = useState<Classe[]>([])
@@ -285,6 +280,11 @@ export default function AdminClassesPage() {
     }
     f()
   }, [])
+
+  const scheduleTimeAxis = useMemo(
+    () => buildScheduleTimeAxis(scheduleSlots),
+    [scheduleSlots]
+  )
 
   // Matières proposées pour l'emploi du temps : selon le cycle de la classe sélectionnée
   const scheduleHeadcount = useMemo(() => {
@@ -1403,7 +1403,7 @@ export default function AdminClassesPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {TIME_OPTIONS.map((timeLabel, rowIndex) => (
+                      {scheduleTimeAxis.map((timeLabel, rowIndex) => (
                         <tr key={timeLabel} className="border-b border-slate-100 last:border-b-0">
                           <td className="border-r border-slate-200 p-1.5 text-slate-500 font-medium w-16">
                             {timeLabel}
@@ -1412,11 +1412,18 @@ export default function AdminClassesPage() {
                             const slot = scheduleSlots.find(
                               (s) =>
                                 s.dayOfWeek === dayIndex &&
-                                rowIndex >= timeToRow(s.startTime) &&
-                                rowIndex < timeToRow(s.endTime)
+                                rowIndex >= timeToRowIndex(s.startTime, scheduleTimeAxis) &&
+                                rowIndex < timeToRowIndex(s.endTime, scheduleTimeAxis)
                             )
-                            const isStart = slot && rowIndex === timeToRow(slot.startTime)
-                            const rowSpan = slot && isStart ? timeToRow(slot.endTime) - timeToRow(slot.startTime) : 1
+                            const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, scheduleTimeAxis)
+                            const rowSpan =
+                              slot && isStart
+                                ? Math.max(
+                                    1,
+                                    timeToRowIndex(slot.endTime, scheduleTimeAxis) -
+                                      timeToRowIndex(slot.startTime, scheduleTimeAxis)
+                                  )
+                                : 1
                             if (slot && !isStart) return null
                             if (slot && isStart) {
                               return (
@@ -1706,7 +1713,7 @@ export default function AdminClassesPage() {
                 onChange={(e) => {
                   const startTime = e.target.value
                   setScheduleForm((prev) => {
-                    const endsAfter = TIME_OPTIONS.filter((t) => t > startTime)
+                    const endsAfter = FORM_TIME_OPTIONS.filter((t) => t > startTime)
                     const endTime =
                       prev.endTime <= startTime ? (endsAfter[0] ?? prev.endTime) : prev.endTime
                     return { ...prev, startTime, endTime }
@@ -1714,7 +1721,7 @@ export default function AdminClassesPage() {
                 }}
                 className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
               >
-                {TIME_OPTIONS.filter((t) => t !== "16:00").map((t) => (
+                {FORM_TIME_OPTIONS.filter((t) => t !== "16:00" && t !== "19:30").map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>
@@ -1728,7 +1735,7 @@ export default function AdminClassesPage() {
                 onChange={(e) => setScheduleForm({ ...scheduleForm, endTime: e.target.value })}
                 className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
               >
-                {TIME_OPTIONS.filter((t) => t > scheduleForm.startTime).map((t) => (
+                {FORM_TIME_OPTIONS.filter((t) => t > scheduleForm.startTime).map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>

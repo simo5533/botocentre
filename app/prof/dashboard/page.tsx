@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Sparkles, Clock } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
@@ -13,16 +13,9 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "@/frontend/components/ui/dropdown-menu"
-import { useRef } from "react"
-import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
+import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
-const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
-
-function timeToRow(t: string): number {
-  const i = TIME_OPTIONS.indexOf(t)
-  return i >= 0 ? i : 0
-}
 
 type ProfInfo = { id: number; email: string; firstName: string | null; lastName: string | null; modules: string | null }
 type ClasseWithStudents = {
@@ -48,6 +41,7 @@ export default function ProfDashboardPage() {
   const [prof, setProf] = useState<ProfInfo | null>(null)
   const [classes, setClasses] = useState<ClasseWithStudents[]>([])
   const [schedule, setSchedule] = useState<Slot[]>([])
+  const scheduleTimeAxis = useMemo(() => buildScheduleTimeAxis(schedule), [schedule])
   const [loading, setLoading] = useState(true)
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifications, setNotifications] = useState<ProfNotif[]>([])
@@ -1150,7 +1144,7 @@ export default function ProfDashboardPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {TIME_OPTIONS.map((timeLabel, rowIndex) => (
+                      {scheduleTimeAxis.map((timeLabel, rowIndex) => (
                         <tr key={timeLabel} className="border-b border-slate-100 last:border-b-0">
                           <td className="border-r border-slate-200 p-1.5 text-slate-500 font-medium w-16">{timeLabel}</td>
                           {DAYS.map((_d, dayIndex) =>
@@ -1158,13 +1152,17 @@ export default function ProfDashboardPage() {
                               const slot = schedule.find(
                                 (s) =>
                                   s.dayOfWeek === dayIndex &&
-                                  rowIndex >= timeToRow(s.startTime) &&
-                                  rowIndex < timeToRow(s.endTime)
+                                  rowIndex >= timeToRowIndex(s.startTime, scheduleTimeAxis) &&
+                                  rowIndex < timeToRowIndex(s.endTime, scheduleTimeAxis)
                               )
-                              const isStart = slot && rowIndex === timeToRow(slot.startTime)
+                              const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, scheduleTimeAxis)
                               if (slot && !isStart) return null
                               if (slot && isStart) {
-                                const rowSpan = timeToRow(slot.endTime) - timeToRow(slot.startTime)
+                                const rowSpan = Math.max(
+                                  1,
+                                  timeToRowIndex(slot.endTime, scheduleTimeAxis) -
+                                    timeToRowIndex(slot.startTime, scheduleTimeAxis)
+                                )
                                 return (
                                   <td
                                     key={dayIndex}

@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Calendar as CalendarIcon, BookOpen, FileEdit, Umbrella, GraduationCap, Lightbulb, CalendarClock, Bus } from "lucide-react"
 import { ExcursionCard } from "@/frontend/components/calendar/ExcursionCard"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { SectionHeader } from "@/components/ui/section-header"
-import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
+import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
 
 interface ApiEvent {
   id: number
@@ -34,11 +34,6 @@ interface ScheduleSlot {
 }
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
-const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
-function timeToRow(t: string): number {
-  const i = TIME_OPTIONS.indexOf(t)
-  return i >= 0 ? i : 0
-}
 
 const typeToIcon: Record<string, typeof BookOpen> = {
   event: BookOpen,
@@ -83,6 +78,7 @@ export function CalendarSection() {
   const semesterEvents = events.filter((e) => e.type === "semester")
   const excursionEvents = events.filter((e) => e.type === "excursion")
   const importantDates = events.filter((e) => e.type !== "semester" && e.type !== "excursion")
+  const scheduleTimeAxis = useMemo(() => buildScheduleTimeAxis(scheduleSlots), [scheduleSlots])
 
   const getCategoryBadge = (category: string) => {
     switch (category) {
@@ -186,7 +182,7 @@ export function CalendarSection() {
                   </tr>
                 </thead>
                 <tbody>
-                  {TIME_OPTIONS.map((timeLabel, rowIndex) => (
+                  {scheduleTimeAxis.map((timeLabel, rowIndex) => (
                     <tr key={timeLabel} className="border-b border-slate-100 last:border-b-0">
                       <td className="border-r border-slate-200 p-1.5 text-slate-500 font-medium w-16">
                         {timeLabel}
@@ -195,13 +191,17 @@ export function CalendarSection() {
                         const slot = scheduleSlots.find(
                           (s) =>
                             s.dayOfWeek === dayIndex &&
-                            rowIndex >= timeToRow(s.startTime) &&
-                            rowIndex < timeToRow(s.endTime)
+                            rowIndex >= timeToRowIndex(s.startTime, scheduleTimeAxis) &&
+                            rowIndex < timeToRowIndex(s.endTime, scheduleTimeAxis)
                         )
-                        const isStart = slot && rowIndex === timeToRow(slot.startTime)
+                        const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, scheduleTimeAxis)
                         if (slot && !isStart) return null
                         if (slot && isStart) {
-                          const rowSpan = timeToRow(slot.endTime) - timeToRow(slot.startTime)
+                          const rowSpan = Math.max(
+                            1,
+                            timeToRowIndex(slot.endTime, scheduleTimeAxis) -
+                              timeToRowIndex(slot.startTime, scheduleTimeAxis)
+                          )
                           return (
                             <td
                               key={dayIndex}

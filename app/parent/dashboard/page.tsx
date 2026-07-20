@@ -1,22 +1,17 @@
 "use client"
 
 import Link from "next/link"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { Users, CalendarClock, MessageSquare, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus, PackageSearch, Compass, Sparkles } from "lucide-react"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
-import { SCHEDULE_DISPLAY_TIME_OPTIONS } from "@/lib/schedule-config"
+import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { PortalHorizontalServiceCard } from "@/frontend/components/portal/design/PortalHorizontalServiceCard"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
-const TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
-function timeToRow(t: string): number {
-  const i = TIME_OPTIONS.indexOf(t)
-  return i >= 0 ? i : 0
-}
 
 interface Child {
   id: number
@@ -438,25 +433,31 @@ export default function ParentDashboardPage() {
                               </tr>
                             </thead>
                             <tbody>
-                              {TIME_OPTIONS.map((timeLabel, rowIndex) => (
+                              {(() => {
+                                const axis = buildScheduleTimeAxis(slots)
+                                return axis.map((timeLabel, rowIndex) => (
                                 <tr key={timeLabel} className="border-b border-slate-100 last:border-0">
                                   <td className="border-r border-slate-200 p-1.5 text-slate-500 w-14 text-xs">{timeLabel}</td>
                                   {DAYS.map((_d, dayIndex) => {
                                     const slot = slots.find(
                                       (s) =>
                                         s.dayOfWeek === dayIndex &&
-                                        rowIndex >= timeToRow(s.startTime) &&
-                                        rowIndex < timeToRow(s.endTime)
+                                        rowIndex >= timeToRowIndex(s.startTime, axis) &&
+                                        rowIndex < timeToRowIndex(s.endTime, axis)
                                     )
-                                    const isStart = slot && rowIndex === timeToRow(slot.startTime)
+                                    const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, axis)
                                     if (slot && !isStart) return null
                                     if (slot && isStart) {
-                                      const rowSpan = timeToRow(slot.endTime) - timeToRow(slot.startTime)
+                                      const rowSpan = Math.max(
+                                        1,
+                                        timeToRowIndex(slot.endTime, axis) - timeToRowIndex(slot.startTime, axis)
+                                      )
                                       return (
                                         <td key={dayIndex} rowSpan={rowSpan} className="border-r border-slate-200 p-1 align-top">
                                           <div className="rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 p-2 text-white text-xs shadow-sm">
                                             <span className="font-semibold block">{slot.subject}</span>
                                             {slot.room && <span className="block opacity-90 mt-0.5">{slot.room}</span>}
+                                            <span className="block opacity-90 mt-0.5">{slot.startTime}–{slot.endTime}</span>
                                           </div>
                                         </td>
                                       )
@@ -464,7 +465,8 @@ export default function ParentDashboardPage() {
                                     return <td key={dayIndex} className="border-r border-slate-100 p-1 bg-slate-50/30" />
                                   })}
                                 </tr>
-                              ))}
+                              ))
+                              })()}
                             </tbody>
                           </table>
                         </div>
