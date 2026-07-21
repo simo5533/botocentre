@@ -1,0 +1,11 @@
+# Captions BotoSchool — copier depuis lib/social-botoschool/posts.ts
+# Fichiers PNG générés le 2026-06-23T12:58:07.083Z
+
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-1-probleme-feed.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-2-solution-feed.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-3-intelligent-feed.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-4-demo-feed.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-1-probleme-square.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-2-solution-square.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-3-intelligent-square.png
+C:/Users/simo/Desktop/student-portal-app/deliverables/social-posts/botoschool-post-4-demo-square.png

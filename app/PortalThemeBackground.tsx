@@ -11,11 +11,14 @@ const PRE_LOGIN_PATHS = new Set([
   "/prof/login",
   "/driver/login",
   "/secretaire/login",
+  "/motion-botoschool",
+  "/social-botoschool",
 ])
 
 function isPreLoginPath(pathname: string | null): boolean {
   if (!pathname) return false
   if (PRE_LOGIN_PATHS.has(pathname)) return true
+  if (pathname.startsWith("/motion-botoschool") || pathname.startsWith("/social-botoschool") || pathname.startsWith("/reels-botoschool")) return true
   return pathname.endsWith("/login")
 }
 

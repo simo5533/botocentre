@@ -32,6 +32,7 @@ function formatImportMessage(result: Awaited<ReturnType<typeof importEdtFromExce
     `${result.modulesUpserted} module(s) mis à jour.`,
     `${result.professorsCreated} professeur(s) créé(s), ${result.professorsMatched} lien(s) prof sur les créneaux.`,
     result.classesCreated > 0 ? `${result.classesCreated} classe(s) créée(s).` : '',
+    result.roomsCreated > 0 ? `${result.roomsCreated} salle(s) créée(s).` : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -92,6 +93,7 @@ export async function POST(req: NextRequest) {
       classes: result.classes.length,
       modules: result.modulesUpserted,
       profs: result.professorsCreated,
+      rooms: result.roomsCreated,
     })
 
     return successResponse({

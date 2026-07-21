@@ -7,7 +7,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
-import { GraduationCap, Plus, Users, UserPlus, X, CalendarClock, Trash2, MessageSquare, Send, Building2, UserX, UserCheck, Sparkles, AlertTriangle, Upload, Loader2 } from "lucide-react"
+import { GraduationCap, Plus, Users, UserPlus, X, CalendarClock, Trash2, MessageSquare, Send, Building2, UserX, UserCheck, Sparkles, AlertTriangle, Upload, Loader2, Download, FileSpreadsheet, FileText } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Input } from "@/frontend/components/ui/input"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -37,6 +37,108 @@ const FILIERES = NIVEAUX
 const ANNEES = TOUTES_ANNEES
 /** Valeur sentinelle pour les Select (Radix). */
 const FILTER_NONE = "__aucun__"
+
+const DAYS_FULL = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
+
+async function exportScheduleAsPdf(
+  className: string,
+  slots: { dayOfWeek: number; startTime: string; endTime: string; subject: string; room: string | null; professorDisplayName?: string; professor?: { firstName: string | null; lastName: string | null } | null }[]
+) {
+  const { jsPDF } = await import("jspdf")
+  const autoTable = (await import("jspdf-autotable")).default
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" })
+
+  doc.setFontSize(14)
+  doc.setFont("helvetica", "bold")
+  doc.text(`Emploi du temps — ${className}`, 14, 16)
+  doc.setFontSize(9)
+  doc.setFont("helvetica", "normal")
+  doc.setTextColor(100)
+  doc.text(`Exporté le ${new Date().toLocaleDateString("fr-FR")}`, 14, 22)
+  doc.setTextColor(0)
+
+  const usedDays = DAYS_FULL.filter((_, i) => slots.some((s) => s.dayOfWeek === i))
+  const allTimes = [...new Set(slots.flatMap((s) => [s.startTime, s.endTime]))].sort()
+
+  const head = [["Horaires", ...usedDays]]
+  const body: string[][] = []
+
+  for (let i = 0; i < allTimes.length - 1; i++) {
+    const t = allTimes[i]!
+    const t2 = allTimes[i + 1]!
+    const row: string[] = [`${t} – ${t2}`]
+    for (const [di, day] of usedDays.entries()) {
+      const dayIdx = DAYS_FULL.indexOf(day as typeof DAYS_FULL[number])
+      const slot = slots.find((s) => s.dayOfWeek === dayIdx && s.startTime === t)
+      if (slot) {
+        const prof = slot.professorDisplayName ?? (slot.professor ? [slot.professor.firstName, slot.professor.lastName].filter(Boolean).join(" ") : "")
+        row.push([slot.subject, prof, slot.room ?? ""].filter(Boolean).join("\n"))
+      } else {
+        row.push("")
+      }
+      void di
+    }
+    body.push(row)
+  }
+
+  autoTable(doc, {
+    head,
+    body,
+    startY: 28,
+    styles: { fontSize: 8, cellPadding: 3, overflow: "linebreak", valign: "top" },
+    headStyles: { fillColor: [59, 130, 246], textColor: 255, fontStyle: "bold" },
+    alternateRowStyles: { fillColor: [239, 246, 255] },
+    columnStyles: { 0: { fontStyle: "bold", cellWidth: 24, fillColor: [248, 250, 252] } },
+  })
+
+  doc.save(`emploi-du-temps-${className.replace(/\s+/g, "-").toLowerCase()}.pdf`)
+}
+
+function exportScheduleAsExcel(
+  className: string,
+  slots: { dayOfWeek: number; startTime: string; endTime: string; subject: string; room: string | null; professorDisplayName?: string; professor?: { firstName: string | null; lastName: string | null } | null }[]
+) {
+  const XLSX = require("xlsx") as typeof import("xlsx")
+
+  const usedDays = DAYS_FULL.filter((_, i) => slots.some((s) => s.dayOfWeek === i))
+  const allTimes = [...new Set(slots.flatMap((s) => [s.startTime, s.endTime]))].sort()
+
+  const rows: (string | number)[][] = [
+    [`Emploi du temps — ${className}`, "", "", "", "", ""],
+    [`Exporté le ${new Date().toLocaleDateString("fr-FR")}`],
+    [],
+    ["Horaires", ...usedDays],
+  ]
+
+  for (let i = 0; i < allTimes.length - 1; i++) {
+    const t = allTimes[i]!
+    const t2 = allTimes[i + 1]!
+    const row: string[] = [`${t} – ${t2}`]
+    for (const day of usedDays) {
+      const dayIdx = DAYS_FULL.indexOf(day as typeof DAYS_FULL[number])
+      const slot = slots.find((s) => s.dayOfWeek === dayIdx && s.startTime === t)
+      if (slot) {
+        const prof = slot.professorDisplayName ?? (slot.professor ? [slot.professor.firstName, slot.professor.lastName].filter(Boolean).join(" ") : "")
+        row.push([slot.subject, prof, slot.room ?? ""].filter(Boolean).join(" | "))
+      } else {
+        row.push("")
+      }
+    }
+    rows.push(row)
+  }
+
+  rows.push([], ["Détail des créneaux"], ["Jour", "Début", "Fin", "Matière", "Professeur", "Salle"])
+  for (const s of [...slots].sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime))) {
+    const prof = s.professorDisplayName ?? (s.professor ? [s.professor.firstName, s.professor.lastName].filter(Boolean).join(" ") : "")
+    rows.push([DAYS_FULL[s.dayOfWeek] ?? "", s.startTime, s.endTime, s.subject, prof, s.room ?? ""])
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rows)
+  ws["!cols"] = [{ wch: 18 }, { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 }, { wch: 28 }]
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, "Emploi du temps")
+  XLSX.writeFile(wb, `emploi-du-temps-${className.replace(/\s+/g, "-").toLowerCase()}.xlsx`)
+}
 
 interface Classe {
   id: number
@@ -938,6 +1040,7 @@ export default function AdminClassesPage() {
                     }`
                   )
                   await fetchClasses()
+                  await fetchRooms()
                   if (imported?.filiere && (NIVEAUX as readonly string[]).includes(imported.filiere)) {
                     setFilterNiveau(imported.filiere as Niveau)
                   }
@@ -1016,6 +1119,7 @@ export default function AdminClassesPage() {
                 if (data.success && (data.data?.created ?? 0) > 0) {
                   setEdtImportMessage(data.data?.message ?? "Import réussi.")
                   await fetchClasses()
+                  await fetchRooms()
                 } else {
                   setEdtImportError(data?.error ?? data.data?.message ?? "Erreur import serveur.")
                 }
@@ -1535,6 +1639,28 @@ export default function AdminClassesPage() {
                   <Sparkles className="w-4 h-4 mr-1" />
                   {generateScheduleLoading ? "Génération…" : "Générer automatiquement"}
                 </Button>
+                {scheduleSlots.length > 0 && selectedClass && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => exportScheduleAsPdf(selectedClass.name, scheduleSlots)}
+                      title="Télécharger en PDF"
+                    >
+                      <FileText className="w-4 h-4 mr-1" />
+                      PDF
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => exportScheduleAsExcel(selectedClass.name, scheduleSlots)}
+                      title="Télécharger en Excel"
+                    >
+                      <FileSpreadsheet className="w-4 h-4 mr-1" />
+                      Excel
+                    </Button>
+                  </>
+                )}
               </div>
               {generateScheduleError && (
                 <div className="text-sm text-red-600 mt-2">

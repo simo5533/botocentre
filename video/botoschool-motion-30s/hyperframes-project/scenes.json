@@ -1,0 +1,19 @@
+{
+  "project": "BotoSchool Reel 30s",
+  "format": { "width": 1080, "height": 1920, "durationSec": 30, "fps": 30 },
+  "engine": "HTML/CSS/Framer Motion (HyperFrames-compatible structure)",
+  "previewUrl": "/reels-botoschool?record=1",
+  "coverUrl": "/reels-botoschool/cover",
+  "scenes": [
+    { "id": 1, "key": "hook", "startSec": 0, "endSec": 3 },
+    { "id": 2, "key": "problem", "startSec": 3, "endSec": 8 },
+    { "id": 3, "key": "solution", "startSec": 8, "endSec": 13 },
+    { "id": 4, "key": "platform", "startSec": 13, "endSec": 21 },
+    { "id": 5, "key": "benefits", "startSec": 21, "endSec": 27 },
+    { "id": 6, "key": "cta", "startSec": 27, "endSec": 30 }
+  ],
+  "brand": {
+    "colors": ["#020918", "#082B50", "#1D6FFF", "#38BDF8", "#FFFFFF"],
+    "logo": "/logos/botoschool-logo-header-cropped.png"
+  }
+}

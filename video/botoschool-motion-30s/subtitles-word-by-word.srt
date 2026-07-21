@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:01,500
+{\c&H00F8BD38&}Encore WhatsApp,{\c&HFFFFFF&}
+
+2
+00:00:01,500 --> 00:00:03,000
+{\c&H00F8BD38&}Excel et papiers pour gérer votre école ?{\c&HFFFFFF&}
+
+3
+00:00:03,000 --> 00:00:04,667
+{\c&H00F8BD38&}Résultat : communication dispersée,{\c&HFFFFFF&}
+
+4
+00:00:04,667 --> 00:00:06,333
+{\c&H00F8BD38&}suivi compliqué,{\c&HFFFFFF&}
+
+5
+00:00:06,333 --> 00:00:08,000
+{\c&H00F8BD38&}et trop de tâches manuelles.{\c&HFFFFFF&}
+
+6
+00:00:08,000 --> 00:00:10,500
+{\c&H00F8BD38&}Avec BotoSchool,{\c&HFFFFFF&}
+
+7
+00:00:10,500 --> 00:00:13,000
+{\c&H00F8BD38&}toute la gestion scolaire est centralisée dans une seule plateforme intelligente.{\c&HFFFFFF&}
+
+8
+00:00:13,000 --> 00:00:14,600
+Administration,
+
+9
+00:00:14,600 --> 00:00:16,200
+{\c&H00F8BD38&}parents,{\c&HFFFFFF&}
+
+10
+00:00:16,200 --> 00:00:17,800
+{\c&H00F8BD38&}élèves et professeurs restent connectés,{\c&HFFFFFF&}
+
+11
+00:00:17,800 --> 00:00:19,400
+avec notifications,
+
+12
+00:00:19,400 --> 00:00:21,000
+{\c&H00F8BD38&}suivi scolaire et transport live.{\c&HFFFFFF&}
+
+13
+00:00:21,000 --> 00:00:22,200
+{\c&H00F8BD38&}Vous gagnez du temps,{\c&HFFFFFF&}
+
+14
+00:00:22,200 --> 00:00:23,400
+{\c&H00F8BD38&}vous pilotez mieux,{\c&HFFFFFF&}
+
+15
+00:00:23,400 --> 00:00:24,600
+{\c&H00F8BD38&}et votre école devient plus fluide,{\c&HFFFFFF&}
+
+16
+00:00:24,600 --> 00:00:25,800
+{\c&H00F8BD38&}plus moderne,{\c&HFFFFFF&}
+
+17
+00:00:25,800 --> 00:00:27,000
+{\c&H00F8BD38&}plus organisée.{\c&HFFFFFF&}
+
+18
+00:00:27,000 --> 00:00:28,000
+{\c&H00F8BD38&}BotoSchool,{\c&HFFFFFF&}
+
+19
+00:00:28,000 --> 00:00:29,000
+{\c&H00F8BD38&}le portail intelligent des écoles privées au Maroc.{\c&HFFFFFF&}
+
+20
+00:00:29,000 --> 00:00:30,000
+{\c&H00F8BD38&}Demandez une démonstration.{\c&HFFFFFF&}

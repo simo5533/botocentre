@@ -1,0 +1,9 @@
+# BotoSchool — Palette vidéo
+Bleu nuit profond    #010812
+Bleu profond         #041428
+Bleu marque          #1D6FFF
+Cyan lumineux        #38BDF8
+Bleu clair           #7DD3FC
+Blanc                #FFFFFF
+Gris bleuté          #64748B
+Texte sombre UI      #102A43

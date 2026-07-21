@@ -65,6 +65,7 @@ export type EdtImportSummary = {
   professorsMatched: number
   modulesUpserted: number
   classesCreated: number
+  roomsCreated: number
   format?: string
 }
 
@@ -755,23 +756,30 @@ async function upsertModulesFromCourses(
 async function ensureRooms(
   prisma: PrismaClient,
   courses: CourseRow[],
+  profHints: CourseRow[],
   dryRun: boolean
-): Promise<void> {
-  if (dryRun) return
+): Promise<number> {
+  if (dryRun) return 0
   const rooms = new Set<string>()
   for (const c of courses) {
     if (c.salle?.trim()) rooms.add(c.salle.trim())
   }
+  for (const row of profHints) {
+    if (row.salle?.trim()) rooms.add(row.salle.trim())
+  }
+  let created = 0
   for (const name of rooms) {
     const existing = await prisma.room.findFirst({ where: { name, zone: null } })
     if (!existing) {
       try {
         await prisma.room.create({ data: { name, zone: null, capacity: 30 } })
+        created++
       } catch {
         // unique constraint / déjà existant avec zone
       }
     }
   }
+  return created
 }
 
 export async function importEdtFromExcelBuffer(
@@ -799,7 +807,7 @@ export async function importEdtFromExcelBuffer(
     dryRun
   )
   const modulesUpserted = await upsertModulesFromCourses(prisma, courses, classMap, dryRun)
-  await ensureRooms(prisma, courses, dryRun)
+  const roomsCreated = await ensureRooms(prisma, courses, profHints, dryRun)
 
   const slotsByClass = new Map<number, SlotInput[]>()
   let professorsMatched = 0
@@ -889,6 +897,7 @@ export async function importEdtFromExcelBuffer(
     professorsMatched,
     modulesUpserted,
     classesCreated,
+    roomsCreated,
     format,
   }
 }
