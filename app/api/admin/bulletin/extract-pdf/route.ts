@@ -28,7 +28,8 @@ export async function GET() {
         openAiConfigured,
         pdfCoValid: pdfCoCheck.ok,
         pdfCoMessage: pdfCoCheck.message,
-        ready: pdfCoCheck.ok && openAiConfigured,
+        // Prêt si les clés sont présentes ; le test pdf.co est informatif seulement
+        ready: pdfCoConfigured && openAiConfigured,
       },
     })
   } catch (e) {

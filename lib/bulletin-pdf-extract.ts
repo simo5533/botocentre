@@ -175,13 +175,13 @@ export async function verifyPdfCoApiKey(): Promise<{ ok: boolean; message: strin
       `${PDF_CO_PRESIGNED_URL}?contenttype=application/pdf&name=ping.pdf`,
       { method: "GET", headers: { "x-api-key": apiKey } },
     )
-    const data = (await res.json().catch(() => ({}))) as PdfCoResponse
-    if (data.error === false && data.url) {
+    const data = (await res.json().catch(() => ({}))) as PdfCoResponse & { presignedUrl?: string }
+    if (data.error === false && (data.url || data.presignedUrl)) {
       return { ok: true, message: "Clé PDF.co valide." }
     }
-    return { ok: false, message: pdfCoErrorMessage(data, "Clé PDF.co refusée par pdf.co.") }
+    return { ok: false, message: pdfCoErrorMessage(data, "Test pdf.co non concluant (la clé peut quand même fonctionner).") }
   } catch {
-    return { ok: false, message: "Impossible de contacter pdf.co. Réessayez plus tard." }
+    return { ok: false, message: "Test pdf.co impossible (réseau). L'extraction peut quand même fonctionner." }
   }
 }
 

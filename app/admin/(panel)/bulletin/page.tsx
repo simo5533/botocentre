@@ -88,8 +88,10 @@ export default function AdminBulletinPage() {
   const [bulletinAnnee, setBulletinAnnee] = useState<string | null>(null)
   const [extractConfig, setExtractConfig] = useState<{
     ready: boolean
-    pdfCoMessage: string
+    pdfCoConfigured: boolean
     openAiConfigured: boolean
+    pdfCoValid: boolean
+    pdfCoMessage: string
   } | null>(null)
 
   const filteredBulletinClasses = useMemo(() => {
@@ -148,15 +150,11 @@ export default function AdminBulletinPage() {
         if (d.success && d.data) {
           setExtractConfig({
             ready: Boolean(d.data.ready),
-            pdfCoMessage: String(d.data.pdfCoMessage ?? ""),
+            pdfCoConfigured: Boolean(d.data.pdfCoConfigured),
             openAiConfigured: Boolean(d.data.openAiConfigured),
+            pdfCoValid: Boolean(d.data.pdfCoValid),
+            pdfCoMessage: String(d.data.pdfCoMessage ?? ""),
           })
-          if (!d.data.ready) {
-            const parts = [d.data.pdfCoMessage, !d.data.openAiConfigured ? "OPENAI_API_KEY manquante." : null].filter(
-              Boolean,
-            )
-            setPdfMessage({ type: "error", text: parts.join(" ") })
-          }
         }
       })
       .catch(() => {})
@@ -301,7 +299,9 @@ export default function AdminBulletinPage() {
           {extractConfig?.ready === false && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               <p className="font-medium">Configuration serveur requise (PDF.co + OpenAI)</p>
-              <p className="mt-1 text-amber-900">{extractConfig.pdfCoMessage}</p>
+              {!extractConfig.pdfCoConfigured && (
+                <p className="mt-1 text-amber-900">PDF_CO_API_KEY manquante côté serveur.</p>
+              )}
               {!extractConfig.openAiConfigured && (
                 <p className="mt-1 text-amber-900">OPENAI_API_KEY manquante côté serveur.</p>
               )}
@@ -335,6 +335,11 @@ export default function AdminBulletinPage() {
                 </li>
               </ol>
             </div>
+          )}
+          {extractConfig?.ready && !extractConfig.pdfCoValid && extractConfig.pdfCoMessage && (
+            <p className="text-sm text-slate-600">
+              Note : {extractConfig.pdfCoMessage} Vous pouvez quand même tenter l&apos;import.
+            </p>
           )}
           {pdfMessage && (
             <p className={`text-sm ${pdfMessage.type === "error" ? "text-red-600" : "text-blue-600"}`}>
