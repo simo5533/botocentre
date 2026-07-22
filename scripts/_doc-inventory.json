@@ -1,0 +1,1894 @@
+{
+  "generatedAt": "2026-07-22T10:43:45.861Z",
+  "counts": {
+    "auth": 17,
+    "util": 69,
+    "autre_metier": 24,
+    "ia": 39,
+    "bulletin": 3,
+    "cantine": 3,
+    "edt": 6,
+    "transport": 6,
+    "payments": 7
+  },
+  "modules": {
+    "auth": [
+      {
+        "file": "lib/2fa.ts",
+        "purpose": "2FA (Two-Factor Authentication) Utilities - Scaffolding This module provides scaffolding for TOTP-based 2FA.",
+        "exports": [
+          "TWO_FA_CONFIG",
+          "generate2FASecret",
+          "generate2FAQrCode",
+          "verify2FACode",
+          "generateBackupCodes",
+          "verifyBackupCode",
+          "enable2FA",
+          "disable2FA",
+          "is2FAEnabled"
+        ]
+      },
+      {
+        "file": "lib/admin-auth.ts",
+        "purpose": "Admin Authentication Utilities Admin-specific authentication helpers",
+        "exports": [
+          "AdminPayload",
+          "requireAdmin",
+          "isAdmin",
+          "requireSuperAdmin"
+        ]
+      },
+      {
+        "file": "lib/admin/auth-constants.ts",
+        "purpose": "Admin Authentication Constants Shared constants for admin authentication",
+        "exports": [
+          "ADMIN_AUTH_COOKIE"
+        ]
+      },
+      {
+        "file": "lib/admin/rbac.ts",
+        "purpose": "Role-Based Access Control (RBAC) Permission system for admin roles",
+        "exports": [
+          "AdminRole",
+          "Permission",
+          "can",
+          "getRolePermissions"
+        ]
+      },
+      {
+        "file": "lib/admin/session.ts",
+        "purpose": "Admin Session Management Single source of truth for admin authentication and session handling",
+        "exports": [
+          "AdminSession",
+          "getAdminTokenFromCookies",
+          "getAdminSession",
+          "requireAdminSession",
+          "setAdminCookie",
+          "clearAdminCookie"
+        ]
+      },
+      {
+        "file": "lib/admin/token.ts",
+        "purpose": "Admin Token Utilities Admin-specific JWT token generation and verification",
+        "exports": [
+          "AdminTokenPayload",
+          "generateAdminToken",
+          "verifyAdminToken"
+        ]
+      },
+      {
+        "file": "lib/api/csrf-middleware.ts",
+        "purpose": "CSRF Middleware Helper for API Routes Applies CSRF protection to state-changing requests (POST, PATCH, PUT, DELETE)",
+        "exports": [
+          "validateCSRFMiddleware",
+          "initCSRFForResponse",
+          "addCSRFTokenHeader"
+        ]
+      },
+      {
+        "file": "lib/auth.ts",
+        "purpose": "Authentication utilities using JWT Provides token generation, verification, and cookie management",
+        "exports": [
+          "JWTPayload",
+          "generateToken",
+          "verifyToken",
+          "setAuthCookie",
+          "getAuthToken",
+          "setRefreshTokenCookie",
+          "getRefreshToken",
+          "removeAuthCookie",
+          "getCurrentStudentId",
+          "requireAuth"
+        ]
+      },
+      {
+        "file": "lib/csrf.ts",
+        "purpose": "CSRF (Cross-Site Request Forgery) protection utilities Generates and validates CSRF tokens",
+        "exports": [
+          "generateCSRFToken",
+          "validateCSRFToken",
+          "getCSRFTokenFromHeader",
+          "getCSRFTokenFromBody"
+        ]
+      },
+      {
+        "file": "lib/driver-auth.ts",
+        "purpose": "",
+        "exports": [
+          "DriverPayload",
+          "requireDriver",
+          "setDriverCookie",
+          "clearDriverCookie"
+        ]
+      },
+      {
+        "file": "lib/driver/auth-constants.ts",
+        "purpose": "",
+        "exports": [
+          "DRIVER_AUTH_COOKIE"
+        ]
+      },
+      {
+        "file": "lib/parent-auth.ts",
+        "purpose": "",
+        "exports": [
+          "ParentPayload",
+          "requireParent",
+          "setParentCookie",
+          "clearParentCookie"
+        ]
+      },
+      {
+        "file": "lib/parent/auth-constants.ts",
+        "purpose": "",
+        "exports": [
+          "PARENT_AUTH_COOKIE"
+        ]
+      },
+      {
+        "file": "lib/parent/token.ts",
+        "purpose": "",
+        "exports": [
+          "ParentTokenPayload",
+          "generateParentToken",
+          "verifyParentToken"
+        ]
+      },
+      {
+        "file": "lib/prof-auth.ts",
+        "purpose": "Professor authentication (Admin with role PROFESSEUR) Uses a separate cookie so professors cannot access the admin panel.",
+        "exports": [
+          "ProfessorPayload",
+          "requireProfessor",
+          "setProfCookie",
+          "clearProfCookie"
+        ]
+      },
+      {
+        "file": "lib/prof/auth-constants.ts",
+        "purpose": "Professor authentication cookie name (distinct from admin)",
+        "exports": [
+          "PROF_AUTH_COOKIE"
+        ]
+      },
+      {
+        "file": "lib/security/csrf.ts",
+        "purpose": "CSRF (Cross-Site Request Forgery) Protection Implements Double-Submit Cookie pattern for cookie-based authentication",
+        "exports": [
+          "generateCSRFToken",
+          "setCSRFTokenCookie",
+          "getCSRFTokenFromCookie",
+          "getCSRFTokenFromHeader",
+          "getCSRFTokenFromBody",
+          "validateCSRFToken",
+          "requireCSRF",
+          "initCSRFToken",
+          "rotateCSRFToken"
+        ]
+      }
+    ],
+    "util": [
+      {
+        "file": "lib/admin-prisma-setup-message.ts",
+        "purpose": "Message affiché quand le client Prisma n’expose pas correctement le modèle Admin (génération incomplète, EPERM sous Windows, etc.)",
+        "exports": [
+          "PRISMA_ADMIN_SETUP_MESSAGE",
+          "isPrismaAdminDelegateMissingError"
+        ]
+      },
+      {
+        "file": "lib/admin/api.ts",
+        "purpose": "Admin API Client Typed fetch wrapper for admin API routes",
+        "exports": [
+          "adminFetch",
+          "adminGet",
+          "adminPost",
+          "adminPatch",
+          "adminDelete"
+        ]
+      },
+      {
+        "file": "lib/admin/constants.ts",
+        "purpose": "Admin Constants Shared constants for admin authentication",
+        "exports": [
+          "ADMIN_AUTH_COOKIE"
+        ]
+      },
+      {
+        "file": "lib/api-response.ts",
+        "purpose": "Standardized API response format",
+        "exports": [
+          "ApiSuccessResponse",
+          "ApiErrorResponse",
+          "ApiResponse",
+          "successResponse",
+          "errorResponse"
+        ]
+      },
+      {
+        "file": "lib/api/api-middleware.ts",
+        "purpose": "API Middleware utilities Provides common middleware functions for API routes",
+        "exports": [
+          "withRateLimit",
+          "logRequest",
+          "withErrorHandling",
+          "validateBodySize",
+          "getRequestMetadata"
+        ]
+      },
+      {
+        "file": "lib/api/metrics-middleware.ts",
+        "purpose": "Metrics Middleware for API Routes Records HTTP request metrics automatically",
+        "exports": [
+          "withMetrics"
+        ]
+      },
+      {
+        "file": "lib/api/request-helpers.ts",
+        "purpose": "Request Helpers for API Routes Utilities to extract metadata from NextRequest for audit logging and security",
+        "exports": [
+          "RequestMetadata",
+          "getRequestMetadata"
+        ]
+      },
+      {
+        "file": "lib/audit.ts",
+        "purpose": "Audit logging utilities Logs critical actions for security and compliance",
+        "exports": [
+          "ActorType",
+          "AuditLogData",
+          "logAuditEvent",
+          "logAuthEvent",
+          "logDataAccess",
+          "logSecurityEvent"
+        ]
+      },
+      {
+        "file": "lib/calendar/excursion-fields.ts",
+        "purpose": "",
+        "exports": [
+          "excursionFieldsSchema",
+          "ExcursionFieldsInput",
+          "parseExcursionFields",
+          "ExcursionDbFields"
+        ]
+      },
+      {
+        "file": "lib/calendar/format-event.ts",
+        "purpose": "",
+        "exports": [
+          "CalendarEventDto",
+          "formatCalendarEvent",
+          "formatPriceLabel"
+        ]
+      },
+      {
+        "file": "lib/cities-by-country.ts",
+        "purpose": "Villes par pays pour le transport (regroupement par ville). Utilisé selon la localisation active (paramètre admin).",
+        "exports": [
+          "getCitiesForCountry",
+          "getAvailableCountries",
+          "VILLES_MAROC"
+        ]
+      },
+      {
+        "file": "lib/cities-maroc.ts",
+        "purpose": "Liste des villes du Maroc (compatibilité). Pour la localisation multi-pays, utiliser lib/cities-by-country.ts.",
+        "exports": [
+          "VilleMaroc"
+        ]
+      },
+      {
+        "file": "lib/correlation/generate-request-id.ts",
+        "purpose": "Génération d’ID de corrélation (Web Crypto / Node). Fichier isolé pour éviter les cycles d’imports et bugs Turbopack.",
+        "exports": [
+          "generateRequestId"
+        ]
+      },
+      {
+        "file": "lib/correlation/http-correlation.ts",
+        "purpose": "Headers / contexte pour l’ID de corrélation (pas de nom « getRequestId » : bug Turbopack).",
+        "exports": [
+          "setRequestIdHeader",
+          "readCorrelationFromHeaders",
+          "setRequestIdContext",
+          "pickCorrelationId"
+        ]
+      },
+      {
+        "file": "lib/dashboard/hooks.ts",
+        "purpose": "Dashboard Data Hooks Safe data fetching hooks with fallbacks",
+        "exports": [
+          "useKpis",
+          "useActivities"
+        ]
+      },
+      {
+        "file": "lib/dashboard/mockData.ts",
+        "purpose": "Mock Data for Dashboard V2 Safe fallback data when real data is not available",
+        "exports": [
+          "KpiData",
+          "ActivityItem",
+          "QuickAction"
+        ]
+      },
+      {
+        "file": "lib/db.ts",
+        "purpose": "",
+        "exports": [
+          "prisma"
+        ]
+      },
+      {
+        "file": "lib/db/db-helpers.ts",
+        "purpose": "Database helper utilities Provides optimized query patterns and common database operations",
+        "exports": [
+          "withRetry",
+          "withTransaction",
+          "batchFindUnique",
+          "PaginationParams",
+          "PaginationResult",
+          "paginateQuery",
+          "checkDatabaseHealth",
+          "getDatabaseStats"
+        ]
+      },
+      {
+        "file": "lib/design-system.ts",
+        "purpose": "Design System Complet - Tokens et Utilitaires Système de design professionnel et cohérent pour toute l'application",
+        "exports": [
+          "colors",
+          "typography",
+          "spacing",
+          "borderRadius",
+          "shadows",
+          "transitions",
+          "breakpoints",
+          "zIndex",
+          "cn",
+          "utilityClasses",
+          "animations",
+          "mediaQueries",
+          "ColorScale",
+          "TypographyScale",
+          "SpacingScale",
+          "BorderRadiusScale",
+          "ShadowScale"
+        ]
+      },
+      {
+        "file": "lib/env.ts",
+        "purpose": "Environment variables validation Validates all required environment variables at startup",
+        "exports": [
+          "env"
+        ]
+      },
+      {
+        "file": "lib/errors.ts",
+        "purpose": "Custom error classes for better error handling NOTE: New code should prefer ApiError from './errors/api-error'",
+        "exports": [
+          "AppError",
+          "AuthenticationError",
+          "AuthorizationError",
+          "ValidationError",
+          "NotFoundError",
+          "RateLimitError"
+        ]
+      },
+      {
+        "file": "lib/errors/api-error.ts",
+        "purpose": "API Error Taxonomy Standardized error handling with consistent response format",
+        "exports": [
+          "ApiErrorDetails",
+          "ApiError",
+          "createValidationError",
+          "createAuthenticationError",
+          "createAuthorizationError",
+          "createNotFoundError",
+          "createRateLimitError",
+          "createInternalError",
+          "createServiceUnavailableError"
+        ]
+      },
+      {
+        "file": "lib/errors/index.ts",
+        "purpose": "Errors - Centralized exports Error handling utilities and error classes",
+        "exports": []
+      },
+      {
+        "file": "lib/featureFlags.ts",
+        "purpose": "Feature Flags Centralized feature flag management",
+        "exports": [
+          "isDashboardV2Enabled",
+          "isChatProUIEnabled",
+          "isAdminV2Enabled",
+          "shouldEnableAdvancedEffects"
+        ]
+      },
+      {
+        "file": "lib/file-validation.ts",
+        "purpose": "File upload validation utilities Validates file types, sizes, and names",
+        "exports": [
+          "FileValidationResult",
+          "validateFileUpload",
+          "validateFileName",
+          "getFileExtension",
+          "isAllowedExtension"
+        ]
+      },
+      {
+        "file": "lib/logger.ts",
+        "purpose": "Structured logging utility Provides consistent logging across the application",
+        "exports": [
+          "logger"
+        ]
+      },
+      {
+        "file": "lib/logger/redaction.ts",
+        "purpose": "Log Redaction Utilities Removes sensitive data from logs (passwords, tokens, secrets)",
+        "exports": [
+          "redactSensitiveData",
+          "redactObject",
+          "shouldRedact"
+        ]
+      },
+      {
+        "file": "lib/metrics/prometheus.ts",
+        "purpose": "Prometheus Metrics Collects and exposes application metrics for monitoring",
+        "exports": [
+          "register",
+          "httpRequestDuration",
+          "httpRequestsTotal",
+          "authFailuresTotal",
+          "authSuccessTotal",
+          "chatRequestsTotal",
+          "ragRetrievalDuration",
+          "ragRetrievalTotal",
+          "dbQueryDuration",
+          "processMemoryUsage",
+          "processUptime",
+          "recordHttpRequest",
+          "recordAuthFailure",
+          "recordAuthSuccess",
+          "recordChatRequest",
+          "recordRagRetrieval",
+          "recordDbQuery"
+        ]
+      },
+      {
+        "file": "lib/motion-botoschool/theme.ts",
+        "purpose": "Photo lettre / enveloppe — fond motion (même asset que le portail web)",
+        "exports": [
+          "MOTION_ENVELOPE_BG_SRC",
+          "motionText"
+        ]
+      },
+      {
+        "file": "lib/motion-botoschool/timeline.ts",
+        "purpose": "Timeline motion BotoSchool — ~60 secondes Modifier les durées ici pour ajuster le rythme de la vidéo.",
+        "exports": [
+          "SceneKey",
+          "MotionScene",
+          "TOTAL_DURATION_MS",
+          "STAGE_WIDTH",
+          "STAGE_HEIGHT",
+          "getActiveScene",
+          "getSceneProgress"
+        ]
+      },
+      {
+        "file": "lib/notifications/admin-notifications.ts",
+        "purpose": "Notifications pour tout le personnel admin (absences, bulletins, emploi du temps, etc.) Crée une notification pour chaque admin actif.",
+        "exports": [
+          "AdminNotificationType",
+          "NotifyAllAdminsParams",
+          "notifyAllAdmins"
+        ]
+      },
+      {
+        "file": "lib/notifications/student-parent-notifications.ts",
+        "purpose": "Notifications étudiants et parents (bulletin, emploi du temps, etc.)",
+        "exports": [
+          "StudentNotificationType",
+          "NotifyStudentsParams",
+          "NotifyParentsParams",
+          "notifyStudents",
+          "notifyParentsOfStudents"
+        ]
+      },
+      {
+        "file": "lib/parent-dashboard-nav.ts",
+        "purpose": "",
+        "exports": [
+          "ParentNavEntry",
+          "isParentNavEntryActive"
+        ]
+      },
+      {
+        "file": "lib/pdf-response.ts",
+        "purpose": "Convertit des octets PDF (Uint8Array) en ArrayBuffer pour new Response() (évite l'erreur TS : Uint8Array<ArrayBufferLike> n'est pas assignable à BlobPart)",
+        "exports": [
+          "pdfUint8ToBody"
+        ]
+      },
+      {
+        "file": "lib/performance-config.ts",
+        "purpose": "Configuration de Performance Avancée Optimisations expert-level pour les performances",
+        "exports": [
+          "codeSplittingConfig",
+          "cacheConfig",
+          "imageConfig",
+          "fontConfig",
+          "animationConfig",
+          "bundleConfig",
+          "pwaConfig",
+          "reactQueryConfig",
+          "performanceMetrics"
+        ]
+      },
+      {
+        "file": "lib/performance-utils.ts",
+        "purpose": "Utilitaires d'optimisation de performance Fournit des fonctions pour le debouncing, throttling, et la mise en cache",
+        "exports": [
+          "debounce",
+          "throttle",
+          "faqCache",
+          "intentCache",
+          "generateCacheKey",
+          "lazyLoad",
+          "RequestBatcher"
+        ]
+      },
+      {
+        "file": "lib/performance.ts",
+        "purpose": "Performance Monitoring Utilities Track and monitor performance metrics",
+        "exports": [
+          "PerformanceMetric",
+          "trackMetric",
+          "measureTime",
+          "getMetrics",
+          "getAverageMetric"
+        ]
+      },
+      {
+        "file": "lib/portal-brand.ts",
+        "purpose": "Logo BoToSchool transparent — utilisé partout (header, login, sidebars, favicon).",
+        "exports": [
+          "PORTAL_HEADER_LOGO_SRC",
+          "PORTAL_SIDEBAR_LOGO_SRC",
+          "PORTAL_SIDEBAR_ENVELOPE_SRC",
+          "PORTAL_SERVICE_BAR_STUDENT_SRC",
+          "PORTAL_SERVICE_BAR_ADMIN_SRC",
+          "PORTAL_SERVICE_BAR_PROF_SRC",
+          "PORTAL_SERVICE_BAR_PARENT_SRC",
+          "PortalServiceRole",
+          "PORTAL_DASHBOARD_DECO_SRC",
+          "PORTAL_HERO_BOOK_BG_SRC",
+          "PORTAL_MOBILE_TAGLINE",
+          "PORTAL_HEADER_INTRO"
+        ]
+      },
+      {
+        "file": "lib/portal-feather.ts",
+        "purpose": "Plume horizontale officielle (couvre toute la card)",
+        "exports": [
+          "PORTAL_PLUME_CARD_HERO_SRC",
+          "KpiFeatherVariant",
+          "ServiceFeatherTone",
+          "AI_FEATHER_PANEL_CLASS",
+          "KPI_FEATHER_CLASS",
+          "SERVICE_FEATHER_CLASS",
+          "PortalCardFeatherTone"
+        ]
+      },
+      {
+        "file": "lib/prisma-admin-login-errors.ts",
+        "purpose": "Messages utilisateur pour les échecs Prisma sur la connexion admin.",
+        "exports": [
+          "AdminLoginPrismaFailure",
+          "interpretAdminLoginPrismaError"
+        ]
+      },
+      {
+        "file": "lib/prisma-migrate-hint.ts",
+        "purpose": "Détecte les erreurs Prisma / SQL typiques quand les migrations n’ont pas été appliquées sur la base cible.",
+        "exports": [
+          "PRISMA_MIGRATE_DEPLOY_HINT",
+          "prismaErrorIndicatesPendingMigration"
+        ]
+      },
+      {
+        "file": "lib/prof-dashboard-nav.ts",
+        "purpose": "",
+        "exports": [
+          "ProfNavEntry",
+          "isProfNavEntryActive"
+        ]
+      },
+      {
+        "file": "lib/rate-limit-unified.ts",
+        "purpose": "Unified Rate Limiting System Features:",
+        "exports": [
+          "RateLimitResult",
+          "RateLimitOptions",
+          "checkRateLimitUnified",
+          "detectBot",
+          "recordFailedRequest",
+          "getRateLimitIdentifier",
+          "getRateLimitConfig",
+          "createRateLimitHeaders",
+          "rateLimitMiddleware"
+        ]
+      },
+      {
+        "file": "lib/rate-limit.ts",
+        "purpose": "Simple in-memory rate limiter using LRU cache For production, consider using Redis or a dedicated rate limiting service",
+        "exports": [
+          "checkRateLimit",
+          "getRemainingRequests",
+          "getRateLimitIdentifier"
+        ]
+      },
+      {
+        "file": "lib/react-query.tsx",
+        "purpose": "",
+        "exports": [
+          "ReactQueryProvider"
+        ]
+      },
+      {
+        "file": "lib/redis.ts",
+        "purpose": "Redis cache utility Chargement paresseux : ioredis n'est importé que si REDIS_HOST est défini (évite erreurs de build / connexion inutile).",
+        "exports": [
+          "ensureRedisInitialized",
+          "getCached",
+          "setCached",
+          "deleteCached",
+          "deleteCachedPattern",
+          "isRedisAvailable"
+        ]
+      },
+      {
+        "file": "lib/reel-botoschool/assets.ts",
+        "purpose": "Assets vidéo BotoSchool plume--cutout.png = plumes détourées (sans fond violet/bleu)",
+        "exports": [
+          "REEL_BRAND",
+          "REEL_UI",
+          "REEL_UI_SCREENS",
+          "REEL_PROBLEM_SCENES",
+          "REEL_FALLBACKS",
+          "REEL_PALETTE"
+        ]
+      },
+      {
+        "file": "lib/reel-botoschool/beat-sheet.ts",
+        "purpose": "Beat sheet verrouillé — 30s BotoSchool · sync VO / motion Timestamps en ms depuis t=0",
+        "exports": [
+          "BEAT",
+          "SCENE_BOUNDARIES_MS",
+          "BOTO_MOMENTS_MS",
+          "beatSeg",
+          "sceneBoundaryPlume",
+          "activeBenefitIndex",
+          "activePlatformIndex"
+        ]
+      },
+      {
+        "file": "lib/reel-botoschool/motion.ts",
+        "purpose": "Helpers timing motion — progress 0→1 dans une fenêtre [start, end]",
+        "exports": [
+          "seg",
+          "sceneMs",
+          "sceneSec",
+          "easeOutCubic",
+          "springish"
+        ]
+      },
+      {
+        "file": "lib/reel-botoschool/timeline.ts",
+        "purpose": "Timeline Reel Premium v4 — 30s · 1080×1920 · 6 scènes · signature BotoSchool",
+        "exports": [
+          "ReelSceneKey",
+          "ReelScene",
+          "REEL_DURATION_MS",
+          "REEL_WIDTH",
+          "REEL_HEIGHT",
+          "REEL_FPS",
+          "getActiveReelScene",
+          "getReelSceneProgress",
+          "getGlobalProgress"
+        ]
+      },
+      {
+        "file": "lib/sanitize.ts",
+        "purpose": "Input sanitization utilities Protects against XSS and HTML injection attacks",
+        "exports": [
+          "sanitizeHtml",
+          "sanitizeInput",
+          "sanitizeEmail",
+          "sanitizeUrl",
+          "sanitizeFileName"
+        ]
+      },
+      {
+        "file": "lib/school-mail.ts",
+        "purpose": "Destinataires « école » pour alertes (communication parents, rapports prof). SCHOOL_MAIL_TO : e-mails séparés par des virgules. Sinon : tous les admins actifs.",
+        "exports": [
+          "getSchoolRecipientEmails"
+        ]
+      },
+      {
+        "file": "lib/security-config.ts",
+        "purpose": "Configuration de Sécurité Avancée Paramètres de sécurité expert-level",
+        "exports": [
+          "securityHeaders",
+          "rateLimitConfig",
+          "validationConfig",
+          "sanitizationConfig",
+          "csrfConfig",
+          "auditConfig",
+          "sessionConfig"
+        ]
+      },
+      {
+        "file": "lib/send-email.ts",
+        "purpose": "Envoi d'e-mails : priorité Gmail (SMTP) si GMAIL_USER + GMAIL_APP_PASSWORD, sinon API Resend (RESEND_API_KEY + EMAIL_FROM).",
+        "exports": [
+          "SendEmailResult",
+          "emailStatusLabel",
+          "isGmailConfigured",
+          "isResendConfigured",
+          "getEmailSetupMessage",
+          "isEmailConfigured",
+          "sendEmail"
+        ]
+      },
+      {
+        "file": "lib/sentry.ts",
+        "purpose": "Sentry Utilities Helper functions for Sentry integration",
+        "exports": [
+          "captureException",
+          "captureMessage",
+          "addBreadcrumb",
+          "setUser",
+          "clearUser",
+          "startTransaction",
+          "setRequestId"
+        ]
+      },
+      {
+        "file": "lib/service-menu-card.ts",
+        "purpose": "Accents pastel pour ServiceMenuCard — déduits du libellé / id du service.",
+        "exports": [
+          "resolveServiceMenuColor"
+        ]
+      },
+      {
+        "file": "lib/services/student.service.ts",
+        "purpose": "Student Service Business logic for student operations",
+        "exports": [
+          "ListStudentsOptions",
+          "ListStudentsResult",
+          "getStudentById",
+          "listStudents",
+          "createStudent",
+          "updateStudent",
+          "deleteStudent"
+        ]
+      },
+      {
+        "file": "lib/social-botoschool/dimensions.ts",
+        "purpose": "Dimensions export social media",
+        "exports": [
+          "SocialFormat",
+          "SOCIAL_BRAND"
+        ]
+      },
+      {
+        "file": "lib/social-botoschool/posts.ts",
+        "purpose": "Données des 4 posts social media BotoSchool Modifier les textes et captions ici.",
+        "exports": [
+          "SocialPostId",
+          "SocialPostTheme",
+          "SocialPostData",
+          "getSocialPost"
+        ]
+      },
+      {
+        "file": "lib/social-links/constants.ts",
+        "purpose": "",
+        "exports": [
+          "SOCIAL_CONFIG_KEYS",
+          "SocialLinks"
+        ]
+      },
+      {
+        "file": "lib/social-links/get-social-links.ts",
+        "purpose": "",
+        "exports": [
+          "getSocialLinks"
+        ]
+      },
+      {
+        "file": "lib/strip-ansi.ts",
+        "purpose": "Strip ANSI escape codes from strings Removes color codes and formatting sequences",
+        "exports": [
+          "stripAnsi",
+          "stripAnsiFromError"
+        ]
+      },
+      {
+        "file": "lib/student-card-pdf.ts",
+        "purpose": "Fiche élève PDF — toutes les infos affichées dans la carte admin.",
+        "exports": [
+          "StudentCardPdfInput",
+          "buildStudentCardPdfBytes",
+          "safeStudentCardPdfFilename"
+        ]
+      },
+      {
+        "file": "lib/student-dashboard-nav.ts",
+        "purpose": "",
+        "exports": [
+          "StudentDashboardNavEntry",
+          "studentNavHref",
+          "isStudentNavEntryActive"
+        ]
+      },
+      {
+        "file": "lib/student-photo.ts",
+        "purpose": "Validation des photos élève (data URL) pour création / mise à jour admin.",
+        "exports": [
+          "parseStudentPhotoDataUrl"
+        ]
+      },
+      {
+        "file": "lib/text-utils.ts",
+        "purpose": "Utilitaires de traitement de texte pour le Chat Assistant Ce module fournit des fonctions de normalisation, tokenisation,",
+        "exports": [
+          "normalizeText",
+          "tokenize",
+          "levenshteinSimilarity",
+          "fuzzyScore",
+          "detectLanguage",
+          "reformulateQuestion",
+          "prepareQuestion"
+        ]
+      },
+      {
+        "file": "lib/types.ts",
+        "purpose": "",
+        "exports": [
+          "Student",
+          "AttestationRequest",
+          "ChatMessage",
+          "AuthSession",
+          "DashboardSection"
+        ]
+      },
+      {
+        "file": "lib/utils.ts",
+        "purpose": "",
+        "exports": [
+          "cn"
+        ]
+      },
+      {
+        "file": "lib/validations.ts",
+        "purpose": "Validation schemas using Zod Centralized validation for all API endpoints",
+        "exports": [
+          "emailSchema",
+          "passwordSchema",
+          "loginSchema",
+          "chatRequestSchema",
+          "attestationRequestSchema",
+          "attestationIdSchema",
+          "studentIdSchema",
+          "LoginInput",
+          "ChatRequestInput",
+          "AttestationRequestInput"
+        ]
+      }
+    ],
+    "autre_metier": [
+      {
+        "file": "lib/admin-fin-annee.ts",
+        "purpose": "Logique partagée : calcul des décisions de fin d'année et affectation aux classes. (moyenne annuelle S1+S2 : < 10 redoublement, ≥ 10 passage)",
+        "exports": [
+          "ComputeFinAnneeResult",
+          "computeFinAnneeDecisions",
+          "ApplyFinAnneeResult",
+          "applyFinAnneeClassAssignments"
+        ]
+      },
+      {
+        "file": "lib/archive-excel-export.ts",
+        "purpose": "Génère un classeur Excel (.xlsx) à partir d'une archive d'effectif (Prisma + JSON snapshots).",
+        "exports": [
+          "sanitizeExcelFilename",
+          "buildArchiveExcelBuffer"
+        ]
+      },
+      {
+        "file": "lib/archive-export-pdf.ts",
+        "purpose": "",
+        "exports": [
+          "ArchiveSnapshotRow",
+          "buildClassArchivePdfBytes",
+          "safeArchivePdfFilename"
+        ]
+      },
+      {
+        "file": "lib/archive-export-xlsx.ts",
+        "purpose": "",
+        "exports": [
+          "cellSlice",
+          "buildClassArchiveXlsxBuffer",
+          "safeArchiveFilename"
+        ]
+      },
+      {
+        "file": "lib/archive-snapshot-text.ts",
+        "purpose": "Texte lisible pour affichage détail archive et export Excel (sans colonnes JSON brutes).",
+        "exports": [
+          "str",
+          "slotLabel",
+          "formatNotesBlock",
+          "formatAbsencesBlock",
+          "formatTransportBlock",
+          "formatDecisionsBlock",
+          "formatCantineSubs",
+          "formatCantineResa",
+          "formatAttestationsBlock",
+          "formatPreferencesText",
+          "formatClassContextText",
+          "formatClassContextValue"
+        ]
+      },
+      {
+        "file": "lib/association-permissions.ts",
+        "purpose": "",
+        "exports": [
+          "ASSOCIATION_ROLES",
+          "getParentAssociationContext"
+        ]
+      },
+      {
+        "file": "lib/class-roster-archive.ts",
+        "purpose": "",
+        "exports": [
+          "ClassRosterArchiveSummary",
+          "archiveClassRosterForYear",
+          "archiveAllClassRostersForSchoolYear"
+        ]
+      },
+      {
+        "file": "lib/enrollment/constants.ts",
+        "purpose": "",
+        "exports": [
+          "ENROLLMENT_STATUS",
+          "EnrollmentStatus"
+        ]
+      },
+      {
+        "file": "lib/gallery/format.ts",
+        "purpose": "",
+        "exports": [
+          "albumMatchesClassIds",
+          "parseGalleryPhotos",
+          "galleryAlbumInclude",
+          "formatGalleryAlbum",
+          "formatGalleryAlbumListItem"
+        ]
+      },
+      {
+        "file": "lib/gallery/save-photo.ts",
+        "purpose": "Télécharge / enregistre une photo de galerie (data URL ou URL distante).",
+        "exports": [
+          "saveGalleryPhoto"
+        ]
+      },
+      {
+        "file": "lib/gallery/schemas.ts",
+        "purpose": "",
+        "exports": [
+          "galleryPhotoInputSchema",
+          "createGalleryAlbumSchema",
+          "updateGalleryAlbumSchema",
+          "CreateGalleryAlbumInput",
+          "UpdateGalleryAlbumInput"
+        ]
+      },
+      {
+        "file": "lib/lost-found/constants.ts",
+        "purpose": "",
+        "exports": [
+          "LOST_FOUND_KIND",
+          "LOST_FOUND_STATUS",
+          "LOST_FOUND_CATEGORIES"
+        ]
+      },
+      {
+        "file": "lib/lost-found/parse-image.ts",
+        "purpose": "",
+        "exports": [
+          "LostFoundImageParseResult",
+          "parseOptionalLostFoundImage"
+        ]
+      },
+      {
+        "file": "lib/massar/config.ts",
+        "purpose": "",
+        "exports": [
+          "MassarConfig",
+          "getMassarConfig",
+          "setMassarConfig"
+        ]
+      },
+      {
+        "file": "lib/massar/constants.ts",
+        "purpose": "",
+        "exports": [
+          "MASSAR_ENTITY",
+          "MassarEntityType",
+          "MASSAR_SYNC_STATUS",
+          "MassarSyncStatus",
+          "MASSAR_CONFIG_KEYS",
+          "MASSAR_DEFAULT_PORTAL_URL"
+        ]
+      },
+      {
+        "file": "lib/massar/queue.ts",
+        "purpose": "",
+        "exports": [
+          "enqueueMassarAbsence",
+          "enqueueMassarAbsenceRemoved",
+          "enqueueMassarGrade",
+          "processMassarSyncQueue"
+        ]
+      },
+      {
+        "file": "lib/massar/sync-client.ts",
+        "purpose": "",
+        "exports": [
+          "MassarAbsencePayload",
+          "MassarGradePayload",
+          "MassarOutboundPayload",
+          "pushToMassarApi"
+        ]
+      },
+      {
+        "file": "lib/orientation-rules.ts",
+        "purpose": "Règles d'orientation : choix automatique de la filière selon la meilleure note. CONTRAINTE (choix auto) :",
+        "exports": [
+          "getStudentModuleAverages",
+          "getAssignedOptionByGrades"
+        ]
+      },
+      {
+        "file": "lib/orientation/access.ts",
+        "purpose": "",
+        "exports": [
+          "isPostVisibleToStudent",
+          "isPostVisibleToParent",
+          "isPostVisibleToTeacher",
+          "buildStudentPostWhere",
+          "filterPostsForStudent",
+          "filterPostsForParentChild",
+          "resolveNiveauFromAnnee"
+        ]
+      },
+      {
+        "file": "lib/orientation/constants.ts",
+        "purpose": "Catégories de publication Orientation & Concours",
+        "exports": [
+          "ORIENTATION_CATEGORIES",
+          "OrientationCategory",
+          "ORIENTATION_STATUSES",
+          "OrientationStatus",
+          "MEETING_WITH_OPTIONS",
+          "MEETING_STATUSES",
+          "HELP_TYPES",
+          "COMPREHENSION_ANSWERS",
+          "categoryLabel",
+          "statusLabel"
+        ]
+      },
+      {
+        "file": "lib/orientation/format.ts",
+        "purpose": "",
+        "exports": [
+          "formatOrientationPost"
+        ]
+      },
+      {
+        "file": "lib/orientation/notifications.ts",
+        "purpose": "",
+        "exports": [
+          "notifyNewOrientationPost",
+          "notifyAdminsOrientationHelp",
+          "notifyStudentMeetingUpdate",
+          "notifyParentMeetingUpdate"
+        ]
+      },
+      {
+        "file": "lib/orientation/schemas.ts",
+        "purpose": "",
+        "exports": [
+          "attachmentSchema",
+          "createPostSchema",
+          "updatePostSchema",
+          "understandingSchema",
+          "comprehensionSchema",
+          "questionSchema",
+          "meetingRequestSchema",
+          "meetingUpdateSchema",
+          "answerQuestionSchema"
+        ]
+      },
+      {
+        "file": "lib/school-year.ts",
+        "purpose": "Année scolaire (ex. 2024-2025). Si une valeur est enregistrée dans AppConfig (currentSchoolYear), elle est utilisée ;",
+        "exports": [
+          "computeCurrentSchoolYear",
+          "getCurrentSchoolYear",
+          "isValidSchoolYear",
+          "nextSchoolYear"
+        ]
+      }
+    ],
+    "ia": [
+      {
+        "file": "ai/admin-portal-guides.ts",
+        "purpose": "Guides pas à pas du panneau admin BoToSchool — source de vérité pour l’assistant IA admin.",
+        "exports": [
+          "AdminFeatureKey",
+          "AdminFeatureGuide",
+          "ADMIN_PORTAL_SITE_REFERENCE_FR",
+          "ADMIN_ASSISTANT_ALIGNMENT_RULES_FR",
+          "resolveAdminFeatureKey",
+          "getAdminGuideForFeature",
+          "formatAdminGuideForAssistant",
+          "getAdminPortalOverviewText",
+          "listAdminSectionsText"
+        ]
+      },
+      {
+        "file": "ai/assistant/admin-ai-assistant.ts",
+        "purpose": "",
+        "exports": [
+          "adminSystemPrompt"
+        ]
+      },
+      {
+        "file": "ai/assistant/admin-ai-tools.ts",
+        "purpose": "Outils function calling — assistant IA admin (guide du panneau)",
+        "exports": [
+          "AdminToolDefinition",
+          "AdminToolCall",
+          "AdminToolResult",
+          "executeExplainAdminFeature",
+          "executeGetAdminPortalOverview",
+          "executeListAdminSections",
+          "executeGetAdminStatsSummary",
+          "adminToolsToOpenAIFunctions",
+          "executeAdminTool",
+          "getLocalAdminAssistantAnswer"
+        ]
+      },
+      {
+        "file": "ai/assistant/ai-assistant-enhanced.ts",
+        "purpose": "Service d'IA Expert Avancé pour l'Assistant Scolarité Version améliorée avec :",
+        "exports": [
+          "UserType",
+          "ChatIntent",
+          "AnalyzedIntent",
+          "FaqMatchResult",
+          "buildStudentContext",
+          "systemPrompt",
+          "detectUserType",
+          "findBestFaqMatch",
+          "analyzeQuestionIntent",
+          "getLocalAssistantAnswer",
+          "getFallbackAnswer"
+        ]
+      },
+      {
+        "file": "ai/assistant/ai-assistant.ts",
+        "purpose": "Service d'IA Expert pour l'Assistant Scolarité Ce module fournit deux modes de fonctionnement :",
+        "exports": [
+          "UserType",
+          "ChatIntent",
+          "AnalyzedIntent",
+          "FaqMatchResult",
+          "buildStudentContext",
+          "systemPrompt",
+          "detectUserType",
+          "findBestFaqMatch",
+          "analyzeQuestionIntent",
+          "getLocalAssistantAnswer",
+          "getFallbackAnswer",
+          "AIAssistant"
+        ]
+      },
+      {
+        "file": "ai/assistant/ai-tools.ts",
+        "purpose": "AI Tools - Function Calling Tools that the AI assistant can call to perform actions",
+        "exports": [
+          "ToolDefinition",
+          "ToolCall",
+          "ToolResult",
+          "executeGetStudentProfile",
+          "executeGetAttestationStatus",
+          "executeCreateAttestationRequest",
+          "executeSearchFAQ",
+          "executeExplainPortalFeature",
+          "executeGetPortalOverview",
+          "executeListPortalSections",
+          "executeGetStudentAbsencesSummary",
+          "executeGetStudentGradesSummary",
+          "executeTool",
+          "toolsToOpenAIFunctions"
+        ]
+      },
+      {
+        "file": "ai/assistant/conversation-memory.ts",
+        "purpose": "Conversation Memory System Manages conversation history with compression and summarization",
+        "exports": [
+          "ConversationMessage",
+          "ConversationSummary",
+          "ConversationContext",
+          "getConversationContext",
+          "generateConversationSummary",
+          "compressConversationForContext",
+          "clearConversationSummary"
+        ]
+      },
+      {
+        "file": "ai/openai.ts",
+        "purpose": "Configuration OpenAI pour l'Assistant Scolarité Ce module initialise le client OpenAI et gère la configuration de l'API.",
+        "exports": [
+          "OPENAI_CONFIG",
+          "openai"
+        ]
+      },
+      {
+        "file": "ai/portal-guides.ts",
+        "purpose": "Guides pas à pas du portail élève BoToSchool — source de vérité pour l’assistant IA. Mettre à jour quand le menu ou les parcours changent.",
+        "exports": [
+          "PortalFeatureKey",
+          "PortalFeatureGuide",
+          "STUDENT_PORTAL_SITE_REFERENCE_FR",
+          "ASSISTANT_SITE_ALIGNMENT_RULES_FR",
+          "resolvePortalFeatureKey",
+          "getPortalGuideForFeature",
+          "formatGuideForAssistant",
+          "getPortalOverviewText"
+        ]
+      },
+      {
+        "file": "ai/portal-site-knowledge.ts",
+        "purpose": "@deprecated Importez depuis `@/ai/portal-guides` — réexport pour compatibilité.",
+        "exports": []
+      },
+      {
+        "file": "ai/rag/chunking.ts",
+        "purpose": "Text Chunking Service Splits documents into chunks for embedding and retrieval",
+        "exports": [
+          "Chunk",
+          "ChunkingOptions",
+          "chunkText",
+          "smartChunkText"
+        ]
+      },
+      {
+        "file": "ai/rag/embeddings.ts",
+        "purpose": "Embeddings Service Generates embeddings for text using OpenAI or local models",
+        "exports": [
+          "EmbeddingOptions",
+          "generateEmbedding",
+          "generateEmbeddings",
+          "cosineSimilarity",
+          "embeddingToString",
+          "embeddingFromString"
+        ]
+      },
+      {
+        "file": "ai/rag/index.ts",
+        "purpose": "RAG Module - Main Entry Point Retrieval-Augmented Generation for enhanced AI responses",
+        "exports": []
+      },
+      {
+        "file": "ai/rag/ingestion.ts",
+        "purpose": "RAG Ingestion Service Processes and ingests documents into the knowledge base",
+        "exports": [
+          "DocumentInput",
+          "IngestionResult",
+          "ingestDocument",
+          "ingestDocuments",
+          "regenerateEmbeddings"
+        ]
+      },
+      {
+        "file": "ai/rag/retrieval.ts",
+        "purpose": "RAG Retrieval Service Retrieves relevant chunks from knowledge base using semantic search",
+        "exports": [
+          "RetrievedChunk",
+          "RetrievalOptions",
+          "retrieveChunks",
+          "formatChunksForContext",
+          "generateCitations"
+        ]
+      },
+      {
+        "file": "ai/voice/assistant-api.ts",
+        "purpose": "Assistant API Client Reliable function to call assistant API with streaming support and timeouts",
+        "exports": [
+          "AssistantResponse",
+          "askAssistant"
+        ]
+      },
+      {
+        "file": "ai/voice/audio-recorder.ts",
+        "purpose": "Audio Recorder Utilities MediaRecorder + Web Audio API for waveform visualization",
+        "exports": [
+          "AudioRecorderOptions",
+          "AudioRecorder"
+        ]
+      },
+      {
+        "file": "ai/voice/stateMachine.ts",
+        "purpose": "Voice State Machine Clean state machine for voice assistant lifecycle",
+        "exports": [
+          "VoiceState",
+          "VoiceStateMachine",
+          "createVoiceStateMachine"
+        ]
+      },
+      {
+        "file": "ai/voice/stt.ts",
+        "purpose": "Speech-to-Text Utilities Web Speech API with one-shot listening and silence detection",
+        "exports": [
+          "STTOptions",
+          "STTController",
+          "listenOnce",
+          "createSTTController",
+          "isSTTSupported"
+        ]
+      },
+      {
+        "file": "ai/voice/text-utils.ts",
+        "purpose": "Text utilities for TTS Extract short version for fast TTS",
+        "exports": [
+          "extractShortTextForTTS",
+          "cleanTextForTTS"
+        ]
+      },
+      {
+        "file": "ai/voice/tts-controls.ts",
+        "purpose": "TTS Controls Utilities Advanced Text-to-Speech with controls (speed, voice, pause/resume/stop)",
+        "exports": [
+          "TTSOptions",
+          "TTSControls",
+          "getTTSControls"
+        ]
+      },
+      {
+        "file": "ai/voice/tts.ts",
+        "purpose": "Text-to-Speech Utilities Robust TTS service with natural voice selection, chunking, and error handling",
+        "exports": [
+          "TTSOptions",
+          "unlockAudio",
+          "TTSController",
+          "sanitizeForTTS",
+          "chunkTextForTTS",
+          "getTTSController"
+        ]
+      },
+      {
+        "file": "lib/ai-assistant-enhanced.ts",
+        "purpose": "Service d'IA Expert Avancé pour l'Assistant Scolarité Version améliorée avec :",
+        "exports": [
+          "UserType",
+          "ChatIntent",
+          "AnalyzedIntent",
+          "FaqMatchResult",
+          "buildStudentContext",
+          "systemPrompt",
+          "FAQEntry",
+          "detectUserType",
+          "findBestFaqMatch",
+          "analyzeQuestionIntent",
+          "getLocalAssistantAnswer",
+          "getFallbackAnswer"
+        ]
+      },
+      {
+        "file": "lib/ai-assistant.ts",
+        "purpose": "Service d'IA Expert pour l'Assistant Scolarité Ce module fournit deux modes de fonctionnement :",
+        "exports": [
+          "UserType",
+          "ChatIntent",
+          "AnalyzedIntent",
+          "FaqMatchResult",
+          "buildStudentContext",
+          "systemPrompt",
+          "detectUserType",
+          "findBestFaqMatch",
+          "analyzeQuestionIntent",
+          "getLocalAssistantAnswer",
+          "getFallbackAnswer",
+          "AIAssistant"
+        ]
+      },
+      {
+        "file": "lib/ai-tools.ts",
+        "purpose": "AI Tools - Function Calling Tools that the AI assistant can call to perform actions",
+        "exports": [
+          "ToolDefinition",
+          "ToolCall",
+          "ToolResult",
+          "executeGetStudentProfile",
+          "executeGetAttestationStatus",
+          "executeCreateAttestationRequest",
+          "executeSearchFAQ",
+          "executeTool",
+          "toolsToOpenAIFunctions"
+        ]
+      },
+      {
+        "file": "lib/chat-pro/featureFlags.ts",
+        "purpose": "Chat Pro Feature Flags",
+        "exports": [
+          "isChatProUIEnabled",
+          "prefersReducedMotion",
+          "isLowPowerDevice",
+          "shouldEnableAdvancedEffects"
+        ]
+      },
+      {
+        "file": "lib/chat-pro/mock.ts",
+        "purpose": "Chat Pro Mock Data Safe fallback data for Chat Pro UI",
+        "exports": [
+          "popularTopics"
+        ]
+      },
+      {
+        "file": "lib/chat-pro/performance.ts",
+        "purpose": "Chat Pro Performance Utilities Performance monitoring and optimization helpers",
+        "exports": [
+          "debounce",
+          "throttle",
+          "lazyLoadComponent",
+          "shouldLazyLoad",
+          "PerformanceMonitor"
+        ]
+      },
+      {
+        "file": "lib/chat-pro/safeFetch.ts",
+        "purpose": "Safe Fetch Utility Fetch with timeout, retries, and typed responses",
+        "exports": [
+          "SafeFetchOptions",
+          "safeFetch"
+        ]
+      },
+      {
+        "file": "lib/chat-pro/types.ts",
+        "purpose": "Chat Pro Types",
+        "exports": [
+          "ChatMessage",
+          "Citation",
+          "Conversation",
+          "QuickPrompt",
+          "VoiceState",
+          "ChatSettings"
+        ]
+      },
+      {
+        "file": "lib/chat-voice-helpers.ts",
+        "purpose": "Texte lisible par la synthèse vocale (sans markdown).",
+        "exports": [
+          "stripMarkdownForSpeech"
+        ]
+      },
+      {
+        "file": "lib/conversation-memory.ts",
+        "purpose": "Conversation Memory System Manages conversation history with compression and summarization",
+        "exports": [
+          "ConversationMessage",
+          "ConversationSummary",
+          "ConversationContext",
+          "getConversationContext",
+          "generateConversationSummary",
+          "compressConversationForContext",
+          "clearConversationSummary"
+        ]
+      },
+      {
+        "file": "lib/fallback-enhanced.ts",
+        "purpose": "Enhanced Fallback System Hybrid scoring with multiple confidence thresholds",
+        "exports": [
+          "HybridMatchResult",
+          "calculateHybridScore",
+          "findBestFaqMatchHybrid",
+          "deduplicateAndDiversify"
+        ]
+      },
+      {
+        "file": "lib/mobile-tts.ts",
+        "purpose": "TTS mobile — iOS/Android bloquent souvent speechSynthesis. Utilise l'API serveur + élément <audio playsinline>.",
+        "exports": [
+          "isMobileDevice",
+          "registerMobileAudioElement",
+          "unlockMobileAudio",
+          "speakViaServerTTS",
+          "speakAssistantText"
+        ]
+      },
+      {
+        "file": "lib/motion-botoschool/voiceover.ts",
+        "purpose": "Textes voix-off — BotoSchool motion commercial (~60 s) Utiliser ce fichier pour l'enregistrement audio externe (pas de son intégré).",
+        "exports": [
+          "VoiceoverScene",
+          "TOTAL_VOICEOVER_DURATION_SEC"
+        ]
+      },
+      {
+        "file": "lib/openai.ts",
+        "purpose": "Configuration OpenAI pour l'Assistant Scolarité Ce module initialise le client OpenAI et gère la configuration de l'API.",
+        "exports": [
+          "OPENAI_CONFIG",
+          "openai"
+        ]
+      },
+      {
+        "file": "lib/reel-botoschool/voiceover.ts",
+        "purpose": "Voix off + sous-titres dynamiques — Reel Premium v4",
+        "exports": [
+          "VOICEOVER_SCRIPT",
+          "SubtitleCue",
+          "getActiveSubtitle",
+          "subtitlesToSrt",
+          "SHOT_LIST",
+          "TEXT_ANIMATIONS",
+          "SCENE_EFFECTS"
+        ]
+      },
+      {
+        "file": "lib/storage.ts",
+        "purpose": "Storage Service Handles file storage for attestations",
+        "exports": [
+          "StorageOptions",
+          "storeFile",
+          "getFileUrl"
+        ]
+      },
+      {
+        "file": "lib/voice-utils.ts",
+        "purpose": "Utilitaires pour le chat vocal Gère la reconnaissance vocale (speech-to-text) et la synthèse vocale (text-to-speech)",
+        "exports": [
+          "SpeechRecognitionResult",
+          "SpeechSynthesisOptions",
+          "isSpeechRecognitionSupported",
+          "isSpeechSynthesisSupported",
+          "createSpeechRecognition",
+          "listenToSpeech",
+          "stopSpeechRecognition",
+          "cleanTextForSpeech",
+          "speakText",
+          "stopSpeechSynthesis",
+          "getAvailableVoices",
+          "getFrenchVoices",
+          "getBestFrenchVoice"
+        ]
+      }
+    ],
+    "bulletin": [
+      {
+        "file": "lib/bulletin-pdf-extract.ts",
+        "purpose": "Extraction bulletin scolaire scanné : PDF → OCR (pdf.co) → structuration (OpenAI) → Excel Équivalent du workflow n8n « PDF to Excel Table Extraction ».",
+        "exports": [
+          "BulletinInfoRow",
+          "BulletinNoteRow",
+          "BulletinExtractResult",
+          "isPdfCoApiKeyConfigured",
+          "isOpenAiApiKeyConfigured",
+          "verifyPdfCoApiKey",
+          "uploadPdfToPdfCo",
+          "convertPdfUrlToJson",
+          "findParsedSheetsJson",
+          "extractBulletinStructureFromOcr",
+          "cleanAndFormatBulletinSheets",
+          "buildBulletinExtractXlsxBuffer",
+          "extractBulletinPdfToExcel"
+        ]
+      },
+      {
+        "file": "lib/pdf-generator.ts",
+        "purpose": "PDF Generator Service Generates professional attestation PDFs with QR codes for verification",
+        "exports": [
+          "AttestationData",
+          "PDFGenerationOptions",
+          "generateAttestationPDF",
+          "BulletinPDFData",
+          "generateBulletinPDF",
+          "generateClassBulletinPDF",
+          "getVerificationUrl",
+          "generateAndStoreAttestation"
+        ]
+      },
+      {
+        "file": "lib/student-average.ts",
+        "purpose": "Calcul des moyennes par semestre et moyenne générale. Semestre 1 + Semestre 2 → Moyenne globale = (M1 + M2) / 2",
+        "exports": [
+          "SemesterAverages",
+          "computeStudentAverage",
+          "computeStudentAverageBySemester"
+        ]
+      }
+    ],
+    "cantine": [
+      {
+        "file": "lib/canteen-utils.ts",
+        "purpose": "Utilitaires cantine : début de semaine (lundi), vérification 24h pour résa à la journée.",
+        "exports": [
+          "getWeekStart",
+          "getWeekStartKey",
+          "isAtLeast24hInAdvance"
+        ]
+      },
+      {
+        "file": "lib/garde-dejeuner/constants.ts",
+        "purpose": "",
+        "exports": [
+          "GARDE_DEJEUNER_DEFAULT_FEE_KEY",
+          "GARDE_DEJEUNER_STATUS",
+          "GardeDejeunerStatus"
+        ]
+      },
+      {
+        "file": "lib/garde-dejeuner/utils.ts",
+        "purpose": "",
+        "exports": [
+          "isValidYearMonth",
+          "defaultYearMonth",
+          "lastDayOfYearMonth",
+          "firstDayOfYearMonth",
+          "enrollmentAppliesToMonth",
+          "formatDh",
+          "parseDecimal"
+        ]
+      }
+    ],
+    "edt": [
+      {
+        "file": "lib/edt-xlsx-import.ts",
+        "purpose": "Import complet EDT depuis Excel : - format DATA_COURS (+ DATA_PROFS)",
+        "exports": [
+          "EdtImportSummary",
+          "getRowField",
+          "parseEdtTime",
+          "resolveClassDef",
+          "previewEdtExcelBuffer",
+          "findProfessorIdForEdt",
+          "importEdtFromExcelBuffer"
+        ]
+      },
+      {
+        "file": "lib/professor-modules.ts",
+        "purpose": "",
+        "exports": [
+          "ProfessorModuleDetail",
+          "normalizeNiveauxArray",
+          "entriesFromLegacyModulesString",
+          "normalizeProfessorModulesDetail",
+          "flattenModuleNamesFromDetail",
+          "ProfModulesInput",
+          "mergeModuleNiveauxFromProfessors",
+          "displayNameForModuleKey",
+          "buildModuleNiveauxRecord",
+          "moduleAllowedForAnnee",
+          "professorTeachesModuleForAnnee",
+          "formatProfessorModulesSummary",
+          "getNiveauxForModuleLabel"
+        ]
+      },
+      {
+        "file": "lib/schedule-config.ts",
+        "purpose": "Grille horaire scolaire (début / fin de créneaux). Inclut les horaires classiques (génération auto) + horaires Excel (08:00, 10:15…).",
+        "exports": [
+          "SCHEDULE_TIME_OPTIONS",
+          "SCHEDULE_DISPLAY_TIME_OPTIONS",
+          "LUNCH_BREAK_START",
+          "LUNCH_BREAK_END",
+          "timeOverlap",
+          "overlapsLunchBreak",
+          "normalizeScheduleTime",
+          "buildScheduleTimeAxis",
+          "timeToRowIndex"
+        ]
+      },
+      {
+        "file": "lib/schedule-export.ts",
+        "purpose": "Export emploi du temps (PDF / Excel) — même grille que l'affichage admin.",
+        "exports": [
+          "ScheduleExportSlot",
+          "ScheduleExportGrid",
+          "buildScheduleExportGrid",
+          "downloadSchedulePdf",
+          "downloadScheduleExcel"
+        ]
+      },
+      {
+        "file": "lib/schedule-room.ts",
+        "purpose": "Affectation de salles à l'emploi du temps selon l'effectif de la classe.",
+        "exports": [
+          "ScheduleRoom",
+          "roomDisplayName",
+          "classHeadcountForRoom",
+          "pickRoomForClassHeadcount",
+          "findRoomByDisplayName",
+          "isRoomLargeEnoughForHeadcount"
+        ]
+      },
+      {
+        "file": "lib/school-levels.ts",
+        "purpose": "Niveaux scolaires – Système marocain Primaire (6 ans) → Collège (3 ans) → Lycée (3 ans : Tronc commun, 1ère Bac, 2ème Bac)",
+        "exports": [
+          "NIVEAUX",
+          "Niveau",
+          "getNiveauForAnnee",
+          "ANNEES_VALIDES",
+          "LABEL_NIVEAU",
+          "LABEL_ANNEE",
+          "getNextClasses",
+          "hasOrientationChoice",
+          "isNiveauAvecChoixFiliereObligatoire"
+        ]
+      }
+    ],
+    "transport": [
+      {
+        "file": "lib/geo/haversine.ts",
+        "purpose": "Distance en mètres entre deux points WGS84 (formule de Haversine).",
+        "exports": [
+          "haversineMeters"
+        ]
+      },
+      {
+        "file": "lib/geo/osm-embed.ts",
+        "purpose": "Carte embarquée OpenStreetMap (iframe export) — marqueur à lat/lng (position chauffeur / bus).",
+        "exports": [
+          "osmEmbedUrl",
+          "osmExternalMapUrl"
+        ]
+      },
+      {
+        "file": "lib/transport/constants.ts",
+        "purpose": "",
+        "exports": [
+          "TRIP_STATUS",
+          "NOTIFY_MIN_DISTANCE_M",
+          "NOTIFY_MIN_INTERVAL_MS",
+          "MAX_ACCURACY_M_FOR_NOTIFY",
+          "LOCATION_RETENTION_DAYS",
+          "TRANSPORT_NOTIF_TYPES",
+          "NEAR_STOP_RADIUS_M"
+        ]
+      },
+      {
+        "file": "lib/transport/notification-service.ts",
+        "purpose": "",
+        "exports": [
+          "notifyParentsOnTrip",
+          "checkNearStopNotifications",
+          "purgeOldTransportLocations"
+        ]
+      },
+      {
+        "file": "lib/transport/sync-accepted-to-live.ts",
+        "purpose": "",
+        "exports": [
+          "AcceptedTransportStudent",
+          "getAcceptedTransportStudents",
+          "assignAcceptedToRoute",
+          "getLiveRouteByStudentIds"
+        ]
+      },
+      {
+        "file": "lib/transport/trip-service.ts",
+        "purpose": "",
+        "exports": [
+          "RecordLocationInput",
+          "startTrip",
+          "recordTripLocation",
+          "pauseTrip",
+          "finishTrip"
+        ]
+      }
+    ],
+    "payments": [
+      {
+        "file": "lib/payment-methods.ts",
+        "purpose": "",
+        "exports": [
+          "PAYMENT_METHOD_CODES",
+          "PaymentMethodCode",
+          "paymentMethodValueSchema",
+          "isPaymentMethodCode",
+          "paymentMethodLabel",
+          "paymentMethodSelectOptions"
+        ]
+      },
+      {
+        "file": "lib/payment-motifs.ts",
+        "purpose": "Motifs fréquents pour remise ou ajustement de paiement (saisie libre possible).",
+        "exports": [
+          "PAYMENT_MOTIF_SUGGESTIONS"
+        ]
+      },
+      {
+        "file": "lib/payments-recap-pdf.ts",
+        "purpose": "PDF récapitulatif paiements — tous les élèves pour un mois.",
+        "exports": [
+          "buildPaymentsRecapPdfBytes",
+          "safePaymentsRecapPdfFilename"
+        ]
+      },
+      {
+        "file": "lib/payments-recap.ts",
+        "purpose": "Données récapitulatives paiements — tous les élèves pour un mois donné.",
+        "exports": [
+          "RecapStudentRow",
+          "PaymentsRecapData",
+          "fetchPaymentsRecap"
+        ]
+      },
+      {
+        "file": "lib/student-payment-pdf.ts",
+        "purpose": "Récapitulatif des paiements élève — tous les mois, historique complet.",
+        "exports": [
+          "PaymentEntryPdf",
+          "StudentPaymentPdfInput",
+          "buildStudentPaymentPdfBytes",
+          "safeStudentPaymentPdfFilename"
+        ]
+      },
+      {
+        "file": "lib/treasury-analytics-pdf.ts",
+        "purpose": "PDF dashboard comptable Trésorerie — style rapport type Power BI / Tableau.",
+        "exports": [
+          "buildTreasuryAnalyticsPdf"
+        ]
+      },
+      {
+        "file": "lib/treasury-analytics.ts",
+        "purpose": "Analytics comptables Trésorerie — agrégats type Power BI / Tableau.",
+        "exports": [
+          "TreasuryAnalytics",
+          "fetchTreasuryAnalytics"
+        ]
+      }
+    ]
+  }
+}
