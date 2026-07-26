@@ -901,10 +901,8 @@ export default function AdminClassesPage() {
             Importer l&apos;emploi du temps (Excel)
           </CardTitle>
           <CardDescription>
-            1) Cliquez <strong>Choisir le fichier Excel</strong> et sélectionnez votre fichier
-            (grille « Emploi du temps » ou feuille DATA_COURS).
-            2) La classe (ex. 6e A) est rangée en <strong>Collège</strong> automatiquement.
-            Attendez la fin du déploiement Vercel si le texte ci-dessous ne correspond pas.
+            1) Importez un EDT Excel, ou 2) chargez le jeu de test « classe 15 élèves »
+            (profs, élèves, parents, salles, modules, créneaux, notes, paiements).
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -1030,6 +1028,109 @@ export default function AdminClassesPage() {
             }}
           >
             Importer EDT 2026-2027 (serveur)
+          </Button>
+          <Button
+            type="button"
+            variant="default"
+            disabled={edtImportLoading}
+            onClick={async () => {
+              setEdtImportError("")
+              setEdtImportMessage("")
+              setEdtImportLoading(true)
+              try {
+                const res = await fetch("/api/admin/data/import-test-classe-15", {
+                  method: "POST",
+                  credentials: "include",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ useBundled: true }),
+                })
+                const data = await res.json()
+                if (data.success) {
+                  setEdtImportMessage(data.data?.message ?? "Données de test (classe 15) importées.")
+                  await fetchClasses()
+                  await fetchRooms()
+                  const cid = data.data?.classId as number | undefined
+                  if (cid) {
+                    const clsRes = await fetch(`/api/admin/classes/${cid}`, { credentials: "include" })
+                    const clsData = await clsRes.json()
+                    if (clsData.success && clsData.data) {
+                      if (clsData.data.filiere) setFilterNiveau(clsData.data.filiere)
+                      if (clsData.data.annee) setFilterAnnee(clsData.data.annee)
+                      setSelectedClass({
+                        id: clsData.data.id,
+                        name: clsData.data.name,
+                        filiere: clsData.data.filiere,
+                        annee: clsData.data.annee,
+                        capacity: clsData.data.capacity,
+                        studentCount: clsData.data.students?.length ?? 0,
+                        referenceMonthlyFee: clsData.data.referenceMonthlyFee,
+                      })
+                    }
+                  }
+                } else {
+                  setEdtImportError(data?.error ?? "Erreur import données de test.")
+                }
+              } catch {
+                setEdtImportError("Erreur réseau.")
+              } finally {
+                setEdtImportLoading(false)
+              }
+            }}
+          >
+            {edtImportLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Import…
+              </>
+            ) : (
+              <>
+                <Upload className="w-4 h-4 mr-2" />
+                Charger données test (15 élèves)
+              </>
+            )}
+          </Button>
+          <input
+            type="file"
+            accept=".xlsx,.xls"
+            className="hidden"
+            id="test-classe-15-file"
+            onChange={async (e) => {
+              const file = e.target.files?.[0]
+              if (!file) return
+              setEdtImportError("")
+              setEdtImportMessage("")
+              setEdtImportLoading(true)
+              try {
+                const fd = new FormData()
+                fd.append("file", file)
+                const res = await fetch("/api/admin/data/import-test-classe-15", {
+                  method: "POST",
+                  credentials: "include",
+                  body: fd,
+                })
+                const data = await res.json()
+                if (data.success) {
+                  setEdtImportMessage(data.data?.message ?? "Import Excel test OK.")
+                  await fetchClasses()
+                  await fetchRooms()
+                } else {
+                  setEdtImportError(data?.error ?? "Erreur import.")
+                }
+              } catch {
+                setEdtImportError("Erreur réseau.")
+              } finally {
+                setEdtImportLoading(false)
+                e.target.value = ""
+              }
+            }}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            disabled={edtImportLoading}
+            onClick={() => document.getElementById("test-classe-15-file")?.click()}
+          >
+            Importer mon Excel test (15)
           </Button>
           </div>
           {edtImportMessage && <p className="text-sm text-emerald-700">{edtImportMessage}</p>}
