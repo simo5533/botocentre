@@ -100,8 +100,49 @@ export default function AdminSettingsPage() {
   const [socialSaving, setSocialSaving] = useState(false)
   const [socialSuccess, setSocialSuccess] = useState('')
   const [socialError, setSocialError] = useState('')
+  // Purge totale données scolaires (élèves, profs, classes…)
+  const [purgeConfirmText, setPurgeConfirmText] = useState('')
+  const [purgeLoading, setPurgeLoading] = useState(false)
+  const [purgeError, setPurgeError] = useState('')
+  const [purgeSuccess, setPurgeSuccess] = useState('')
 
   const canConfigSuper = ['SUPER_ADMIN', 'ADMIN'].includes((admin?.role ?? '').toUpperCase())
+
+  const handlePurgeAllData = async () => {
+    setPurgeError('')
+    setPurgeSuccess('')
+    if (purgeConfirmText !== 'SUPPRIMER_TOUTES_LES_DONNEES') {
+      setPurgeError('Tapez exactement : SUPPRIMER_TOUTES_LES_DONNEES')
+      return
+    }
+    if (
+      !window.confirm(
+        'ATTENTION : cette action efface élèves, parents, professeurs, classes, salles, emplois du temps, notes et paiements. Les comptes ADMIN sont conservés. Continuer ?',
+      )
+    ) {
+      return
+    }
+    setPurgeLoading(true)
+    try {
+      const res = await fetch('/api/admin/data/purge-all', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: 'SUPPRIMER_TOUTES_LES_DONNEES' }),
+      })
+      const data = await res.json()
+      if (data.success) {
+        setPurgeSuccess(data.data?.message ?? 'Données supprimées.')
+        setPurgeConfirmText('')
+      } else {
+        setPurgeError(data?.error ?? 'Erreur lors de la suppression.')
+      }
+    } catch {
+      setPurgeError('Erreur réseau.')
+    } finally {
+      setPurgeLoading(false)
+    }
+  }
 
   useEffect(() => {
     fetch('/api/admin/auth/me', { credentials: 'include' })
@@ -936,6 +977,51 @@ export default function AdminSettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      {canConfigSuper && (
+        <Card className="border-red-300 bg-red-50/40">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-red-700">
+              <Trash2 className="w-5 h-5" />
+              Zone dangereuse — tout supprimer
+            </CardTitle>
+            <CardDescription>
+              Efface élèves, parents, professeurs, classes, salles, EDT, notes, absences, paiements, etc.
+              Conserve les comptes ADMIN / SUPER_ADMIN / SCOLARITE / STAFF.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {purgeError && (
+              <div className="p-3 bg-red-100 border border-red-200 rounded-lg text-red-800 text-sm">{purgeError}</div>
+            )}
+            {purgeSuccess && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-sm">
+                {purgeSuccess}
+              </div>
+            )}
+            <Label htmlFor="purge-confirm">
+              Tapez <code className="text-xs">SUPPRIMER_TOUTES_LES_DONNEES</code> pour confirmer
+            </Label>
+            <Input
+              id="purge-confirm"
+              value={purgeConfirmText}
+              onChange={(e) => setPurgeConfirmText(e.target.value)}
+              placeholder="SUPPRIMER_TOUTES_LES_DONNEES"
+              className="max-w-md font-mono text-sm"
+              autoComplete="off"
+            />
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={purgeLoading || purgeConfirmText !== 'SUPPRIMER_TOUTES_LES_DONNEES'}
+              onClick={handlePurgeAllData}
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              {purgeLoading ? 'Suppression…' : 'Supprimer toutes les données scolaires'}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Logout Card */}
       <Card className="border-red-200/50 bg-white/80 backdrop-blur-sm">
