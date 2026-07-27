@@ -1,7 +1,7 @@
-/** Logo BoToSchool transparent — utilisé partout (header, login, sidebars, favicon). */
+/** Logo BoToSchool (icône cerveau digital) — header, login, sidebars, favicon. */
 export const PORTAL_HEADER_LOGO_SRC = "/logos/botoschool-logo-header-cropped.png"
 
-/** Logo BoTo School pleine largeur — haut menu latéral. */
+/** Même logo pour le menu latéral. */
 export const PORTAL_SIDEBAR_LOGO_SRC = "/logos/botoschool-logo-full.png"
 
 /** Photo enveloppe — fond menu latéral uniquement. */
@@ -28,8 +28,8 @@ export const PORTAL_DASHBOARD_DECO_SRC = "/images/botoschool-dashboard-deco.png"
 /** Photo livre — fond bannière bleue « Tableau de bord IA » (plein écran). */
 export const PORTAL_HERO_BOOK_BG_SRC = "/images/botoschool-hero-book-bg.png"
 
-/** Slogan sous le logo — bannière blanche mobile uniquement */
-export const PORTAL_MOBILE_TAGLINE = "Le cerveau digital de votre établissement"
+/** Ancien slogan retiré de l’UI (logo icône seul). */
+export const PORTAL_MOBILE_TAGLINE = ""
 
 export const PORTAL_HEADER_INTRO = {
   titleDesktop: "Le portail intelligent de gestion scolaire",

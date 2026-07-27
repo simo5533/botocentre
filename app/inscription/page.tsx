@@ -130,7 +130,7 @@ export default function InscriptionPage() {
 
         <div className="flex justify-center">
           <PortalBrandLogo
-            className="h-auto w-full max-w-[200px] sm:max-w-[260px]"
+            className="h-20 w-auto max-w-[96px] sm:h-24 sm:max-w-[112px]"
             priority
           />
         </div>

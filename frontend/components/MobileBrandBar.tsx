@@ -1,22 +1,12 @@
-import { cn } from "@/lib/utils"
-
-export const MOBILE_BRAND_TAGLINE = "Le cerveau digital de votre école"
+/** @deprecated Slogan retiré — le logo icône seul est utilisé. */
+export const MOBILE_BRAND_TAGLINE = ""
 
 type MobileBrandBarProps = {
   className?: string
   as?: "p" | "span"
 }
 
-/** Slogan BoToSchool affiché dans les barres du haut sur petit écran. */
-export function MobileBrandBar({ className, as: Tag = "p" }: MobileBrandBarProps) {
-  return (
-    <Tag
-      className={cn(
-        "text-center text-xs font-semibold text-[#2563EB] leading-snug",
-        className,
-      )}
-    >
-      {MOBILE_BRAND_TAGLINE}
-    </Tag>
-  )
+/** Ancienne barre slogan mobile — n’affiche plus rien (logo seul). */
+export function MobileBrandBar(_props: MobileBrandBarProps) {
+  return null
 }

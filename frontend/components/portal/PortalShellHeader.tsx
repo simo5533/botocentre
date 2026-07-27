@@ -3,7 +3,6 @@
 import type { ReactNode } from "react"
 import { Menu } from "lucide-react"
 import { PortalHeaderBrand } from "@/frontend/components/portal/PortalHeaderBrand"
-import { PORTAL_MOBILE_TAGLINE } from "@/lib/portal-brand"
 import { cn } from "@/lib/utils"
 
 type PortalShellHeaderProps = {
@@ -81,7 +80,6 @@ export function PortalShellHeader({
               {showLogo ? (
                 <div className="portal-header-brand-block min-w-0">
                   <PortalHeaderBrand href={logoHref} />
-                  <p className="portal-header-mobile-tagline lg:hidden">{PORTAL_MOBILE_TAGLINE}</p>
                 </div>
               ) : null}
             </div>

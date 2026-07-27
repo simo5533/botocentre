@@ -75,7 +75,7 @@ export function AuthPortalScreen({
               className="flex justify-center"
             >
               <PortalBrandLogo
-                className="h-auto w-full max-w-[300px] sm:max-w-[340px]"
+                className="h-20 w-auto max-w-[96px] sm:h-24 sm:max-w-[112px]"
                 priority
               />
             </motion.div>

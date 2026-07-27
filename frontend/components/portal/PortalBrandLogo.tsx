@@ -10,18 +10,18 @@ type PortalBrandLogoProps = {
   alt?: string
 }
 
-/** Logo BoToSchool transparent — header, login, sidebars, tous les comptes. */
+/** Logo BoToSchool (icône) — header, login, sidebars, tous les comptes. */
 export function PortalBrandLogo({
   className,
   priority = false,
-  alt = "BoToSchool — Le cerveau digital de votre établissement",
+  alt = "BoToSchool",
 }: PortalBrandLogoProps) {
   return (
     <Image
       src={PORTAL_HEADER_LOGO_SRC}
       alt={alt}
-      width={946}
-      height={321}
+      width={541}
+      height={590}
       priority={priority}
       unoptimized
       className={cn("logo-header shrink-0 bg-transparent object-contain object-center", className)}

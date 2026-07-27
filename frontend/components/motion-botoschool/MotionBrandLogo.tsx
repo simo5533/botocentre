@@ -1,6 +1,6 @@
 "use client"
 
-import { PORTAL_HEADER_LOGO_SRC, PORTAL_MOBILE_TAGLINE, PORTAL_SIDEBAR_LOGO_SRC } from "@/lib/portal-brand"
+import { PORTAL_HEADER_LOGO_SRC, PORTAL_SIDEBAR_LOGO_SRC } from "@/lib/portal-brand"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
 
@@ -22,15 +22,14 @@ export function MotionBrandLogo({ variant = "intro", className, priority = false
         <div className="rounded-3xl border border-white/40 bg-white px-16 py-12 shadow-[0_16px_56px_rgba(0,0,0,0.35)]">
           <Image
             src={PORTAL_SIDEBAR_LOGO_SRC}
-            alt="BotoSchool — Le cerveau digital de votre établissement"
-            width={946}
-            height={321}
+            alt="BoToSchool"
+            width={541}
+            height={590}
             priority={priority}
             unoptimized
-            className="mx-auto block h-auto w-[540px] max-w-full object-contain object-center"
+            className="mx-auto block h-auto w-[280px] max-w-full object-contain object-center"
           />
         </div>
-        <p className="text-[22px] font-medium tracking-wide text-[#0B3A67]/80">{PORTAL_MOBILE_TAGLINE}</p>
       </div>
     )
   }
@@ -38,13 +37,13 @@ export function MotionBrandLogo({ variant = "intro", className, priority = false
   return (
     <Image
       src={PORTAL_HEADER_LOGO_SRC}
-      alt="BotoSchool"
-      width={520}
-      height={176}
+      alt="BoToSchool"
+      width={541}
+      height={590}
       priority={priority}
       unoptimized
       className={cn(
-        "mx-auto block h-auto w-[440px] max-w-full object-contain object-center",
+        "mx-auto block h-auto w-[220px] max-w-full object-contain object-center",
         "drop-shadow-[0_8px_32px_rgba(29,111,255,0.35)]",
         className,
       )}

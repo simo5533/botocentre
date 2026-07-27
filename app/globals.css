@@ -1569,9 +1569,9 @@
   }
 
   .logo-header {
-    height: 34px;
+    height: 40px;
     width: auto;
-    max-width: min(52vw, 190px);
+    max-width: 48px;
     object-fit: contain;
     object-position: left center;
     display: block;
@@ -1587,33 +1587,17 @@
     @apply min-w-0;
   }
 
-  .portal-header-mobile-tagline {
-    margin-top: 2px;
-    max-width: min(46vw, 12.5rem);
-    font-size: 9px;
-    line-height: 1.25;
-    font-weight: 500;
-    color: #64748b;
-  }
-
-  @media (min-width: 390px) {
-    .portal-header-mobile-tagline {
-      font-size: 10px;
-      max-width: min(52vw, 14rem);
-    }
-  }
-
   @media (min-width: 640px) {
     .logo-header {
-      height: 38px;
-      max-width: min(44vw, 220px);
+      height: 44px;
+      max-width: 52px;
     }
   }
 
   @media (min-width: 768px) {
     .logo-header {
-      height: 42px;
-      max-width: 240px;
+      height: 48px;
+      max-width: 56px;
     }
   }
 
@@ -1685,8 +1669,8 @@
   }
 
   .portal-lateral-menu-header-logo .portal-lateral-menu-header-brand .logo-header {
-    max-height: 2.25rem;
-    max-width: min(72vw, 220px);
+    max-height: 2.75rem;
+    max-width: 3rem;
   }
 
   .portal-lateral-menu-logo {
@@ -1696,9 +1680,9 @@
   .portal-lateral-menu-logo img,
   .portal-lateral-menu-logo .logo-header {
     display: block;
-    max-height: 2.5rem;
+    max-height: 2.75rem;
     width: auto;
-    max-width: 100%;
+    max-width: 3.25rem;
     height: auto !important;
     object-fit: contain;
     object-position: left center;
@@ -1707,7 +1691,8 @@
   @media (min-width: 1024px) {
     .portal-lateral-menu-logo img,
     .portal-lateral-menu-logo .logo-header {
-      max-height: 2.75rem;
+      max-height: 3rem;
+      max-width: 3.5rem;
     }
   }
 
