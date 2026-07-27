@@ -16,7 +16,10 @@ export function AdminHeroBanner({
   showAnalyzeButton = true,
 }: AdminHeroBannerProps) {
   return (
-    <header className={cn("admin-hero-banner portal-feather-card-no-feather", className)}>
+    <header
+      data-visual-lock="banner"
+      className={cn("admin-hero-banner portal-feather-card-no-feather", className)}
+    >
       <div className="admin-hero-banner-content">
         <p className="admin-hero-badge">
           <Sparkles className="h-3.5 w-3.5 text-[#F5B63B]" aria-hidden />

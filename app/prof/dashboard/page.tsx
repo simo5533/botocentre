@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect, useRef, useMemo } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useEffect, useRef, useMemo, Suspense } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
 import { CalendarDays, Users, Loader2, ClipboardList, Save, Bell, UserX, Send, FileText, Mail, Sparkles, Clock } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -37,7 +37,24 @@ type Slot = {
 type ProfNotif = { id: number; type: string; title: string; message: string | null; linkUrl: string | null; readAt: string | null; createdAt: string }
 
 export default function ProfDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] flex-col items-center justify-center">
+          <Loader2 className="h-10 w-10 animate-spin text-amber-500" />
+          <p className="mt-4 text-slate-500">Chargement…</p>
+        </div>
+      }
+    >
+      <ProfDashboardContent />
+    </Suspense>
+  )
+}
+
+function ProfDashboardContent() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const sectionParam = searchParams.get("section")
   const [prof, setProf] = useState<ProfInfo | null>(null)
   const [classes, setClasses] = useState<ClasseWithStudents[]>([])
   const [schedule, setSchedule] = useState<Slot[]>([])
@@ -130,6 +147,16 @@ export default function ProfDashboardPage() {
       if (scheduleRes.success && Array.isArray(scheduleRes.data)) setSchedule(scheduleRes.data)
     })
   }, [prof])
+
+  useEffect(() => {
+    if (!prof || !sectionParam || sectionParam === "overview") return
+    const el = document.getElementById(`prof-section-${sectionParam}`)
+    if (!el) return
+    const t = window.setTimeout(() => {
+      el.scrollIntoView({ behavior: "smooth", block: "start" })
+    }, 80)
+    return () => window.clearTimeout(t)
+  }, [prof, sectionParam, loading])
 
   const fetchNotifications = async () => {
     setNotifError(null)
@@ -612,7 +639,8 @@ export default function ProfDashboardPage() {
     <>
       <style dangerouslySetInnerHTML={{ __html: ".prof-absence-dialog::backdrop, .prof-lateness-dialog::backdrop, .prof-prof-late-dialog::backdrop { background: rgba(0,0,0,0.5); } .prof-absence-dialog, .prof-lateness-dialog, .prof-prof-late-dialog { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; }" }} />
       <div className="space-y-8">
-        <Card className="relative overflow-hidden border-blue-200/50">
+        <section id="prof-section-overview" className="scroll-mt-24">
+          <Card className="relative overflow-hidden border-blue-200/50">
           <CardContent className="relative flex flex-wrap items-start justify-between gap-4 p-6 md:p-8">
             <div>
               <div className="mb-4 flex items-center gap-3">
@@ -680,8 +708,9 @@ export default function ProfDashboardPage() {
             </DropdownMenu>
           </CardContent>
         </Card>
+        </section>
 
-        <section>
+        <section id="prof-section-classes" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-600" />
             Mes classes (groupes)
@@ -722,7 +751,7 @@ export default function ProfDashboardPage() {
           )}
         </section>
 
-        <section>
+        <section id="prof-section-notes" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <ClipboardList className="w-5 h-5 text-amber-600" />
             Notes des étudiants (modules que j&apos;enseigne)
@@ -851,7 +880,7 @@ export default function ProfDashboardPage() {
           </Card>
         </section>
 
-        <section>
+        <section id="prof-section-rapports" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <FileText className="w-5 h-5 text-amber-600" />
             Rapport / compte rendu élève
@@ -962,7 +991,7 @@ export default function ProfDashboardPage() {
           </Card>
         </section>
 
-        <section>
+        <section id="prof-section-communication" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <Mail className="w-5 h-5 text-amber-600" />
             Communication avec le parent (e-mail)
@@ -1047,7 +1076,7 @@ export default function ProfDashboardPage() {
           </Card>
         </section>
 
-        <section>
+        <section id="prof-section-absences" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <UserX className="w-5 h-5 text-amber-600" />
             Gestion des absences et retards
@@ -1121,7 +1150,7 @@ export default function ProfDashboardPage() {
           )}
         </section>
 
-        <section>
+        <section id="prof-section-schedule" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <CalendarDays className="w-5 h-5 text-amber-600" />
             Mon emploi du temps

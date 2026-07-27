@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { createPortal } from "react-dom"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import { Menu } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { StudentServicesDrawerHeader } from "@/frontend/components/portal/StudentServicesDrawerHeader"
@@ -19,6 +19,8 @@ export function ProfMobileNav({ className }: Props) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const pathname = usePathname() ?? ""
+  const searchParams = useSearchParams()
+  const searchSection = searchParams.get("section")
 
   useEffect(() => {
     setMounted(true)
@@ -64,7 +66,7 @@ export function ProfMobileNav({ className }: Props) {
               />
               <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 p-3 safe-bottom">
                 {PROF_DASHBOARD_NAV.map((entry) => {
-                  const active = isProfNavEntryActive(entry.href, pathname)
+                  const active = isProfNavEntryActive(entry.href, pathname, searchSection)
                   return (
                     <ServiceMenuCard
                       key={entry.href}
@@ -91,7 +93,7 @@ export function ProfMobileNav({ className }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
+        className="touch-target flex w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--bs-border)] bg-[var(--bs-surface)] px-4 py-3 text-sm font-semibold text-[var(--bs-navy)] shadow-[var(--bs-shadow-small)]"
         aria-label="Ouvrir tous les services"
       >
         <Menu className="h-5 w-5" />

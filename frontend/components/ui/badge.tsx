@@ -5,22 +5,22 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-semibold w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1.5 [&>svg]:pointer-events-none transition-all duration-200',
+  'inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-semibold w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1.5 [&>svg]:pointer-events-none transition-colors duration-[180ms]',
   {
     variants: {
       variant: {
         default:
-          'border-transparent bg-blue-100 text-blue-700 [a&]:hover:bg-blue-200',
+          'border-transparent bg-[var(--bs-primary-soft)] text-[var(--bs-primary-strong)]',
         secondary:
-          'border-transparent bg-slate-100 text-slate-700 [a&]:hover:bg-slate-200',
+          'border-transparent bg-[var(--bs-section-bg)] text-[var(--bs-text-secondary)]',
         destructive:
-          'border-transparent bg-red-100 text-red-700 [a&]:hover:bg-red-200',
+          'border-transparent bg-[var(--bs-danger-soft)] text-[var(--bs-danger)]',
         outline:
-          'border-blue-200 bg-white text-blue-700 [a&]:hover:bg-blue-50',
+          'border-[var(--bs-border)] bg-[var(--bs-surface)] text-[var(--bs-text-secondary)]',
         success:
-          'border-transparent bg-blue-100 text-blue-700',
+          'border-transparent bg-[var(--bs-success-soft)] text-[var(--bs-success)]',
         warning:
-          'border-transparent bg-amber-100 text-amber-700',
+          'border-transparent bg-[var(--bs-warning-soft)] text-[var(--bs-warning)]',
       },
     },
     defaultVariants: {

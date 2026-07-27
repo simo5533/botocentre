@@ -2,11 +2,12 @@
 
 import { motion } from "framer-motion"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useSearchParams } from "next/navigation"
 import type { LucideIcon } from "lucide-react"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
 import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
 import { resolveServiceMenuColor } from "@/lib/service-menu-card"
+import { isProfNavEntryActive } from "@/lib/prof-dashboard-nav"
 import { cn } from "@/lib/utils"
 
 export type PortalNavItem = {
@@ -29,19 +30,30 @@ function toCardVariant(role: PortalNavSidebarProps["serviceRole"]) {
   return "parent" as const
 }
 
+function isNavItemActive(
+  href: string,
+  pathname: string,
+  searchSection: string | null,
+  serviceRole: PortalNavSidebarProps["serviceRole"],
+): boolean {
+  if (serviceRole === "prof") {
+    return isProfNavEntryActive(href, pathname, searchSection)
+  }
+  const pathOnly = href.split("?")[0]
+  if (href === pathname || pathOnly === pathname) return true
+  if (pathOnly !== "/" && pathname.startsWith(`${pathOnly}/`)) return true
+  return false
+}
+
 export function PortalNavSidebar({
   items,
   logoHref = "/parent/dashboard",
   serviceRole = "parent",
 }: PortalNavSidebarProps) {
   const pathname = usePathname() ?? ""
+  const searchParams = useSearchParams()
+  const searchSection = searchParams.get("section")
   const variant = toCardVariant(serviceRole)
-
-  const isActive = (href: string) => {
-    if (href === pathname) return true
-    if (href !== "/" && pathname.startsWith(`${href}/`)) return true
-    return false
-  }
 
   return (
     <motion.aside
@@ -49,7 +61,7 @@ export function PortalNavSidebar({
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "services-sidebar portal-sidebar-dark hidden h-screen w-64 shrink-0 flex-col sticky top-0 lg:flex",
+        "services-sidebar portal-sidebar-dark hidden h-screen w-[272px] shrink-0 flex-col sticky top-0 lg:flex",
         `services-sidebar-${serviceRole}`,
       )}
       role="complementary"
@@ -68,7 +80,7 @@ export function PortalNavSidebar({
 
       <nav className="service-menu-nav portal-scroll-y flex-1 overflow-y-auto p-3" role="navigation">
         {items.map((item, idx) => {
-          const active = isActive(item.href)
+          const active = isNavItemActive(item.href, pathname, searchSection, serviceRole)
           return (
             <motion.div
               key={item.href}

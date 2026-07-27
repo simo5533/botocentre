@@ -3,7 +3,11 @@
  */
 export function LoginFeatherBackground() {
   return (
-    <div className="login-feather-bg pointer-events-none fixed inset-0 z-0" aria-hidden>
+    <div
+      data-visual-lock="background"
+      className="login-feather-bg pointer-events-none fixed inset-0 z-0"
+      aria-hidden
+    >
       <img
         src="/login-feather-bg.png"
         alt=""

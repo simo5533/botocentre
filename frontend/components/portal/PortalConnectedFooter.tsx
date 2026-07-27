@@ -16,7 +16,7 @@ export function PortalConnectedFooter({
   return (
     <footer
       className={cn(
-        "portal-connected-footer shrink-0 border-t border-[rgba(29,111,255,0.12)] bg-white/60 px-4 py-4 backdrop-blur-sm",
+        "portal-connected-footer shrink-0 border-t border-[var(--bs-border)] bg-[var(--bs-section-bg)]/80 px-4 py-4 backdrop-blur-sm",
         "pb-[max(1rem,env(safe-area-inset-bottom))]",
         className,
       )}

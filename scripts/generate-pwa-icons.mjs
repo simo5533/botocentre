@@ -1,53 +1,76 @@
 /**
- * Génère des icônes PWA carrées (192, 512, 180) avec logo centré et marges safe-zone.
- * Usage: node scripts/generate-pwa-icons.mjs
+ * Génère les icônes PWA / téléphone à partir du logo cerveau digital seul
+ * (pas de texte BoToSchool) — fond uni + marges pour lisibilité.
  */
+import fs from "fs"
+import path from "path"
 import sharp from "sharp"
-import { mkdirSync } from "fs"
-import { join, dirname } from "path"
-import { fileURLToPath } from "url"
 
-const __dirname = dirname(fileURLToPath(import.meta.url))
-const root = join(__dirname, "..")
-const outDir = join(root, "public", "icons")
-const logoPath = join(root, "public", "logos", "botoschool-logo-header-cropped.png")
+const ROOT = process.cwd()
+const SRC = path.join(ROOT, "public/logos/botoschool-logo-header-cropped.png")
+/** Fond clair Enterprise Blue — contraste sur home screen */
+const BG = { r: 238, g: 243, b: 248, alpha: 1 }
 
-/** Fond aligné theme_color / background_color du manifest */
-const BACKGROUND = { r: 232, g: 242, b: 255, alpha: 1 }
+async function prepareLogo() {
+  return sharp(SRC).trim({ threshold: 8 }).png().toBuffer()
+}
 
-mkdirSync(outDir, { recursive: true })
-
-async function createIcon(size, filename, logoRatio = 0.68) {
-  const maxSide = Math.round(size * logoRatio)
-  const logoBuffer = await sharp(logoPath)
-    .resize(maxSide, maxSide, { fit: "inside", withoutEnlargement: false })
+async function makeIcon(logoBuf, size, paddingRatio, outPath) {
+  const pad = Math.round(size * paddingRatio)
+  const inner = Math.max(8, size - pad * 2)
+  const logo = await sharp(logoBuf)
+    .resize(inner, inner, {
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
     .png()
     .toBuffer()
 
-  const { width = maxSide, height = maxSide } = await sharp(logoBuffer).metadata()
-  const left = Math.round((size - width) / 2)
-  const top = Math.round((size - height) / 2)
+  const meta = await sharp(logo).metadata()
+  const lw = meta.width ?? inner
+  const lh = meta.height ?? inner
+  const left = Math.round((size - lw) / 2)
+  const top = Math.round((size - lh) / 2)
 
   await sharp({
     create: {
       width: size,
       height: size,
       channels: 4,
-      background: BACKGROUND,
+      background: BG,
     },
   })
-    .composite([{ input: logoBuffer, left, top }])
-    .png({ compressionLevel: 9 })
-    .toFile(join(outDir, filename))
+    .composite([{ input: logo, left, top }])
+    .png()
+    .toFile(outPath)
 
-  console.log(`✓ ${filename} (${size}×${size})`)
+  console.log("wrote", path.relative(ROOT, outPath), `${size}x${size}`)
 }
 
-await createIcon(512, "icon-512.png", 0.66)
-await createIcon(192, "icon-192.png", 0.66)
-await createIcon(180, "apple-touch-icon.png", 0.66)
-/** Maskable : logo plus petit (zone sûre ~80 % du cercle Android) */
-await createIcon(512, "icon-maskable-512.png", 0.52)
-await createIcon(192, "icon-maskable-192.png", 0.52)
+async function main() {
+  if (!fs.existsSync(SRC)) {
+    console.error("Source logo missing:", SRC)
+    process.exit(1)
+  }
 
-console.log("Icônes PWA générées dans public/icons/")
+  const logoBuf = await prepareLogo()
+  const iconsDir = path.join(ROOT, "public/icons")
+  fs.mkdirSync(iconsDir, { recursive: true })
+
+  await makeIcon(logoBuf, 192, 0.12, path.join(iconsDir, "icon-192.png"))
+  await makeIcon(logoBuf, 512, 0.12, path.join(iconsDir, "icon-512.png"))
+  await makeIcon(logoBuf, 180, 0.12, path.join(iconsDir, "apple-touch-icon.png"))
+  await makeIcon(logoBuf, 192, 0.22, path.join(iconsDir, "icon-maskable-192.png"))
+  await makeIcon(logoBuf, 512, 0.22, path.join(iconsDir, "icon-maskable-512.png"))
+  await makeIcon(logoBuf, 192, 0.12, path.join(ROOT, "public/icon-192.png"))
+  await makeIcon(logoBuf, 512, 0.12, path.join(ROOT, "public/icon-512.png"))
+  await makeIcon(logoBuf, 32, 0.08, path.join(ROOT, "public/favicon-32.png"))
+  await makeIcon(logoBuf, 48, 0.1, path.join(ROOT, "public/favicon.png"))
+
+  console.log("PWA icons regenerated (logo only, no text)")
+}
+
+main().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})

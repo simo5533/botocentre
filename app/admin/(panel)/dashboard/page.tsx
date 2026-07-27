@@ -75,7 +75,10 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <PortalPageWrapper className="admin-dashboard-page !px-0">
+    <PortalPageWrapper
+      data-visual-lock="ai-dashboard"
+      className="admin-dashboard-page !px-0"
+    >
       <AdminDashboardHero onAnalyze={() => setChatOpen(true)} />
 
       <AdminAIAssistantCard

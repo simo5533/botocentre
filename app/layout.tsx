@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   title: "BoToSchool — Portail scolaire",
   description:
     "BoToSchool centralise la scolarité, la communication et les services de votre établissement sur une plateforme fluide et sécurisée.",
-  applicationName: "BoToSchool",
+  applicationName: "BoTo",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "BoToSchool",
+    title: "BoTo",
   },
   formatDetection: {
     telephone: false,
@@ -45,6 +45,11 @@ export const metadata: Metadata = {
         sizes: "512x512",
       },
       {
+        url: "/favicon.png",
+        type: "image/png",
+        sizes: "48x48",
+      },
+      {
         url: "/favicon.ico",
         sizes: "any",
       },
@@ -56,7 +61,7 @@ export const metadata: Metadata = {
         type: "image/png",
       },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/icons/icon-192.png",
   },
   openGraph: {
     title: "BoToSchool — Portail scolaire",
@@ -78,10 +83,10 @@ export default function RootLayout({
           name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
         />
-        <meta name="theme-color" content="#2563EB" />
+        <meta name="theme-color" content="#1E63E9" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className="min-h-dvh bg-transparent font-sans antialiased text-slate-900">
+      <body className="min-h-dvh bg-transparent font-sans antialiased text-[var(--bs-text)]">
         <PortalThemeBackground />
         <div className="relative z-10 min-h-dvh">
           {/* Skip to main content link for accessibility */}

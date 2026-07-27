@@ -231,7 +231,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <aside
         className={cn(
           "admin-sidebar-panel services-sidebar portal-sidebar-dark services-sidebar-admin transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
-          "lg:rounded-none lg:w-64 lg:max-w-none lg:translate-x-0",
+          "lg:rounded-none lg:w-[272px] lg:max-w-none lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -242,7 +242,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           <Button
             variant="ghost"
             size="icon"
-            className="shrink-0 bg-white/80 text-[#64748B] shadow-sm hover:bg-white hover:text-[#0B3A67]"
+            className="shrink-0 h-10 w-10 bg-[var(--bs-surface)]/80 text-[var(--bs-text-muted)] shadow-sm hover:bg-[var(--bs-surface)] hover:text-[var(--bs-navy)]"
             onClick={() => setSidebarOpen(false)}
             aria-label="Fermer le menu"
           >
@@ -296,7 +296,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
             <Button
               variant="outline"
               size="sm"
-              className="w-full border-[rgba(29,111,255,0.2)] bg-white/80 text-[#0B3A67] hover:bg-white"
+              className="w-full border-[var(--bs-border)] bg-[var(--bs-surface)] text-[var(--bs-navy)] hover:bg-[var(--bs-surface-soft)]"
               onClick={handleLogout}
             >
               <LogOut className="mr-2 h-4 w-4" />
@@ -321,7 +321,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       </AnimatePresence>
 
       {/* Contenu principal */}
-      <div className="flex min-h-dvh flex-col lg:pl-64 lg:min-h-screen">
+      <div className="flex min-h-dvh flex-col lg:pl-[272px] lg:min-h-screen">
         <PortalShellHeader
           logoHref="/admin/dashboard"
           showMenuButton={false}

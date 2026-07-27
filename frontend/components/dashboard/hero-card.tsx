@@ -15,6 +15,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
 
   return (
     <motion.div
+      data-visual-lock="banner"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}

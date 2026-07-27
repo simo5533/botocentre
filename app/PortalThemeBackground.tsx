@@ -32,5 +32,11 @@ export function PortalThemeBackground() {
     return null
   }
 
-  return <div className="portal-theme-bg pointer-events-none fixed inset-0 z-0" aria-hidden />
+  return (
+    <div
+      data-visual-lock="background"
+      className="portal-theme-bg pointer-events-none fixed inset-0 z-0"
+      aria-hidden
+    />
+  )
 }

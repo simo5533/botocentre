@@ -91,7 +91,7 @@ export function ParentMobileNav({ className }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="touch-target flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-white/90 px-4 py-3 text-sm font-semibold text-blue-900 shadow-sm"
+        className="touch-target flex w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--bs-border)] bg-[var(--bs-surface)] px-4 py-3 text-sm font-semibold text-[var(--bs-navy)] shadow-[var(--bs-shadow-small)]"
         aria-label="Ouvrir tous les services"
       >
         <Menu className="h-5 w-5" />

@@ -51,6 +51,7 @@ export function StudentFeatherCard({
   if (variant === "primary") {
     return (
       <Card
+        data-visual-lock="banner"
         className={cn(
           "portal-feather-card-no-feather portal-student-primary-banner portal-student-hero-book relative flex min-h-[84px] w-full min-w-0 flex-col overflow-hidden border-0 p-0 shadow-none sm:min-h-[88px]",
           onClick && "cursor-pointer",

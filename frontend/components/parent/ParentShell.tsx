@@ -45,8 +45,10 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-white/25 via-sky-50/20 to-blue-50/15">
-      <PortalNavSidebar items={[...PARENT_DASHBOARD_NAV]} logoHref="/parent/dashboard" serviceRole="parent" />
+    <div className="flex min-h-screen bg-transparent">
+      <Suspense fallback={<aside className="hidden w-[272px] shrink-0 lg:block" aria-hidden />}>
+        <PortalNavSidebar items={[...PARENT_DASHBOARD_NAV]} logoHref="/parent/dashboard" serviceRole="parent" />
+      </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
         <PortalTopNavbar
           displayName={displayName}
@@ -54,7 +56,7 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
           logoHref="/parent/dashboard"
           onLogout={handleLogout}
         />
-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-30 w-full border-b border-blue-100/80 bg-white/95 px-3 py-2 backdrop-blur-xl lg:hidden">
+        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-30 w-full border-b border-[var(--bs-border)] bg-[var(--bs-nav-bg)]/95 px-3 py-2 backdrop-blur-xl lg:hidden">
           <Suspense fallback={null}>
             <ParentMobileNav />
           </Suspense>

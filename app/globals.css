@@ -4,6 +4,46 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* ── BotoSchool Enterprise Blue (source de vérité) ── */
+  --bs-app-bg: #EEF3F8;
+  --bs-section-bg: #F4F7FB;
+  --bs-nav-bg: #E6EEF7;
+  --bs-surface: #FFFFFF;
+  --bs-surface-soft: #F7F9FC;
+  --bs-surface-blue: #EAF2FF;
+
+  --bs-navy: #102A43;
+  --bs-primary: #1E63E9;
+  --bs-primary-strong: #174EA6;
+  --bs-primary-soft: #DCE9FF;
+  --bs-accent-gold: #E9A72F;
+
+  --bs-text: #102A43;
+  --bs-text-secondary: #40566D;
+  --bs-text-muted: #6A7C8E;
+  --bs-border: #D7E1EC;
+  --bs-border-strong: #BECBDC;
+
+  --bs-success: #138A5B;
+  --bs-success-soft: #E5F6EF;
+  --bs-warning: #C87800;
+  --bs-warning-soft: #FFF3D9;
+  --bs-danger: #C53B4D;
+  --bs-danger-soft: #FDEBED;
+  --bs-info: #1769AA;
+  --bs-info-soft: #E6F2FC;
+
+  --bs-radius-small: 8px;
+  --bs-radius-control: 10px;
+  --bs-radius-card: 14px;
+  --bs-radius-large: 18px;
+
+  --bs-shadow-small: 0 2px 8px rgba(16, 42, 67, 0.05);
+  --bs-shadow-card: 0 5px 18px rgba(16, 42, 67, 0.07);
+  --bs-shadow-modal: 0 20px 50px rgba(16, 42, 67, 0.16);
+
+  --bs-transition: 180ms ease-out;
+
   /* BoToSchool — palette bleue (alignée Tailwind blue) */
   --blue-50: #EFF6FF;
   --blue-100: #DBEAFE;
@@ -11,37 +51,37 @@
   --blue-300: #93C5FD;
   --blue-400: #60A5FA;
   --blue-500: #3B82F6;
-  --blue-600: #2563EB;
-  --blue-700: #1D4ED8;
+  --blue-600: #1E63E9;
+  --blue-700: #174EA6;
   --blue-800: #1E40AF;
   --blue-900: #1E3A8A;
   
-  /* BoToSchool — identité portail connecté */
-  --botoschool-blue: #0B3A67;
+  /* Alias legacy → Enterprise Blue (un seul système) */
+  --botoschool-blue: var(--bs-navy);
   --botoschool-blue-deep: #082B50;
-  --botoschool-blue-ia: #1D6FFF;
-  --botoschool-blue-light: #EAF4FF;
-  --botoschool-bg: #F4F8FF;
-  --botoschool-gold: #F5B63B;
-  --botoschool-text: #102A43;
-  --botoschool-text-muted: #64748B;
-  --botoschool-border: rgba(29, 111, 255, 0.18);
+  --botoschool-blue-ia: var(--bs-primary);
+  --botoschool-blue-light: var(--bs-surface-blue);
+  --botoschool-bg: var(--bs-app-bg);
+  --botoschool-gold: var(--bs-accent-gold);
+  --botoschool-text: var(--bs-text);
+  --botoschool-text-muted: var(--bs-text-muted);
+  --botoschool-border: var(--bs-border);
 
   /* Design Tokens */
   --bg-body: transparent;
-  --bg-surface: rgba(255, 255, 255, 0.65);
-  --bg-elevated: rgba(255, 255, 255, 0.85);
-  --bg-glass: rgba(255, 255, 255, 0.7);
-  --border-subtle: rgba(37, 99, 235, 0.12);
-  --border-soft: rgba(37, 99, 235, 0.22);
-  --text-main: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1);
-  --shadow-xl: 0 18px 45px rgba(15, 23, 42, 0.08);
-  --shadow-blue: 0 4px 14px 0 rgba(37, 99, 235, 0.18);
+  --bg-surface: var(--bs-surface);
+  --bg-elevated: var(--bs-surface);
+  --bg-glass: rgba(255, 255, 255, 0.92);
+  --border-subtle: var(--bs-border);
+  --border-soft: var(--bs-border-strong);
+  --text-main: var(--bs-text);
+  --text-secondary: var(--bs-text-secondary);
+  --text-muted: var(--bs-text-muted);
+  --shadow-sm: var(--bs-shadow-small);
+  --shadow-md: var(--bs-shadow-card);
+  --shadow-lg: var(--bs-shadow-card);
+  --shadow-xl: var(--bs-shadow-modal);
+  --shadow-blue: 0 4px 14px 0 rgba(30, 99, 233, 0.12);
 
   /* Voice Assistant Tokens */
   --bg-orb: linear-gradient(135deg, #60a5fa 0%, #2563eb 50%, #1d4ed8 100%);
@@ -78,26 +118,26 @@
   --orb-ring-thinking: rgba(29, 78, 216, 0.5);
   --orb-ring-speaking: rgba(96, 165, 250, 0.65);
 
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --card: rgba(255, 255, 255, 0.85);
-  --card-foreground: #0F172A;
-  --popover: rgba(255, 255, 255, 0.95);
-  --popover-foreground: #0F172A;
-  --primary: #2563EB;
+  --background: var(--bs-app-bg);
+  --foreground: var(--bs-text);
+  --card: var(--bs-surface);
+  --card-foreground: var(--bs-text);
+  --popover: var(--bs-surface);
+  --popover-foreground: var(--bs-text);
+  --primary: var(--bs-primary);
   --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
-  --secondary-foreground: #0F172A;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #DBEAFE;
-  --accent-foreground: #1E3A8A;
-  --destructive: #EF4444;
+  --secondary: var(--bs-section-bg);
+  --secondary-foreground: var(--bs-text);
+  --muted: var(--bs-surface-soft);
+  --muted-foreground: var(--bs-text-muted);
+  --accent: var(--bs-primary-soft);
+  --accent-foreground: var(--bs-primary-strong);
+  --destructive: var(--bs-danger);
   --destructive-foreground: #FFFFFF;
-  --border: rgba(37, 99, 235, 0.18);
-  --input: rgba(255, 255, 255, 0.9);
-  --ring: #2563EB;
-  --radius: 0.75rem;
+  --border: var(--bs-border);
+  --input: var(--bs-border-strong);
+  --ring: var(--bs-primary);
+  --radius: var(--bs-radius-control);
 }
 
 .dark {
@@ -126,27 +166,73 @@
   --font-sans: system-ui, -apple-system, "Inter", "SF Pro Display", sans-serif;
   --font-mono: "Fira Code", monospace;
 
-  --radius: 24px;
+  --radius: 10px;
+
+  --color-bs-app-bg: var(--bs-app-bg);
+  --color-bs-section-bg: var(--bs-section-bg);
+  --color-bs-nav-bg: var(--bs-nav-bg);
+  --color-bs-surface: var(--bs-surface);
+  --color-bs-surface-soft: var(--bs-surface-soft);
+  --color-bs-surface-blue: var(--bs-surface-blue);
+  --color-bs-navy: var(--bs-navy);
+  --color-bs-primary: var(--bs-primary);
+  --color-bs-primary-strong: var(--bs-primary-strong);
+  --color-bs-primary-soft: var(--bs-primary-soft);
+  --color-bs-accent-gold: var(--bs-accent-gold);
+  --color-bs-text: var(--bs-text);
+  --color-bs-text-secondary: var(--bs-text-secondary);
+  --color-bs-text-muted: var(--bs-text-muted);
+  --color-bs-border: var(--bs-border);
+  --color-bs-border-strong: var(--bs-border-strong);
+  --color-bs-success: var(--bs-success);
+  --color-bs-warning: var(--bs-warning);
+  --color-bs-danger: var(--bs-danger);
+  --color-bs-info: var(--bs-info);
 }
 
 @layer components {
-  /** Titres principaux — même style sur tous les portails (étudiant, admin, parent, prof) */
+  /** Titres principaux — Enterprise Blue, hors zones data-visual-lock */
   .portal-title {
-    @apply text-xl sm:text-2xl font-bold tracking-tight leading-tight text-slate-900;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--bs-text);
+  }
+
+  @media (min-width: 768px) {
+    .portal-title {
+      font-size: 26px;
+    }
   }
 
   .portal-title-invert {
-    @apply text-xl sm:text-2xl font-bold tracking-tight leading-tight text-slate-900 dark:text-white;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--bs-text);
+  }
+
+  @media (min-width: 768px) {
+    .portal-title-invert {
+      font-size: 26px;
+    }
   }
 
   /** Sous-titre sous le titre de barre (email, etc.) */
   .portal-title-sub {
-    @apply text-xs text-slate-500 dark:text-slate-400;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--bs-text-muted);
   }
 
-  /** Titres de cartes / widgets (même graisse et suivi que les titres principaux, taille réduite) */
+  /** Titres de cartes / widgets */
   .portal-widget-heading {
-    @apply text-lg font-bold tracking-tight text-slate-900 dark:text-white;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--bs-text);
   }
 
   /** Panneau admin : formulaires et tableaux lisibles sur mobile */
@@ -188,7 +274,7 @@
     @apply space-y-4 p-0 sm:space-y-6;
   }
 
-  /** Cartes portail — fond blanc ; plume sur bandeau droit (.portal-card-feather-panel) */
+  /** Cartes portail — fond blanc ; plume sur bandeau droit (.portal-card-feather-panel) — inchangé (zones KPI/IA) */
   .portal-feather-card {
     position: relative;
     overflow: hidden;
@@ -761,14 +847,14 @@
 
   /* ——— ServiceMenuCard — cartes menu latéral premium 3D ——— */
   .service-menu-card {
-    --smc-text: #102a63;
-    --smc-radius: 18px;
-    --smc-icon-size: 40px;
-    --smc-icon-radius: 12px;
-    --smc-min-h: 56px;
-    --smc-gap: 0.6rem;
-    --smc-shadow: 0 5px 12px rgba(39, 91, 180, 0.12), 0 1px 3px rgba(16, 42, 99, 0.05);
-    --smc-shadow-hover: 0 8px 16px rgba(39, 91, 180, 0.16), 0 2px 4px rgba(16, 42, 99, 0.07);
+    --smc-text: var(--bs-text);
+    --smc-radius: 12px;
+    --smc-icon-size: 36px;
+    --smc-icon-radius: 10px;
+    --smc-min-h: 48px;
+    --smc-gap: 0.625rem;
+    --smc-shadow: none;
+    --smc-shadow-hover: none;
 
     position: relative;
     display: flex;
@@ -777,20 +863,21 @@
     min-width: 0;
     align-items: center;
     gap: var(--smc-gap);
-    padding: 0.45rem 0.65rem;
+    padding: 0.4rem 0.75rem;
     border-radius: var(--smc-radius);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(238, 244, 255, 0.92));
-    box-shadow: var(--smc-shadow);
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
     color: var(--smc-text);
     text-decoration: none;
     overflow: hidden;
     isolation: isolate;
+    font-size: 15px;
+    font-weight: 600;
     transition:
-      transform 200ms ease,
-      box-shadow 200ms ease,
-      border-color 200ms ease,
-      background 200ms ease;
+      background var(--bs-transition),
+      border-color var(--bs-transition),
+      color var(--bs-transition);
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
@@ -798,15 +885,14 @@
   .service-menu-card::before {
     content: "";
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
     z-index: 0;
     pointer-events: none;
-    border-radius: inherit;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0) 42%
-    );
+    border-radius: 0 2px 2px 0;
+    background: transparent;
   }
 
   .service-menu-card > * {
@@ -815,16 +901,18 @@
   }
 
   .service-menu-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--smc-shadow-hover);
+    background: rgba(30, 99, 233, 0.08);
+    transform: none;
+    box-shadow: none;
   }
 
   .service-menu-card:active {
-    transform: scale(0.985);
+    transform: none;
+    background: rgba(30, 99, 233, 0.12);
   }
 
   .service-menu-card:focus-visible {
-    outline: 2px solid #1d6fff;
+    outline: 2px solid var(--bs-primary);
     outline-offset: 2px;
   }
 
@@ -842,10 +930,9 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--smc-icon-radius);
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    box-shadow:
-      0 4px 10px rgba(39, 91, 180, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
   }
 
   .service-menu-card__glyph {
@@ -864,119 +951,98 @@
 
   .service-menu-card__label {
     display: block;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    line-height: 1.25;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
     color: var(--smc-text);
     word-break: break-word;
     overflow-wrap: anywhere;
   }
 
   .service-menu-card__desc {
-    font-size: 0.68rem;
+    font-size: 12px;
     font-weight: 500;
     line-height: 1.2;
-    color: rgba(16, 42, 99, 0.62);
+    color: var(--bs-text-muted);
   }
 
   .service-menu-card__active-dot {
-    position: absolute;
-    top: 0.55rem;
-    right: 0.65rem;
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 999px;
-    background: currentColor;
-    opacity: 0.85;
+    display: none;
   }
 
-  /* Accents icône pastel */
+  /* Accents icône — discrets */
   .service-menu-card__icon--blue {
-    background: linear-gradient(145deg, #e8f1ff, #d6e8ff);
-    color: #1d6fff;
+    background: var(--bs-primary-soft);
+    color: var(--bs-primary);
   }
   .service-menu-card__icon--orange {
-    background: linear-gradient(145deg, #fff1e6, #ffe0cc);
-    color: #e67a2e;
+    background: var(--bs-warning-soft);
+    color: var(--bs-warning);
   }
   .service-menu-card__icon--green {
-    background: linear-gradient(145deg, #e7faf3, #d2f3e8);
-    color: #0d9f7a;
+    background: var(--bs-success-soft);
+    color: var(--bs-success);
   }
   .service-menu-card__icon--purple {
-    background: linear-gradient(145deg, #f1e9ff, #e4d6ff);
-    color: #7c4dff;
+    background: var(--bs-primary-soft);
+    color: var(--bs-primary-strong);
   }
   .service-menu-card__icon--pink {
-    background: linear-gradient(145deg, #ffe8f1, #ffd4e4);
-    color: #e04080;
+    background: var(--bs-danger-soft);
+    color: var(--bs-danger);
   }
   .service-menu-card__icon--cyan {
-    background: linear-gradient(145deg, #e6f9ff, #d0f1ff);
-    color: #0891b2;
+    background: var(--bs-info-soft);
+    color: var(--bs-info);
   }
   .service-menu-card__icon--lavender {
-    background: linear-gradient(145deg, #eee8ff, #ddd4ff);
-    color: #6b5ce0;
+    background: var(--bs-surface-blue);
+    color: var(--bs-primary-strong);
   }
   .service-menu-card__icon--slate {
-    background: linear-gradient(145deg, #eef2f7, #e2e8f0);
-    color: #475569;
+    background: var(--bs-section-bg);
+    color: var(--bs-text-secondary);
   }
 
-  /* Variantes tonales discrètes */
-  .service-menu-card--student {
-    --smc-shadow: 0 8px 18px rgba(39, 91, 180, 0.15), 0 2px 4px rgba(16, 42, 99, 0.05);
-  }
-  .service-menu-card--parent {
-    --smc-shadow: 0 8px 16px rgba(39, 91, 180, 0.12), 0 2px 4px rgba(16, 42, 99, 0.05);
-  }
-  .service-menu-card--teacher {
-    --smc-shadow: 0 8px 16px rgba(8, 145, 178, 0.12), 0 2px 4px rgba(16, 42, 99, 0.06);
-  }
+  .service-menu-card--student,
+  .service-menu-card--parent,
+  .service-menu-card--teacher,
   .service-menu-card--admin {
-    --smc-radius: 16px;
-    --smc-shadow: 0 5px 12px rgba(11, 58, 103, 0.1), 0 1px 2px rgba(16, 42, 99, 0.05);
+    --smc-radius: 12px;
+    --smc-shadow: none;
   }
 
-  /* État actif — bleu royal type « Tableau de bord » */
+  /* État actif — soft primary + indicateur 3px */
   .service-menu-card--active {
-    border-color: rgba(255, 255, 255, 0.35);
-    background: linear-gradient(135deg, #1d6fff 0%, #0b57d0 55%, #0a4bb8 100%);
-    color: #ffffff;
-    box-shadow:
-      0 10px 22px rgba(29, 111, 255, 0.32),
-      0 3px 8px rgba(11, 58, 103, 0.18);
+    border-color: transparent;
+    background: var(--bs-primary-soft);
+    color: var(--bs-primary-strong);
+    box-shadow: none;
   }
 
   .service-menu-card--active::before {
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.22) 0%,
-      rgba(255, 255, 255, 0) 50%
-    );
+    background: var(--bs-primary);
   }
 
   .service-menu-card--active .service-menu-card__label,
   .service-menu-card--active .service-menu-card__desc {
-    color: #ffffff;
+    color: var(--bs-primary-strong);
   }
 
   .service-menu-card--active .service-menu-card__desc {
-    color: rgba(255, 255, 255, 0.82);
+    color: var(--bs-text-secondary);
   }
 
   .service-menu-card__icon--active {
-    background: rgba(255, 255, 255, 0.2) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.4);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    background: var(--bs-surface) !important;
+    color: var(--bs-primary-strong) !important;
+    border-color: transparent;
+    box-shadow: none;
   }
 
   .service-menu-card--active:hover {
-    box-shadow:
-      0 14px 28px rgba(29, 111, 255, 0.36),
-      0 4px 10px rgba(11, 58, 103, 0.2);
+    background: var(--bs-primary-soft);
+    box-shadow: none;
   }
 
   .service-menu-nav {
@@ -997,8 +1063,8 @@
   @media (max-width: 360px) {
     .service-menu-card {
       --smc-icon-size: 36px;
-      --smc-min-h: 52px;
-      padding: 0.4rem 0.55rem;
+      --smc-min-h: 48px;
+      padding: 0.35rem 0.65rem;
       gap: 0.5rem;
     }
     .service-menu-card__glyph {
@@ -1032,62 +1098,62 @@
 
   .services-nav-link,
   .admin-nav-link {
-    @apply relative flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200;
-    color: var(--botoschool-text);
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    @apply relative flex min-h-[48px] w-full items-center gap-3 rounded-[12px] px-3.5 py-2.5 text-[15px] font-semibold transition-all;
+    color: var(--bs-text);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .services-nav-link:hover,
   .admin-nav-link:hover {
-    background: rgba(255, 255, 255, 0.94);
-    color: var(--botoschool-blue);
+    background: rgba(30, 99, 233, 0.08);
+    color: var(--bs-primary-strong);
   }
 
   .admin-nav-link:active {
-    transform: scale(0.98);
+    transform: none;
   }
 
   .services-nav-link-active,
   .admin-nav-link-active {
-    background: #ffffff;
-    color: var(--botoschool-blue);
-    border-left: 3px solid var(--botoschool-blue-ia);
-    box-shadow: 0 6px 20px rgba(11, 58, 103, 0.08);
+    background: var(--bs-primary-soft);
+    color: var(--bs-primary-strong);
+    border-left: 3px solid var(--bs-primary);
+    box-shadow: none;
   }
 
   .services-nav-link-active:hover,
   .admin-nav-link-active:hover {
-    background: #ffffff;
-    color: var(--botoschool-blue);
+    background: var(--bs-primary-soft);
+    color: var(--bs-primary-strong);
   }
 
   .portal-sidebar-dark .portal-nav-active {
-    background: #ffffff;
-    color: #0B3A67;
-    border-left: 3px solid #1D6FFF;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    background: var(--bs-primary-soft);
+    color: var(--bs-primary-strong);
+    border-left: 3px solid var(--bs-primary);
   }
 
   .portal-sidebar-dark .portal-nav-item {
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    @apply text-[#102A43] hover:text-[#0B3A67];
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: var(--bs-text);
   }
 
   .portal-sidebar-dark .portal-nav-item:hover {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(30, 99, 233, 0.08);
+    color: var(--bs-primary-strong);
   }
 
   .portal-sidebar-dark .portal-nav-item span,
   .portal-sidebar-dark .portal-nav-item svg {
-    @apply text-inherit;
+    color: inherit;
   }
 
   .portal-sidebar-dark .portal-nav-active span {
-    @apply text-[#0B3A67];
+    color: var(--bs-primary-strong);
   }
 
   /** Grille mobile type « app » */
@@ -1451,9 +1517,10 @@
   }
 
   .admin-mobile-header {
-    @apply sticky top-0 z-40 border-b bg-white/95 backdrop-blur-xl;
-    border-color: var(--botoschool-border);
-    box-shadow: 0 8px 28px rgba(11, 58, 103, 0.06);
+    @apply sticky top-0 z-40 border-b backdrop-blur-xl;
+    background: var(--bs-nav-bg);
+    border-color: var(--bs-border);
+    box-shadow: var(--bs-shadow-small);
     padding-top: max(0.25rem, env(safe-area-inset-top));
   }
 
@@ -1479,12 +1546,10 @@
   }
 
   .portal-header-card {
-    background: #ffffff;
-    border-radius: 1rem;
-    border: 1px solid rgba(29, 111, 255, 0.1);
-    box-shadow:
-      0 4px 14px rgba(11, 58, 103, 0.1),
-      0 1px 3px rgba(11, 58, 103, 0.06);
+    background: var(--bs-nav-bg);
+    border-radius: var(--bs-radius-card);
+    border: 1px solid var(--bs-border);
+    box-shadow: var(--bs-shadow-small);
   }
 
   .portal-header-card-centered-title .portal-header-title-centered {
@@ -1561,11 +1626,21 @@
   }
 
   .portal-header-menu-btn {
-    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#0B3A67] transition-colors hover:bg-blue-50/80;
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-colors;
+    color: var(--bs-navy);
+  }
+
+  .portal-header-menu-btn:hover {
+    background: rgba(30, 99, 233, 0.08);
   }
 
   .portal-header-action-btn {
-    @apply relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#0B3A67] transition-colors hover:bg-blue-50/80;
+    @apply relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-colors;
+    color: var(--bs-navy);
+  }
+
+  .portal-header-action-btn:hover {
+    background: rgba(30, 99, 233, 0.08);
   }
 
   .logo-header {
@@ -1636,8 +1711,8 @@
     z-index: 50;
     display: flex;
     flex-direction: column;
-    width: min(88vw, 20.5rem);
-    max-width: 328px;
+    width: min(88vw, 360px);
+    max-width: 360px;
     border-top-right-radius: 1.75rem;
     border-bottom-right-radius: 1.75rem;
     box-shadow: 10px 0 48px rgba(11, 58, 103, 0.12);
@@ -1647,7 +1722,7 @@
   @media (min-width: 1024px) {
     .admin-sidebar-panel {
       border-radius: 0;
-      width: 16rem;
+      width: 272px;
       max-width: none;
     }
   }
@@ -2286,12 +2361,28 @@
   }
 
   .admin-btn-primary {
-    @apply h-11 w-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-sm font-semibold text-white shadow-[0_8px_26px_rgba(37,99,235,0.35)] hover:from-blue-700 hover:to-blue-600 sm:h-12 sm:text-base;
+    height: 44px;
+    width: 100%;
+    border-radius: var(--bs-radius-control);
+    background: var(--bs-primary);
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+    box-shadow: var(--bs-shadow-small);
+    transition: background var(--bs-transition);
   }
 
-  /* Tableau admin — style SchoolApp (en-tête bleu clair, lignes aérées, badges pilule) */
+  .admin-btn-primary:hover {
+    background: var(--bs-primary-strong);
+  }
+
+  /* Tableau admin — Enterprise Blue */
   .admin-table-wrap {
-    @apply overflow-x-auto rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)];
+    overflow-x: auto;
+    border-radius: var(--bs-radius-card);
+    border: 1px solid var(--bs-border);
+    background: var(--bs-surface);
+    box-shadow: var(--bs-shadow-small);
   }
 
   .admin-table {
@@ -2299,64 +2390,110 @@
   }
 
   .admin-table thead {
-    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    background: var(--bs-nav-bg);
   }
 
   .admin-table thead tr {
-    @apply border-b border-slate-200;
+    border-bottom: 1px solid var(--bs-border);
   }
 
   .admin-table thead th {
-    @apply border-r border-slate-200 px-4 py-3 text-left text-sm font-semibold text-[#2563EB] last:border-r-0;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bs-text-secondary);
+    border-right: 1px solid var(--bs-border);
+  }
+
+  .admin-table thead th:last-child {
+    border-right: none;
   }
 
   .admin-table tbody tr {
-    @apply border-b border-slate-100 bg-white transition-colors hover:bg-slate-50/90;
+    border-bottom: 1px solid var(--bs-border);
+    background: var(--bs-surface);
+    transition: background var(--bs-transition);
+  }
+
+  .admin-table tbody tr:hover {
+    background: var(--bs-surface-soft);
   }
 
   .admin-table tbody tr:last-child {
-    @apply border-b-0;
+    border-bottom: none;
   }
 
   .admin-table tbody td {
-    @apply border-r border-slate-100 px-4 py-3.5 align-middle text-sm text-slate-700 last:border-r-0;
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+    font-size: 14px;
+    color: var(--bs-text-secondary);
+    border-right: 1px solid transparent;
   }
 
   .admin-table-badge {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 12px;
+    font-weight: 600;
   }
 
   .admin-table-badge--success {
-    @apply bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80;
+    background: var(--bs-success-soft);
+    color: var(--bs-success);
   }
 
   .admin-table-badge--danger {
-    @apply bg-red-50 text-red-700 ring-1 ring-red-200/80;
+    background: var(--bs-danger-soft);
+    color: var(--bs-danger);
   }
 
   .admin-table-badge--warning {
-    @apply bg-amber-50 text-amber-800 ring-1 ring-amber-200/80;
+    background: var(--bs-warning-soft);
+    color: var(--bs-warning);
   }
 
   .admin-table-badge--info {
-    @apply bg-blue-50 text-blue-700 ring-1 ring-blue-200/80;
+    background: var(--bs-info-soft);
+    color: var(--bs-info);
   }
 
   .admin-table-footer {
-    @apply flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/70 px-4 py-3 text-sm text-slate-600;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-top: 1px solid var(--bs-border);
+    background: var(--bs-section-bg);
+    padding: 0.75rem 1rem;
+    font-size: 14px;
+    color: var(--bs-text-secondary);
   }
 
   .admin-table thead th.admin-table-sticky {
-    @apply sticky left-0 z-10 border-r border-slate-200;
-    background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    border-right: 1px solid var(--bs-border);
+    background: var(--bs-nav-bg);
   }
 
   .admin-table tbody td.admin-table-sticky {
-    @apply sticky left-0 z-[1] border-r border-slate-200 bg-white font-medium text-slate-800;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right: 1px solid var(--bs-border);
+    background: var(--bs-surface);
+    font-weight: 500;
+    color: var(--bs-text);
   }
 
   .admin-table tbody tr:hover td.admin-table-sticky {
-    @apply bg-slate-50/90;
+    background: var(--bs-surface-soft);
   }
 
   .admin-table--grid thead th {
@@ -2989,4 +3126,11 @@
     min-height: 44px;
     min-width: 44px;
   }
+}
+
+/* BotoSchool Enterprise - marqueurs zones protegees (aucun rendu) */
+[data-visual-lock="banner"],
+[data-visual-lock="background"],
+[data-visual-lock="ai-dashboard"] {
+  /* Attribut non visuel uniquement - ne pas ajouter de styles ici. */
 }

@@ -1,19 +1,19 @@
 import type { MetadataRoute } from "next"
 
-/** Manifest PWA — icônes carrées avec marges (public/icons/). */
+/** Manifest PWA — icône = logo cerveau seul (sans texte). */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "BoToSchool — Portail scolaire",
-    short_name: "BoToSchool",
+    name: "BoToSchool",
+    short_name: "BoTo",
     description:
-      "BoToSchool centralise la scolarité, la communication et les services de votre établissement.",
+      "Portail scolaire : scolarité, communication et services de l'établissement.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#E8F2FF",
-    theme_color: "#2563EB",
+    background_color: "#EEF3F8",
+    theme_color: "#1E63E9",
     lang: "fr",
     dir: "ltr",
     categories: ["education", "productivity"],
