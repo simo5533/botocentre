@@ -87,6 +87,10 @@ export async function GET(req: NextRequest) {
           email: true,
           filiere: true,
           annee: true,
+          inscriptionFee: true,
+          inscriptionFeePaid: true,
+          transportFee: true,
+          transportFeePaid: true,
           classe: { select: { id: true, name: true, referenceMonthlyFee: true } },
         },
       }),
@@ -164,7 +168,16 @@ export async function GET(req: NextRequest) {
       const latest = latestByStudent.get(s.id)
       const refFee = s.classe?.referenceMonthlyFee
       return {
-        ...s,
+        id: s.id,
+        firstName: s.firstName,
+        lastName: s.lastName,
+        email: s.email,
+        filiere: s.filiere,
+        annee: s.annee,
+        inscriptionFee: s.inscriptionFee != null ? s.inscriptionFee.toString() : null,
+        inscriptionFeePaid: s.inscriptionFeePaid,
+        transportFee: s.transportFee != null ? s.transportFee.toString() : null,
+        transportFeePaid: s.transportFeePaid,
         classe: s.classe
           ? {
               id: s.classe.id,

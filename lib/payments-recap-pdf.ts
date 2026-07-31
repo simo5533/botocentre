@@ -35,14 +35,16 @@ const MONTHS_FR = [
 ]
 
 const COLS = [
-  { label: "Élève", w: 130 },
-  { label: "Classe", w: 72 },
-  { label: "Mois", w: 72 },
-  { label: "Remise", w: 62 },
-  { label: "Mode", w: 58 },
-  { label: "Total cumulé", w: 78 },
-  { label: "Mois payés", w: 52 },
-  { label: "Statut", w: 52 },
+  { label: "Élève", w: 108 },
+  { label: "Classe", w: 58 },
+  { label: "Mois", w: 58 },
+  { label: "Remise", w: 50 },
+  { label: "Mode", w: 48 },
+  { label: "Inscription", w: 72 },
+  { label: "Transport", w: 72 },
+  { label: "Total cumulé", w: 70 },
+  { label: "Mois payés", w: 48 },
+  { label: "Statut", w: 48 },
 ] as const
 
 function pdfSafeText(input: string): string {
@@ -162,6 +164,7 @@ export async function buildPaymentsRecapPdfBytes(data: PaymentsRecapData): Promi
     `Élèves : ${s.studentCount} · Payés ce mois : ${s.paidThisMonthCount}`,
     `Total mois : ${formatDh(s.monthTotalAmount)} · Remises mois : ${formatDh(s.monthTotalRemise)}`,
     `Total cumulé (tous élèves) : ${formatDh(s.lifetimeTotalAmount)} · Remises cumulées : ${formatDh(s.lifetimeTotalRemise)}`,
+    `Inscription payée : ${s.inscriptionPaidCount} (${formatDh(s.inscriptionFeesTotal)}) · Transport payé : ${s.transportPaidCount} (${formatDh(s.transportFeesTotal)})`,
   ]
   for (const line of summaryLines) {
     page.drawText(pdfSafeText(line), {
@@ -194,6 +197,16 @@ export async function buildPaymentsRecapPdfBytes(data: PaymentsRecapData): Promi
     const monthAmt = st.monthPayment?.amount ? formatDh(parseAmount(st.monthPayment.amount)) : "—"
     const monthRemise = st.monthPayment?.remise ? formatDh(parseAmount(st.monthPayment.remise)) : "—"
     const mode = paymentMethodLabel(st.monthPayment?.paymentMethod)
+    const insc = st.inscriptionFee
+      ? `${formatDh(parseAmount(st.inscriptionFee))}${st.inscriptionFeePaid ? " OK" : ""}`
+      : st.inscriptionFeePaid
+        ? "Payé"
+        : "—"
+    const transp = st.transportFee
+      ? `${formatDh(parseAmount(st.transportFee))}${st.transportFeePaid ? " OK" : ""}`
+      : st.transportFeePaid
+        ? "Payé"
+        : "—"
     const lifeTotal = formatDh(parseAmount(st.lifetime.totalAmount))
     const status = st.monthPayment?.amount?.trim() ? "Payé" : "Non payé"
 
@@ -203,9 +216,11 @@ export async function buildPaymentsRecapPdfBytes(data: PaymentsRecapData): Promi
       truncate(monthAmt, font, 8, COLS[2].w - 8),
       truncate(monthRemise, font, 8, COLS[3].w - 8),
       truncate(mode, font, 8, COLS[4].w - 8),
-      truncate(lifeTotal, font, 8, COLS[5].w - 8),
-      truncate(String(st.lifetime.monthsCount), font, 8, COLS[6].w - 8),
-      truncate(status, font, 8, COLS[7].w - 8),
+      truncate(insc, font, 8, COLS[5].w - 8),
+      truncate(transp, font, 8, COLS[6].w - 8),
+      truncate(lifeTotal, font, 8, COLS[7].w - 8),
+      truncate(String(st.lifetime.monthsCount), font, 8, COLS[8].w - 8),
+      truncate(status, font, 8, COLS[9].w - 8),
     ]
 
     let x = MARGIN

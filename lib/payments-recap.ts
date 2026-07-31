@@ -14,6 +14,10 @@ export type RecapStudentRow = {
   annee: string
   financialStatus: string
   classe: { name: string; referenceMonthlyFee: string | null } | null
+  inscriptionFee: string | null
+  inscriptionFeePaid: boolean
+  transportFee: string | null
+  transportFeePaid: boolean
   monthPayment: {
     amount: string
     remise: string | null
@@ -38,6 +42,10 @@ export type PaymentsRecapData = {
     monthTotalRemise: number
     lifetimeTotalAmount: number
     lifetimeTotalRemise: number
+    inscriptionPaidCount: number
+    transportPaidCount: number
+    inscriptionFeesTotal: number
+    transportFeesTotal: number
   }
   students: RecapStudentRow[]
 }
@@ -70,6 +78,10 @@ export async function fetchPaymentsRecap(yearMonth: string, q?: string): Promise
       filiere: true,
       annee: true,
       financialStatus: true,
+      inscriptionFee: true,
+      inscriptionFeePaid: true,
+      transportFee: true,
+      transportFeePaid: true,
       classe: { select: { name: true, referenceMonthlyFee: true } },
     },
   })
@@ -162,11 +174,17 @@ export async function fetchPaymentsRecap(yearMonth: string, q?: string): Promise
   let monthTotalRemise = 0
   let lifetimeTotalAmount = 0
   let lifetimeTotalRemise = 0
+  let inscriptionPaidCount = 0
+  let transportPaidCount = 0
+  let inscriptionFeesTotal = 0
+  let transportFeesTotal = 0
 
   const rows: RecapStudentRow[] = students.map((s) => {
     const month = latestByStudent.get(s.id) ?? null
     const life = lifetimeMap.get(s.id)
     const refFee = s.classe?.referenceMonthlyFee
+    const inscriptionFee = s.inscriptionFee != null ? s.inscriptionFee.toString() : null
+    const transportFee = s.transportFee != null ? s.transportFee.toString() : null
 
     if (month?.amount) {
       paidThisMonthCount += 1
@@ -179,6 +197,11 @@ export async function fetchPaymentsRecap(yearMonth: string, q?: string): Promise
     lifetimeTotalAmount += lifeAmount
     lifetimeTotalRemise += lifeRemise
 
+    if (s.inscriptionFeePaid) inscriptionPaidCount += 1
+    if (s.transportFeePaid) transportPaidCount += 1
+    inscriptionFeesTotal += parseDecimal(s.inscriptionFee)
+    transportFeesTotal += parseDecimal(s.transportFee)
+
     return {
       id: s.id,
       firstName: s.firstName,
@@ -187,6 +210,10 @@ export async function fetchPaymentsRecap(yearMonth: string, q?: string): Promise
       filiere: s.filiere,
       annee: s.annee,
       financialStatus: s.financialStatus,
+      inscriptionFee,
+      inscriptionFeePaid: s.inscriptionFeePaid,
+      transportFee,
+      transportFeePaid: s.transportFeePaid,
       classe: s.classe
         ? {
             name: s.classe.name,
@@ -212,6 +239,10 @@ export async function fetchPaymentsRecap(yearMonth: string, q?: string): Promise
       monthTotalRemise,
       lifetimeTotalAmount,
       lifetimeTotalRemise,
+      inscriptionPaidCount,
+      transportPaidCount,
+      inscriptionFeesTotal,
+      transportFeesTotal,
     },
     students: rows,
   }

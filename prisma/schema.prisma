@@ -63,6 +63,13 @@ model Student {
   isLoginBlocked      Boolean @default(false)
   loginBlockedMessage String?
 
+  /// Frais d'inscription (MAD) — saisie trésorerie
+  inscriptionFee     Decimal? @db.Decimal(12, 2)
+  inscriptionFeePaid Boolean  @default(false)
+  /// Frais de transport (MAD) — saisie trésorerie
+  transportFee       Decimal? @db.Decimal(12, 2)
+  transportFeePaid   Boolean  @default(false)
+
   // Classe (groupe limité à capacity étudiants)
   classId Int?
   classe  Classe?   @relation(fields: [classId], references: [id], onDelete: SetNull)

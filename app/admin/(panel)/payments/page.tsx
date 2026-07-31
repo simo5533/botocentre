@@ -26,6 +26,10 @@ type MonthRow = {
   email: string
   filiere: string
   annee: string
+  inscriptionFee: string | null
+  inscriptionFeePaid: boolean
+  transportFee: string | null
+  transportFeePaid: boolean
   classe: { id: number; name: string; referenceMonthlyFee: string | null } | null
   latestPayment: {
     amount: string
@@ -48,6 +52,10 @@ type RecapStudentRow = {
   annee: string
   financialStatus: string
   classe: { name: string; referenceMonthlyFee: string | null } | null
+  inscriptionFee: string | null
+  inscriptionFeePaid: boolean
+  transportFee: string | null
+  transportFeePaid: boolean
   monthPayment: {
     amount: string
     remise: string | null
@@ -70,6 +78,10 @@ type RecapSummary = {
   monthTotalRemise: number
   lifetimeTotalAmount: number
   lifetimeTotalRemise: number
+  inscriptionPaidCount: number
+  transportPaidCount: number
+  inscriptionFeesTotal: number
+  transportFeesTotal: number
 }
 
 type HistoryRow = {
@@ -113,6 +125,10 @@ export default function AdminPaymentsPage() {
   const [remiseDraft, setRemiseDraft] = useState<Record<number, string>>({})
   const [motifDraft, setMotifDraft] = useState<Record<number, string>>({})
   const [descriptionDraft, setDescriptionDraft] = useState<Record<number, string>>({})
+  const [inscriptionFeeDraft, setInscriptionFeeDraft] = useState<Record<number, string>>({})
+  const [inscriptionPaidDraft, setInscriptionPaidDraft] = useState<Record<number, boolean>>({})
+  const [transportFeeDraft, setTransportFeeDraft] = useState<Record<number, string>>({})
+  const [transportPaidDraft, setTransportPaidDraft] = useState<Record<number, boolean>>({})
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -181,6 +197,10 @@ export default function AdminPaymentsPage() {
         const rDraft: Record<number, string> = {}
         const motifD: Record<number, string> = {}
         const descD: Record<number, string> = {}
+        const inscFee: Record<number, string> = {}
+        const inscPaid: Record<number, boolean> = {}
+        const transpFee: Record<number, string> = {}
+        const transpPaid: Record<number, boolean> = {}
         const methodOptions = paymentMethodSelectOptions()
         const defaultMethod = methodOptions[0]?.value ?? "CASH"
         for (const r of items) {
@@ -201,12 +221,20 @@ export default function AdminPaymentsPage() {
           rDraft[r.id] = r.latestPayment.remise ? String(r.latestPayment.remise).replace(",", ".") : ""
           motifD[r.id] = r.latestPayment.motif ?? ""
           descD[r.id] = r.latestPayment.description ?? r.latestPayment.note ?? ""
+          inscFee[r.id] = r.inscriptionFee ? String(r.inscriptionFee).replace(",", ".") : ""
+          inscPaid[r.id] = Boolean(r.inscriptionFeePaid)
+          transpFee[r.id] = r.transportFee ? String(r.transportFee).replace(",", ".") : ""
+          transpPaid[r.id] = Boolean(r.transportFeePaid)
         }
         setAmountDraft(draft)
         setMethodDraft(mDraft)
         setRemiseDraft(rDraft)
         setMotifDraft(motifD)
         setDescriptionDraft(descD)
+        setInscriptionFeeDraft(inscFee)
+        setInscriptionPaidDraft(inscPaid)
+        setTransportFeeDraft(transpFee)
+        setTransportPaidDraft(transpPaid)
       }
     } catch {
       setError("Erreur réseau")
@@ -273,6 +301,22 @@ export default function AdminPaymentsPage() {
     }
     return out
   }, [rows, amountDraft, methodDraft, remiseDraft, motifDraft, descriptionDraft])
+
+  const pendingFeeEntries = useMemo(() => {
+    const parseFee = (raw: string): number | null => {
+      const t = raw.trim().replace(",", ".")
+      if (t === "") return null
+      const n = Number(t)
+      return Number.isFinite(n) && n >= 0 ? n : null
+    }
+    return rows.map((r) => ({
+      studentId: r.id,
+      inscriptionFee: parseFee(inscriptionFeeDraft[r.id] ?? ""),
+      inscriptionFeePaid: Boolean(inscriptionPaidDraft[r.id]),
+      transportFee: parseFee(transportFeeDraft[r.id] ?? ""),
+      transportFeePaid: Boolean(transportPaidDraft[r.id]),
+    }))
+  }, [rows, inscriptionFeeDraft, inscriptionPaidDraft, transportFeeDraft, transportPaidDraft])
 
   const downloadRecapPdf = async () => {
     setRecapPdfLoading(true)
@@ -343,26 +387,51 @@ export default function AdminPaymentsPage() {
   }
 
   const handleSave = async () => {
-    if (pendingEntries.length === 0) {
-      setSaveMessage("Saisissez au moins un montant (DH) pour un élève.")
+    if (pendingEntries.length === 0 && pendingFeeEntries.length === 0) {
+      setSaveMessage("Saisissez au moins un montant ou des frais pour un élève.")
       return
     }
     setSaving(true)
     setSaveMessage(null)
     setError(null)
     try {
-      const res = await fetch("/api/admin/payments/month", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ yearMonth, entries: pendingEntries }),
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        setError(data.error || "Enregistrement impossible")
-        return
+      const messages: string[] = []
+
+      if (pendingFeeEntries.length > 0) {
+        const feesRes = await fetch("/api/admin/payments/student-fees", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ entries: pendingFeeEntries }),
+        })
+        const feesData = await feesRes.json()
+        if (!feesRes.ok) {
+          setError(feesData.error || "Enregistrement des frais impossible")
+          return
+        }
+        messages.push(
+          `Frais inscription / transport : ${feesData.data?.updated?.length ?? pendingFeeEntries.length} élève(s).`,
+        )
       }
-      setSaveMessage(`${data.data?.created?.length ?? pendingEntries.length} ligne(s) ajoutée(s) à l’historique pour ${yearMonth}.`)
+
+      if (pendingEntries.length > 0) {
+        const res = await fetch("/api/admin/payments/month", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ yearMonth, entries: pendingEntries }),
+        })
+        const data = await res.json()
+        if (!res.ok) {
+          setError(data.error || "Enregistrement mensuel impossible")
+          return
+        }
+        messages.push(
+          `${data.data?.created?.length ?? pendingEntries.length} ligne(s) mensuelle(s) pour ${yearMonth}.`,
+        )
+      }
+
+      setSaveMessage(messages.join(" "))
       await loadMonth()
       await loadHistory()
       await loadRecap()
@@ -448,7 +517,7 @@ export default function AdminPaymentsPage() {
             </Button>
           </div>
           {recapSummary && (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-8">
               <div className="admin-treasury-kpi border-slate-200 bg-slate-50">
                 <div className="admin-treasury-kpi__label text-slate-500">Élèves</div>
                 <div className="admin-treasury-kpi__value">{recapSummary.studentCount}</div>
@@ -472,6 +541,24 @@ export default function AdminPaymentsPage() {
               <div className="admin-treasury-kpi border-violet-200 bg-violet-50">
                 <div className="admin-treasury-kpi__label text-violet-700">Remises cumulées</div>
                 <div className="admin-treasury-kpi__value text-violet-900">{formatDhNum(recapSummary.lifetimeTotalRemise)}</div>
+              </div>
+              <div className="admin-treasury-kpi border-cyan-200 bg-cyan-50">
+                <div className="admin-treasury-kpi__label text-cyan-700">Inscription payée</div>
+                <div className="admin-treasury-kpi__value text-cyan-900">
+                  {recapSummary.inscriptionPaidCount}
+                  <span className="ml-1 text-xs font-normal text-cyan-700">
+                    / {formatDhNum(recapSummary.inscriptionFeesTotal)}
+                  </span>
+                </div>
+              </div>
+              <div className="admin-treasury-kpi border-teal-200 bg-teal-50">
+                <div className="admin-treasury-kpi__label text-teal-700">Transport payé</div>
+                <div className="admin-treasury-kpi__value text-teal-900">
+                  {recapSummary.transportPaidCount}
+                  <span className="ml-1 text-xs font-normal text-teal-700">
+                    / {formatDhNum(recapSummary.transportFeesTotal)}
+                  </span>
+                </div>
               </div>
             </div>
           )}
@@ -531,6 +618,36 @@ export default function AdminPaymentsPage() {
                           </dd>
                         </div>
                         <div>
+                          <dt className="admin-treasury-recap-card__label">Inscription</dt>
+                          <dd className="admin-treasury-recap-card__value">
+                            {st.inscriptionFee ? formatDh(st.inscriptionFee) : "—"}
+                            <span
+                              className={`ml-1 admin-table-badge ${
+                                st.inscriptionFeePaid
+                                  ? "admin-table-badge--success"
+                                  : "admin-table-badge--danger"
+                              }`}
+                            >
+                              {st.inscriptionFeePaid ? "Payé" : "Non"}
+                            </span>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="admin-treasury-recap-card__label">Transport</dt>
+                          <dd className="admin-treasury-recap-card__value">
+                            {st.transportFee ? formatDh(st.transportFee) : "—"}
+                            <span
+                              className={`ml-1 admin-table-badge ${
+                                st.transportFeePaid
+                                  ? "admin-table-badge--success"
+                                  : "admin-table-badge--danger"
+                              }`}
+                            >
+                              {st.transportFeePaid ? "Payé" : "Non"}
+                            </span>
+                          </dd>
+                        </div>
+                        <div>
                           <dt className="admin-treasury-recap-card__label">Mois payés</dt>
                           <dd className="admin-treasury-recap-card__value">{st.lifetime.monthsCount}</dd>
                         </div>
@@ -540,7 +657,7 @@ export default function AdminPaymentsPage() {
                 })}
               </div>
               <div className="admin-table-wrap hidden border-0 rounded-none shadow-none sm:block sm:rounded-xl sm:border sm:shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-            <table className="admin-table min-w-[760px]">
+            <table className="admin-table min-w-[960px]">
               <thead>
                 <tr>
                   <th className="admin-table-sticky min-w-[160px]">Élève</th>
@@ -548,6 +665,8 @@ export default function AdminPaymentsPage() {
                   <th className="text-right">Mois ({yearMonth})</th>
                   <th className="text-right">Remise</th>
                   <th>Mode</th>
+                  <th className="text-right">Inscription</th>
+                  <th className="text-right">Transport</th>
                   <th className="text-right">Total cumulé</th>
                   <th className="text-center">Mois payés</th>
                   <th>Statut</th>
@@ -572,6 +691,30 @@ export default function AdminPaymentsPage() {
                         {st.monthPayment?.remise ? formatDh(st.monthPayment.remise) : "—"}
                       </td>
                       <td>{paymentMethodLabel(st.monthPayment?.paymentMethod)}</td>
+                      <td className="text-right">
+                        <div>{st.inscriptionFee ? formatDh(st.inscriptionFee) : "—"}</div>
+                        <span
+                          className={`admin-table-badge ${
+                            st.inscriptionFeePaid
+                              ? "admin-table-badge--success"
+                              : "admin-table-badge--danger"
+                          }`}
+                        >
+                          {st.inscriptionFeePaid ? "Payé" : "Non"}
+                        </span>
+                      </td>
+                      <td className="text-right">
+                        <div>{st.transportFee ? formatDh(st.transportFee) : "—"}</div>
+                        <span
+                          className={`admin-table-badge ${
+                            st.transportFeePaid
+                              ? "admin-table-badge--success"
+                              : "admin-table-badge--danger"
+                          }`}
+                        >
+                          {st.transportFeePaid ? "Payé" : "Non"}
+                        </span>
+                      </td>
                       <td className="text-right font-semibold text-indigo-800">
                         {formatDh(st.lifetime.totalAmount)}
                       </td>
@@ -608,16 +751,17 @@ export default function AdminPaymentsPage() {
             </span>
           </div>
           <CardDescription className="text-sm leading-relaxed text-slate-600">
-            Mois {yearMonth} — montants préremplis (tarif classe ou dernière saisie). Modifiez puis enregistrez.
+            Mois {yearMonth} — montants mensuels, frais d&apos;inscription et de transport. Modifiez puis
+            enregistrez.
           </CardDescription>
           <Button
             type="button"
             className="h-12 w-full rounded-full bg-gradient-to-r from-blue-600 to-blue-500 text-base font-semibold text-white shadow-[0_8px_26px_rgba(37,99,235,0.35)] hover:from-blue-700 hover:to-blue-600"
             onClick={handleSave}
-            disabled={saving || loading || pendingEntries.length === 0}
+            disabled={saving || loading || (pendingEntries.length === 0 && pendingFeeEntries.length === 0)}
           >
             {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-            Enregistrer les montants
+            Enregistrer (mensuel + frais)
           </Button>
         </CardHeader>
         <CardContent>
@@ -744,6 +888,76 @@ export default function AdminPaymentsPage() {
                                   </option>
                                 ))}
                               </select>
+                            </div>
+                          </div>
+
+                          <div className="rounded-lg border border-cyan-100 bg-cyan-50/60 p-3 space-y-3">
+                            <div className="text-xs font-semibold uppercase tracking-wide text-cyan-800">
+                              Frais fixes (hors mensuel)
+                            </div>
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-600">Frais d&apos;inscription (DH)</Label>
+                                <Input
+                                  type="text"
+                                  inputMode="decimal"
+                                  placeholder="0"
+                                  className="h-9 bg-white"
+                                  value={inscriptionFeeDraft[r.id] ?? ""}
+                                  onChange={(e) =>
+                                    setInscriptionFeeDraft((prev) => ({
+                                      ...prev,
+                                      [r.id]: e.target.value,
+                                    }))
+                                  }
+                                  aria-label={`Frais d'inscription pour ${r.firstName} ${r.lastName}`}
+                                />
+                                <label className="flex items-center gap-2 text-xs text-slate-700 pt-1">
+                                  <input
+                                    type="checkbox"
+                                    className="h-4 w-4 rounded border-slate-300"
+                                    checked={Boolean(inscriptionPaidDraft[r.id])}
+                                    onChange={(e) =>
+                                      setInscriptionPaidDraft((prev) => ({
+                                        ...prev,
+                                        [r.id]: e.target.checked,
+                                      }))
+                                    }
+                                  />
+                                  Inscription payée
+                                </label>
+                              </div>
+                              <div className="space-y-1.5">
+                                <Label className="text-xs text-slate-600">Frais de transport (DH)</Label>
+                                <Input
+                                  type="text"
+                                  inputMode="decimal"
+                                  placeholder="0"
+                                  className="h-9 bg-white"
+                                  value={transportFeeDraft[r.id] ?? ""}
+                                  onChange={(e) =>
+                                    setTransportFeeDraft((prev) => ({
+                                      ...prev,
+                                      [r.id]: e.target.value,
+                                    }))
+                                  }
+                                  aria-label={`Frais de transport pour ${r.firstName} ${r.lastName}`}
+                                />
+                                <label className="flex items-center gap-2 text-xs text-slate-700 pt-1">
+                                  <input
+                                    type="checkbox"
+                                    className="h-4 w-4 rounded border-slate-300"
+                                    checked={Boolean(transportPaidDraft[r.id])}
+                                    onChange={(e) =>
+                                      setTransportPaidDraft((prev) => ({
+                                        ...prev,
+                                        [r.id]: e.target.checked,
+                                      }))
+                                    }
+                                  />
+                                  Transport payé
+                                </label>
+                              </div>
                             </div>
                           </div>
 
