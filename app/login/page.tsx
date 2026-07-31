@@ -141,15 +141,15 @@ export default function LoginPage() {
   }
 
   const roleOptions: { id: PortalRole; label: string }[] = [
-    { id: "student", label: "Étudiant" },
-    { id: "parent", label: "Parent" },
     { id: "admin", label: "Administration" },
     { id: "prof", label: "Professeur" },
+    { id: "parent", label: "Parent" },
+    { id: "student", label: "Élève" },
   ]
 
   const emailLabel =
     portalRole === "student"
-      ? "Email étudiant"
+      ? "Email élève"
       : portalRole === "parent"
         ? "Email parent"
         : portalRole === "prof"
@@ -339,7 +339,7 @@ export default function LoginPage() {
                     className="w-full border-[#2563EB]/30 text-[#2563EB] hover:bg-[#EFF6FF]"
                     asChild
                   >
-                    <Link href="/inscription">Demande d&apos;inscription étudiant</Link>
+                    <Link href="/inscription">Ajouter une inscription</Link>
                   </Button>
                 </motion.div>
               )}

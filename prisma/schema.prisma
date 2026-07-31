@@ -948,6 +948,9 @@ model StudentEnrollmentRequest {
   tutorRelation    String?
   parentEmail      String?
   applicantMessage String?   @db.Text
+  /// Document joint (CIN, acte, etc.) — chemin relatif sous public/
+  documentUrl      String?
+  documentFileName String?
   rejectionReason  String?   @db.Text
   reviewedByAdminId Int?
   reviewedAt       DateTime?

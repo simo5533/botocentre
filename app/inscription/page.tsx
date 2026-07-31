@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
-import { ArrowLeft, Loader2, Send, CheckCircle2 } from "lucide-react"
+import { ArrowLeft, FileUp, Loader2, Send, CheckCircle2 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -34,6 +34,7 @@ export default function InscriptionPage() {
   const [postalCode, setPostalCode] = useState("")
   const [city, setCity] = useState("")
   const [codeMassar, setCodeMassar] = useState("")
+  const [documentFile, setDocumentFile] = useState<File | null>(null)
   const [tutorFullName, setTutorFullName] = useState("")
   const [tutorPhone, setTutorPhone] = useState("")
   const [tutorRelation, setTutorRelation] = useState("")
@@ -52,31 +53,32 @@ export default function InscriptionPage() {
     }
     setSending(true)
     try {
+      const form = new FormData()
+      form.append("firstName", firstName.trim())
+      form.append("lastName", lastName.trim())
+      form.append("email", email.trim())
+      if (phone.trim()) form.append("phone", phone.trim())
+      if (fatherName.trim()) form.append("fatherName", fatherName.trim())
+      if (motherName.trim()) form.append("motherName", motherName.trim())
+      if (dateOfBirth) form.append("dateOfBirth", dateOfBirth)
+      if (placeOfBirth.trim()) form.append("placeOfBirth", placeOfBirth.trim())
+      if (cin.trim()) form.append("cin", cin.trim())
+      if (address.trim()) form.append("address", address.trim())
+      if (postalCode.trim()) form.append("postalCode", postalCode.trim())
+      if (city.trim()) form.append("city", city.trim())
+      if (codeMassar.trim()) form.append("codeMassar", codeMassar.trim())
+      form.append("filiere", filiere)
+      form.append("annee", annee)
+      if (tutorFullName.trim()) form.append("tutorFullName", tutorFullName.trim())
+      if (tutorPhone.trim()) form.append("tutorPhone", tutorPhone.trim())
+      if (tutorRelation.trim()) form.append("tutorRelation", tutorRelation.trim())
+      if (parentEmail.trim()) form.append("parentEmail", parentEmail.trim())
+      if (applicantMessage.trim()) form.append("applicantMessage", applicantMessage.trim())
+      if (documentFile) form.append("document", documentFile)
+
       const res = await fetch("/api/public/enrollment-request", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          email: email.trim(),
-          phone: phone.trim() || undefined,
-          fatherName: fatherName.trim() || undefined,
-          motherName: motherName.trim() || undefined,
-          dateOfBirth: dateOfBirth || undefined,
-          placeOfBirth: placeOfBirth.trim() || undefined,
-          cin: cin.trim() || undefined,
-          address: address.trim() || undefined,
-          postalCode: postalCode.trim() || undefined,
-          city: city.trim() || undefined,
-          codeMassar: codeMassar.trim() || undefined,
-          filiere,
-          annee,
-          tutorFullName: tutorFullName.trim() || undefined,
-          tutorPhone: tutorPhone.trim() || undefined,
-          tutorRelation: tutorRelation.trim() || undefined,
-          parentEmail: parentEmail.trim() || undefined,
-          applicantMessage: applicantMessage.trim() || undefined,
-        }),
+        body: form,
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -97,7 +99,7 @@ export default function InscriptionPage() {
         <Card className="w-full max-w-md border-blue-100/80 bg-white/95 shadow-lg">
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
-            <h1 className="portal-title text-xl">Demande enregistrée</h1>
+            <h1 className="portal-title text-xl">Inscription enregistrée</h1>
             <p className="text-sm text-slate-600">
               L&apos;administration vérifiera vos informations. Vous serez contacté par email une fois la demande
               traitée.
@@ -137,10 +139,10 @@ export default function InscriptionPage() {
 
         <Card className="border-[#2563EB]/15 shadow-md">
           <CardHeader className="px-4 py-4 sm:px-6 sm:py-6">
-            <CardTitle className="portal-title text-xl sm:text-2xl">Demande d&apos;inscription</CardTitle>
+            <CardTitle className="portal-title text-xl sm:text-2xl">Ajouter une inscription</CardTitle>
             <CardDescription className="text-sm">
               Remplissez le formulaire ci-dessous. L&apos;administration vérifiera vos informations avant de créer
-              votre compte étudiant.
+              votre compte élève.
             </CardDescription>
           </CardHeader>
           <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
@@ -193,96 +195,118 @@ export default function InscriptionPage() {
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label>Prénom *</Label>
-                  <Input className="mt-1" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+              <div className="rounded-lg border border-slate-200 p-3 sm:p-4 space-y-3">
+                <p className="text-sm font-semibold text-slate-800">Coordonnées</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label>Prénom *</Label>
+                    <Input className="mt-1" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+                  </div>
+                  <div>
+                    <Label>Nom *</Label>
+                    <Input className="mt-1" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+                  </div>
                 </div>
-                <div>
-                  <Label>Nom *</Label>
-                  <Input className="mt-1" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
-                </div>
-              </div>
 
-              <div>
-                <Label>Email *</Label>
-                <Input
-                  type="email"
-                  className="mt-1"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  placeholder="vous@email.ma"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <Label>Téléphone</Label>
+                  <Label>Email *</Label>
                   <Input
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
+                    type="email"
                     className="mt-1"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="06 XX XX XX XX"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    placeholder="vous@email.ma"
                   />
                 </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label>Téléphone</Label>
+                    <Input
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      className="mt-1"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="06 XX XX XX XX"
+                    />
+                  </div>
+                  <div>
+                    <Label>Date de naissance</Label>
+                    <Input
+                      type="date"
+                      className="mt-1"
+                      value={dateOfBirth}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label>Lieu de naissance</Label>
+                    <Input
+                      className="mt-1"
+                      value={placeOfBirth}
+                      onChange={(e) => setPlaceOfBirth(e.target.value)}
+                      placeholder="Ville, pays…"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label>Nom du père</Label>
+                    <Input className="mt-1" value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
+                  </div>
+                  <div>
+                    <Label>Nom de la mère</Label>
+                    <Input className="mt-1" value={motherName} onChange={(e) => setMotherName(e.target.value)} />
+                  </div>
+                  <div>
+                    <Label>CIN</Label>
+                    <Input className="mt-1" value={cin} onChange={(e) => setCin(e.target.value)} />
+                  </div>
+                </div>
+
                 <div>
-                  <Label>Date de naissance</Label>
+                  <Label>Adresse</Label>
+                  <Input className="mt-1" value={address} onChange={(e) => setAddress(e.target.value)} />
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <Label>Code postal</Label>
+                    <Input className="mt-1" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
+                  </div>
+                  <div>
+                    <Label>Ville</Label>
+                    <Input className="mt-1" value={city} onChange={(e) => setCity(e.target.value)} />
+                  </div>
+                </div>
+
+                <div>
+                  <Label>Code Massar (si connu)</Label>
+                  <Input className="mt-1" value={codeMassar} onChange={(e) => setCodeMassar(e.target.value)} />
+                </div>
+
+                <div>
+                  <Label className="inline-flex items-center gap-1.5">
+                    <FileUp className="h-3.5 w-3.5 text-slate-500" />
+                    Document (optionnel)
+                  </Label>
                   <Input
-                    type="date"
-                    className="mt-1"
-                    value={dateOfBirth}
-                    onChange={(e) => setDateOfBirth(e.target.value)}
+                    type="file"
+                    accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*"
+                    className="mt-1 cursor-pointer file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-blue-700"
+                    onChange={(e) => setDocumentFile(e.target.files?.[0] ?? null)}
                   />
+                  <p className="mt-1 text-xs text-slate-500">
+                    PDF ou image (max. 8 Mo) — CIN, acte de naissance, etc.
+                  </p>
+                  {documentFile ? (
+                    <p className="mt-1 text-xs font-medium text-slate-700">{documentFile.name}</p>
+                  ) : null}
                 </div>
-                <div>
-                  <Label>Lieu de naissance</Label>
-                  <Input
-                    className="mt-1"
-                    value={placeOfBirth}
-                    onChange={(e) => setPlaceOfBirth(e.target.value)}
-                    placeholder="Ville, pays…"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label>Nom du père</Label>
-                  <Input className="mt-1" value={fatherName} onChange={(e) => setFatherName(e.target.value)} />
-                </div>
-                <div>
-                  <Label>Nom de la mère</Label>
-                  <Input className="mt-1" value={motherName} onChange={(e) => setMotherName(e.target.value)} />
-                </div>
-                <div>
-                  <Label>CIN</Label>
-                  <Input className="mt-1" value={cin} onChange={(e) => setCin(e.target.value)} />
-                </div>
-              </div>
-
-              <div>
-                <Label>Adresse</Label>
-                <Input className="mt-1" value={address} onChange={(e) => setAddress(e.target.value)} />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label>Code postal</Label>
-                  <Input className="mt-1" value={postalCode} onChange={(e) => setPostalCode(e.target.value)} />
-                </div>
-                <div>
-                  <Label>Ville</Label>
-                  <Input className="mt-1" value={city} onChange={(e) => setCity(e.target.value)} />
-                </div>
-              </div>
-
-              <div>
-                <Label>Code Massar (si connu)</Label>
-                <Input className="mt-1" value={codeMassar} onChange={(e) => setCodeMassar(e.target.value)} />
               </div>
 
               <div className="rounded-lg border border-slate-200 p-3 sm:p-4 space-y-3">
@@ -358,7 +382,7 @@ export default function InscriptionPage() {
                 ) : (
                   <>
                     <Send className="w-4 h-4 mr-2" />
-                    Envoyer la demande
+                    Envoyer l&apos;inscription
                   </>
                 )}
               </Button>

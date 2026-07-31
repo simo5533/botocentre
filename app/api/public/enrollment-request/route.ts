@@ -6,6 +6,8 @@ import { logger } from '@/lib/logger'
 import { NIVEAUX, ANNEES_VALIDES, getNiveauForAnnee } from '@/lib/school-levels'
 import { ENROLLMENT_STATUS } from '@/lib/enrollment/constants'
 import { notifyAllAdmins } from '@/lib/notifications/admin-notifications'
+import { storeFile } from '@/lib/storage'
+import { randomUUID } from 'crypto'
 
 const bodySchema = z.object({
   firstName: z.string().min(1).max(120),
@@ -30,24 +32,114 @@ const bodySchema = z.object({
   applicantMessage: z.string().max(4000).optional(),
 })
 
+const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
+const ALLOWED_DOCUMENT_TYPES = new Set([
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/jpg',
+])
+
 function parseDateOfBirth(raw?: string): Date | null {
   if (!raw?.trim()) return null
   const d = new Date(raw)
   return Number.isNaN(d.getTime()) ? null : d
 }
 
+function optionalStr(v: FormDataEntryValue | null): string | undefined {
+  if (typeof v !== 'string') return undefined
+  const t = v.trim()
+  return t || undefined
+}
+
+function safeFileName(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[^\w.\-]+/g, '_')
+    .replace(/_+/g, '_')
+    .slice(0, 80)
+}
+
+async function parseBody(req: NextRequest): Promise<{
+  data: z.infer<typeof bodySchema>
+  document: File | null
+}> {
+  const contentType = req.headers.get('content-type') || ''
+  if (contentType.includes('multipart/form-data')) {
+    const form = await req.formData()
+    const raw = {
+      firstName: optionalStr(form.get('firstName')) ?? '',
+      lastName: optionalStr(form.get('lastName')) ?? '',
+      email: optionalStr(form.get('email')) ?? '',
+      phone: optionalStr(form.get('phone')),
+      fatherName: optionalStr(form.get('fatherName')),
+      motherName: optionalStr(form.get('motherName')),
+      dateOfBirth: optionalStr(form.get('dateOfBirth')),
+      placeOfBirth: optionalStr(form.get('placeOfBirth')),
+      cin: optionalStr(form.get('cin')),
+      address: optionalStr(form.get('address')),
+      postalCode: optionalStr(form.get('postalCode')),
+      city: optionalStr(form.get('city')),
+      codeMassar: optionalStr(form.get('codeMassar')),
+      filiere: optionalStr(form.get('filiere')) ?? '',
+      annee: optionalStr(form.get('annee')) ?? '',
+      tutorFullName: optionalStr(form.get('tutorFullName')),
+      tutorPhone: optionalStr(form.get('tutorPhone')),
+      tutorRelation: optionalStr(form.get('tutorRelation')),
+      parentEmail: optionalStr(form.get('parentEmail')) ?? '',
+      applicantMessage: optionalStr(form.get('applicantMessage')),
+    }
+    const parsed = bodySchema.safeParse(raw)
+    if (!parsed.success) {
+      throw Object.assign(new Error('VALIDATION'), { zod: true })
+    }
+    const file = form.get('document')
+    return {
+      data: parsed.data,
+      document: file instanceof File && file.size > 0 ? file : null,
+    }
+  }
+
+  const json = await req.json().catch(() => ({}))
+  const parsed = bodySchema.safeParse(json)
+  if (!parsed.success) {
+    throw Object.assign(new Error('VALIDATION'), { zod: true })
+  }
+  return { data: parsed.data, document: null }
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const json = await req.json().catch(() => ({}))
-    const parsed = bodySchema.safeParse(json)
-    if (!parsed.success) {
-      return errorResponse('Veuillez vérifier les champs du formulaire.', 400)
+    let data: z.infer<typeof bodySchema>
+    let document: File | null
+    try {
+      ;({ data, document } = await parseBody(req))
+    } catch (err) {
+      if (err instanceof Error && (err as { zod?: boolean }).zod) {
+        return errorResponse('Veuillez vérifier les champs du formulaire.', 400)
+      }
+      throw err
     }
 
-    const data = parsed.data
     const niveau = getNiveauForAnnee(data.annee)
     if (niveau !== data.filiere) {
       return errorResponse('La classe choisie ne correspond pas au niveau scolaire.', 400)
+    }
+
+    if (document) {
+      if (document.size > MAX_DOCUMENT_BYTES) {
+        return errorResponse('Le document ne doit pas dépasser 8 Mo.', 400)
+      }
+      const type = (document.type || '').toLowerCase()
+      const ext = document.name.split('.').pop()?.toLowerCase()
+      const okExt = ['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(ext || '')
+      if (type && !ALLOWED_DOCUMENT_TYPES.has(type) && !okExt) {
+        return errorResponse('Formats acceptés : PDF, JPG, PNG ou WEBP.', 400)
+      }
+      if (!type && !okExt) {
+        return errorResponse('Formats acceptés : PDF, JPG, PNG ou WEBP.', 400)
+      }
     }
 
     const email = data.email.trim().toLowerCase()
@@ -61,10 +153,26 @@ export async function POST(req: NextRequest) {
     ])
 
     if (existingStudent) {
-      return errorResponse('Un compte existe déjà avec cet email. Connectez-vous ou contactez l\'administration.', 409)
+      return errorResponse(
+        "Un compte existe déjà avec cet email. Connectez-vous ou contactez l'administration.",
+        409,
+      )
     }
     if (pendingRequest) {
       return errorResponse('Une demande est déjà en cours de traitement pour cet email.', 409)
+    }
+
+    let documentUrl: string | null = null
+    let documentFileName: string | null = null
+
+    if (document) {
+      const ext = document.name.split('.').pop()?.toLowerCase() || 'bin'
+      const base = safeFileName(document.name.replace(/\.[^.]+$/, '')) || 'document'
+      const relativePath = `uploads/enrollment/${randomUUID()}-${base}.${ext}`
+      const bytes = Buffer.from(await document.arrayBuffer())
+      await storeFile(relativePath, bytes, { provider: 'local' })
+      documentUrl = `/${relativePath}`
+      documentFileName = document.name.slice(0, 200)
     }
 
     const request = await prisma.studentEnrollmentRequest.create({
@@ -89,12 +197,14 @@ export async function POST(req: NextRequest) {
         tutorRelation: data.tutorRelation?.trim() || null,
         parentEmail: data.parentEmail?.trim() ? data.parentEmail.trim().toLowerCase() : null,
         applicantMessage: data.applicantMessage?.trim() || null,
+        documentUrl,
+        documentFileName,
       },
     })
 
     await notifyAllAdmins({
       type: 'autre',
-      title: 'Nouvelle demande d\'inscription',
+      title: "Nouvelle demande d'inscription",
       message: `${request.firstName} ${request.lastName} — ${request.annee} (${request.filiere})`,
       linkUrl: '/admin/inscriptions',
       entityType: 'StudentEnrollmentRequest',
@@ -105,12 +215,12 @@ export async function POST(req: NextRequest) {
       {
         id: request.id,
         message:
-          'Votre demande a été enregistrée. L\'administration vérifiera vos informations et vous contactera par email.',
+          "Votre demande a été enregistrée. L'administration vérifiera vos informations et vous contactera par email.",
       },
-      201
+      201,
     )
   } catch (e) {
     logger.error('[public/enrollment-request] POST', { error: e })
-    return errorResponse('Impossible d\'enregistrer la demande pour le moment.', 500)
+    return errorResponse("Impossible d'enregistrer la demande pour le moment.", 500)
   }
 }

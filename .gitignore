@@ -53,6 +53,8 @@ Thumbs.db
 # Generated PDFs (should be stored in cloud in production)
 /public/attestations/*.pdf
 !/public/attestations/.gitkeep
+/public/uploads/enrollment/*
+!/public/uploads/enrollment/.gitkeep
 
 # Sentry
 .sentryclirc

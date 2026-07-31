@@ -43,6 +43,8 @@ type EnrollmentRow = {
   tutorRelation: string | null
   parentEmail: string | null
   applicantMessage: string | null
+  documentUrl: string | null
+  documentFileName: string | null
   rejectionReason: string | null
   createdStudentId: number | null
   createdAt: string
@@ -278,6 +280,23 @@ export default function AdminInscriptionsPage() {
               <Info label="Responsable" value={selected.tutorFullName} />
               <Info label="Tél. responsable" value={selected.tutorPhone} />
               <Info label="Email parent" value={selected.parentEmail} />
+              <div className="sm:col-span-2">
+                <dt className="text-slate-500 text-xs">Document joint</dt>
+                <dd className="text-slate-900">
+                  {selected.documentUrl ? (
+                    <a
+                      href={selected.documentUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[#2563EB] hover:underline"
+                    >
+                      {selected.documentFileName || "Ouvrir le document"}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </dd>
+              </div>
             </dl>
             {selected.applicantMessage && (
               <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">{selected.applicantMessage}</p>
