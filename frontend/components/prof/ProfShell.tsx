@@ -6,6 +6,7 @@ import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnec
 import { PortalNavSidebar } from "@/frontend/components/portal/PortalNavSidebar"
 import { PortalTopNavbar } from "@/frontend/components/portal/PortalTopNavbar"
 import { ProfMobileNav } from "@/frontend/components/prof/ProfMobileNav"
+import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { PROF_DASHBOARD_NAV } from "@/lib/prof-dashboard-nav"
 
 const HIDE_SHELL = ["/prof/login"]
@@ -59,7 +60,7 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
           id="main-content"
           className="portal-connected-cards-scope portal-student-cards-scope portal-page-padding flex-1"
         >
-          <div className="portal-content-shell space-y-6 sm:space-y-8">{children}</div>
+          <PageEnter className="portal-content-shell space-y-6 sm:space-y-8">{children}</PageEnter>
         </main>
         <PortalConnectedFooter />
       </div>

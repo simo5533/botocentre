@@ -29,7 +29,7 @@ export function AdminHeroBanner({
         <p className="admin-hero-subtitle">
           Pilotez votre établissement avec une vision claire et intelligente.
         </p>
-        <p className="admin-hero-desc hidden md:block">
+        <p className="admin-hero-desc">
           Suivez vos indicateurs clés, analysez les demandes et pilotez votre école avec une vision
           claire.
         </p>

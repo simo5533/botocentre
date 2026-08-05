@@ -27,7 +27,7 @@ export function AuthPortalScreen({
   footer,
 }: AuthPortalScreenProps) {
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-transparent p-3 pb-8 pt-20 sm:p-4 sm:py-10">
+    <div className="bs-mesh-ambient relative flex min-h-dvh flex-col items-center justify-center overflow-hidden p-3 pb-8 pt-20 sm:p-4 sm:py-10">
       <div className="absolute inset-0 bg-gradient-to-b from-white/30 via-sky-50/25 to-sky-100/20" />
 
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -54,7 +54,7 @@ export function AuthPortalScreen({
       </div>
 
       <div className="pointer-events-none absolute left-0 right-0 top-3 z-20 flex justify-center px-3 sm:top-4 sm:px-4">
-        <div className="pointer-events-auto flex w-full max-w-lg flex-col items-center gap-1.5 rounded-[14px] border border-[var(--bs-border)] bg-[var(--bs-surface)]/90 px-3 py-2 shadow-[var(--bs-shadow-small)] backdrop-blur-sm sm:w-auto sm:flex-row sm:gap-0 sm:rounded-full sm:py-1.5">
+        <div className="bs-glass pointer-events-auto flex w-full max-w-lg flex-col items-center gap-1.5 rounded-[14px] px-3 py-2 sm:w-auto sm:flex-row sm:gap-0 sm:rounded-full sm:py-1.5">
           <MobileBrandBar className="sm:hidden" />
           <SocialLinksBar />
         </div>
@@ -66,7 +66,7 @@ export function AuthPortalScreen({
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-lg"
       >
-        <Card className="border-[var(--bs-border)] bg-[var(--bs-surface)]/95 shadow-[var(--bs-shadow-card)] backdrop-blur-sm">
+        <Card className="bs-glass bs-depth-3 border-0">
           <CardHeader className="space-y-5 pb-6 text-center">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}

@@ -56,7 +56,7 @@ export function AdminHeaderToolbar({
         variant="ghost"
         size="icon"
         onClick={onOpenCommand}
-        className="portal-header-action-btn hidden lg:inline-flex"
+        className="portal-header-action-btn inline-flex"
         aria-label="Rechercher"
       >
         <Search className="h-5 w-5" strokeWidth={2} />

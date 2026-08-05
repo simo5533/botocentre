@@ -128,7 +128,7 @@ export default function LoginPage() {
   const roleOptions: { id: PortalRole; label: string }[] = [
     { id: "admin", label: "Administration" },
     { id: "prof", label: "Professeur" },
-    { id: "parent", label: "Parent" },
+    { id: "parent", label: "Parents" },
     { id: "student", label: "Élève" },
   ]
 

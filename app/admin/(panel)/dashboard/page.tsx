@@ -131,7 +131,7 @@ export default function AdminDashboardPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.4 }}
-        className="hidden sm:block space-y-5"
+        className="space-y-5"
       >
         <PortalFeatherCard variant="horizontal" kpiTone="green" className="overflow-hidden">
           <h3 className="portal-feather-card-title mb-4 px-1 text-sm sm:text-base">

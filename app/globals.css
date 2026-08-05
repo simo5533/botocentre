@@ -3036,6 +3036,26 @@
     }
   }
 
+  /** Écrans tactiles : le reflet passe une fois à l'affichage, puis au tap */
+  @media (hover: none) {
+    .bs-shine::after {
+      animation: bs-shine-sweep 1400ms var(--bs-ease) 400ms 1 both;
+    }
+
+    .bs-shine:active::after {
+      transform: translateX(420%) rotate(18deg);
+    }
+  }
+
+  @keyframes bs-shine-sweep {
+    from {
+      transform: translateX(0) rotate(18deg);
+    }
+    to {
+      transform: translateX(420%) rotate(18deg);
+    }
+  }
+
   /** CTA premium */
   .bs-btn-premium,
   .btn-premium {
@@ -3058,6 +3078,16 @@
       transform: translateY(-1px);
       box-shadow:
         0 10px 24px rgba(30, 99, 233, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+  }
+
+  @media (hover: none) {
+    .bs-btn-premium:active:not(:disabled),
+    .btn-premium:active:not(:disabled) {
+      filter: brightness(1.06);
+      box-shadow:
+        0 6px 16px rgba(30, 99, 233, 0.26),
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
     }
   }
@@ -3127,6 +3157,13 @@
     }
   }
 
+  @media (hover: none) {
+    .hover-lift:active {
+      transform: scale(0.985);
+      box-shadow: var(--bs-depth-2);
+    }
+  }
+
   .hover-3d {
     transition: transform var(--bs-duration-normal) var(--bs-ease);
   }
@@ -3134,6 +3171,12 @@
   @media (hover: hover) and (pointer: fine) {
     .hover-3d:hover {
       transform: translateY(-2px);
+    }
+  }
+
+  @media (hover: none) {
+    .hover-3d:active {
+      transform: scale(0.985);
     }
   }
 
@@ -3225,14 +3268,16 @@
     .glass-premium,
     .glass-card,
     .bs-glass {
-      backdrop-filter: blur(12px) saturate(130%);
-      -webkit-backdrop-filter: blur(12px) saturate(130%);
-      box-shadow: var(--bs-depth-2);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
     }
 
-    .bs-shine::after,
     .bs-card-premium::before {
-      display: none;
+      opacity: 0.34;
+    }
+
+    .bs-shine::after {
+      opacity: 0.7;
     }
   }
 
@@ -3247,7 +3292,9 @@
     .bs-btn-premium:hover:not(:disabled),
     .btn-premium:hover:not(:disabled),
     .hover-lift:hover,
-    .hover-3d:hover {
+    .hover-lift:active,
+    .hover-3d:hover,
+    .hover-3d:active {
       transform: none !important;
     }
   }
