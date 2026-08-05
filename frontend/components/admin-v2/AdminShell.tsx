@@ -459,7 +459,12 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           }
         />
 
-        <AdminMobileNav items={navItems} />
+        <AdminMobileNav
+          items={navItems}
+          sections={navSections}
+          openSections={openSections}
+          onToggleSection={toggleSection}
+        />
 
         <main
           className="portal-connected-cards-scope portal-page-padding relative flex-1"

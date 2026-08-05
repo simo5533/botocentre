@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { Menu } from "lucide-react"
+import { ChevronDown, Menu } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { StudentServicesDrawerHeader } from "@/frontend/components/portal/StudentServicesDrawerHeader"
@@ -22,11 +22,24 @@ export type PortalDrawerItem = {
   colorKey?: string
 }
 
+/** Rubrique du menu — même découpage que la barre latérale PC. */
+export type PortalDrawerGroup = {
+  id: string
+  label: string
+  collapsible?: boolean
+  items: PortalDrawerItem[]
+}
+
 export type PortalDrawerVariant = "student" | "parent" | "teacher" | "admin"
 export type PortalDrawerRole = "student" | "parent" | "prof" | "admin"
 
 interface PortalServicesDrawerProps {
   items: PortalDrawerItem[]
+  /** Si fourni, le menu est rendu par rubriques au lieu d'une liste à plat. */
+  groups?: PortalDrawerGroup[]
+  /** État des rubriques repliables, partagé avec la barre latérale PC. */
+  openGroups?: Record<string, boolean>
+  onToggleGroup?: (id: string) => void
   variant: PortalDrawerVariant
   serviceRole: PortalDrawerRole
   logoHref: string
@@ -49,6 +62,9 @@ interface PortalServicesDrawerProps {
  */
 export function PortalServicesDrawer({
   items,
+  groups,
+  openGroups,
+  onToggleGroup,
   variant,
   serviceRole,
   logoHref,
@@ -59,8 +75,18 @@ export function PortalServicesDrawer({
 }: PortalServicesDrawerProps) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
+  const [localOpenGroups, setLocalOpenGroups] = useState<Record<string, boolean>>({})
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLElement>(null)
+
+  const groupState = openGroups ?? localOpenGroups
+  const toggleGroup = (id: string) => {
+    if (onToggleGroup) {
+      onToggleGroup(id)
+      return
+    }
+    setLocalOpenGroups((prev) => ({ ...prev, [id]: prev[id] === false }))
+  }
 
   useEffect(() => {
     setMounted(true)
@@ -100,6 +126,20 @@ export function PortalServicesDrawer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
+  const renderItem = (entry: PortalDrawerItem) => (
+    <ServiceMenuCard
+      key={entry.key}
+      label={entry.label}
+      labelContent={entry.labelContent}
+      icon={entry.icon}
+      href={entry.href}
+      active={entry.active}
+      color={resolveServiceMenuColor(entry.colorKey ?? entry.label)}
+      variant={variant}
+      onClick={close}
+    />
+  )
+
   const drawer =
     mounted &&
     createPortal(
@@ -135,19 +175,45 @@ export function PortalServicesDrawer({
             >
               <StudentServicesDrawerHeader onClose={close} logoHref={logoHref} />
               <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 p-3 safe-bottom">
-                {items.map((entry) => (
-                  <ServiceMenuCard
-                    key={entry.key}
-                    label={entry.label}
-                    labelContent={entry.labelContent}
-                    icon={entry.icon}
-                    href={entry.href}
-                    active={entry.active}
-                    color={resolveServiceMenuColor(entry.colorKey ?? entry.label)}
-                    variant={variant}
-                    onClick={close}
-                  />
-                ))}
+                {groups && groups.length > 0
+                  ? groups.map((group) => {
+                      const expanded = !group.collapsible || groupState[group.id] !== false
+                      const groupId = `portal-drawer-group-${group.id}`
+                      return (
+                        <div key={group.id} className="mb-2">
+                          {group.collapsible ? (
+                            <button
+                              type="button"
+                              onClick={() => toggleGroup(group.id)}
+                              className="admin-nav-section-label"
+                              aria-expanded={expanded}
+                              aria-controls={groupId}
+                            >
+                              <span>{group.label}</span>
+                              <ChevronDown
+                                className={cn(
+                                  "h-4 w-4 shrink-0 transition-transform duration-200",
+                                  expanded ? "rotate-180" : "rotate-0",
+                                )}
+                                aria-hidden
+                              />
+                            </button>
+                          ) : (
+                            <p className="admin-nav-section-label admin-nav-section-label-static">
+                              {group.label}
+                            </p>
+                          )}
+                          <div
+                            id={groupId}
+                            hidden={!expanded}
+                            className={cn("service-menu-nav", !expanded && "hidden")}
+                          >
+                            {group.items.map((entry) => renderItem(entry))}
+                          </div>
+                        </div>
+                      )
+                    })
+                  : items.map((entry) => renderItem(entry))}
               </nav>
             </motion.aside>
           </>
