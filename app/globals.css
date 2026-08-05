@@ -114,6 +114,10 @@
     0 0 0 1px rgba(83, 144, 255, 0.24),
     0 0 32px rgba(30, 99, 233, 0.18),
     0 18px 45px rgba(16, 42, 67, 0.12);
+  --bs-glow-strong:
+    0 0 0 1px rgba(83, 144, 255, 0.34),
+    0 0 44px rgba(30, 99, 233, 0.28),
+    0 22px 55px rgba(16, 42, 67, 0.16);
 
   --bs-gradient-cta: linear-gradient(135deg, #256dee 0%, #174ebc 100%);
   --bs-gradient-surface: linear-gradient(145deg, #ffffff 0%, rgba(238, 243, 248, 0.82) 100%);
@@ -2151,6 +2155,13 @@
   .admin-ai-glass-card {
     @apply overflow-hidden;
     box-shadow: var(--bs-glow-ai);
+    animation: bs-glow-breathe 4.5s var(--bs-ease) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-ai-glass-card {
+      animation: none;
+    }
   }
 
   .admin-ai-card-split.admin-ai-glass-card {
@@ -3001,8 +3012,10 @@
     inset: 0;
     pointer-events: none;
     border-radius: inherit;
-    background: linear-gradient(125deg, rgba(255, 255, 255, 0.45), transparent 32%);
-    opacity: 0.45;
+    background:
+      linear-gradient(125deg, rgba(255, 255, 255, 0.62), transparent 38%),
+      radial-gradient(120% 90% at 92% 8%, rgba(83, 144, 255, 0.14), transparent 55%);
+    opacity: 0.72;
   }
 
   .bs-card-premium > * {
@@ -3020,11 +3033,18 @@
     content: "";
     position: absolute;
     top: -40%;
-    left: -60%;
-    width: 35%;
+    left: -70%;
+    width: 48%;
     height: 180%;
     transform: rotate(18deg);
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.28),
+      rgba(255, 255, 255, 0.62),
+      rgba(255, 255, 255, 0.28),
+      transparent
+    );
     transition: transform 700ms var(--bs-ease);
     pointer-events: none;
     z-index: 2;
@@ -3095,6 +3115,98 @@
   .bs-btn-premium:active:not(:disabled),
   .btn-premium:active:not(:disabled) {
     transform: scale(0.98);
+  }
+
+  /** Halo respirant — cartes IA, CTA majeurs */
+  .bs-glow-pulse {
+    box-shadow: var(--bs-glow-ai);
+    animation: bs-glow-breathe 4.5s var(--bs-ease) infinite;
+  }
+
+  @keyframes bs-glow-breathe {
+    0%,
+    100% {
+      box-shadow: var(--bs-glow-ai);
+    }
+    50% {
+      box-shadow: var(--bs-glow-strong);
+    }
+  }
+
+  /**
+   * Bordure dégradée premium — compatible verre : le dégradé est peint sur un
+   * pseudo-élément masqué, donc le fond de la surface reste intact.
+   */
+  .bs-gradient-border {
+    position: relative;
+  }
+
+  .bs-gradient-border::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      rgba(83, 144, 255, 0.65),
+      rgba(30, 99, 233, 0.1) 45%,
+      rgba(233, 167, 47, 0.45)
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  /** Titre à reflet — réservé aux accroches */
+  .bs-sheen-text {
+    background: linear-gradient(100deg, #ffffff 20%, rgba(255, 255, 255, 0.55) 45%, #ffffff 70%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: bs-sheen-slide 6s var(--bs-ease) infinite;
+  }
+
+  @keyframes bs-sheen-slide {
+    0% {
+      background-position: 180% 0;
+    }
+    55%,
+    100% {
+      background-position: -60% 0;
+    }
+  }
+
+  /** Apparition zoom — cartes et blocs mis en avant */
+  .bs-pop {
+    animation: bs-pop-in 420ms var(--bs-ease) both;
+  }
+
+  @keyframes bs-pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /** Retour tactile net sur les surfaces cliquables */
+  .bs-press {
+    transition: transform var(--bs-duration-fast) var(--bs-ease);
+  }
+
+  .bs-press:active {
+    transform: scale(0.97);
   }
 
   /** Fond mesh ambiant — pages stratégiques */
@@ -3268,25 +3380,36 @@
     .glass-premium,
     .glass-card,
     .bs-glass {
-      backdrop-filter: blur(14px) saturate(135%);
-      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
     }
 
     .bs-card-premium::before {
-      opacity: 0.34;
+      opacity: 0.6;
     }
 
     .bs-shine::after {
-      opacity: 0.7;
+      opacity: 0.85;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .bs-shine::after,
     .fade-in-up,
-    .bs-skeleton {
+    .bs-skeleton,
+    .bs-glow-pulse,
+    .bs-sheen-text,
+    .bs-pop {
       animation: none !important;
       transition: none !important;
+    }
+
+    .bs-sheen-text {
+      -webkit-text-fill-color: currentColor;
+    }
+
+    .bs-press:active {
+      transform: none !important;
     }
 
     .bs-btn-premium:hover:not(:disabled),

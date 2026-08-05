@@ -10,7 +10,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bs-btn-premium text-white active:brightness-95',
+          'bs-btn-premium bs-press text-white active:brightness-95',
         destructive:
           'bg-[var(--bs-danger)] text-white hover:bg-[#a83242] shadow-[var(--bs-depth-1)]',
         outline:
@@ -21,7 +21,7 @@ const buttonVariants = cva(
           'text-[var(--bs-text-secondary)] hover:bg-[rgba(30,99,233,0.08)] hover:text-[var(--bs-primary-strong)]',
         link: 'text-[var(--bs-primary)] underline-offset-4 hover:underline hover:text-[var(--bs-primary-strong)]',
         premium:
-          'bs-btn-premium bs-shine text-white',
+          'bs-btn-premium bs-shine bs-press text-white',
       },
       size: {
         default: 'h-11 px-4 py-2 has-[>svg]:px-3 sm:h-10',

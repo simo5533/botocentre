@@ -167,7 +167,7 @@ export default function LoginPage() {
         transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
         className="relative z-10 w-full max-w-lg"
       >
-        <Card className="portal-feather-card-no-feather bs-glass bs-depth-3 border-[var(--bs-glass-border)]">
+        <Card className="portal-feather-card-no-feather bs-glass bs-depth-3 bs-shine border-[var(--bs-glass-border)]">
           <CardHeader className="space-y-5 pb-6 text-center">
             <div className="flex justify-center">
               <PortalBrandLogo

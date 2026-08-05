@@ -97,13 +97,13 @@ export function KPICard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 18, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ delay: index * 0.07, duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "portal-feather-card portal-card-split-layout admin-kpi-card-v2",
         styles.card,
-        interactive && "admin-kpi-card-interactive cursor-pointer",
+        interactive && "admin-kpi-card-interactive bs-press cursor-pointer",
         className,
       )}
       onClick={interactive ? handleActivate : undefined}

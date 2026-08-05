@@ -66,7 +66,7 @@ export function AuthPortalScreen({
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="relative z-10 w-full max-w-lg"
       >
-        <Card className="bs-glass bs-depth-3 border-0">
+        <Card className="bs-glass bs-depth-3 bs-gradient-border border-0">
           <CardHeader className="space-y-5 pb-6 text-center">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
