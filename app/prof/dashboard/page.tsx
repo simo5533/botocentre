@@ -732,9 +732,9 @@ function ProfDashboardContent() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-slate-600 mb-2">Étudiants ({c.students.length})</p>
+                    <p className="text-sm text-slate-600 mb-2">Élèves ({c.students.length})</p>
                     {c.students.length === 0 ? (
-                      <p className="text-sm text-slate-500">Aucun étudiant dans cette classe.</p>
+                      <p className="text-sm text-slate-500">Aucun élève dans cette classe.</p>
                     ) : (
                       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
                         {c.students.map((s) => (
@@ -754,7 +754,7 @@ function ProfDashboardContent() {
         <section id="prof-section-notes" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <ClipboardList className="w-5 h-5 text-amber-600" />
-            Notes des étudiants (modules que j&apos;enseigne)
+            Notes des élèves (modules que j&apos;enseigne)
           </h2>
           <Card className="rounded-xl border-slate-200/80 shadow-sm">
             <CardContent className="pt-4 space-y-4">
@@ -825,11 +825,11 @@ function ProfDashboardContent() {
               )}
               {!gradesLoading && gradesConfigSet && gradesRows.length > 0 && (
                 <>
-                  <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <div className="portal-table-scroll">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-slate-100/80 border-b border-slate-200">
-                          <th className="text-left p-2 font-medium text-slate-700">Étudiant</th>
+                          <th className="text-left p-2 font-medium text-slate-700">Élève</th>
                           {Array.from({ length: gradesNumGrades }, (_, i) => (
                             <th key={i} className="text-left p-2 font-medium text-slate-700 w-24">Note {i + 1} / 20</th>
                           ))}
@@ -871,7 +871,7 @@ function ProfDashboardContent() {
                 </>
               )}
               {!gradesLoading && gradesClassId && gradesModule && gradesConfigSet && gradesRows.length === 0 && profModules.length > 0 && (
-                <p className="text-sm text-slate-500">Aucun étudiant dans cette classe ou vous n&apos;avez pas de créneau dans cette classe.</p>
+                <p className="text-sm text-slate-500">Aucun élève dans cette classe ou vous n&apos;avez pas de créneau dans cette classe.</p>
               )}
               {!gradesLoading && gradesClassId && gradesModule && gradesRows.length === 0 && !gradesConfigSet && profModules.length > 0 && (
                 <p className="text-sm text-slate-500">Définissez le nombre de notes ci-dessus puis enregistrez pour afficher la grille.</p>
@@ -1162,7 +1162,7 @@ function ProfDashboardContent() {
                   Aucun créneau. Les séances où vous êtes assigné (page Classes, admin) s&apos;affichent ici.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="portal-table-scroll">
                   <table className="w-full border-collapse text-sm">
                     <thead>
                       <tr className="bg-slate-100/80">
@@ -1254,7 +1254,7 @@ function ProfDashboardContent() {
               (() => {
                 const students = classes.find((c) => c.id === absenceSlot.classe.id)?.students ?? []
                 if (students.length === 0) {
-                  return <p className="text-sm text-slate-500 py-2">Aucun étudiant dans cette classe.</p>
+                  return <p className="text-sm text-slate-500 py-2">Aucun élève dans cette classe.</p>
                 }
                 return (
                   <ul className="space-y-1.5 max-h-60 overflow-y-auto">
@@ -1331,7 +1331,7 @@ function ProfDashboardContent() {
               (() => {
                 const students = classes.find((c) => c.id === latenessSlot.classe.id)?.students ?? []
                 if (students.length === 0) {
-                  return <p className="text-sm text-slate-500 py-2">Aucun étudiant dans cette classe.</p>
+                  return <p className="text-sm text-slate-500 py-2">Aucun élève dans cette classe.</p>
                 }
                 return (
                   <ul className="space-y-3 max-h-72 overflow-y-auto">

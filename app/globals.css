@@ -14,22 +14,25 @@
 
   --bs-navy: #102A43;
   --bs-primary: #1E63E9;
+  --bs-primary-hover: #1854C7;
   --bs-primary-strong: #174EA6;
-  --bs-primary-soft: #DCE9FF;
+  --bs-primary-soft: #E9F1FF;
   --bs-accent-gold: #E9A72F;
 
   --bs-text: #102A43;
-  --bs-text-secondary: #40566D;
-  --bs-text-muted: #6A7C8E;
-  --bs-border: #D7E1EC;
-  --bs-border-strong: #BECBDC;
+  --bs-text-secondary: #486581;
+  --bs-text-muted: #627D98;
+  --bs-text-soft: #486581;
+  --bs-muted: #627D98;
+  --bs-border: rgba(16, 42, 67, 0.10);
+  --bs-border-strong: rgba(16, 42, 67, 0.16);
 
-  --bs-success: #138A5B;
-  --bs-success-soft: #E5F6EF;
-  --bs-warning: #C87800;
-  --bs-warning-soft: #FFF3D9;
-  --bs-danger: #C53B4D;
-  --bs-danger-soft: #FDEBED;
+  --bs-success: #16845B;
+  --bs-success-soft: #E7F7F0;
+  --bs-warning: #B7791F;
+  --bs-warning-soft: #FFF6DC;
+  --bs-danger: #C83C4A;
+  --bs-danger-soft: #FDECEF;
   --bs-info: #1769AA;
   --bs-info-soft: #E6F2FC;
 
@@ -37,14 +40,93 @@
   --bs-radius-control: 10px;
   --bs-radius-card: 14px;
   --bs-radius-large: 18px;
+  --bs-radius-panel: 18px;
+  --bs-radius-hero: 22px;
 
-  --bs-shadow-small: 0 2px 8px rgba(16, 42, 67, 0.05);
-  --bs-shadow-card: 0 5px 18px rgba(16, 42, 67, 0.07);
+  /* Ombres — nuance navy, jamais de noir générique */
+  --bs-shadow-xs: 0 1px 2px rgba(16, 42, 67, 0.05);
+  --bs-shadow-sm: 0 4px 14px rgba(16, 42, 67, 0.07);
+  --bs-shadow-md: 0 12px 30px rgba(16, 42, 67, 0.10);
+  --bs-shadow-floating: 0 18px 45px rgba(16, 42, 67, 0.14);
+  --bs-shadow-small: var(--bs-shadow-xs);
+  --bs-shadow-card: var(--bs-shadow-sm);
   --bs-shadow-modal: 0 20px 50px rgba(16, 42, 67, 0.16);
 
-  --bs-transition: 180ms ease-out;
+  /* Espacements — échelle unique portail */
+  --bs-space-1: 0.25rem;
+  --bs-space-2: 0.5rem;
+  --bs-space-3: 0.75rem;
+  --bs-space-4: 1rem;
+  --bs-space-5: 1.25rem;
+  --bs-space-6: 1.5rem;
+  --bs-space-8: 2rem;
 
-  /* BoToSchool — palette bleue (alignée Tailwind blue) */
+  /* Gabarit — header, sidebar, dock, contenu */
+  --bs-header-height: 58px;
+  --bs-header-height-md: 66px;
+  --bs-sidebar-width: 272px;
+  --bs-drawer-width: 20rem;
+  --bs-mobile-bar-height: 56px;
+  --bs-content-max: 1600px;
+
+  /* Safe-areas (iOS) — résolues une seule fois */
+  --bs-safe-top: env(safe-area-inset-top, 0px);
+  --bs-safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Empilement — échelle unique */
+  --bs-z-sticky-bar: 30;
+  --bs-z-header: 40;
+  --bs-z-sidebar: 50;
+  --bs-z-overlay: 80;
+  --bs-z-drawer: 90;
+
+  --bs-duration-fast: 140ms;
+  --bs-duration-normal: 220ms;
+  --bs-duration-slow: 360ms;
+  --bs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --bs-transition: var(--bs-duration-normal) var(--bs-ease);
+
+  /* Anneau de focus — identique sur tous les contrôles */
+  --bs-focus-ring: 0 0 0 2px var(--bs-surface), 0 0 0 4px rgba(30, 99, 233, 0.45);
+
+  /* ── Direction artistique premium (Enterprise Blue) ── */
+  --bs-glass-bg: rgba(255, 255, 255, 0.82);
+  --bs-glass-border: rgba(255, 255, 255, 0.65);
+  --bs-glass-blur: 18px;
+  --bs-glass-shadow:
+    0 10px 35px rgba(16, 42, 67, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.80);
+
+  --bs-depth-1:
+    0 1px 2px rgba(16, 42, 67, 0.03),
+    0 6px 18px rgba(16, 42, 67, 0.05);
+  --bs-depth-2:
+    0 8px 24px rgba(16, 42, 67, 0.08),
+    0 2px 8px rgba(16, 42, 67, 0.05);
+  --bs-depth-3:
+    0 18px 45px rgba(16, 42, 67, 0.13),
+    0 4px 14px rgba(30, 99, 233, 0.08);
+
+  --bs-glow-soft:
+    0 0 0 1px rgba(30, 99, 233, 0.16),
+    0 8px 24px rgba(30, 99, 233, 0.10);
+  --bs-glow-ai:
+    0 0 0 1px rgba(83, 144, 255, 0.24),
+    0 0 32px rgba(30, 99, 233, 0.18),
+    0 18px 45px rgba(16, 42, 67, 0.12);
+
+  --bs-gradient-cta: linear-gradient(135deg, #256dee 0%, #174ebc 100%);
+  --bs-gradient-surface: linear-gradient(145deg, #ffffff 0%, rgba(238, 243, 248, 0.82) 100%);
+  --bs-gradient-hero:
+    radial-gradient(circle at 15% 20%, rgba(83, 144, 255, 0.25), transparent 38%),
+    radial-gradient(circle at 85% 10%, rgba(233, 167, 47, 0.12), transparent 28%),
+    linear-gradient(135deg, #174a9f 0%, #1e63e9 55%, #16489d 100%);
+  --bs-mesh-ambient:
+    radial-gradient(circle at 8% 12%, rgba(30, 99, 233, 0.08), transparent 34%),
+    radial-gradient(circle at 92% 18%, rgba(233, 167, 47, 0.055), transparent 24%),
+    radial-gradient(circle at 55% 90%, rgba(99, 179, 237, 0.07), transparent 38%);
+
+  /* BotoSchool — palette bleue (alignée Tailwind blue) */
   --blue-50: #EFF6FF;
   --blue-100: #DBEAFE;
   --blue-200: #BFDBFE;
@@ -163,8 +245,8 @@
 }
 
 @theme inline {
-  --font-sans: system-ui, -apple-system, "Inter", "SF Pro Display", sans-serif;
-  --font-mono: "Fira Code", monospace;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
 
   --radius: 10px;
 
@@ -176,6 +258,7 @@
   --color-bs-surface-blue: var(--bs-surface-blue);
   --color-bs-navy: var(--bs-navy);
   --color-bs-primary: var(--bs-primary);
+  --color-bs-primary-hover: var(--bs-primary-hover);
   --color-bs-primary-strong: var(--bs-primary-strong);
   --color-bs-primary-soft: var(--bs-primary-soft);
   --color-bs-accent-gold: var(--bs-accent-gold);
@@ -188,6 +271,34 @@
   --color-bs-warning: var(--bs-warning);
   --color-bs-danger: var(--bs-danger);
   --color-bs-info: var(--bs-info);
+}
+
+@layer base {
+  /**
+   * Garde-fou anti-débordement : on borne la largeur du document sans masquer
+   * le scroll horizontal, pour que les vrais coupables restent détectables.
+   */
+  html,
+  body {
+    max-width: 100%;
+  }
+
+  body {
+    background: var(--bs-app-bg);
+    color: var(--bs-navy);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /** Un contenu long ne doit jamais élargir sa colonne. */
+  main,
+  [data-slot="card"],
+  [data-slot="card-header"],
+  [data-slot="card-content"] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer components {
@@ -564,8 +675,8 @@
   .admin-kpi-chevron::after,
   .admin-analyser-btn-outline::before,
   .admin-analyser-btn-outline::after,
-  .portal-mobile-dock-item::before,
-  .portal-mobile-dock-item::after {
+  .portal-mobile-navbar-trigger::before,
+  .portal-mobile-navbar-trigger::after {
     background-image: none !important;
   }
 
@@ -574,14 +685,16 @@
     -webkit-backdrop-filter: blur(12px);
   }
 
-  .portal-card:hover {
+  /** Survol réservé aux cartes réellement actionnables. */
+  :is(a, button, [role="button"], [tabindex]).portal-card:hover,
+  .portal-card:has(a, button):hover {
     @apply -translate-y-0.5;
-    box-shadow: 0 18px 44px rgba(11, 58, 103, 0.12);
-    border-color: rgba(29, 111, 255, 0.28);
+    box-shadow: var(--bs-shadow-md);
+    border-color: rgba(30, 99, 233, 0.28);
   }
 
-  .portal-card:active {
-    @apply scale-[0.99] translate-y-0;
+  :is(a, button, [role="button"], [tabindex]).portal-card:active {
+    @apply translate-y-0 scale-[0.99];
   }
 
   /** Tuiles services (parent / accueil) */
@@ -1015,9 +1128,13 @@
   /* État actif — soft primary + indicateur 3px */
   .service-menu-card--active {
     border-color: transparent;
-    background: var(--bs-primary-soft);
-    color: var(--bs-primary-strong);
-    box-shadow: none;
+    background: linear-gradient(
+      90deg,
+      rgba(30, 99, 233, 0.12),
+      rgba(30, 99, 233, 0.045)
+    );
+    color: var(--bs-primary);
+    box-shadow: inset 3px 0 0 var(--bs-primary);
   }
 
   .service-menu-card--active::before {
@@ -1388,65 +1505,37 @@
 
   /* ——— Mobile « app » professionnel (< lg) ——— */
   @media (max-width: 1023px) {
+    /**
+     * Respiration basse : safe-area iOS uniquement.
+     * (L'ancienne réserve de 5.75rem visait un dock bas qui n'existe plus.)
+     */
     .portal-mobile-main,
+    .portal-mobile-page,
     .portal-subpage {
-      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
-    }
-
-    .portal-mobile-page {
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));
-    }
-
-    .portal-mobile-dock {
-      @apply fixed bottom-0 left-0 right-0 z-50 px-3 pt-2;
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
-    }
-
-    .portal-mobile-dock-inner {
-      @apply relative mx-auto flex max-w-lg items-stretch justify-around gap-0.5 rounded-2xl border border-blue-200/50 bg-gradient-to-b from-white/95 to-blue-50/40 p-1 shadow-[0_-8px_40px_rgba(37,99,235,0.18),0_8px_32px_rgba(15,23,42,0.1)] backdrop-blur-2xl;
-    }
-
-    .portal-mobile-dock-inner::before {
-      content: "";
-      @apply pointer-events-none absolute inset-0 rounded-2xl opacity-60;
-      background: linear-gradient(
-        135deg,
-        rgba(59, 130, 246, 0.12) 0%,
-        transparent 45%,
-        rgba(99, 102, 241, 0.08) 100%
-      );
-    }
-
-    .portal-mobile-dock-item {
-      @apply relative flex min-h-[52px] min-w-[3.25rem] flex-1 flex-col items-center justify-center rounded-xl text-slate-500 transition-colors duration-200 active:scale-95;
-    }
-
-    .portal-mobile-dock-item-active {
-      @apply text-blue-700;
-    }
-
-    .portal-mobile-dock-pill {
-      @apply absolute inset-1 rounded-lg bg-gradient-to-b from-blue-100/90 to-blue-50/50;
+      padding-bottom: calc(1.5rem + var(--bs-safe-bottom));
     }
 
     .portal-mobile-header-glass {
-      @apply border-b border-blue-100/70 bg-white/80 shadow-[0_4px_24px_rgba(37,99,235,0.08)] backdrop-blur-2xl;
+      @apply border-b bg-white/85 backdrop-blur-xl;
+      border-color: var(--bs-border);
+      box-shadow: var(--bs-shadow-xs);
     }
 
     .portal-mobile-drawer {
-      @apply shadow-2xl;
+      box-shadow: var(--bs-shadow-floating);
     }
 
     .portal-mobile-sheet-enter {
-      animation: portal-sheet-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: portal-sheet-in var(--bs-duration-slow) var(--bs-ease) both;
     }
 
     .portal-hero {
-      @apply rounded-2xl p-5 shadow-lg shadow-blue-700/25;
+      @apply rounded-2xl p-5;
+      box-shadow: var(--bs-shadow-md);
     }
 
     .portal-service-card {
-      @apply active:scale-[0.98] active:shadow-md;
+      @apply active:scale-[0.98];
     }
 
     .portal-service-card::before {
@@ -1454,19 +1543,26 @@
     }
 
     .portal-card {
-      @apply rounded-xl shadow-[0_4px_20px_rgba(37,99,235,0.1)];
+      @apply rounded-xl;
+      box-shadow: var(--bs-shadow-sm);
     }
 
     .portal-mobile-chip {
-      @apply inline-flex shrink-0 items-center rounded-full border border-blue-200/70 bg-white/90 px-3 py-2 text-xs font-medium text-blue-800 shadow-sm transition-all active:scale-95 active:bg-blue-50;
+      @apply inline-flex shrink-0 items-center rounded-full border bg-white/90 px-3 py-2 text-xs font-medium transition-colors active:bg-blue-50;
+      border-color: var(--bs-border-strong);
+      color: var(--bs-primary-strong);
     }
 
+    /** Hauteur dynamique : la barre d'URL mobile ne doit pas rogner le chat. */
     .portal-mobile-chat {
-      @apply min-h-[min(72vh,560px)] rounded-2xl border-blue-200/60 shadow-[0_12px_48px_rgba(37,99,235,0.12)];
+      @apply rounded-2xl;
+      min-height: min(72dvh, 560px);
+      border-color: var(--bs-border);
+      box-shadow: var(--bs-shadow-md);
     }
 
     .portal-mobile-fab-glow {
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15), 0 8px 24px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 0 0 4px rgba(30, 99, 233, 0.15), 0 8px 24px rgba(30, 99, 233, 0.32);
     }
   }
 
@@ -1511,7 +1607,7 @@
     @apply h-1 w-full shrink-0 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-500;
   }
 
-  /* ——— Admin BoToSchool — maquette mobile ——— */
+  /* ——— Admin BotoSchool — maquette mobile ——— */
   .admin-shell-bg {
     @apply relative min-h-dvh bg-transparent;
   }
@@ -1524,7 +1620,7 @@
     padding-top: max(0.25rem, env(safe-area-inset-top));
   }
 
-  /** En-tête portail connecté — carte flottante (maquette BoToSchool) */
+  /** En-tête portail connecté — carte flottante (maquette BotoSchool) */
   .portal-header {
     position: sticky;
     top: 0;
@@ -1546,10 +1642,12 @@
   }
 
   .portal-header-card {
-    background: var(--bs-nav-bg);
+    background: var(--bs-glass-bg);
     border-radius: var(--bs-radius-card);
-    border: 1px solid var(--bs-border);
-    box-shadow: var(--bs-shadow-small);
+    border: 1px solid var(--bs-glass-border);
+    box-shadow: var(--bs-glass-shadow);
+    backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
   }
 
   .portal-header-card-centered-title .portal-header-title-centered {
@@ -1704,27 +1802,46 @@
     }
   }
 
+  /**
+   * Sidebar administration — desktop uniquement (≥ lg).
+   * Sous 1024px la navigation passe par le tiroir « Tous les services ».
+   */
   .admin-sidebar-panel {
     position: fixed;
     inset-block: 0;
     left: 0;
-    z-index: 50;
-    display: flex;
+    z-index: var(--bs-z-sidebar);
     flex-direction: column;
-    width: min(88vw, 360px);
-    max-width: 360px;
-    border-top-right-radius: 1.75rem;
-    border-bottom-right-radius: 1.75rem;
-    box-shadow: 10px 0 48px rgba(11, 58, 103, 0.12);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    width: var(--bs-sidebar-width);
+    max-width: none;
+    border-radius: 0;
+    box-shadow: var(--bs-shadow-sm);
   }
 
-  @media (min-width: 1024px) {
-    .admin-sidebar-panel {
-      border-radius: 0;
-      width: 272px;
-      max-width: none;
-    }
+  /** Libellés de section de la sidebar administration */
+  .admin-nav-section-label {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem 0.35rem;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--bs-text-muted);
+    border-radius: var(--bs-radius-small);
+    transition: color var(--bs-transition), background var(--bs-transition);
+  }
+
+  button.admin-nav-section-label:hover {
+    color: var(--bs-primary-strong);
+    background: rgba(30, 99, 233, 0.06);
+  }
+
+  .admin-nav-section-label-static {
+    cursor: default;
   }
 
   .admin-sidebar-feather {
@@ -1775,8 +1892,10 @@
     @apply relative flex w-full items-center gap-4 rounded-2xl border border-slate-100/90 bg-white p-4 shadow-[0_8px_32px_rgba(37,99,235,0.09),0_2px_8px_rgba(15,23,42,0.04)] transition-all duration-300 sm:p-5;
   }
 
+  /** Hauteur pleine : toutes les cartes d'une même rangée s'alignent. */
   .admin-kpi-card-v2 {
-    @apply relative w-full overflow-hidden;
+    @apply relative h-full w-full overflow-hidden;
+    min-height: 6rem;
   }
 
   .admin-ai-card-layout {
@@ -1850,8 +1969,15 @@
     @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12;
   }
 
+  /** Survol réservé aux cartes réellement cliquables. */
   .admin-kpi-card-interactive {
-    @apply cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_14px_44px_rgba(37,99,235,0.13)] active:scale-[0.98];
+    @apply cursor-pointer active:scale-[0.99];
+    transition: box-shadow var(--bs-transition), transform var(--bs-transition);
+  }
+
+  .admin-kpi-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--bs-shadow-md);
   }
 
   .admin-kpi-chevron,
@@ -2015,11 +2141,16 @@
   }
 
   .admin-hero-cta {
-    @apply relative z-10 inline-flex shrink-0 items-center gap-2 rounded-full border border-white/35 bg-white/18 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(8,43,80,0.2)] backdrop-blur-md transition hover:bg-white/28;
+    @apply relative z-10 inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full border border-white/35 bg-white/18 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/28;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 8px 24px rgba(8, 43, 80, 0.22),
+      0 0 28px rgba(83, 144, 255, 0.18);
   }
 
   .admin-ai-glass-card {
     @apply overflow-hidden;
+    box-shadow: var(--bs-glow-ai);
   }
 
   .admin-ai-card-split.admin-ai-glass-card {
@@ -2377,6 +2508,37 @@
   }
 
   /* Tableau admin — Enterprise Blue */
+  /**
+   * Bandeau client — tableaux denses (bulletin, EDT) conçus pour PC.
+   * Visible surtout sous lg ; reste discret sur desktop.
+   */
+  .admin-desktop-only-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--bs-radius-control);
+    border: 1px solid var(--bs-border-strong);
+    background: var(--bs-primary-soft);
+    color: var(--bs-navy);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .admin-desktop-only-notice strong {
+    font-weight: 700;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-desktop-only-notice {
+      background: var(--bs-surface-soft);
+      border-color: var(--bs-border);
+      color: var(--bs-text-secondary);
+      font-size: 12px;
+    }
+  }
+
   .admin-table-wrap {
     overflow-x: auto;
     border-radius: var(--bs-radius-card);
@@ -2390,7 +2552,7 @@
   }
 
   .admin-table thead {
-    background: var(--bs-nav-bg);
+    background: linear-gradient(180deg, var(--bs-nav-bg) 0%, rgba(238, 243, 248, 0.92) 100%);
   }
 
   .admin-table thead tr {
@@ -2713,7 +2875,9 @@
   }
 
   .portal-theme-bg {
-    background: linear-gradient(180deg, #F4F8FF 0%, #EAF4FF 100%);
+    background:
+      var(--bs-mesh-ambient),
+      linear-gradient(180deg, #f4f8ff 0%, #eaf4ff 100%);
   }
 
   .login-feather-bg {
@@ -2780,259 +2944,311 @@
   }
 }
 
-/* Holographic Glassmorphism Utilities */
+/* ═══════════════════════════════════════════════════════════
+   Direction artistique premium BotoSchool — source de vérité
+   Remplace l'ancien système holographique (lime / néon).
+   ═══════════════════════════════════════════════════════════ */
 @layer utilities {
-  /* OPTIMIZATION: Reduced blur values for better performance while maintaining visual quality */
-  /* OPTIMIZATION: Professional glass effect with better contrast */
-  .glass {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(12px) saturate(180%);
-    -webkit-backdrop-filter: blur(12px) saturate(180%);
-    border: 1px solid rgba(37, 99, 235, 0.18);
-    border-radius: 20px;
-    box-shadow: 
-      0 8px 32px rgba(0, 0, 0, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    will-change: transform, opacity;
-    /* Optimisation: GPU acceleration */
-    transform: translateZ(0);
+  /** Verre clair — headers, drawers, popovers, toasts */
+  .glass,
+  .glass-premium,
+  .glass-card,
+  .bs-glass {
+    background: var(--bs-glass-bg);
+    backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    border: 1px solid var(--bs-glass-border);
+    box-shadow: var(--bs-glass-shadow);
+    color: var(--bs-navy);
   }
-  
-  /* OPTIMIZATION: Premium glass with refined borders */
-  .glass-premium {
-    background: rgba(255, 255, 255, 0.07);
-    backdrop-filter: blur(16px) saturate(180%);
-    -webkit-backdrop-filter: blur(16px) saturate(180%);
-    border: 1.5px solid rgba(227, 239, 38, 0.18);
-    border-radius: 20px;
-    box-shadow: 
-      0 20px 60px rgba(0, 0, 0, 0.55),
-      inset 0 1px 0 rgba(255, 255, 255, 0.15),
-      0 0 0 1px rgba(7, 102, 83, 0.35);
-    will-change: transform, opacity;
+
+  /** Fallback opaque si backdrop-filter indisponible */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-premium,
+    .glass-card,
+    .bs-glass,
+    .portal-mobile-navbar,
+    .portal-header-card {
+      background: #ffffff;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
-  
-  /* OPTIMIZATION: Professional card design with subtle gradients */
-  .glass-card {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.75) 100%);
-    backdrop-filter: blur(14px) saturate(180%);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid rgba(37, 99, 235, 0.18);
-    border-radius: 20px;
-    box-shadow: 
-      0 10px 30px rgba(0, 0, 0, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      0 0 0 1px rgba(37, 99, 235, 0.1);
+
+  /** Profondeurs */
+  .bs-depth-1 { box-shadow: var(--bs-depth-1); }
+  .bs-depth-2 { box-shadow: var(--bs-depth-2); }
+  .bs-depth-3 { box-shadow: var(--bs-depth-3); }
+
+  /** Glow intelligent (IA, focus, CTA) — jamais clignotant */
+  .bs-glow-soft { box-shadow: var(--bs-glow-soft); }
+  .bs-glow-ai { box-shadow: var(--bs-glow-ai); }
+
+  /** Surface premium avec reflet statique discret */
+  .bs-card-premium {
     position: relative;
     overflow: hidden;
-    will-change: transform, opacity;
-    /* Optimisation: GPU acceleration */
-    transform: translateZ(0);
+    background: var(--bs-gradient-surface);
+    border: 1px solid var(--bs-border);
+    border-radius: var(--bs-radius-card);
+    box-shadow: var(--bs-depth-1);
   }
-  
-  /* Holographic border effect */
-  .glass-card::before {
-    content: '';
+
+  .bs-card-premium::before {
+    content: "";
     position: absolute;
     inset: 0;
-    border-radius: 24px;
-    padding: 1.5px;
-    background: linear-gradient(135deg, 
-      rgba(227, 239, 38, 0.4) 0%,
-      rgba(7, 102, 83, 0.4) 50%,
-      rgba(227, 239, 38, 0.4) 100%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity: 0;
-    transition: opacity 0.3s;
     pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.45), transparent 32%);
+    opacity: 0.45;
   }
-  
-  .glass-card:hover::before {
-    opacity: 1;
+
+  .bs-card-premium > * {
+    position: relative;
+    z-index: 1;
   }
-  
-  /* Light sweep animation */
-  .glass-card::after {
-    content: '';
+
+  /** Reflet au hover uniquement (pas de boucle) */
+  .bs-shine {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bs-shine::after {
+    content: "";
     position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(
-      45deg,
-      transparent 30%,
-      rgba(227, 239, 38, 0.1) 50%,
-      transparent 70%
-    );
-    animation: light-sweep 8s infinite;
+    top: -40%;
+    left: -60%;
+    width: 35%;
+    height: 180%;
+    transform: rotate(18deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: transform 700ms var(--bs-ease);
     pointer-events: none;
+    z-index: 2;
   }
-  
-  @keyframes light-sweep {
-    0% {
-      transform: translateX(-100%) translateY(-100%) rotate(45deg);
-    }
-    100% {
-      transform: translateX(100%) translateY(100%) rotate(45deg);
+
+  @media (hover: hover) and (pointer: fine) {
+    .bs-shine:hover::after {
+      transform: translateX(420%) rotate(18deg);
     }
   }
-  
-  /* OPTIMIZATION: Reduced shadow layers for better performance */
-  .glow-neon {
-    box-shadow: 
-      0 0 20px rgba(227, 239, 38, 0.5),
-      0 0 40px rgba(227, 239, 38, 0.3);
-    will-change: box-shadow; /* OPTIMIZATION: Hint for GPU acceleration */
+
+  /** CTA premium */
+  .bs-btn-premium,
+  .btn-premium {
+    background: var(--bs-gradient-cta);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      0 8px 20px rgba(30, 99, 233, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    transition:
+      transform var(--bs-duration-fast) var(--bs-ease),
+      box-shadow var(--bs-duration-normal) var(--bs-ease),
+      filter var(--bs-duration-fast) var(--bs-ease);
   }
-  
-  .glow-teal {
-    box-shadow: 
-      0 0 20px rgba(7, 102, 83, 0.5),
-      0 0 40px rgba(7, 102, 83, 0.3);
+
+  @media (hover: hover) and (pointer: fine) {
+    .bs-btn-premium:hover:not(:disabled),
+    .btn-premium:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow:
+        0 10px 24px rgba(30, 99, 233, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
   }
-  
+
+  .bs-btn-premium:active:not(:disabled),
+  .btn-premium:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  /** Fond mesh ambiant — pages stratégiques */
+  .bs-mesh-ambient {
+    background:
+      var(--bs-mesh-ambient),
+      var(--bs-app-bg);
+  }
+
+  /** Alias legacy → système premium (évite les régressions) */
+  .holographic-glass,
+  .holographic-glass-dark {
+    background: var(--bs-glass-bg);
+    backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    border: 1px solid var(--bs-glass-border);
+    box-shadow: var(--bs-glass-shadow);
+    color: var(--bs-navy);
+  }
+
+  .glow-neon,
+  .glow-teal,
   .glow-holographic {
-    box-shadow: 
-      0 0 20px rgba(227, 239, 38, 0.4),
-      0 0 40px rgba(7, 102, 83, 0.3),
-      0 0 60px rgba(226, 251, 206, 0.2);
+    box-shadow: var(--bs-glow-soft);
   }
-  
-  /* 3D Card effects */
-  .card-3d {
-    transform-style: preserve-3d;
-    perspective: 1000px;
-  }
-  
-  .hover-lift {
-    @apply transition-all duration-300;
-  }
-  
-  /* OPTIMIZATION: Professional hover lift with subtle animation */
-  .hover-lift:hover {
-    transform: translateY(-3px) scale(1.01);
-    box-shadow: 
-      0 16px 32px rgba(0, 0, 0, 0.45),
-      0 0 24px rgba(227, 239, 38, 0.25),
-      0 0 48px rgba(7, 102, 83, 0.18);
-  }
-  
-  /* OPTIMIZATION: Professional holographic gradient text with better readability */
-  .text-holographic {
-    background: linear-gradient(135deg, #FFFDEE 0%, #E3EF26 40%, #E2FBCE 100%);
+
+  .text-holographic,
+  .gradient-text {
+    background: linear-gradient(135deg, #1e63e9 0%, #174ea6 100%);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     background-clip: text;
-    filter: drop-shadow(0 0 6px rgba(227, 239, 38, 0.4));
+    -webkit-text-fill-color: transparent;
+    filter: none;
     font-weight: 700;
   }
 
-  /* OPTIMIZATION: Professional gradient text variant */
-  .gradient-text {
-    background: linear-gradient(135deg, #FFFDEE 0%, #E3EF26 50%, #E2FBCE 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  
-  /* OPTIMIZATION: Professional gradient button */
   .btn-holographic {
-    background: linear-gradient(135deg, #E3EF26 0%, #076653 100%);
-    border: 1.5px solid rgba(227, 239, 38, 0.4);
-    box-shadow: 
-      0 4px 16px rgba(227, 239, 38, 0.25),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    position: relative;
-    overflow: hidden;
+    background: var(--bs-gradient-cta);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 20px rgba(30, 99, 233, 0.22);
+    color: #ffffff;
   }
-  
-  .btn-holographic::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    transition: left 0.5s;
-  }
-  
-  .btn-holographic:hover::before {
-    left: 100%;
-  }
-  
-  /* Bloom effect for important cards */
-  .bloom {
-    position: relative;
-  }
-  
-  .bloom::before {
-    content: '';
-    position: absolute;
-    inset: -20px;
-    background: radial-gradient(circle, rgba(227, 239, 38, 0.15) 0%, transparent 70%);
-    filter: blur(20px);
-    pointer-events: none;
-    z-index: -1;
-  }
-}
 
-/* 3D Holographic hover effects */
-@layer utilities {
+  .btn-holographic::before {
+    display: none;
+  }
+
+  .bloom::before {
+    background: radial-gradient(circle, rgba(30, 99, 233, 0.12) 0%, transparent 70%);
+  }
+
+  .hover-lift {
+    transition: transform var(--bs-duration-normal) var(--bs-ease), box-shadow var(--bs-duration-normal) var(--bs-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--bs-depth-2);
+    }
+  }
+
   .hover-3d {
-    transform-style: preserve-3d;
-    transition: transform 0.3s ease-out;
+    transition: transform var(--bs-duration-normal) var(--bs-ease);
   }
-  
-  .hover-3d:hover {
-    transform: perspective(1000px) rotateX(2deg) rotateY(2deg) translateY(-4px);
+
+  @media (hover: hover) and (pointer: fine) {
+    .hover-3d:hover {
+      transform: translateY(-2px);
+    }
   }
-  
-  .parallax-subtle {
-    transition: transform 0.1s ease-out;
-  }
-  
-  /* Holographic highlight effect */
+
   .holographic-highlight::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      circle at 0% 0%,
-      rgba(255, 255, 255, 0.35),
-      transparent 55%
-    ),
-    radial-gradient(
-      circle at 100% 100%,
-      rgba(227, 239, 38, 0.45),
-      transparent 55%
-    );
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    pointer-events: none;
-    border-radius: inherit;
+    display: none;
   }
-  
-  .holographic-highlight:hover::before {
-    opacity: 1;
-  }
-  
-  /* Smooth entrance animations */
+
   .fade-in-up {
-    animation: fadeInUp 0.6s ease-out forwards;
+    animation: bs-fade-in-up var(--bs-duration-slow) var(--bs-ease) both;
   }
-  
-  @keyframes fadeInUp {
+
+  @keyframes bs-fade-in-up {
     from {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  /** Skeleton premium */
+  .bs-skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(230, 238, 247, 0.65),
+      rgba(255, 255, 255, 0.92),
+      rgba(230, 238, 247, 0.65)
+    );
+    background-size: 200% 100%;
+    animation: bs-skeleton-shimmer 1.6s ease-in-out infinite;
+    border-radius: var(--bs-radius-control);
+  }
+
+  @keyframes bs-skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /** Badge statut premium */
+  .bs-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid transparent;
+  }
+
+  .bs-status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.85;
+  }
+
+  .bs-status-badge--info {
+    background: var(--bs-info-soft);
+    color: var(--bs-info);
+    border-color: rgba(23, 105, 170, 0.18);
+  }
+
+  .bs-status-badge--success {
+    background: var(--bs-success-soft);
+    color: var(--bs-success);
+    border-color: rgba(22, 132, 91, 0.18);
+  }
+
+  .bs-status-badge--warning {
+    background: var(--bs-warning-soft);
+    color: var(--bs-warning);
+    border-color: rgba(183, 121, 31, 0.2);
+  }
+
+  .bs-status-badge--danger {
+    background: var(--bs-danger-soft);
+    color: var(--bs-danger);
+    border-color: rgba(200, 60, 74, 0.18);
+  }
+
+  @media (max-width: 1023px) {
+    .glass,
+    .glass-premium,
+    .glass-card,
+    .bs-glass {
+      backdrop-filter: blur(12px) saturate(130%);
+      -webkit-backdrop-filter: blur(12px) saturate(130%);
+      box-shadow: var(--bs-depth-2);
+    }
+
+    .bs-shine::after,
+    .bs-card-premium::before {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bs-shine::after,
+    .fade-in-up,
+    .bs-skeleton {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .bs-btn-premium:hover:not(:disabled),
+    .btn-premium:hover:not(:disabled),
+    .hover-lift:hover,
+    .hover-3d:hover {
+      transform: none !important;
     }
   }
 }
@@ -3093,11 +3309,17 @@
   }
 }
 
-/* Focus visible improvements */
+/* Focus visible — anneau BotoSchool unique, visible sur fond clair comme sur fond bleu */
 :focus-visible {
-  outline: 2px solid rgba(227, 239, 38, 0.8);
+  outline: 2px solid var(--bs-primary);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.services-sidebar :focus-visible,
+.portal-hero :focus-visible,
+[data-visual-lock="banner"] :focus-visible {
+  outline-color: #ffffff;
 }
 
 /* Improved contrast for accessibility */
@@ -3110,21 +3332,259 @@
   }
   
   .text-holographic {
-    color: #E3EF26;
-    -webkit-text-fill-color: #E3EF26;
+    color: var(--bs-primary);
+    -webkit-text-fill-color: var(--bs-primary);
     filter: none;
   }
 }
 
-/* Touch target improvements for mobile */
-@media (max-width: 768px) {
+/**
+ * Cibles tactiles mobiles — 44px minimum.
+ * Ciblé sur les contrôles réels : un lien en pleine ligne de texte garde son flux
+ * naturel (une règle globale sur `a` déformait les liens inline).
+ */
+@media (max-width: 1023px) {
   button,
-  a,
-  input,
+  input:not([type="checkbox"]):not([type="radio"]),
   textarea,
-  select {
+  select,
+  [role="button"],
+  a[class*="btn"],
+  a[data-slot="button"] {
     min-height: 44px;
+  }
+
+  button:not(:has(> :not(svg))),
+  [role="button"]:not(:has(> :not(svg))) {
     min-width: 44px;
+  }
+}
+
+@layer components {
+  /* ═══════════════════════════════════════════════════════════
+     Gabarit portail — conteneurs partagés Admin / Élève / Parent / Prof
+     ═══════════════════════════════════════════════════════════ */
+
+  /** Colonne de contenu : dense sur mobile, bornée sur très grands écrans. */
+  .portal-content-shell {
+    width: 100%;
+    max-width: var(--bs-content-max);
+    margin-inline: auto;
+    min-width: 0;
+  }
+
+  /** Rythme vertical commun des pages connectées. */
+  .portal-page-padding {
+    padding: var(--bs-space-3);
+    padding-bottom: calc(var(--bs-space-6) + var(--bs-safe-bottom));
+  }
+
+  @media (min-width: 640px) {
+    .portal-page-padding {
+      padding: var(--bs-space-5);
+      padding-bottom: calc(var(--bs-space-8) + var(--bs-safe-bottom));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .portal-page-padding {
+      padding: var(--bs-space-6) var(--bs-space-8);
+    }
+  }
+
+  /* ── Barre de navigation mobile unifiée (Élève / Parent / Prof / Admin) ── */
+  .portal-mobile-navbar {
+    position: sticky;
+    /*
+     * L'en-tête flottant mesure : padding haut (min. 0.5rem, safe-area iOS)
+     * + hauteur de carte. On colle exactement dessous, sans recompter le
+     * safe-area une seconde fois (source du décalage précédent sur iPhone).
+     */
+    top: calc(max(0.5rem, var(--bs-safe-top)) + var(--bs-header-height));
+    z-index: var(--bs-z-sticky-bar);
+    width: 100%;
+    min-width: 0;
+    padding: var(--bs-space-2) var(--bs-space-3);
+    border-bottom: 1px solid var(--bs-glass-border);
+    background: var(--bs-glass-bg);
+    backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
+    box-shadow: var(--bs-depth-1);
+  }
+
+  @media (min-width: 768px) {
+    .portal-mobile-navbar {
+      top: calc(max(0.75rem, var(--bs-safe-top)) + var(--bs-header-height-md));
+    }
+  }
+
+  .portal-mobile-navbar-trigger {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: var(--bs-space-2);
+    border-radius: var(--bs-radius-control);
+    border: 1px solid var(--bs-border-strong);
+    background: var(--bs-surface);
+    padding: 0 var(--bs-space-4);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--bs-navy);
+    box-shadow: var(--bs-shadow-xs);
+    transition: background var(--bs-transition), border-color var(--bs-transition);
+  }
+
+  .portal-mobile-navbar-trigger:hover {
+    background: var(--bs-surface-soft);
+    border-color: var(--bs-primary);
+  }
+
+  .portal-mobile-navbar-trigger:active {
+    background: var(--bs-primary-soft);
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     Tableaux — scroll horizontal maîtrisé + indication visuelle
+     ═══════════════════════════════════════════════════════════ */
+
+  .admin-table-wrap,
+  .portal-table-scroll {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    /* Ombres de bord : n'apparaissent que si le contenu dépasse réellement. */
+    background-image: linear-gradient(to right, var(--bs-surface) 30%, rgba(255, 255, 255, 0)),
+      linear-gradient(to left, var(--bs-surface) 30%, rgba(255, 255, 255, 0)),
+      linear-gradient(to right, rgba(16, 42, 67, 0.12), rgba(16, 42, 67, 0)),
+      linear-gradient(to left, rgba(16, 42, 67, 0.12), rgba(16, 42, 67, 0));
+    background-position: 0 0, 100% 0, 0 0, 100% 0;
+    background-repeat: no-repeat;
+    background-size: 32px 100%, 32px 100%, 14px 100%, 14px 100%;
+    background-attachment: local, local, scroll, scroll;
+  }
+
+  .portal-table-scroll {
+    border-radius: var(--bs-radius-card);
+    border: 1px solid var(--bs-border);
+    background-color: var(--bs-surface);
+    box-shadow: var(--bs-shadow-xs);
+  }
+
+  /** Barre de scroll discrète sur les zones tabulaires. */
+  .admin-table-wrap::-webkit-scrollbar,
+  .portal-table-scroll::-webkit-scrollbar,
+  .portal-scroll-y::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .admin-table-wrap::-webkit-scrollbar-thumb,
+  .portal-table-scroll::-webkit-scrollbar-thumb,
+  .portal-scroll-y::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--bs-border-strong);
+  }
+
+  .admin-table-wrap::-webkit-scrollbar-track,
+  .portal-table-scroll::-webkit-scrollbar-track,
+  .portal-scroll-y::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     Grilles KPI — hauteurs égales, densité progressive
+     ═══════════════════════════════════════════════════════════ */
+
+  /**
+   * Grille KPI auto-adaptative : 1 colonne sur téléphone, puis autant de
+   * colonnes que la largeur le permet, sans jamais descendre sous 360px.
+   * Les cartes d'une même rangée gardent la même hauteur.
+   */
+  .portal-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: var(--bs-space-3);
+    align-items: stretch;
+  }
+
+  @media (min-width: 640px) {
+    .portal-kpi-grid {
+      gap: var(--bs-space-4);
+    }
+  }
+
+  .portal-kpi-grid > * {
+    min-width: 0;
+    height: 100%;
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     En-tête de page normalisé
+     ═══════════════════════════════════════════════════════════ */
+
+  .portal-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bs-space-3);
+    min-width: 0;
+    margin-bottom: var(--bs-space-5);
+  }
+
+  @media (min-width: 640px) {
+    .portal-page-header {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--bs-space-4);
+      margin-bottom: var(--bs-space-6);
+    }
+  }
+
+  .portal-page-header-actions {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: var(--bs-space-2);
+  }
+
+  @media (min-width: 640px) {
+    .portal-page-header-actions {
+      width: auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+    }
+  }
+
+  /* Une seule hauteur de bouton par rangée d'actions. */
+  .portal-page-header-actions > * {
+    min-height: 44px;
+  }
+
+  @media (min-width: 640px) {
+    .portal-page-header-actions > * {
+      min-height: 40px;
+    }
+  }
+}
+
+/* Animations réduites — on neutralise aussi les transformations et le parallaxe */
+@media (prefers-reduced-motion: reduce) {
+  .portal-card:hover,
+  .portal-service-card:hover,
+  .admin-kpi-card-interactive:hover {
+    transform: none !important;
+  }
+
+  .portal-mobile-navbar-trigger,
+  .portal-service-card,
+  .portal-card {
+    transition: none !important;
   }
 }
 

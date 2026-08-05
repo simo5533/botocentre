@@ -29,7 +29,7 @@ export function Sidebar() {
         transition={{ delay: 0.1 }}
         className="portal-lateral-menu-logo"
       >
-        <Link href="/dashboard" className="block w-full" aria-label="BoTo School">
+        <Link href="/dashboard" className="block w-full" aria-label="BotoSchool">
           <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
         </Link>
       </motion.div>
@@ -72,7 +72,7 @@ export function Sidebar() {
 
       <div className="border-t border-[rgba(29,111,255,0.12)] p-4">
         <p className="text-center text-xs text-[#64748B]">
-          © {new Date().getFullYear()} BoToSchool
+          © {new Date().getFullYear()} BotoSchool
         </p>
       </div>
     </motion.aside>

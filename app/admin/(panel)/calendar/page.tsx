@@ -219,7 +219,7 @@ export default function AdminCalendarPage() {
     <div className="space-y-6">
       <PageHeader
         title="Calendrier académique"
-        subtitle="Gérez les dates importantes, les semestres et les excursions affichées aux étudiants"
+        subtitle="Gérez les dates importantes, les semestres et les excursions affichées aux élèves"
         actionCards={[
           {
             title: "Nouvel événement",
@@ -310,7 +310,7 @@ export default function AdminCalendarPage() {
           <div>
             <h2 className="text-lg font-semibold text-slate-900">{editingEvent ? "Modifier l'événement" : "Nouvel événement"}</h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              Titre et date tels qu&apos;affichés aux étudiants (ex. « 15 septembre 2024 »).
+              Titre et date tels qu&apos;affichés aux élèves (ex. « 15 septembre 2024 »).
             </p>
           </div>
           <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={() => setDialogOpen(false)} aria-label="Fermer">

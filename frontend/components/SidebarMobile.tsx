@@ -76,7 +76,7 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
                 <div className="flex items-center gap-3 min-w-0">
                   <PortalBrandLogo className="h-10 w-auto max-w-[180px] shrink-0" />
                   <div className="min-w-0">
-                    <h2 className="truncate text-sm font-bold text-white">BoToSchool</h2>
+                    <h2 className="truncate text-sm font-bold text-white">BotoSchool</h2>
                     <p className="text-xs text-slate-400">Portail scolaire</p>
                   </div>
                 </div>

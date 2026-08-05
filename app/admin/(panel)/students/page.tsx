@@ -194,7 +194,7 @@ export default function AdminStudentsPage() {
       })
 
       if (!res.ok) {
-        let msg = 'Impossible de charger la liste des étudiants.'
+        let msg = 'Impossible de charger la liste des élèves.'
         try {
           const data = await res.json()
           if (data?.error) msg = data.error
@@ -239,7 +239,7 @@ export default function AdminStudentsPage() {
   }, [page, search, filiereFilter, anneeFilter, classFilter])
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet étudiant ?')) {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cet élève ?')) {
       return
     }
 
@@ -344,11 +344,11 @@ export default function AdminStudentsPage() {
     <>
       {/* Header + actions — maquette */}
       <PageHeader
-        title="Gestion des Étudiants"
-        subtitle="Gérez les comptes étudiants et leurs informations"
+        title="Gestion des Élèves"
+        subtitle="Gérez les comptes élèves et leurs informations"
         actionCards={[
           {
-            title: "Remplir les classes (étudiants inscrits)",
+            title: "Remplir les classes (élèves inscrits)",
             description: "Importer et affecter automatiquement",
             icon: UserPlus,
             loading: autoAssignLoading,
@@ -380,14 +380,14 @@ export default function AdminStudentsPage() {
             },
           },
           {
-            title: "Générer des étudiants",
+            title: "Générer des élèves",
             description: "Créer et générer en lot",
             icon: Users,
             onClick: () => setGenerateDialogOpen(true),
           },
           {
-            title: "Nouvel étudiant",
-            description: "Créer un compte étudiant",
+            title: "Nouvel élève",
+            description: "Créer un compte élève",
             icon: Plus,
             variant: "primary",
             onClick: () => setIsCreateDialogOpen(true),
@@ -400,16 +400,16 @@ export default function AdminStudentsPage() {
         </p>
       )}
 
-      {/* Dialog Générer des étudiants */}
+      {/* Dialog Générer des élèves */}
       {generateDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
               <Users className="w-5 h-5" />
-              Générer des étudiants automatiquement
+              Générer des élèves automatiquement
             </h3>
             <p className="text-sm text-slate-600 mb-4">
-              Crée des comptes étudiants avec email <code className="text-xs bg-slate-100 px-1 rounded">etudiant.xxx@test.local</code> et mot de passe <code className="text-xs bg-slate-100 px-1 rounded">password123</code>, assignés à la classe choisie.
+              Crée des comptes élèves avec email <code className="text-xs bg-slate-100 px-1 rounded">etudiant.xxx@test.local</code> et mot de passe <code className="text-xs bg-slate-100 px-1 rounded">password123</code>, assignés à la classe choisie.
             </p>
             <div className="space-y-4">
               <div>
@@ -430,7 +430,7 @@ export default function AdminStudentsPage() {
                 </select>
               </div>
               <div>
-                <Label>Nombre d&apos;étudiants à créer (1–100)</Label>
+                <Label>Nombre d&apos;élèves à créer (1–100)</Label>
                 <Input
                   type="number"
                   min={1}
@@ -473,7 +473,7 @@ export default function AdminStudentsPage() {
                     })
                     const data = await res.json()
                     if (data.success) {
-                      setGenerateMessage({ type: 'success', text: data.data?.message ?? `${data.data?.created ?? 0} étudiant(s) créé(s).` })
+                      setGenerateMessage({ type: 'success', text: data.data?.message ?? `${data.data?.created ?? 0} élève(s) créé(s).` })
                       fetchClasses()
                       fetchStudents(1)
                       setTimeout(() => { setGenerateDialogOpen(false); setGenerateMessage(null) }, 2500)
@@ -568,10 +568,10 @@ export default function AdminStudentsPage() {
         </AdminFilterField>
       </AdminFilterPanel>
 
-      {/* Liste étudiants */}
+      {/* Liste élèves */}
       <Card className="admin-data-card border-0 shadow-none">
         <CardHeader>
-          <CardTitle>Liste des étudiants</CardTitle>
+          <CardTitle>Liste des élèves</CardTitle>
         </CardHeader>
         <CardContent>
           {listError && (
@@ -583,7 +583,7 @@ export default function AdminStudentsPage() {
             <div className="text-center py-8 text-slate-500">Chargement...</div>
           ) : students.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
-              {listError ? null : 'Aucun étudiant trouvé'}
+              {listError ? null : 'Aucun élève trouvé'}
             </div>
           ) : (
             <>
@@ -861,7 +861,7 @@ export default function AdminStudentsPage() {
         </CardContent>
       </Card>
 
-      {/* Fiche étudiant (clic sur une ligne) */}
+      {/* Fiche élève (clic sur une ligne) */}
       {(detailLoading || detailError || detailStudent) && (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
@@ -882,7 +882,7 @@ export default function AdminStudentsPage() {
             >
               <X className="w-4 h-4" />
             </Button>
-            <h3 className="text-lg font-semibold text-slate-900 pr-10 mb-1">Fiche étudiant</h3>
+            <h3 className="text-lg font-semibold text-slate-900 pr-10 mb-1">Fiche élève</h3>
             <p className="text-xs text-slate-500 mb-4">Informations du dossier et du compte</p>
             {detailLoading && (
               <div className="flex items-center gap-2 text-slate-600 py-8 justify-center">
@@ -1341,10 +1341,10 @@ function StudentDialog({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900">
-              {student ? 'Modifier l\'étudiant' : 'Nouvel étudiant'}
+              {student ? 'Modifier l\'élève' : 'Nouvel élève'}
             </h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              {student ? 'Modifiez les informations' : 'Remplissez le formulaire pour créer un nouvel étudiant'}
+              {student ? 'Modifiez les informations' : 'Remplissez le formulaire pour créer un nouvel élève'}
             </p>
           </div>
           <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={onClose} aria-label="Fermer">

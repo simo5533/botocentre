@@ -10,16 +10,18 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-[var(--bs-primary)] text-white hover:bg-[var(--bs-primary-strong)] shadow-[var(--bs-shadow-small)] active:bg-[var(--bs-primary-strong)]',
+          'bs-btn-premium text-white active:brightness-95',
         destructive:
-          'bg-[var(--bs-danger)] text-white hover:bg-[#a83242] shadow-[var(--bs-shadow-small)]',
+          'bg-[var(--bs-danger)] text-white hover:bg-[#a83242] shadow-[var(--bs-depth-1)]',
         outline:
-          'border border-[var(--bs-border-strong)] bg-[var(--bs-surface)] text-[var(--bs-text)] hover:bg-[var(--bs-surface-soft)] hover:border-[var(--bs-border)]',
+          'border border-[var(--bs-border-strong)] bg-[var(--bs-surface)] text-[var(--bs-text)] shadow-[var(--bs-depth-1)] hover:bg-[var(--bs-surface-soft)] hover:border-[var(--bs-primary)]/35',
         secondary:
-          'border border-[var(--bs-border)] bg-[var(--bs-surface)] text-[var(--bs-text-secondary)] hover:bg-[var(--bs-section-bg)]',
+          'border border-[var(--bs-border)] bg-[var(--bs-surface)] text-[var(--bs-text-secondary)] shadow-[var(--bs-depth-1)] hover:bg-[var(--bs-section-bg)]',
         ghost:
           'text-[var(--bs-text-secondary)] hover:bg-[rgba(30,99,233,0.08)] hover:text-[var(--bs-primary-strong)]',
         link: 'text-[var(--bs-primary)] underline-offset-4 hover:underline hover:text-[var(--bs-primary-strong)]',
+        premium:
+          'bs-btn-premium bs-shine text-white',
       },
       size: {
         default: 'h-11 px-4 py-2 has-[>svg]:px-3 sm:h-10',

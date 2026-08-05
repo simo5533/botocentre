@@ -207,7 +207,7 @@ export default function ParentAbsencesPage() {
               Aucune absence enregistrée.
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="portal-table-scroll">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/80">
@@ -272,7 +272,7 @@ export default function ParentAbsencesPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
+            <div className="portal-table-scroll">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/80">
@@ -317,7 +317,7 @@ export default function ParentAbsencesPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
+            <div className="portal-table-scroll">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/80">

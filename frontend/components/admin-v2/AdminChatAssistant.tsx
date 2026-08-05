@@ -106,7 +106,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         {
           id: "welcome",
           sender: "assistant",
-          text: "Bonjour ! Je suis votre **guide admin BoToSchool**. Demandez-moi comment utiliser une rubrique du panneau : étudiants, classes, absences, attestations, transport… Je réponds avec des étapes claires, comme une démo.",
+          text: "Bonjour ! Je suis votre **guide admin BotoSchool**. Demandez-moi comment utiliser une rubrique du panneau : élèves, classes, absences, attestations, transport… Je réponds avec des étapes claires, comme une démo.",
         },
       ])
     }
@@ -295,7 +295,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Guide admin IA</p>
                   <p className="text-xs text-slate-500">
-                    Texte ou voix — {isMobileDevice() ? "appuyez sur « Écouter » après chaque réponse" : "comme l'assistant étudiant"}
+                    Texte ou voix — {isMobileDevice() ? "appuyez sur « Écouter » après chaque réponse" : "comme l'assistant élève"}
                   </p>
                 </div>
               </div>

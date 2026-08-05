@@ -29,7 +29,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
               </div>
               <div>
                 <p className="text-sm font-semibold text-white">Tableau de bord</p>
-                <p className="text-xs text-blue-100/90">Portail étudiant</p>
+                <p className="text-xs text-blue-100/90">Portail élève</p>
               </div>
             </div>
 

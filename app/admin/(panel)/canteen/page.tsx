@@ -224,7 +224,7 @@ export default function AdminCanteenPage() {
             Tarifs
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
-            Prix au repas (jour) et abonnement mensuel. Affichés aux étudiants sur leur espace.
+            Prix au repas (jour) et abonnement mensuel. Affichés aux élèves sur leur espace.
           </CardDescription>
         </CardHeader>
         <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
@@ -268,7 +268,7 @@ export default function AdminCanteenPage() {
             Réservations
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
-            Nombre de couverts par jour et par mois. Les étudiants réservent depuis leur portail.
+            Nombre de couverts par jour et par mois. Les élèves réservent depuis leur portail.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 px-4 pb-4 sm:space-y-6 sm:px-6 sm:pb-6">
@@ -374,7 +374,7 @@ export default function AdminCanteenPage() {
                       <p className="text-sm text-slate-600 leading-relaxed">
                         {row.students.length > 0
                           ? row.students.map((s) => `${s.firstName} ${s.lastName}`).join(", ")
-                          : "Aucun étudiant listé"}
+                          : "Aucun élève listé"}
                       </p>
                     </li>
                   ))}
@@ -385,7 +385,7 @@ export default function AdminCanteenPage() {
                       <tr>
                         <th>Date</th>
                         <th>Repas</th>
-                        <th>Étudiants</th>
+                        <th>Élèves</th>
                       </tr>
                     </thead>
                     <tbody>

@@ -61,7 +61,7 @@ export function PortalNavSidebar({
       animate={{ x: 0, opacity: 1 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
-        "services-sidebar portal-sidebar-dark hidden h-screen w-[272px] shrink-0 flex-col sticky top-0 lg:flex",
+        "services-sidebar portal-sidebar-dark sticky top-0 hidden h-dvh w-[272px] shrink-0 flex-col lg:flex",
         `services-sidebar-${serviceRole}`,
       )}
       role="complementary"
@@ -73,36 +73,29 @@ export function PortalNavSidebar({
         transition={{ delay: 0.1 }}
         className="portal-lateral-menu-logo"
       >
-        <Link href={logoHref} className="block w-full" aria-label="BoTo School">
+        <Link href={logoHref} className="block w-full" aria-label="BotoSchool">
           <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
         </Link>
       </motion.div>
 
-      <nav className="service-menu-nav portal-scroll-y flex-1 overflow-y-auto p-3" role="navigation">
-        {items.map((item, idx) => {
-          const active = isNavItemActive(item.href, pathname, searchSection, serviceRole)
-          return (
-            <motion.div
-              key={item.href}
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: Math.min(0.05 + idx * 0.03, 0.35) }}
-            >
-              <ServiceMenuCard
-                label={item.label}
-                icon={item.icon}
-                href={item.href}
-                active={active}
-                color={resolveServiceMenuColor(item.label)}
-                variant={variant}
-              />
-            </motion.div>
-          )
-        })}
+      <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 overflow-y-auto p-3" role="navigation">
+        {items.map((item) => (
+          <ServiceMenuCard
+            key={item.href}
+            label={item.label}
+            icon={item.icon}
+            href={item.href}
+            active={isNavItemActive(item.href, pathname, searchSection, serviceRole)}
+            color={resolveServiceMenuColor(item.label)}
+            variant={variant}
+          />
+        ))}
       </nav>
 
-      <div className="border-t border-[rgba(29,111,255,0.12)] p-4">
-        <p className="text-center text-xs text-[#64748B]">© {new Date().getFullYear()} BoToSchool</p>
+      <div className="border-t border-[var(--bs-border)] p-4">
+        <p className="text-center text-xs text-[var(--bs-text-muted)]">
+          © {new Date().getFullYear()} BotoSchool
+        </p>
       </div>
     </motion.aside>
   )

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent, useEffect } from "react"
+import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { motion } from "framer-motion"
 import { PortalBrandLogo } from "@/frontend/components/portal/PortalBrandLogo"
@@ -23,21 +23,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-
-  // Prevent body scroll when modal is open
-  useEffect(() => {
-    // Only modify body style on client side to avoid hydration mismatch
-    if (typeof window !== 'undefined') {
-      const originalOverflow = document.body.style.overflow
-      document.body.style.overflow = "hidden"
-      return () => {
-        document.body.style.overflow = originalOverflow || "unset"
-      }
-    }
-    return () => {
-      // No-op cleanup function for SSR case
-    }
-  }, [])
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -157,93 +142,84 @@ export default function LoginPage() {
           : "Email administrateur"
 
   return (
-    <div className="relative z-10 flex min-h-screen min-h-dvh flex-col items-center justify-center p-3 pb-8 pt-20 sm:p-4 sm:py-10">
+    <div className="relative z-10 flex min-h-dvh flex-col items-center justify-center p-3 pb-8 pt-20 sm:p-4 sm:py-10">
       <LoginFeatherBackground />
+      {/* Halo mesh discret — pages stratégiques uniquement */}
+      <div
+        className="pointer-events-none absolute inset-0 z-0 bs-mesh-ambient opacity-90"
+        aria-hidden
+      />
 
       <div className="absolute top-3 left-0 right-0 z-20 flex justify-center px-3 sm:top-4 sm:px-4 pointer-events-none">
-        <div className="pointer-events-auto w-full max-w-lg flex flex-col items-center gap-1.5 rounded-2xl border border-white/80 bg-white/90 px-3 py-2 shadow-sm backdrop-blur-sm sm:w-auto sm:flex-row sm:gap-0 sm:rounded-full sm:py-1.5">
+        <div className="bs-glass pointer-events-auto flex w-full max-w-lg flex-col items-center gap-1.5 rounded-2xl px-3 py-2 sm:w-auto sm:flex-row sm:gap-0 sm:rounded-full sm:py-1.5">
           <MobileBrandBar className="sm:hidden" />
           <SocialLinksBar />
         </div>
       </div>
 
+      {/*
+        Une seule animation d'entrée pour toute la carte : les cascades par champ
+        retardaient la saisie jusqu'à 0,7 s après l'arrivée sur la page.
+      */}
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="w-full max-w-lg relative z-10"
+        transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+        className="relative z-10 w-full max-w-lg"
       >
-        <Card className="portal-feather-card-no-feather border-[#2563EB]/20 shadow-lg bg-white/95 backdrop-blur-sm">
-          <CardHeader className="text-center space-y-6 pb-8">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.15 }}
-              className="flex justify-center"
-            >
+        <Card className="portal-feather-card-no-feather bs-glass bs-depth-3 border-[var(--bs-glass-border)]">
+          <CardHeader className="space-y-5 pb-6 text-center">
+            <div className="flex justify-center">
               <PortalBrandLogo
-                className="h-20 w-auto max-w-[96px] sm:h-24 sm:max-w-[112px]"
+                className="h-16 w-auto max-w-[88px] sm:h-20 sm:max-w-[104px]"
                 priority
               />
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 }}
-              className="space-y-2"
-            >
-              <CardTitle className="text-2xl font-bold text-slate-900 sm:text-3xl">Connexion</CardTitle>
-              <CardDescription className="text-base text-slate-600">
+            <div className="space-y-2">
+              <CardTitle className="text-2xl font-bold tracking-tight text-[var(--bs-navy)] sm:text-3xl">
+                Connexion
+              </CardTitle>
+              <CardDescription className="text-base text-[var(--bs-text-secondary)]">
                 Accédez à votre espace en quelques secondes.
               </CardDescription>
-            </motion.div>
+            </div>
           </CardHeader>
 
-          <CardContent className="space-y-6">
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12, duration: 0.4 }}
-              className="rounded-xl border border-[#2563EB]/12 bg-[#EFF6FF]/80 px-4 py-3 text-left shadow-sm sm:px-5"
-            >
-              <p className="text-sm leading-relaxed text-slate-700 sm:text-[15px]">
-                BoToSchool centralise intelligemment la scolarité, la communication, l’emploi du temps automatisé et
-                l’ensemble des services de votre établissement sur une plateforme unique, fluide et sécurisée.
+          <CardContent className="space-y-5">
+            <div className="rounded-[var(--bs-radius-card)] border border-[var(--bs-border)] bg-[var(--bs-primary-soft)] px-4 py-3 text-left sm:px-5">
+              <p className="text-sm leading-relaxed text-[var(--bs-text-secondary)]">
+                BotoSchool centralise la scolarité, la communication, l’emploi du temps automatisé et l’ensemble des
+                services de votre établissement sur une plateforme unique, fluide et sécurisée.
               </p>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-700 sm:text-[15px]">
-                Connectez-vous pour piloter les étudiants, les classes, les attestations, les absences et bien plus, en
-                toute simplicité.
+              <p className="mt-2 text-sm leading-relaxed text-[var(--bs-text-secondary)]">
+                Connectez-vous pour piloter les élèves, les classes, les attestations et les absences en toute
+                simplicité.
               </p>
-            </motion.div>
+            </div>
 
             {/* Error message */}
             {error && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                className="p-4 bg-red-50 border border-red-200 rounded-lg"
+              <div
+                className="rounded-[var(--bs-radius-control)] border border-[var(--bs-danger)]/35 bg-[var(--bs-danger-soft)] p-4"
+                role="alert"
+                aria-live="assertive"
               >
-                <p className="text-sm font-medium text-red-700" role="alert">
-                  {error}
-                </p>
-              </motion.div>
+                <p className="text-sm font-medium text-[var(--bs-danger)]">{error}</p>
+              </div>
             )}
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-5">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.35 }}
-                className="space-y-3 rounded-lg border border-[#2563EB]/15 bg-[#EFF6FF] p-4"
-              >
-                <p className="text-sm font-semibold text-slate-700">Type de compte</p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="group" aria-label="Type de compte">
+              <fieldset className="space-y-3 rounded-[var(--bs-radius-control)] border border-[var(--bs-border)] bg-[var(--bs-surface-soft)] p-4">
+                <legend className="px-1 text-sm font-semibold text-[var(--bs-text-secondary)]">
+                  Type de compte
+                </legend>
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {roleOptions.map(({ id, label }) => (
                     <label
                       key={id}
-                      className="flex cursor-pointer items-center gap-3 rounded-md border border-transparent bg-white/90 px-3 py-2 shadow-sm transition hover:border-[#2563EB]/30 has-[[data-state=checked]]:border-[#2563EB] has-[[data-state=checked]]:bg-[#DBEAFE]"
+                      className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[var(--bs-radius-control)] border border-[var(--bs-border)] bg-[var(--bs-surface)] px-3 py-2 transition-colors hover:border-[var(--bs-primary)] has-[[data-state=checked]]:border-[var(--bs-primary)] has-[[data-state=checked]]:bg-[var(--bs-primary-soft)]"
                     >
                       <Checkbox
                         checked={portalRole === id}
@@ -252,108 +228,79 @@ export default function LoginPage() {
                         }}
                         disabled={isLoading}
                         aria-label={label}
-                        className="border-[#2563EB]/35 data-[state=checked]:border-[#2563EB] data-[state=checked]:bg-[#2563EB] data-[state=checked]:text-white focus-visible:ring-[#2563EB]/40"
                       />
-                      <span className="text-sm font-medium text-slate-800">{label}</span>
+                      <span className="text-sm font-medium text-[var(--bs-navy)]">{label}</span>
                     </label>
                   ))}
                 </div>
-              </motion.div>
+              </fieldset>
 
               {/* Email field */}
-              <motion.div 
-                initial={{ opacity: 0, x: -20 }} 
-                animate={{ opacity: 1, x: 0 }} 
-                transition={{ delay: 0.4 }}
-                className="space-y-2"
-              >
-                <Label htmlFor="email" className="text-sm font-semibold text-slate-700">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-semibold text-[var(--bs-text-secondary)]">
                   {emailLabel}
                 </Label>
                 <Input
                   type="email"
                   id="email"
+                  name="email"
+                  autoComplete="username"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="vous@ecole.ma"
                   disabled={isLoading}
-                  className="h-11 border-[#2563EB]/25 bg-white focus:border-[#2563EB] focus:ring-[#2563EB]/30"
+                  aria-invalid={Boolean(error)}
                 />
-              </motion.div>
+              </div>
 
               {/* Password field */}
-              <motion.div 
-                initial={{ opacity: 0, x: -20 }} 
-                animate={{ opacity: 1, x: 0 }} 
-                transition={{ delay: 0.5 }}
-                className="space-y-2"
-              >
-                <Label htmlFor="password" className="text-sm font-semibold text-slate-700">
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm font-semibold text-[var(--bs-text-secondary)]">
                   Mot de passe
                 </Label>
                 <Input
                   type="password"
                   id="password"
+                  name="password"
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
                   disabled={isLoading}
-                  className="h-11 border-[#2563EB]/25 bg-white focus:border-[#2563EB] focus:ring-[#2563EB]/30"
+                  aria-invalid={Boolean(error)}
                 />
-              </motion.div>
+              </div>
 
               {/* Submit button */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.6 }}
-              >
-                <Button
-                  type="submit"
-                  disabled={isLoading}
-                  className="h-11 w-full bg-[#2563EB] text-base font-semibold text-white shadow-md hover:bg-[#1D4ED8] hover:shadow-lg focus-visible:ring-[#2563EB]"
-                  variant="default"
-                >
-                  {isLoading ? (
-                    <>
-                      <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      <span>Connexion en cours...</span>
-                    </>
-                  ) : (
-                    "Se connecter"
-                  )}
-                </Button>
-              </motion.div>
+              <Button type="submit" disabled={isLoading} size="lg" variant="premium" className="w-full text-base">
+                {isLoading ? (
+                  <>
+                    <span
+                      className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white"
+                      aria-hidden
+                    />
+                    <span>Connexion en cours...</span>
+                  </>
+                ) : (
+                  "Se connecter"
+                )}
+              </Button>
 
               {portalRole === "student" && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.65 }}
-                  className="pt-2 text-center"
-                >
-                  <p className="text-sm text-slate-600 mb-2">Pas encore de compte ?</p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="w-full border-[#2563EB]/30 text-[#2563EB] hover:bg-[#EFF6FF]"
-                    asChild
-                  >
+                <div className="pt-1 text-center">
+                  <p className="mb-2 text-sm text-[var(--bs-text-secondary)]">Pas encore de compte ?</p>
+                  <Button type="button" variant="outline" size="lg" className="w-full" asChild>
                     <Link href="/inscription">Ajouter une inscription</Link>
                   </Button>
-                </motion.div>
+                </div>
               )}
             </form>
 
             {/* Footer info */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7 }}
-              className="pt-4 text-center"
-            >
-              <p className="text-xs text-slate-500">Portail sécurisé — BoToSchool</p>
-            </motion.div>
+            <p className="pt-2 text-center text-xs text-[var(--bs-text-muted)]">
+              Portail sécurisé — BotoSchool
+            </p>
           </CardContent>
         </Card>
       </motion.div>

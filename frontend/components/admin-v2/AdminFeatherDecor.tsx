@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils"
 
-/** Plume décorative BoToSchool (sidebar + fond contenu). */
+/** Plume décorative BotoSchool (sidebar + fond contenu). */
 export function AdminFeatherSvg({ className }: { className?: string }) {
   return (
     <svg

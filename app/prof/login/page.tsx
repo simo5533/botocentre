@@ -57,7 +57,7 @@ export default function ProfLoginPage() {
       footer={
         <p className="text-center text-sm text-slate-500">
           <Link href="/login" className="font-medium text-blue-600 underline-offset-2 hover:text-blue-700 hover:underline">
-            Retour à la connexion étudiant
+            Retour à la connexion élève
           </Link>
         </p>
       }

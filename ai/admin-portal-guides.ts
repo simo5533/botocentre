@@ -1,5 +1,5 @@
 /**
- * Guides pas à pas du panneau admin BoToSchool — source de vérité pour l’assistant IA admin.
+ * Guides pas à pas du panneau admin BotoSchool — source de vérité pour l’assistant IA admin.
  */
 
 export type AdminFeatureKey =
@@ -48,7 +48,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     menuLabel: "Accueil admin",
     path: "/admin/dashboard",
     summary:
-      "BoToSchool admin centralise étudiants, classes, absences, bulletins, communication parents et services (transport, cantine, orientation).",
+      "BotoSchool admin centralise étudiants, classes, absences, bulletins, communication parents et services (transport, cantine, orientation).",
     steps: [
       "Connectez-vous sur /admin/login (ou /secretaire/login pour un compte secrétariat).",
       "Le menu latéral (☰ sur mobile) liste toutes les rubriques.",
@@ -408,7 +408,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
 }
 
 export const ADMIN_PORTAL_SITE_REFERENCE_FR = `
-PANNEAU ADMIN BoToSchool — menu latéral actuel :
+PANNEAU ADMIN BotoSchool — menu latéral actuel :
 - Dashboard IA : /admin/dashboard (KPI + assistant guide)
 - Étudiants : /admin/students
 - Inscriptions : /admin/inscriptions
@@ -444,7 +444,7 @@ export const ADMIN_ASSISTANT_ALIGNMENT_RULES_FR = `
   2. Réponds en **étapes numérotées** : Menu → action → résultat.
   3. Indique le **libellé exact du menu** et le chemin /admin/...
   4. Termine par une **prochaine action concrète**.
-- **getAdminPortalOverview** : première visite ou « comment marche BoToSchool admin ».
+- **getAdminPortalOverview** : première visite ou « comment marche BotoSchool admin ».
 - **listAdminSections** : lister toutes les rubriques.
 - **getAdminStatsSummary** : chiffres du dashboard si demandé.
 - Ne invente pas de boutons absents du guide.
@@ -513,7 +513,7 @@ export function formatAdminGuideForAssistant(guide: AdminFeatureGuide): string {
 
 export function getAdminPortalOverviewText(): string {
   return [
-    "# BoToSchool — Panneau d'administration",
+    "# BotoSchool — Panneau d'administration",
     "",
     ADMIN_PORTAL_SITE_REFERENCE_FR,
     "",

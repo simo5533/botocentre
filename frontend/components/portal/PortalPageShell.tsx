@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils"
 
-/** Fond digital BoToSchool — le visuel plume global vient de PortalThemeBackground (layout racine). */
+/** Fond digital BotoSchool — le visuel plume global vient de PortalThemeBackground (layout racine). */
 export function PortalPageShell({
   children,
   className,

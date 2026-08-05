@@ -41,7 +41,7 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-transparent">
+    <div className="flex min-h-dvh bg-transparent">
       <Suspense fallback={<aside className="hidden w-[272px] shrink-0 lg:block" aria-hidden />}>
         <PortalNavSidebar items={[...PROF_DASHBOARD_NAV]} logoHref="/prof/dashboard" serviceRole="prof" />
       </Suspense>
@@ -52,13 +52,14 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
           logoHref="/prof/dashboard"
           onLogout={handleLogout}
         />
-        <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">
-            <Suspense fallback={null}>
-              <ProfMobileNav />
-            </Suspense>
-            {children}
-          </div>
+        <Suspense fallback={null}>
+          <ProfMobileNav />
+        </Suspense>
+        <main
+          id="main-content"
+          className="portal-connected-cards-scope portal-student-cards-scope portal-page-padding flex-1"
+        >
+          <div className="portal-content-shell space-y-6 sm:space-y-8">{children}</div>
         </main>
         <PortalConnectedFooter />
       </div>

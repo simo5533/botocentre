@@ -150,7 +150,7 @@ export default function AdminAbsencesPage() {
     return acc
   }, {})
 
-  // Comptage des absences non justifiées par étudiant (sur les données chargées)
+  // Comptage des absences non justifiées par élève (sur les données chargées)
   const countByStudent = absences
     .filter((a) => a.justified === false)
     .reduce<Record<number, { count: number; name: string }>>((acc, a) => {
@@ -160,7 +160,7 @@ export default function AdminAbsencesPage() {
       return acc
     }, {})
 
-  // Pour chaque règle (seuil), étudiants qui l'atteignent (tri par seuil décroissant)
+  // Pour chaque règle (seuil), élèves qui l'atteignent (tri par seuil décroissant)
   const studentsByRule = [...absenceRules]
     .sort((a, b) => b.minAbsences - a.minAbsences)
     .map((rule) => ({
@@ -192,7 +192,7 @@ export default function AdminAbsencesPage() {
               Seuils atteints (absences non justifiées)
             </CardTitle>
             <CardDescription>
-              Étudiants concernés par les règles configurées (Paramètres → Règles d&apos;absences), selon les données affichées ci-dessous.
+              Élèves concernés par les règles configurées (Paramètres → Règles d&apos;absences), selon les données affichées ci-dessous.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -329,7 +329,7 @@ export default function AdminAbsencesPage() {
                         <tr>
                           <th>Date</th>
                           <th>Créneau</th>
-                          <th>Étudiant</th>
+                          <th>Élève</th>
                           <th>Statut</th>
                           <th>Action</th>
                         </tr>

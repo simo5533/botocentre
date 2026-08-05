@@ -112,8 +112,8 @@ export function ChatAssistant({
                   id: "welcome",
                   sender: "assistant",
                   text: name
-                    ? `Bonjour ${name} 👋 Je suis votre assistant BoToSchool. Je peux vous expliquer **comment utiliser le portail** (notes, absences, attestations, orientation…) et répondre à vos questions scolarité. Demandez par exemple : « Comment télécharger mon attestation ? » ou « Où voir mes notes ? »`
-                    : "Bonjour 👋 Je suis votre assistant BoToSchool. Je vous guide sur le portail (menu, étapes, attestations, notes…) et la scolarité. Exemple : « Comment ça marche ? » ou « Où sont mes absences ? »",
+                    ? `Bonjour ${name} 👋 Je suis votre assistant BotoSchool. Je peux vous expliquer **comment utiliser le portail** (notes, absences, attestations, orientation…) et répondre à vos questions scolarité. Demandez par exemple : « Comment télécharger mon attestation ? » ou « Où voir mes notes ? »`
+                    : "Bonjour 👋 Je suis votre assistant BotoSchool. Je vous guide sur le portail (menu, étapes, attestations, notes…) et la scolarité. Exemple : « Comment ça marche ? » ou « Où sont mes absences ? »",
                 },
               ])
             }
@@ -124,8 +124,8 @@ export function ChatAssistant({
                 id: "welcome",
                 sender: "assistant",
                 text: name
-                  ? `Bonjour ${name} 👋 Je suis votre assistant BoToSchool. Je vous explique **comment utiliser le portail** (notes, absences, attestations…) et je réponds à vos questions. Ex. : « Où voir mes notes ? »`
-                  : "Bonjour 👋 Assistant BoToSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
+                  ? `Bonjour ${name} 👋 Je suis votre assistant BotoSchool. Je vous explique **comment utiliser le portail** (notes, absences, attestations…) et je réponds à vos questions. Ex. : « Où voir mes notes ? »`
+                  : "Bonjour 👋 Assistant BotoSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
               },
             ])
           }
@@ -137,8 +137,8 @@ export function ChatAssistant({
               id: "welcome",
               sender: "assistant",
               text: name
-                ? `Bonjour ${name} 👋 Je suis votre assistant BoToSchool. Je vous explique **comment utiliser le portail** (notes, absences, attestations…) et je réponds à vos questions. Ex. : « Où voir mes notes ? »`
-                : "Bonjour 👋 Assistant BoToSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
+                ? `Bonjour ${name} 👋 Je suis votre assistant BotoSchool. Je vous explique **comment utiliser le portail** (notes, absences, attestations…) et je réponds à vos questions. Ex. : « Où voir mes notes ? »`
+                : "Bonjour 👋 Assistant BotoSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
             },
           ])
         }
@@ -148,7 +148,7 @@ export function ChatAssistant({
           {
             id: "welcome",
             sender: "assistant",
-            text: "Bonjour 👋 Assistant BoToSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
+            text: "Bonjour 👋 Assistant BotoSchool : je vous guide sur le site et la scolarité. Demandez « Comment ça marche ? » ou une rubrique précise.",
           },
         ])
         setHistoryLoaded(true)

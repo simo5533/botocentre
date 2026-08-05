@@ -25,7 +25,7 @@ interface ApiResponse {
 
 /**
  * Affiche la décision de fin d'année et l'orientation assignée par le système
- * (selon la note de la matière responsable). Pas de formulaire de choix : l'étudiant
+ * (selon la note de la matière responsable). Pas de formulaire de choix : l'élève
  * voit uniquement l'option qui lui a été assignée.
  */
 export function OrientationCard() {

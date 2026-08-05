@@ -34,14 +34,14 @@ export function AdminHeroBanner({
           claire.
         </p>
         {showAnalyzeButton && onAnalyze && (
-          <button type="button" onClick={onAnalyze} className="admin-hero-cta md:hidden">
+          <button type="button" onClick={onAnalyze} className="admin-hero-cta bs-shine md:hidden">
             <Sparkles className="h-4 w-4" />
             Analyser avec l&apos;IA
           </button>
         )}
       </div>
       {showAnalyzeButton && onAnalyze && (
-        <button type="button" onClick={onAnalyze} className="admin-hero-cta hidden md:inline-flex">
+        <button type="button" onClick={onAnalyze} className="admin-hero-cta bs-shine hidden md:inline-flex">
           <Sparkles className="h-4 w-4" />
           Analyser avec l&apos;IA
         </button>

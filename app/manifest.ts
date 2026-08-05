@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next"
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "BoToSchool",
+    name: "BotoSchool",
     short_name: "BoTo",
     description:
       "Portail scolaire : scolarité, communication et services de l'établissement.",

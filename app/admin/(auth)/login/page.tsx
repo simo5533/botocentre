@@ -1,5 +1,5 @@
 /**
- * Admin Login Page — panneau d'administration BoToSchool
+ * Admin Login Page — panneau d'administration BotoSchool
  */
 
 "use client"
@@ -88,7 +88,7 @@ export default function AdminLoginPage() {
     <AuthPortalScreen
       spaceLabel="Administration"
       spaceIcon={Shield}
-      description="Connectez-vous au panneau d'administration BoToSchool pour piloter l'établissement."
+      description="Connectez-vous au panneau d'administration BotoSchool pour piloter l'établissement."
       footer={
         <p className="text-center text-sm text-slate-500">
           <Link href="/secretaire/login" className="font-medium text-blue-600 hover:underline">
@@ -96,7 +96,7 @@ export default function AdminLoginPage() {
           </Link>
           {" · "}
           <Link href="/login" className="font-medium text-blue-600 hover:underline">
-            Connexion étudiant
+            Connexion élève
           </Link>
         </p>
       }

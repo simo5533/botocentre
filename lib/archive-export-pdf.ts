@@ -391,7 +391,7 @@ function drawArchivePageFooter(
     thickness: 0.75,
     color: FOOTER_RULE,
   })
-  const brand = "BoToSchool"
+  const brand = "BotoSchool"
   safeDrawText(p, brand, {
     x: MARGIN,
     y: 28,
@@ -455,7 +455,7 @@ export async function buildClassArchivePdfBytes(params: {
       height: 3,
       color: rgb(0.72, 0.82, 0.93),
     })
-    safeDrawText(p, "BoToSchool - Archive d'effectif", {
+    safeDrawText(p, "BotoSchool - Archive d'effectif", {
       x: MARGIN,
       y: PAGE_H - 28,
       size: 8.5,

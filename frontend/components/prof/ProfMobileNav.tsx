@@ -1,105 +1,34 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { createPortal } from "react-dom"
 import { usePathname, useSearchParams } from "next/navigation"
-import { Menu } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
-import { StudentServicesDrawerHeader } from "@/frontend/components/portal/StudentServicesDrawerHeader"
-import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
+import { PortalServicesDrawer } from "@/frontend/components/portal/PortalServicesDrawer"
 import { PROF_DASHBOARD_NAV, isProfNavEntryActive } from "@/lib/prof-dashboard-nav"
-import { resolveServiceMenuColor } from "@/lib/service-menu-card"
-import { cn } from "@/lib/utils"
 
 type Props = {
   className?: string
+  sticky?: boolean
 }
 
-export function ProfMobileNav({ className }: Props) {
-  const [open, setOpen] = useState(false)
-  const [mounted, setMounted] = useState(false)
+export function ProfMobileNav({ className, sticky = true }: Props) {
   const pathname = usePathname() ?? ""
   const searchParams = useSearchParams()
   const searchSection = searchParams.get("section")
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = prev || ""
-    }
-  }, [open])
-
-  const drawer =
-    mounted &&
-    createPortal(
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.div
-              key="prof-nav-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[80] bg-slate-900/40 backdrop-blur-sm"
-              onClick={() => setOpen(false)}
-              aria-hidden
-            />
-            <motion.aside
-              key="prof-nav-drawer"
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ type: "spring", stiffness: 380, damping: 36 }}
-              className="services-sidebar portal-sidebar-dark services-sidebar-prof fixed inset-y-0 left-0 z-[90] flex h-dvh w-full max-w-[min(100vw,20rem)] flex-col shadow-2xl safe-top safe-bottom sm:max-w-xs"
-              role="dialog"
-              aria-label="Services espace professeur"
-            >
-              <StudentServicesDrawerHeader
-                onClose={() => setOpen(false)}
-                logoHref="/prof/dashboard"
-              />
-              <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 p-3 safe-bottom">
-                {PROF_DASHBOARD_NAV.map((entry) => {
-                  const active = isProfNavEntryActive(entry.href, pathname, searchSection)
-                  return (
-                    <ServiceMenuCard
-                      key={entry.href}
-                      label={entry.label}
-                      icon={entry.icon}
-                      href={entry.href}
-                      active={active}
-                      color={resolveServiceMenuColor(entry.label)}
-                      variant="teacher"
-                      onClick={() => setOpen(false)}
-                    />
-                  )
-                })}
-              </nav>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>,
-      document.body,
-    )
-
   return (
-    <div className={cn("lg:hidden", className)}>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="touch-target flex w-full items-center justify-center gap-2 rounded-[10px] border border-[var(--bs-border)] bg-[var(--bs-surface)] px-4 py-3 text-sm font-semibold text-[var(--bs-navy)] shadow-[var(--bs-shadow-small)]"
-        aria-label="Ouvrir tous les services"
-      >
-        <Menu className="h-5 w-5" />
-        Tous les services
-      </button>
-      {drawer}
-    </div>
+    <PortalServicesDrawer
+      items={PROF_DASHBOARD_NAV.map((entry) => ({
+        key: entry.href,
+        label: entry.label,
+        href: entry.href,
+        icon: entry.icon,
+        active: isProfNavEntryActive(entry.href, pathname, searchSection),
+      }))}
+      variant="teacher"
+      serviceRole="prof"
+      logoHref="/prof/dashboard"
+      drawerLabel="Services de l'espace professeur"
+      sticky={sticky}
+      className={className}
+    />
   )
 }

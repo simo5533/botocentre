@@ -1,22 +1,23 @@
 "use client"
 
-import { motion, type Variants } from "framer-motion"
+import { motion, useReducedMotion, type Variants } from "framer-motion"
 import type { ReactNode } from "react"
 
+const EASE = [0.2, 0.8, 0.2, 1] as const
+
 const container: Variants = {
-  hidden: { opacity: 0 },
+  hidden: {},
   show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.06, delayChildren: 0.04 },
+    transition: { staggerChildren: 0.045, delayChildren: 0.04 },
   },
 }
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 8 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.28, ease: EASE },
   },
 }
 
@@ -27,12 +28,14 @@ interface StaggerChildrenProps {
 }
 
 export function StaggerChildren({ children, className, as = "div" }: StaggerChildrenProps) {
+  const reduceMotion = useReducedMotion()
   const Comp = motion[as]
+
   return (
     <Comp
-      variants={container}
-      initial="hidden"
-      animate="show"
+      variants={reduceMotion ? undefined : container}
+      initial={reduceMotion ? false : "hidden"}
+      animate={reduceMotion ? undefined : "show"}
       className={className}
     >
       {children}
@@ -41,8 +44,10 @@ export function StaggerChildren({ children, className, as = "div" }: StaggerChil
 }
 
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
+  const reduceMotion = useReducedMotion()
+
   return (
-    <motion.div variants={item} className={className}>
+    <motion.div variants={reduceMotion ? undefined : item} className={className}>
       {children}
     </motion.div>
   )

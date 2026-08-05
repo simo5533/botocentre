@@ -377,7 +377,7 @@ const PORTAL_FEATURE_ENUM = [
 export const explainPortalFeatureTool: ToolDefinition = {
   name: 'explainPortalFeature',
   description:
-    "Explique pas à pas comment utiliser une rubrique du portail élève BoToSchool (menu, URL, étapes). À utiliser quand l'étudiant demande comment faire ou où aller sur le site.",
+    "Explique pas à pas comment utiliser une rubrique du portail élève BotoSchool (menu, URL, étapes). À utiliser quand l'étudiant demande comment faire ou où aller sur le site.",
   parameters: {
     type: 'object',
     properties: {
@@ -398,7 +398,7 @@ export const explainPortalFeatureTool: ToolDefinition = {
 export const getPortalOverviewTool: ToolDefinition = {
   name: 'getPortalOverview',
   description:
-    "Vue d'ensemble du portail BoToSchool : connexion, menu, services principaux. Pour « comment ça marche » ou première visite.",
+    "Vue d'ensemble du portail BotoSchool : connexion, menu, services principaux. Pour « comment ça marche » ou première visite.",
   parameters: { type: 'object', properties: {} },
 }
 

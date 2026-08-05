@@ -25,7 +25,7 @@ export function PortalConnectedFooter({
         <SocialLinksBar iconClassName="h-4 w-4" />
         {showCopyright && (
           <p className="text-center text-xs text-[#64748B]">
-            © {new Date().getFullYear()} BoToSchool
+            © {new Date().getFullYear()} BotoSchool
           </p>
         )}
       </div>

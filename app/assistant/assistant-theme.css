@@ -6,7 +6,7 @@
  */
 
 :root {
-  /* Thème assistant (palette BoToSchool / bleu) */
+  /* Thème assistant (palette BotoSchool / bleu) */
   --asst-bg-base: #0f172a;
   --asst-bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
   --asst-bg-surface: rgba(15, 23, 42, 0.6);

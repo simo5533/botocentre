@@ -16,7 +16,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
     <motion.div
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
       className={cn(
         "portal-feather-card portal-card-split-layout admin-ai-glass-card admin-ai-card-split",
         AI_FEATHER_PANEL_CLASS,
@@ -31,7 +31,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-[#1D6FFF] sm:text-base">Assistant IA BoToSchool</p>
+          <p className="text-sm font-bold text-[#1D6FFF] sm:text-base">Assistant IA BotoSchool</p>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
             Analysez vos données scolaires et identifiez les priorités de votre établissement.
           </p>

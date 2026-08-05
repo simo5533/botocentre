@@ -14,7 +14,7 @@ type PortalSectionHeaderProps = {
   className?: string
 }
 
-/** En-tête de section étudiant — même style que l’admin (titre + bannière bleue dégradée). */
+/** En-tête de section élève — même style que l’admin (titre + bannière bleue dégradée). */
 export function PortalSectionHeader({
   icon: Icon,
   title,

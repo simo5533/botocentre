@@ -39,7 +39,7 @@ type StudentFeatherCardProps = {
   onClick?: () => void
 }
 
-/** Card portail étudiant — plume horizontale ou bannière primaire admin */
+/** Card portail élève — plume horizontale ou bannière primaire admin */
 export function StudentFeatherCard({
   children,
   className,

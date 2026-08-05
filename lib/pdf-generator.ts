@@ -85,7 +85,7 @@ export async function generateAttestationPDF(
     const helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica)
     const helveticaBoldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold)
 
-    // Colors — BoToSchool (#2563EB / #1D4ED8)
+    // Colors — BotoSchool (#2563EB / #1D4ED8)
     const primaryColor = rgb(37 / 255, 99 / 255, 235 / 255)
     const accentColor = rgb(29 / 255, 78 / 255, 216 / 255)
     const textColor = rgb(0.2, 0.2, 0.2)
@@ -101,7 +101,7 @@ export async function generateAttestationPDF(
       color: primaryColor,
     })
 
-    // Load and embed BoToSchool logo (fallback si fichier absent)
+    // Load and embed BotoSchool logo (fallback si fichier absent)
     try {
       const logoPath = join(process.cwd(), 'public', 'botoschool-logo.png')
       const logoBytes = await readFile(logoPath)
@@ -136,7 +136,7 @@ export async function generateAttestationPDF(
       logger.warn('[PDF Generator] Failed to load logo, using text fallback', {
         error: logoError instanceof Error ? logoError.message : String(logoError),
       })
-      page.drawText('BoToSchool', {
+      page.drawText('BotoSchool', {
         x: 250,
         y: headerY + 40,
         size: 32,
@@ -146,7 +146,7 @@ export async function generateAttestationPDF(
     }
 
     // School name below logo
-    page.drawText('BoToSchool', {
+    page.drawText('BotoSchool', {
       x: 150,
       y: headerY + 10,
       size: 12,
@@ -203,7 +203,7 @@ export async function generateAttestationPDF(
     currentY -= lineHeight * 2
 
     // Main text
-    const mainText = `Je soussigné(e), Directeur(trice) de l'établissement BoToSchool, certifie que :`
+    const mainText = `Je soussigné(e), Directeur(trice) de l'établissement BotoSchool, certifie que :`
     page.drawText(mainText, {
       x: 150,
       y: currentY,
@@ -378,7 +378,7 @@ export async function generateAttestationPDF(
       thickness: 0.75,
       color: footerRule,
     })
-    page.drawText('BoToSchool', {
+    page.drawText('BotoSchool', {
       x: 50,
       y: 26,
       size: 9,
@@ -464,7 +464,7 @@ export async function generateBulletinPDF(data: BulletinPDFData): Promise<Uint8A
     height: 3,
     color: primarySoft,
   })
-  page.drawText('BoToSchool', {
+  page.drawText('BotoSchool', {
     x: marginX,
     y: pageH - 24,
     size: 8.5,
@@ -583,7 +583,7 @@ export async function generateBulletinPDF(data: BulletinPDFData): Promise<Uint8A
     thickness: 0.75,
     color: ruleColor,
   })
-  page.drawText('BoToSchool', {
+  page.drawText('BotoSchool', {
     x: marginX,
     y: 26,
     size: 9,

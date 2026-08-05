@@ -123,7 +123,7 @@ export default function AdminParentMessagesPage() {
           <CardTitle className="text-base sm:text-lg">Message au parent</CardTitle>
           <CardDescription className="text-xs sm:text-sm">
             Envoi à l&apos;e-mail du compte parent lié à l&apos;élève. L&apos;élève doit avoir un parent associé dans
-            « Étudiants ».
+            « Élèves ».
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4 px-4 pb-4 sm:px-6 sm:pb-6">

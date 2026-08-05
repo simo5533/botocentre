@@ -79,7 +79,7 @@ export function InstallPwaBanner({ className }: { className?: string }) {
         className,
       )}
       role="region"
-      aria-label="Installer BoToSchool"
+      aria-label="Installer BotoSchool"
     >
       <div className="mx-auto flex max-w-lg flex-col gap-3">
         <div className="flex items-start gap-3">
@@ -87,7 +87,7 @@ export function InstallPwaBanner({ className }: { className?: string }) {
             <Smartphone className="h-5 w-5 text-blue-600" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-slate-900">Installer BoToSchool sur votre téléphone</p>
+            <p className="text-sm font-semibold text-slate-900">Installer BotoSchool sur votre téléphone</p>
             {ios ? (
               <ol className="mt-2 list-decimal space-y-1 pl-4 text-xs text-slate-600">
                 <li>

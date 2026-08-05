@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 type PortalShellHeaderProps = {
   logoHref?: string
-  /** Afficher le logo BoToSchool dans la barre. */
+  /** Afficher le logo BotoSchool dans la barre. */
   showLogo?: boolean
   /** Fond photo enveloppe sur la bannière header (parent, prof). */
   envelopeBanner?: boolean
@@ -19,7 +19,7 @@ type PortalShellHeaderProps = {
 }
 
 /**
- * En-tête unifié des portails connectés — carte blanche flottante (maquette BoToSchool).
+ * En-tête unifié des portails connectés — carte blanche flottante (maquette BotoSchool).
  */
 export function PortalShellHeader({
   logoHref = "/admin/dashboard",

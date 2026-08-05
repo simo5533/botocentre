@@ -1,6 +1,6 @@
 /**
  * Carte de service premium 3D — menus latéraux BotoSchool
- * Une seule source visuelle pour étudiant, parent, professeur, admin.
+ * Une seule source visuelle pour élève, parent, professeur, admin.
  */
 
 "use client"

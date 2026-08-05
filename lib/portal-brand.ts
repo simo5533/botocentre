@@ -1,4 +1,4 @@
-/** Logo BoToSchool (icône cerveau digital) — header, login, sidebars, favicon. */
+/** Logo BotoSchool (icône cerveau digital) — header, login, sidebars, favicon. */
 export const PORTAL_HEADER_LOGO_SRC = "/logos/botoschool-logo-header-cropped.png"
 
 /** Même logo pour le menu latéral. */

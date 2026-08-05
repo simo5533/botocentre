@@ -45,7 +45,7 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-transparent">
+    <div className="flex min-h-dvh bg-transparent">
       <Suspense fallback={<aside className="hidden w-[272px] shrink-0 lg:block" aria-hidden />}>
         <PortalNavSidebar items={[...PARENT_DASHBOARD_NAV]} logoHref="/parent/dashboard" serviceRole="parent" />
       </Suspense>
@@ -56,13 +56,14 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
           logoHref="/parent/dashboard"
           onLogout={handleLogout}
         />
-        <div className="sticky top-[calc(env(safe-area-inset-top,0px)+4.5rem)] z-30 w-full border-b border-[var(--bs-border)] bg-[var(--bs-nav-bg)]/95 px-3 py-2 backdrop-blur-xl lg:hidden">
-          <Suspense fallback={null}>
-            <ParentMobileNav />
-          </Suspense>
-        </div>
-        <main id="main-content" className="portal-connected-cards-scope portal-student-cards-scope flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl space-y-8 p-6 lg:p-8">{children}</div>
+        <Suspense fallback={null}>
+          <ParentMobileNav />
+        </Suspense>
+        <main
+          id="main-content"
+          className="portal-connected-cards-scope portal-student-cards-scope portal-page-padding flex-1"
+        >
+          <div className="portal-content-shell space-y-6 sm:space-y-8">{children}</div>
         </main>
         <PortalConnectedFooter />
       </div>

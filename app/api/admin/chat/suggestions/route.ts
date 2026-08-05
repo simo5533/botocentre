@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin-auth"
 import { errorResponse } from "@/lib/api-response"
 
 const SUGGESTIONS = [
-  "Comment utiliser le panneau admin BoToSchool ?",
+  "Comment utiliser le panneau admin BotoSchool ?",
   "Comment ajouter un nouvel étudiant ?",
   "Où gérer les absences et les justifier ?",
   "Comment créer une classe et l'emploi du temps ?",

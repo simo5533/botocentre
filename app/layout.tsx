@@ -19,9 +19,9 @@ try {
 }
 
 export const metadata: Metadata = {
-  title: "BoToSchool — Portail scolaire",
+  title: "BotoSchool — Portail scolaire",
   description:
-    "BoToSchool centralise la scolarité, la communication et les services de votre établissement sur une plateforme fluide et sécurisée.",
+    "BotoSchool centralise la scolarité, la communication et les services de votre établissement sur une plateforme fluide et sécurisée.",
   applicationName: "BoTo",
   appleWebApp: {
     capable: true,
@@ -64,9 +64,9 @@ export const metadata: Metadata = {
     shortcut: "/icons/icon-192.png",
   },
   openGraph: {
-    title: "BoToSchool — Portail scolaire",
+    title: "BotoSchool — Portail scolaire",
     description:
-      "Plateforme scolaire unique : étudiants, classes, attestations, absences et services de l'établissement.",
+      "Plateforme scolaire unique : élèves, classes, attestations, absences et services de l'établissement.",
     images: ["/logos/botoschool-logo-header-cropped.png"],
   },
 }

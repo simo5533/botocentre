@@ -133,7 +133,7 @@ export default function AdminAuditLogsPage() {
     if (actorType === 'ADMIN') {
       return <Badge variant="outline" className="border-blue-500 text-blue-500">Admin</Badge>
     }
-    return <Badge variant="outline" className="border-purple-500 text-purple-500">Étudiant</Badge>
+    return <Badge variant="outline" className="border-purple-500 text-purple-500">Élève</Badge>
   }
 
   return (
@@ -152,7 +152,7 @@ export default function AdminAuditLogsPage() {
             <SelectContent>
               <SelectItem value="all">Tous</SelectItem>
               <SelectItem value="ADMIN">Admin</SelectItem>
-              <SelectItem value="STUDENT">Étudiant</SelectItem>
+              <SelectItem value="STUDENT">Élève</SelectItem>
             </SelectContent>
           </Select>
         </AdminFilterField>

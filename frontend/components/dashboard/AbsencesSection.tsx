@@ -147,7 +147,7 @@ export function AbsencesSection() {
                   Aucune absence enregistrée.
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="portal-table-scroll">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50/80">
@@ -201,7 +201,7 @@ export function AbsencesSection() {
                     <Clock className="h-4 w-4" /> Mes retards
                   </p>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="portal-table-scroll">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50/80">
@@ -237,7 +237,7 @@ export function AbsencesSection() {
                     <Clock className="h-4 w-4" /> Retards professeur
                   </p>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="portal-table-scroll">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50/80">

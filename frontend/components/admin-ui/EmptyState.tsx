@@ -31,20 +31,22 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
       className={cn(
-        'flex flex-col items-center justify-center py-12 px-4 text-center',
+        'flex flex-col items-center justify-center px-4 py-10 text-center sm:py-12',
         className
       )}
     >
-      <div className="rounded-full bg-slate-100 p-4 mb-4">
-        <Icon className="w-8 h-8 text-slate-400" />
+      <div className="mb-4 rounded-full bg-[var(--bs-primary-soft)] p-4">
+        <Icon className="h-7 w-7 text-[var(--bs-primary)]" aria-hidden />
       </div>
-      <h3 className="text-lg font-semibold text-slate-900 mb-2">{title}</h3>
+      <h3 className="mb-2 text-base font-semibold text-[var(--bs-navy)] sm:text-lg">{title}</h3>
       {description && (
-        <p className="text-sm text-slate-600 max-w-md mb-4">{description}</p>
+        <p className="mb-5 max-w-md text-sm leading-relaxed text-[var(--bs-text-secondary)]">
+          {description}
+        </p>
       )}
       {action && (
         <Button onClick={action.onClick} variant="default">

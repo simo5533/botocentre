@@ -48,7 +48,7 @@ function formatYm(ym: string): string {
 
 function drawFooter(page: PDFPage, font: PDFFont, pageIndex: number, total: number) {
   page.drawText(
-    safe(`BoToSchool — Tableau de bord Tresorerie — page ${pageIndex}/${total}`),
+    safe(`BotoSchool — Tableau de bord Tresorerie — page ${pageIndex}/${total}`),
     { x: MARGIN, y: 16, size: 8, font, color: rgb(0.45, 0.5, 0.58) },
   )
 }

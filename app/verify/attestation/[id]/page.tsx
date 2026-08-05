@@ -98,7 +98,7 @@ export default function VerifyAttestationPage() {
 
               <div className="space-y-2 border-t pt-4">
                 <div>
-                  <p className="text-sm font-medium text-slate-500">Étudiant</p>
+                  <p className="text-sm font-medium text-slate-500">Élève</p>
                   <p className="text-base">{result.attestation.studentName}</p>
                 </div>
                 <div>

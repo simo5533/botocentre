@@ -224,7 +224,7 @@ export function SupportSection({ onOpenChat }: SupportSectionProps) {
                       const subject = encodeURIComponent('Question administrative')
                       const studentName = student?.firstName && student?.lastName 
                         ? `${student.firstName} ${student.lastName}` 
-                        : 'Étudiant'
+                        : 'Élève'
                       const studentEmail = student?.email || ''
                       const body = encodeURIComponent(
                         `Bonjour,\n\nJe souhaite vous contacter concernant :\n\n\nCordialement,\n${studentName}\n${studentEmail ? `Email: ${studentEmail}` : ''}`

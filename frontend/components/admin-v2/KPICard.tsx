@@ -8,6 +8,7 @@ import { motion } from "framer-motion"
 import { ChevronRight, Clock, FileText, LucideIcon, Users, Wallet } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
+import { AnimatedCounter } from "@/frontend/components/premium/AnimatedCounter"
 import { cn } from "@/lib/utils"
 
 export type KPICardVariant = "blue" | "purple" | "orange" | "green"
@@ -132,7 +133,7 @@ export function KPICard({
             <div className="mt-1 flex flex-wrap items-end gap-x-5 gap-y-1">
               <div>
                 <span className="text-3xl font-bold tracking-tight text-emerald-600 sm:text-[2rem]">
-                  {splitStats.paid}
+                  <AnimatedCounter value={splitStats.paid} />
                 </span>
                 <span className="ml-1.5 text-xs font-medium text-emerald-700">
                   {splitStats.paidLabel ?? "payés"}
@@ -140,7 +141,7 @@ export function KPICard({
               </div>
               <div>
                 <span className="text-3xl font-bold tracking-tight text-red-600 sm:text-[2rem]">
-                  {splitStats.unpaid}
+                  <AnimatedCounter value={splitStats.unpaid} />
                 </span>
                 <span className="ml-1.5 text-xs font-medium text-red-700">
                   {splitStats.unpaidLabel ?? "non payés"}
@@ -148,7 +149,9 @@ export function KPICard({
               </div>
             </div>
           ) : (
-            <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem]">{value}</p>
+            <p className="admin-kpi-value mt-0.5 text-3xl font-bold tracking-tight sm:text-[2rem]">
+              {typeof value === "number" ? <AnimatedCounter value={value} /> : value}
+            </p>
           )}
           {change && (
             <p className="mt-0.5 text-xs text-slate-500">

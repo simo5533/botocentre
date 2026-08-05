@@ -1,5 +1,5 @@
 /**
- * Admin – Bulletin : notes par classe, validation pour affichage étudiant/parent
+ * Admin – Bulletin : notes par classe, validation pour affichage élève/parent
  */
 
 "use client"
@@ -19,7 +19,7 @@ import {
   SelectValue,
 } from "@/frontend/components/ui/select"
 import { TOUTES_ANNEES, NIVEAUX, ANNEE_PAR_NIVEAU, getNiveauForAnnee, type Niveau } from "@/lib/school-levels"
-import { PageHeader } from "@/frontend/components/admin-ui"
+import { PageHeader, DesktopOnlyTableNotice } from "@/frontend/components/admin-ui"
 
 const ANNEES = TOUTES_ANNEES
 const FILTER_NONE = "__aucun__"
@@ -206,7 +206,7 @@ export default function AdminBulletinPage() {
       if (d.success) {
         setBulletinMessage({
           type: "success",
-          text: `Bulletin semestre ${semester} : ${d.data?.updated ?? 0} note(s) validée(s). Elles sont maintenant visibles pour les étudiants et parents.`,
+          text: `Bulletin semestre ${semester} : ${d.data?.updated ?? 0} note(s) validée(s). Elles sont maintenant visibles pour les élèves et parents.`,
         })
         if (classId) {
           return fetch(`/api/admin/bulletin?classId=${classId}&semester=${semester}`, { credentials: "include" }).then((r) => r.json())
@@ -272,14 +272,14 @@ export default function AdminBulletinPage() {
     <div className="space-y-6">
       <PageHeader
         title="Bulletin"
-        subtitle="Consultez les notes par classe et validez-les pour les rendre visibles aux étudiants et parents."
+        subtitle="Consultez les notes par classe et validez-les pour les rendre visibles aux élèves et parents."
       />
       <details className="rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm text-slate-700 shadow-sm">
           <summary className="cursor-pointer font-medium">Comment ça marche (semestre 1, semestre 2, bulletin)</summary>
           <ul className="mt-2 list-inside list-disc space-y-1">
             <li><strong>Semestre 1 (S1)</strong> et <strong>Semestre 2 (S2)</strong> : chaque note en base est rattachée à S1 ou S2.</li>
             <li>La <strong>période affichée</strong> ici vient des <strong>Paramètres</strong> (Admin → Paramètres → Période courante : Semestre 1, Semestre 2 ou Fin d&apos;année).</li>
-            <li><strong>Bulletin S1</strong> : vous affichez et validez les notes du semestre 1 ; une fois validées, les étudiants les voient dans Mes notes.</li>
+            <li><strong>Bulletin S1</strong> : vous affichez et validez les notes du semestre 1 ; une fois validées, les élèves les voient dans Mes notes.</li>
             <li><strong>Bulletin S2</strong> : idem pour le semestre 2. Le bulletin S1 reste enregistré.</li>
             <li><strong>Fin d&apos;année</strong> : affichage de la note globale (S1 + S2) ; la validation se fait par semestre (S1 ou S2).</li>
           </ul>
@@ -587,7 +587,7 @@ export default function AdminBulletinPage() {
               <p className="text-slate-500 py-6">Choisissez une section (classe) pour afficher le bulletin.</p>
             )
           ) : students.length === 0 ? (
-            <p className="text-slate-500 py-6">Aucun étudiant dans cette classe.</p>
+            <p className="text-slate-500 py-6">Aucun élève dans cette classe.</p>
           ) : !anyGrades ? (
             <p className="text-slate-500 py-6">Aucune note saisie pour cette classe. Les professeurs doivent d&apos;abord saisir les notes (dashboard professeur).</p>
           ) : (
@@ -637,11 +637,12 @@ export default function AdminBulletinPage() {
                   <Badge variant="secondary">Certaines notes sont déjà validées</Badge>
                 )}
               </div>
+              <DesktopOnlyTableNotice label="Ce tableau du bulletin" />
               <div className="admin-table-wrap">
                 <table className="admin-table">
                   <thead>
                     <tr>
-                      <th className="admin-table-sticky min-w-[140px]">Étudiant</th>
+                      <th className="admin-table-sticky min-w-[140px]">Élève</th>
                       {moduleNames.map((mod) => (
                         <th key={mod} className="border-l border-slate-200 min-w-[100px]">
                           {mod}

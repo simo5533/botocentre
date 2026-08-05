@@ -148,7 +148,7 @@ export function CalendarSection() {
         </Card>
       )}
 
-      {/* Emploi du temps (classe de l'étudiant) */}
+      {/* Emploi du temps (classe de l'élève) */}
       <Card>
         <CardContent className="p-6">
           <h3 className="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
@@ -167,7 +167,7 @@ export function CalendarSection() {
           ) : scheduleSlots.length === 0 ? (
             <p className="text-sm text-slate-500 py-4">Aucun créneau défini pour votre classe.</p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-slate-200 mt-2">
+            <div className="portal-table-scroll mt-2">
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="bg-slate-100">
@@ -352,7 +352,7 @@ export function CalendarSection() {
               </div>
               <p className="text-sm text-slate-700">
                 💡 Pour des informations détaillées sur les horaires de cours, consultez votre
-                emploi du temps sur le portail étudiant officiel.
+                emploi du temps sur le portail élève officiel.
               </p>
             </div>
           </CardContent>

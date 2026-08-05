@@ -117,7 +117,7 @@ function StudentDetailCard({
           <dd className="text-slate-900">{identityEmail || "—"}</dd>
         </div>
         <div>
-          <dt className="text-slate-500">ID étudiant (archive)</dt>
+          <dt className="text-slate-500">ID élève (archive)</dt>
           <dd className="text-slate-900 font-mono text-xs">{str(st.id)}</dd>
         </div>
         <div>

@@ -73,7 +73,7 @@ export default function AdminDecisionsPage() {
   const handleApplyToStudents = async () => {
     const year = (listSchoolYear || configSchoolYear || "").trim()
     if (!year) return
-    if (!confirm(`Appliquer les décisions à la fiche étudiant (année: ${year}) ? Cela va changer la classe/année (annee) des élèves.`)) return
+    if (!confirm(`Appliquer les décisions à la fiche élève (année: ${year}) ? Cela va changer la classe/année (annee) des élèves.`)) return
     setApplying(true)
     setMessage(null)
     try {
@@ -154,7 +154,7 @@ export default function AdminDecisionsPage() {
             Calculer les décisions
           </CardTitle>
           <CardDescription>
-            La décision ne peut être prise qu&apos;après les deux semestres (S1 et S2) et une fois la période définie sur <strong>Fin d&apos;année</strong> dans Paramètres. Pour chaque étudiant ayant des notes validées pour S1 et S2 : moyenne annuelle calculée, puis décision (moyenne &lt; 10 → redoublement, ≥ 10 → passage). Les étudiants avec un seul semestre sont ignorés. En cas de passage vers plusieurs options, l&apos;orientation est assignée automatiquement selon la contrainte suivante.
+            La décision ne peut être prise qu&apos;après les deux semestres (S1 et S2) et une fois la période définie sur <strong>Fin d&apos;année</strong> dans Paramètres. Pour chaque élève ayant des notes validées pour S1 et S2 : moyenne annuelle calculée, puis décision (moyenne &lt; 10 → redoublement, ≥ 10 → passage). Les élèves avec un seul semestre sont ignorés. En cas de passage vers plusieurs options, l&apos;orientation est assignée automatiquement selon la contrainte suivante.
           </CardDescription>
           {currentPeriod != null && !canComputeDecisions && (
             <div className="mt-2 rounded-md bg-red-50 border border-red-200 p-3 text-sm text-red-800">
@@ -162,7 +162,7 @@ export default function AdminDecisionsPage() {
             </div>
           )}
           <div className="mt-2 rounded-md bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900">
-            <strong>Contrainte choix auto</strong> : pour chaque filière possible, une matière responsable est définie (ex. Sciences Math → Mathématiques). Le système prend la <strong>meilleure note</strong> de l&apos;étudiant parmi ces matières et assigne la filière correspondante. Ex. si l&apos;étudiant a 14 en Maths, 12 en Sciences physiques, 11 en Sciences → filière assignée = 1ère Bac Sciences Mathématiques.
+            <strong>Contrainte choix auto</strong> : pour chaque filière possible, une matière responsable est définie (ex. Sciences Math → Mathématiques). Le système prend la <strong>meilleure note</strong> de l&apos;élève parmi ces matières et assigne la filière correspondante. Ex. si l&apos;élève a 14 en Maths, 12 en Sciences physiques, 11 en Sciences → filière assignée = 1ère Bac Sciences Mathématiques.
           </div>
         </CardHeader>
         <CardContent>
@@ -186,7 +186,7 @@ export default function AdminDecisionsPage() {
               className="gap-2"
             >
               {applying ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-              {applying ? "Application…" : "Appliquer aux étudiants"}
+              {applying ? "Application…" : "Appliquer aux élèves"}
             </Button>
           </div>
           {message && (
@@ -235,7 +235,7 @@ export default function AdminDecisionsPage() {
               <table className="admin-table">
                 <thead>
                   <tr>
-                    <th>Étudiant</th>
+                    <th>Élève</th>
                     <th>Année actuelle</th>
                     <th>Décision</th>
                     <th>Moyenne</th>

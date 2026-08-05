@@ -20,7 +20,7 @@ import {
 } from "@/frontend/components/ui/dialog"
 import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
-import { PageHeader } from "@/frontend/components/admin-ui"
+import { PageHeader, DesktopOnlyTableNotice } from "@/frontend/components/admin-ui"
 import {
   Select,
   SelectContent,
@@ -481,7 +481,7 @@ export default function AdminClassesPage() {
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
-          setAddError(data?.error || "Erreur lors de l'ajout d'un étudiant.")
+          setAddError(data?.error || "Erreur lors de l'ajout d'un élève.")
           return
         }
       }
@@ -749,7 +749,7 @@ export default function AdminClassesPage() {
             <DialogDescription className="text-left space-y-2 pt-2">
               <span className="block text-slate-700">
                 Cette action supprime <strong>toutes les classes</strong> de l&apos;établissement (pas seulement celles
-                visibles avec le filtre). Les étudiants sont <strong>désaffectés</strong> des groupes ; les emplois du
+                visibles avec le filtre). Les élèves sont <strong>désaffectés</strong> des groupes ; les emplois du
                 temps et messages de classe associés sont supprimés.
               </span>
               <span className="block font-mono text-sm bg-slate-100 px-2 py-1 rounded border border-slate-200">
@@ -834,7 +834,7 @@ export default function AdminClassesPage() {
               {deleteOneClass ? (
                 <>
                   La classe <strong>{deleteOneClass.name}</strong> sera supprimée définitivement. Les{" "}
-                  <strong>{deleteOneClass.studentCount}</strong> étudiant(s) seront{" "}
+                  <strong>{deleteOneClass.studentCount}</strong> élève(s) seront{" "}
                   <strong>désaffectés</strong> du groupe (ils restent dans l&apos;établissement). L&apos;emploi du temps
                   et les messages de cette classe seront supprimés.
                 </>
@@ -1145,7 +1145,7 @@ export default function AdminClassesPage() {
             Liste des classes
           </CardTitle>
           <CardDescription>
-            Choisissez d&apos;abord le <strong>niveau</strong> puis l&apos;<strong>année</strong> (classe) : la liste des classes s&apos;affiche seulement après ces deux filtres. Cliquez sur une classe pour gérer les étudiants et l&apos;emploi du temps.
+            Choisissez d&apos;abord le <strong>niveau</strong> puis l&apos;<strong>année</strong> (classe) : la liste des classes s&apos;affiche seulement après ces deux filtres. Cliquez sur une classe pour gérer les élèves et l&apos;emploi du temps.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1248,7 +1248,7 @@ export default function AdminClassesPage() {
                       <p className="font-medium text-slate-900">{c.name}</p>
                       <p className="text-sm text-slate-500">
                         {c.filiere ?? "—"}
-                        {c.annee ? ` · ${c.annee}` : ""} · {c.studentCount}/{c.capacity} étudiants
+                        {c.annee ? ` · ${c.annee}` : ""} · {c.studentCount}/{c.capacity} élèves
                       </p>
                     </div>
                   </div>
@@ -1330,7 +1330,7 @@ export default function AdminClassesPage() {
               <div>
                 <CardTitle>Classe « {selectedClass.name} »</CardTitle>
                 <CardDescription>
-                  Étudiants dans cette classe. Vous pouvez en retirer ou en ajouter (max {selectedClass.capacity}).
+                  Élèves dans cette classe. Vous pouvez en retirer ou en ajouter (max {selectedClass.capacity}).
                 </CardDescription>
               </div>
               <Button
@@ -1418,12 +1418,12 @@ export default function AdminClassesPage() {
           <CardContent className="space-y-6">
             <div>
               <h3 className="text-sm font-medium text-slate-700 mb-2">
-                Étudiants inscrits ({classStudents.length}/{selectedClass.capacity})
+                Élèves inscrits ({classStudents.length}/{selectedClass.capacity})
               </h3>
               {loadingDetail ? (
                 <p className="text-sm text-slate-500">Chargement…</p>
               ) : classStudents.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucun étudiant dans cette classe.</p>
+                <p className="text-sm text-slate-500">Aucun élève dans cette classe.</p>
               ) : (
                 <ul className="space-y-2">
                   {classStudents.map((s) => (
@@ -1453,12 +1453,12 @@ export default function AdminClassesPage() {
               <div>
                 <h3 className="text-sm font-medium text-slate-700 mb-2">
                   <UserPlus className="w-4 h-4 inline mr-1" />
-                  Ajouter des étudiants
+                  Ajouter des élèves
                 </h3>
                 {addError && <p className="text-sm text-red-600 mb-2">{addError}</p>}
                 {availableStudents.length === 0 ? (
                   <p className="text-sm text-slate-500">
-                    Tous les étudiants sont déjà dans une classe ou aucun étudiant.
+                    Tous les élèves sont déjà dans une classe ou aucun élève.
                   </p>
                 ) : (
                   <>
@@ -1496,7 +1496,9 @@ export default function AdminClassesPage() {
               {scheduleSlots.length === 0 ? (
                 <p className="text-sm text-slate-500 mb-2">Aucun créneau. Ajoutez des cours pour cette classe.</p>
               ) : (
-                <div className="admin-table-wrap mb-2">
+                <>
+                  <DesktopOnlyTableNotice label="Cet emploi du temps" />
+                  <div className="admin-table-wrap mb-2">
                   <table className="admin-table admin-table--grid">
                     <thead>
                       <tr>
@@ -1583,6 +1585,7 @@ export default function AdminClassesPage() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <Button
@@ -1701,7 +1704,7 @@ export default function AdminClassesPage() {
                 Envoyer un message à la classe
               </h3>
               <p className="text-xs text-slate-500 mb-2">
-                Les étudiants de cette classe verront le message dans « Messages de la classe » sur leur tableau de bord.
+                Les élèves de cette classe verront le message dans « Messages de la classe » sur leur tableau de bord.
               </p>
               <form
                 onSubmit={async (e) => {
@@ -1732,7 +1735,7 @@ export default function AdminClassesPage() {
                 {messageError && <p className="text-sm text-red-600">{messageError}</p>}
                 <textarea
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm min-h-[80px] resize-y"
-                  placeholder="Votre message aux étudiants de la classe..."
+                  placeholder="Votre message aux élèves de la classe..."
                   value={messageText}
                   onChange={(e) => setMessageText(e.target.value)}
                   maxLength={2000}
@@ -2152,9 +2155,9 @@ export default function AdminClassesPage() {
               <p className="text-sm text-slate-500">Chargement…</p>
             ) : (
               <div className="space-y-1.5 max-h-64 overflow-y-auto border rounded-lg p-2">
-                <p className="text-xs font-medium text-slate-600 mb-2">Liste des étudiants – cliquer pour marquer absent / présent</p>
+                <p className="text-xs font-medium text-slate-600 mb-2">Liste des élèves – cliquer pour marquer absent / présent</p>
                 {classStudents.length === 0 ? (
-                  <p className="text-sm text-slate-500">Aucun étudiant dans cette classe.</p>
+                  <p className="text-sm text-slate-500">Aucun élève dans cette classe.</p>
                 ) : (
                   classStudents.map((s) => {
                     const isAbsent = absentStudentIds.includes(s.id)

@@ -217,7 +217,7 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
 
   let y = PAGE_H - MARGIN
 
-  page.drawText("BoToSchool — Fiche élève", {
+  page.drawText("BotoSchool — Fiche élève", {
     x: MARGIN,
     y,
     size: 9,

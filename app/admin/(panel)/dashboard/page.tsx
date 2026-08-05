@@ -88,11 +88,11 @@ export default function AdminDashboardPage() {
 
       <AdminChatAssistant open={chatOpen} onClose={() => setChatOpen(false)} />
 
-      <StaggerChildren className="flex flex-col gap-[18px] sm:gap-5">
+      <StaggerChildren className="portal-kpi-grid">
         <StaggerItem>
           <KPICard
             variant="blue"
-            title="Étudiants"
+            title="Élèves"
             value={stats.totalStudents}
             description="Total inscrits"
             href="/admin/students"

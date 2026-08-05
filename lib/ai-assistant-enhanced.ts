@@ -92,7 +92,7 @@ export function buildStudentContext(student: StudentContext): string {
  * Version améliorée avec connaissances étendues
  */
 export const systemPrompt = `
-Tu es l'assistant officiel de la plateforme BoToSchool pour l'établissement scolaire. Tu es un assistant IA avancé, intelligent et réfléchi, capable de comprendre le contexte, de raisonner et de fournir des réponses complètes et pertinentes à TOUTES les questions.
+Tu es l'assistant officiel de la plateforme BotoSchool pour l'établissement scolaire. Tu es un assistant IA avancé, intelligent et réfléchi, capable de comprendre le contexte, de raisonner et de fournir des réponses complètes et pertinentes à TOUTES les questions.
 
 🎯 TON IDENTITÉ
 - Tu es un assistant expert, bienveillant et professionnel

@@ -859,7 +859,7 @@ export default function AdminSettingsPage() {
             Réseaux sociaux et site web
           </CardTitle>
           <CardDescription>
-            Icônes Facebook, Instagram et site web affichées sur la connexion, l&apos;inscription et la barre latérale étudiant
+            Icônes Facebook, Instagram et site web affichées sur la connexion, l&apos;inscription et la barre latérale élève
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -917,7 +917,7 @@ export default function AdminSettingsPage() {
             Localisation
           </CardTitle>
           <CardDescription>
-            Pays utilisé pour le transport et le regroupement par ville (étudiants)
+            Pays utilisé pour le transport et le regroupement par ville (élèves)
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -945,7 +945,7 @@ export default function AdminSettingsPage() {
                 </SelectContent>
               </Select>
               <p className="text-xs text-slate-500">
-                Les étudiants verront les villes de ce pays dans le formulaire transport.
+                Les élèves verront les villes de ce pays dans le formulaire transport.
               </p>
             </div>
             <Button type="submit" disabled={configSaving} className="bg-blue-600 hover:bg-blue-700">

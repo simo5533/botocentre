@@ -17,7 +17,7 @@ export interface AuthPortalScreenProps {
   footer?: ReactNode
 }
 
-/** Écran de connexion — même style que la page /login étudiant. */
+/** Écran de connexion — même style que la page /login élève. */
 export function AuthPortalScreen({
   spaceLabel,
   spaceIcon: Icon,

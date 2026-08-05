@@ -195,12 +195,12 @@ export default function AdminMessagesPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Tous</SelectItem>
-              <SelectItem value="USER">Étudiant</SelectItem>
+              <SelectItem value="USER">Élève</SelectItem>
               <SelectItem value="ASSISTANT">Assistant</SelectItem>
             </SelectContent>
           </Select>
         </AdminFilterField>
-        <AdminFilterField label="ID Étudiant (optionnel)">
+        <AdminFilterField label="ID Élève (optionnel)">
           <Input
             type="text"
             placeholder="ex. 42"
@@ -260,7 +260,7 @@ export default function AdminMessagesPage() {
                                 : 'bg-blue-100 text-blue-700'
                             }
                           >
-                            {message.sender === 'USER' ? 'Étudiant' : 'Assistant'}
+                            {message.sender === 'USER' ? 'Élève' : 'Assistant'}
                           </Badge>
                           <span className="text-sm font-medium text-slate-900">
                             {message.student.firstName} {message.student.lastName}

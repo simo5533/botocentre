@@ -14,7 +14,7 @@ type Props = {
 export function StudentServicesDrawerHeader({ onClose, logoHref = "/dashboard", className }: Props) {
   return (
     <div className={cn("portal-lateral-menu-header portal-lateral-menu-header-logo", className)}>
-      <Link href={logoHref} className="portal-lateral-menu-header-brand min-w-0 flex-1" aria-label="BoTo School">
+      <Link href={logoHref} className="portal-lateral-menu-header-brand min-w-0 flex-1" aria-label="BotoSchool">
         <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
       </Link>
       <button

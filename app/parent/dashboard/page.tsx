@@ -422,7 +422,7 @@ export default function ParentDashboardPage() {
                           </span>
                           {child.firstName} {child.lastName} — {classe?.name}
                         </p>
-                        <div className="overflow-x-auto rounded-xl border border-slate-200/80 text-sm shadow-inner bg-white/50">
+                        <div className="portal-table-scroll text-sm">
                           <table className="w-full border-collapse">
                             <thead>
                               <tr className="bg-slate-100/80">

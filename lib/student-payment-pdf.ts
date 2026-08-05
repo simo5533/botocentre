@@ -119,7 +119,7 @@ function wrapText(text: string, maxWidth: number, font: PDFFont, size: number): 
 }
 
 function drawFooter(page: PDFPage, font: PDFFont, pageNum: number, totalPages: number) {
-  page.drawText(`BoToSchool — page ${pageNum}/${totalPages}`, {
+  page.drawText(`BotoSchool — page ${pageNum}/${totalPages}`, {
     x: MARGIN,
     y: FOOTER_Y,
     size: 8,
@@ -140,7 +140,7 @@ function ensureSpace(
   }
   const page = pdfDoc.addPage([PAGE_W, PAGE_H])
   pages.push(page)
-  page.drawText("BoToSchool — Récapitulatif des paiements (suite)", {
+  page.drawText("BotoSchool — Récapitulatif des paiements (suite)", {
     x: MARGIN,
     y: PAGE_H - MARGIN,
     size: 9,
@@ -162,7 +162,7 @@ export async function buildStudentPaymentPdfBytes(data: StudentPaymentPdfInput):
   const fullName = pdfSafeText(`${data.firstName} ${data.lastName}`.trim())
   const isPaid = (data.financialStatus ?? "PAID") === "PAID"
 
-  page.drawText("BoToSchool — Récapitulatif des paiements", {
+  page.drawText("BotoSchool — Récapitulatif des paiements", {
     x: MARGIN,
     y,
     size: 9,

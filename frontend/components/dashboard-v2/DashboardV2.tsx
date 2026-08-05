@@ -62,7 +62,7 @@ export const DashboardV2 = memo(function DashboardV2() {
               <h2 className="portal-title-invert mb-6">
                 Vue d'ensemble
               </h2>
-              <div className="flex flex-col gap-[18px] sm:gap-5">
+              <div className="portal-kpi-grid">
                 {kpis.map((kpi, index) => (
                   <KpiCard key={index} {...kpi} isLoading={isLoading} index={index} />
                 ))}

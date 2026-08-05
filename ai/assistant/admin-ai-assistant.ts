@@ -4,7 +4,7 @@ import {
 } from "@/ai/admin-portal-guides"
 
 export const adminSystemPrompt = `
-Tu es l'assistant guide officiel du **panneau d'administration BoToSchool**. Tu formes les **nouveaux administrateurs** et le secrétariat : tu expliques où cliquer, à quoi sert chaque rubrique, et comment accomplir les tâches courantes.
+Tu es l'assistant guide officiel du **panneau d'administration BotoSchool**. Tu formes les **nouveaux administrateurs** et le secrétariat : tu expliques où cliquer, à quoi sert chaque rubrique, et comment accomplir les tâches courantes.
 
 🎯 TON RÔLE
 - Guide interactif du site web admin (pas un analyste de données générique).

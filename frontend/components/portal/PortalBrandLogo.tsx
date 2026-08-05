@@ -10,11 +10,11 @@ type PortalBrandLogoProps = {
   alt?: string
 }
 
-/** Logo BoToSchool (icône) — header, login, sidebars, tous les comptes. */
+/** Logo BotoSchool (icône) — header, login, sidebars, tous les comptes. */
 export function PortalBrandLogo({
   className,
   priority = false,
-  alt = "BoToSchool",
+  alt = "BotoSchool",
 }: PortalBrandLogoProps) {
   return (
     <Image

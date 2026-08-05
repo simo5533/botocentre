@@ -15,7 +15,7 @@ import { importTestClasse15FromBuffer } from '@/lib/import-test-classe-15'
 export const runtime = 'nodejs'
 export const maxDuration = 120
 
-const BUNDLED = join(process.cwd(), 'data', 'BoToSchool-Donnees-Test-Classe-15.xlsx')
+const BUNDLED = join(process.cwd(), 'data', 'BotoSchool-Donnees-Test-Classe-15.xlsx')
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
         return errorResponse('Envoyez un fichier Excel ou { "useBundled": true }', 400)
       }
       if (!existsSync(BUNDLED)) {
-        return errorResponse('Fichier de test embarqué introuvable (data/BoToSchool-Donnees-Test-Classe-15.xlsx).', 404)
+        return errorResponse('Fichier de test embarqué introuvable (data/BotoSchool-Donnees-Test-Classe-15.xlsx).', 404)
       }
       buffer = readFileSync(BUNDLED)
     } else {

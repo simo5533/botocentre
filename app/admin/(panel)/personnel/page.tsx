@@ -15,6 +15,7 @@ import { Badge } from "@/frontend/components/ui/badge"
 import { NIVEAUX, type Niveau } from "@/lib/school-levels"
 import { formatProfessorModulesSummary } from "@/lib/professor-modules"
 import { PageHeader } from "@/frontend/components/admin-ui/PageHeader"
+import { DesktopOnlyTableNotice } from "@/frontend/components/admin-ui/DesktopOnlyTableNotice"
 
 interface PersonnelMember {
   id: number
@@ -413,7 +414,9 @@ export default function AdminPersonnelPage() {
                             )
                           }
                           return (
-                            <div className="admin-table-wrap">
+                            <>
+                              <DesktopOnlyTableNotice label="Cet emploi du temps" />
+                              <div className="admin-table-wrap">
                               <table className="admin-table admin-table--grid">
                                 <thead>
                                   <tr>
@@ -468,6 +471,7 @@ export default function AdminPersonnelPage() {
                                 </tbody>
                               </table>
                             </div>
+                            </>
                           )
                         })()
                       )}

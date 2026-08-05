@@ -22,7 +22,7 @@ export function MotionBrandLogo({ variant = "intro", className, priority = false
         <div className="rounded-3xl border border-white/40 bg-white px-16 py-12 shadow-[0_16px_56px_rgba(0,0,0,0.35)]">
           <Image
             src={PORTAL_SIDEBAR_LOGO_SRC}
-            alt="BoToSchool"
+            alt="BotoSchool"
             width={541}
             height={590}
             priority={priority}
@@ -37,7 +37,7 @@ export function MotionBrandLogo({ variant = "intro", className, priority = false
   return (
     <Image
       src={PORTAL_HEADER_LOGO_SRC}
-      alt="BoToSchool"
+      alt="BotoSchool"
       width={541}
       height={590}
       priority={priority}

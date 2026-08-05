@@ -172,6 +172,8 @@ export default function DriverTransportPage() {
 
   const finishTrip = async () => {
     if (!activeTrip) return
+    // Action irréversible déclenchée depuis un téléphone en conduite : on confirme.
+    if (!confirm("Terminer le trajet et arrêter le partage GPS ?")) return
     setBusy(true)
     stopGps()
     const res = await fetch("/api/transport/trips/finish", {
@@ -206,7 +208,13 @@ export default function DriverTransportPage() {
       leading={<Bus className="h-7 w-7 shrink-0 text-blue-600" aria-hidden />}
     >
       {statusMsg && (
-        <p className="rounded-xl border border-blue-100/60 bg-blue-50/80 px-3 py-2 text-sm text-blue-900">{statusMsg}</p>
+        <p
+          role="status"
+          aria-live="polite"
+          className="rounded-[var(--bs-radius-card)] border border-[var(--bs-border-strong)] bg-[var(--bs-primary-soft)] px-3 py-2.5 text-sm font-medium text-[var(--bs-primary-strong)]"
+        >
+          {statusMsg}
+        </p>
       )}
 
       {activeTrip ? (
@@ -217,18 +225,31 @@ export default function DriverTransportPage() {
               {activeTrip.transport.name} — {activeTrip.route.name} ({activeTrip.status})
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            <p className="text-sm text-slate-600 flex items-center gap-1">
-              <MapPin className="h-4 w-4" />
+          <CardContent className="flex flex-col gap-3">
+            {/*
+              L'état GPS est annoncé par le texte et l'icône, jamais par la seule couleur.
+              Boutons hauts et pleine largeur : usage à une main, écran en plein soleil.
+            */}
+            <p
+              className="flex items-center gap-2 rounded-[var(--bs-radius-control)] border border-[var(--bs-border-strong)] bg-[var(--bs-surface-soft)] px-3 py-2.5 text-sm font-semibold text-[var(--bs-navy)]"
+              role="status"
+              aria-live="polite"
+            >
+              <MapPin className="h-5 w-5 shrink-0" aria-hidden />
               GPS {gpsOn && activeTrip.status === "STARTED" ? "actif" : "inactif"}
             </p>
             {activeTrip.status === "STARTED" && (
-              <Button variant="outline" onClick={pauseTrip} disabled={busy}>
-                <Pause className="h-4 w-4 mr-2" /> Pause
+              <Button variant="outline" onClick={pauseTrip} disabled={busy} className="h-14 w-full text-base">
+                <Pause className="mr-2 h-5 w-5" aria-hidden /> Mettre en pause
               </Button>
             )}
-            <Button variant="destructive" onClick={finishTrip} disabled={busy}>
-              <Square className="h-4 w-4 mr-2" /> Terminer le trajet
+            <Button
+              variant="destructive"
+              onClick={finishTrip}
+              disabled={busy}
+              className="h-14 w-full text-base"
+            >
+              <Square className="mr-2 h-5 w-5" aria-hidden /> Terminer le trajet
             </Button>
           </CardContent>
         </Card>
@@ -273,12 +294,17 @@ export default function DriverTransportPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <label className="flex items-start gap-2 text-sm">
-                  <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1" />
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-[var(--bs-radius-control)] border border-[var(--bs-border)] bg-[var(--bs-surface-soft)] p-3 text-sm text-[var(--bs-text-secondary)]">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--bs-primary)]"
+                  />
                   J&apos;accepte le partage de la position GPS du bus pendant ce trajet.
                 </label>
-                <Button className="w-full" onClick={startTrip} disabled={busy}>
-                  <Play className="h-4 w-4 mr-2" /> Démarrer
+                <Button className="h-14 w-full text-base" onClick={startTrip} disabled={busy}>
+                  <Play className="mr-2 h-5 w-5" aria-hidden /> Démarrer le trajet
                 </Button>
               </>
             )}

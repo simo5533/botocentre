@@ -5,7 +5,7 @@ import { getCached, setCached } from "@/lib/redis"
 import { withErrorHandling, logRequest } from "@/lib/api/api-middleware"
 
 const SUGGESTIONS = [
-  "Comment utiliser BoToSchool ? Montre-moi le portail",
+  "Comment utiliser BotoSchool ? Montre-moi le portail",
   "Où trouver mes notes sur le site ?",
   "Comment demander une attestation étape par étape ?",
   "Où voir mes absences ?",

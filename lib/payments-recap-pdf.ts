@@ -120,7 +120,7 @@ function ensurePage(
   }
   const page = pdfDoc.addPage([PAGE_W, PAGE_H])
   pages.push(page)
-  page.drawText(`BoToSchool — Récap paiements ${yearMonthLabel} (suite)`, {
+  page.drawText(`BotoSchool — Récap paiements ${yearMonthLabel} (suite)`, {
     x: MARGIN,
     y: PAGE_H - MARGIN,
     size: 9,
@@ -141,7 +141,7 @@ export async function buildPaymentsRecapPdfBytes(data: PaymentsRecapData): Promi
   let page = pages[0]
   let y = PAGE_H - MARGIN
 
-  page.drawText("BoToSchool — Récapitulatif des paiements (tous les élèves)", {
+  page.drawText("BotoSchool — Récapitulatif des paiements (tous les élèves)", {
     x: MARGIN,
     y,
     size: 9,

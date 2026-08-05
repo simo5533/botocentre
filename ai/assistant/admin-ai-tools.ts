@@ -75,7 +75,7 @@ const ADMIN_FEATURE_KEYS = new Set<string>(ADMIN_FEATURE_ENUM)
 export const explainAdminFeatureTool: AdminToolDefinition = {
   name: "explainAdminFeature",
   description:
-    "Explique pas à pas une rubrique du panneau admin BoToSchool (menu, URL, étapes). Pour « comment faire » ou « où trouver ».",
+    "Explique pas à pas une rubrique du panneau admin BotoSchool (menu, URL, étapes). Pour « comment faire » ou « où trouver ».",
   parameters: {
     type: "object",
     properties: {
@@ -244,7 +244,7 @@ export function getLocalAdminAssistantAnswer(question: string): string {
   }
 
   return [
-    "Je suis l'assistant guide du panneau admin BoToSchool.",
+    "Je suis l'assistant guide du panneau admin BotoSchool.",
     "",
     "Je peux vous expliquer :",
     "- **Étudiants**, **Classes**, **Absences**, **Attestations**",

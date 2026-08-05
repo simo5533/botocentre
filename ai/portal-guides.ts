@@ -1,5 +1,5 @@
 /**
- * Guides pas à pas du portail élève BoToSchool — source de vérité pour l’assistant IA.
+ * Guides pas à pas du portail élève BotoSchool — source de vérité pour l’assistant IA.
  * Mettre à jour quand le menu ou les parcours changent.
  */
 
@@ -256,7 +256,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
 
 /** Texte injecté dans le prompt système (résumé navigation). */
 export const STUDENT_PORTAL_SITE_REFERENCE_FR = `
-PORTAIL ÉLÈVE BoToSchool — navigation actuelle :
+PORTAIL ÉLÈVE BotoSchool — navigation actuelle :
 - Tableau de bord : /dashboard (accueil, KPI, assistant chat)
 - Mes notes : menu « Mes notes » ou /dashboard?section=notes
 - Absences : menu « Absences » ou /dashboard?section=absences
@@ -284,7 +284,7 @@ export const ASSISTANT_SITE_ALIGNMENT_RULES_FR = `
   4. Termine par « Prochaine étape » : une action concrète à faire maintenant.
 - Ne invente pas de boutons : utilise les libellés du guide ou « section X du menu ».
 - Pour les données personnelles (notes, absences, attestations en cours), utilise les outils **getStudentAbsencesSummary**, **getStudentGradesSummary**, **getAttestationStatus** quand pertinent.
-- **getPortalOverview** : pour « comment utiliser BoToSchool » ou première visite.
+- **getPortalOverview** : pour « comment utiliser BotoSchool » ou première visite.
 - Ton : pédagogue, comme un collègue qui montre l'écran ; phrases courtes ; emojis discrets (📍 ✅ 💡).
 - RAG / FAQ : complète avec les extraits documentaires si fournis ; le guide portail prime pour la navigation UI.
 `.trim()
@@ -342,7 +342,7 @@ export function formatGuideForAssistant(guide: PortalFeatureGuide): string {
 
 export function getPortalOverviewText(): string {
   return [
-    "# BoToSchool — Comment fonctionne le portail élève",
+    "# BotoSchool — Comment fonctionne le portail élève",
     "",
     "1. **Connexion** : /login avec compte Étudiant.",
     "2. **Tableau de bord** : point central ; menu latéral (ou ☰ mobile).",

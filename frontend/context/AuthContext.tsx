@@ -171,7 +171,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!studentData) {
         return {
           success: false,
-          error: "Données étudiant manquantes",
+          error: "Données élève manquantes",
         }
       }
       
