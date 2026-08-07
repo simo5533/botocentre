@@ -660,7 +660,7 @@ export default function AdminPaymentsPage() {
             <table className="admin-table min-w-[920px]">
               <thead>
                 <tr>
-                  <th className="admin-table-sticky min-w-[160px]">Élève</th>
+                  <th className="admin-table-sticky w-[9.5rem] max-w-[9.5rem]">Élève</th>
                   <th className="min-w-[130px]">Classe</th>
                   <th className="w-[112px] text-right">Mois ({yearMonth})</th>
                   <th className="w-[80px] text-right">Remise</th>
@@ -677,17 +677,17 @@ export default function AdminPaymentsPage() {
                   const isPaidThisMonth = Boolean(st.monthPayment?.amount?.trim())
                   return (
                     <tr key={st.id}>
-                      <td className="admin-table-sticky">
-                        <div className="portal-table-stack portal-table-stack--start min-w-0 max-w-[180px]">
-                          <p className="portal-table-primary truncate w-full">
+                      <td className="admin-table-sticky w-[9.5rem] max-w-[9.5rem]">
+                        <div className="portal-table-stack portal-table-stack--start min-w-0">
+                          <span className="portal-table-primary truncate w-full">
                             {st.firstName} {st.lastName}
-                          </p>
-                          <p
+                          </span>
+                          <span
                             className="portal-table-secondary truncate w-full"
                             title={st.email || undefined}
                           >
                             {st.email?.trim() ? st.email : "—"}
-                          </p>
+                          </span>
                         </div>
                       </td>
                       <td className="max-w-[160px]">
@@ -709,8 +709,8 @@ export default function AdminPaymentsPage() {
                         )}
                       </td>
                       <td className="text-right">
-                        <div className="portal-table-stack">
-                          <span className="tabular-nums">
+                        <div className="portal-table-stack gap-0.5">
+                          <span className="tabular-nums leading-none">
                             {st.inscriptionFee ? formatDh(st.inscriptionFee) : (
                               <span className="portal-empty-dash">—</span>
                             )}
@@ -727,8 +727,8 @@ export default function AdminPaymentsPage() {
                         </div>
                       </td>
                       <td className="text-right">
-                        <div className="portal-table-stack">
-                          <span className="tabular-nums">
+                        <div className="portal-table-stack gap-0.5">
+                          <span className="tabular-nums leading-none">
                             {st.transportFee ? formatDh(st.transportFee) : (
                               <span className="portal-empty-dash">—</span>
                             )}

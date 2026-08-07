@@ -2609,6 +2609,39 @@
     @apply overflow-hidden;
   }
 
+  /** Cartes portail repliables (flèche type menu) */
+  .portal-card-collapsible[data-collapsed="true"] {
+    padding-bottom: 0.85rem;
+  }
+
+  .portal-card-collapse-header:hover {
+    background: rgba(30, 99, 233, 0.04);
+  }
+
+  .portal-card-collapse-header:focus-visible {
+    outline: none;
+    box-shadow: var(--bs-focus-ring);
+  }
+
+  .portal-card-collapse-chevron {
+    position: absolute;
+    top: 0.15rem;
+    right: 0.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    color: var(--bs-primary-strong);
+    background: rgba(30, 99, 233, 0.08);
+    pointer-events: none;
+  }
+
+  .portal-card-collapsible[data-collapsed="true"] .portal-card-collapse-chevron {
+    background: rgba(30, 99, 233, 0.12);
+  }
+
   .admin-class-section-header {
     @apply flex items-center gap-2.5 px-4 py-3.5 text-base font-semibold text-[#0B3A67] shadow-[inset_0_-1px_0_rgba(29,111,255,0.08)] sm:px-5 sm:text-lg;
     background: linear-gradient(105deg, #bfdbfe 0%, #dbeafe 35%, #eff6ff 70%, #ffffff 100%);
@@ -2714,13 +2747,14 @@
   }
 
   .admin-table thead th {
-    height: 46px;
-    padding: 0.55rem 0.7rem;
+    height: auto;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.55rem;
     text-align: left;
     vertical-align: middle;
     font-size: 12px;
     font-weight: 650;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: 0.015em;
     color: var(--bs-table-heading);
     white-space: nowrap;
@@ -2748,11 +2782,11 @@
 
   .admin-table tbody td {
     height: auto;
-    min-height: 44px;
-    padding: 0.4rem 0.65rem;
-    vertical-align: middle;
+    min-height: 0;
+    padding: 0.3rem 0.55rem;
+    vertical-align: top;
     font-size: 13px;
-    line-height: 1.25;
+    line-height: 1.2;
     color: var(--bs-table-text);
     border-bottom: 1px solid var(--bs-table-border);
     border-right: 1px solid var(--bs-table-border);
@@ -2774,11 +2808,13 @@
 
   /** Empile montant + badge sans gaspiller de hauteur. */
   .portal-table-stack {
-    display: inline-flex;
+    display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0.08rem;
+    justify-content: flex-start;
+    gap: 0;
     width: 100%;
+    line-height: 1.15;
   }
 
   .portal-table-stack--center {
@@ -2787,6 +2823,29 @@
 
   .portal-table-stack--start {
     align-items: flex-start;
+  }
+
+  .portal-table-stack .portal-table-primary,
+  .portal-table-stack .portal-table-secondary,
+  .portal-table-stack > p,
+  .portal-table-stack > span {
+    margin: 0;
+    padding: 0;
+  }
+
+  .portal-table-stack .portal-table-secondary {
+    margin-top: 1px;
+  }
+
+  /** Colonne identité (Élève) — densifiée, collée en haut. */
+  .admin-table thead th.admin-table-sticky,
+  .admin-table tbody td.admin-table-sticky {
+    padding: 0.28rem 0.45rem;
+    vertical-align: top;
+  }
+
+  .admin-table tbody td.admin-table-sticky .portal-table-stack {
+    max-width: 11.5rem;
   }
 
   /** Colonne d'actions : boutons toujours accessibles, jamais coupés. */
@@ -2821,17 +2880,19 @@
 
   .portal-table-primary {
     margin: 0;
-    font-size: 13px;
+    padding: 0;
+    font-size: 12.5px;
     font-weight: 650;
-    line-height: 1.15;
+    line-height: 1.1;
     color: var(--bs-table-primary);
   }
 
   .portal-table-secondary {
     margin: 0;
-    font-size: 11px;
+    padding: 0;
+    font-size: 10.5px;
     font-weight: 500;
-    line-height: 1.15;
+    line-height: 1.1;
     color: var(--bs-text-muted);
   }
 
@@ -2941,13 +3002,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 1.35rem;
+    min-height: 1.15rem;
     border-radius: 999px;
     border: 1px solid transparent;
-    padding: 0.1rem 0.55rem;
-    font-size: 11.5px;
+    padding: 0 0.45rem;
+    font-size: 10.5px;
     font-weight: 650;
-    line-height: 1.2;
+    line-height: 1.15;
     white-space: nowrap;
   }
 
@@ -4011,13 +4072,14 @@
   }
 
   .portal-table-scroll table thead th {
-    height: 46px;
-    padding: 0.55rem 0.7rem;
+    height: auto;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.55rem;
     text-align: left;
     vertical-align: middle;
     font-size: 12px;
     font-weight: 650;
-    line-height: 1.2;
+    line-height: 1.15;
     letter-spacing: 0.015em;
     color: var(--bs-table-heading);
     white-space: nowrap;
@@ -4039,11 +4101,11 @@
   }
 
   .portal-table-scroll table tbody td {
-    min-height: 50px;
-    padding: 0.55rem 0.7rem;
-    vertical-align: middle;
+    min-height: 0;
+    padding: 0.3rem 0.55rem;
+    vertical-align: top;
     font-size: 13px;
-    line-height: 1.3;
+    line-height: 1.2;
     color: var(--bs-table-text);
     border-bottom: 1px solid var(--bs-table-border);
     border-right: 1px solid var(--bs-table-border);
