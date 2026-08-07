@@ -7,7 +7,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { BookOpen, Save, Loader2, GraduationCap, ChevronRight, BarChart3, CalendarDays, Clock3 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
-import { Card, CardContent } from "@/frontend/components/ui/card"
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Label } from "@/frontend/components/ui/label"
 import { Checkbox } from "@/frontend/components/ui/checkbox"
 import { Input } from "@/frontend/components/ui/input"
@@ -223,10 +223,12 @@ export default function AdminModulesParAnneePage() {
             <div className="space-y-4">
               {group.annees.map(({ key, label }) => (
                 <Card key={key} className="admin-data-card gap-0 overflow-hidden p-0">
-                  <div className="admin-class-section-header">
-                    <GraduationCap className="h-5 w-5 shrink-0 opacity-90" aria-hidden />
-                    <span className="truncate">{label}</span>
-                  </div>
+                  <CardHeader className="admin-class-section-header rounded-none px-4 py-3.5 sm:px-5">
+                    <CardTitle className="flex min-w-0 items-center gap-2.5 text-base font-semibold text-[#0B3A67] sm:text-lg">
+                      <GraduationCap className="h-5 w-5 shrink-0 opacity-90" aria-hidden />
+                      <span className="truncate">{label}</span>
+                    </CardTitle>
+                  </CardHeader>
 
                   <CardContent className="space-y-4 px-4 py-4 sm:px-5">
                     <p className="admin-class-section-hint">
@@ -320,7 +322,7 @@ export default function AdminModulesParAnneePage() {
                     )}
                   </CardContent>
 
-                  <div className="admin-class-section-footer">
+                  <CardFooter className="admin-class-section-footer px-4 py-3 sm:px-5">
                     <Button
                       type="button"
                       className="admin-btn-primary"
@@ -334,7 +336,7 @@ export default function AdminModulesParAnneePage() {
                       )}
                       Enregistrer
                     </Button>
-                  </div>
+                  </CardFooter>
                 </Card>
               ))}
             </div>

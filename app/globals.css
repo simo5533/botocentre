@@ -2642,8 +2642,22 @@
   }
 
   .admin-class-section-header {
-    @apply flex items-center gap-2.5 px-4 py-3.5 text-base font-semibold text-[#0B3A67] shadow-[inset_0_-1px_0_rgba(29,111,255,0.08)] sm:px-5 sm:text-lg;
+    @apply relative flex items-center gap-2.5 px-4 py-3.5 pr-12 text-base font-semibold text-[#0B3A67] shadow-[inset_0_-1px_0_rgba(29,111,255,0.08)] sm:px-5 sm:pr-14 sm:text-lg;
     background: linear-gradient(105deg, #bfdbfe 0%, #dbeafe 35%, #eff6ff 70%, #ffffff 100%);
+  }
+
+  .admin-class-section-header.portal-card-collapse-header {
+    display: flex;
+    grid-template-columns: none;
+    grid-template-rows: none;
+  }
+
+  .admin-class-section-header .portal-card-collapse-chevron {
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 1px 3px rgba(16, 42, 67, 0.08);
   }
 
   .admin-class-section-hint {
