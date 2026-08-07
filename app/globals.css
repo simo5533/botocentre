@@ -1877,17 +1877,16 @@
   }
 
   .logo-header {
-    height: 48px;
+    height: 52px;
     width: auto;
-    max-width: 58px;
+    max-width: 62px;
     object-fit: contain;
     object-position: left center;
     display: block;
     background: transparent;
-    /* Netteté + contraste sur fonds glass / sidebar */
-    image-rendering: -webkit-optimize-contrast;
-    filter: drop-shadow(0 1px 1px rgba(16, 42, 67, 0.22))
-      drop-shadow(0 2px 6px rgba(16, 42, 67, 0.12));
+    image-rendering: auto;
+    /* Ombre douce — le logo a déjà un halo ; on évite de l’écraser */
+    filter: drop-shadow(0 2px 4px rgba(16, 42, 67, 0.14));
   }
 
   .portal-header-brand {
@@ -1901,15 +1900,15 @@
 
   @media (min-width: 640px) {
     .logo-header {
-      height: 54px;
-      max-width: 66px;
+      height: 58px;
+      max-width: 70px;
     }
   }
 
   @media (min-width: 768px) {
     .logo-header {
-      height: 58px;
-      max-width: 72px;
+      height: 64px;
+      max-width: 78px;
     }
   }
 
