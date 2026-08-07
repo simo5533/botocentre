@@ -27,6 +27,16 @@
   --bs-border: rgba(16, 42, 67, 0.10);
   --bs-border-strong: rgba(16, 42, 67, 0.16);
 
+  /* Tableaux ERP — grille unique Admin / Élève / Parent / Prof */
+  --bs-table-border: rgba(16, 42, 67, 0.11);
+  --bs-table-border-strong: rgba(16, 42, 67, 0.16);
+  --bs-table-header-bg: #E8F0F8;
+  --bs-table-row-hover: rgba(30, 99, 233, 0.045);
+  --bs-table-row-alt: rgba(248, 250, 252, 0.55);
+  --bs-table-text: #334E68;
+  --bs-table-heading: #466787;
+  --bs-table-primary: #172B4D;
+
   --bs-success: #16845B;
   --bs-success-soft: #E7F7F0;
   --bs-warning: #B7791F;
@@ -2551,34 +2561,44 @@
   }
 
   .admin-table-wrap {
+    position: relative;
+    max-width: 100%;
     overflow-x: auto;
-    border-radius: var(--bs-radius-card);
-    border: 1px solid var(--bs-border);
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 1rem;
+    border: 1px solid var(--bs-table-border-strong);
     background: var(--bs-surface);
-    box-shadow: var(--bs-shadow-small);
+    box-shadow: 0 8px 24px rgba(16, 42, 67, 0.06);
   }
 
   .admin-table {
-    @apply w-full border-collapse text-sm;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: auto;
+    font-size: 13px;
+    color: var(--bs-table-text);
   }
 
   .admin-table thead {
-    background: linear-gradient(180deg, var(--bs-nav-bg) 0%, rgba(238, 243, 248, 0.92) 100%);
-  }
-
-  .admin-table thead tr {
-    border-bottom: 1px solid var(--bs-border);
+    background: var(--bs-table-header-bg);
   }
 
   .admin-table thead th {
-    padding: 0.75rem 1rem;
+    height: 48px;
+    padding: 0.625rem 0.75rem;
     text-align: left;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--bs-text-secondary);
-    border-right: 1px solid var(--bs-border);
-    white-space: nowrap;
     vertical-align: middle;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: var(--bs-table-heading);
+    white-space: nowrap;
+    background: var(--bs-table-header-bg);
+    border-bottom: 1px solid var(--bs-table-border-strong);
+    border-right: 1px solid var(--bs-table-border);
   }
 
   .admin-table thead th:last-child {
@@ -2586,38 +2606,56 @@
   }
 
   .admin-table tbody tr {
-    border-bottom: 1px solid var(--bs-border);
     background: var(--bs-surface);
-    transition: background var(--bs-transition);
+    transition: background 140ms ease;
+  }
+
+  .admin-table tbody tr:nth-child(even) {
+    background: var(--bs-table-row-alt);
   }
 
   .admin-table tbody tr:hover {
-    background: var(--bs-surface-soft);
-  }
-
-  .admin-table tbody tr:last-child {
-    border-bottom: none;
+    background: var(--bs-table-row-hover);
   }
 
   .admin-table tbody td {
-    padding: 0.75rem 1rem;
+    height: auto;
+    min-height: 52px;
+    padding: 0.625rem 0.75rem;
     vertical-align: middle;
-    font-size: 14px;
-    color: var(--bs-text-secondary);
-    border-right: 1px solid transparent;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--bs-table-text);
+    border-bottom: 1px solid var(--bs-table-border);
+    border-right: 1px solid var(--bs-table-border);
+  }
+
+  .admin-table tbody td:last-child {
+    border-right: none;
+  }
+
+  .admin-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .admin-table .portal-empty-dash,
+  .admin-table td:has(> .portal-empty-dash) {
+    color: #94a3b8;
   }
 
   /** Colonne d'actions : boutons toujours accessibles, jamais coupés. */
   .admin-table td.admin-table-actions,
   .admin-table th.admin-table-actions {
     white-space: nowrap;
-    min-width: 11rem;
+    min-width: 7.5rem;
+    text-align: center;
   }
 
   .admin-table-actions-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 0.35rem;
   }
 
@@ -2635,6 +2673,34 @@
     }
   }
 
+  .portal-table-primary {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--bs-table-primary);
+  }
+
+  .portal-table-secondary {
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--bs-text-muted);
+  }
+
+  .portal-empty-dash {
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  .portal-amount {
+    white-space: nowrap;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #3730a3;
+  }
+
   /** Cartes mobile miroir des lignes de tableau. */
   .portal-table-mobile-list {
     display: flex;
@@ -2643,60 +2709,122 @@
   }
 
   .portal-table-mobile-card {
-    border-radius: var(--bs-radius-card);
-    border: 1px solid var(--bs-border);
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--bs-table-border-strong);
     background: var(--bs-surface);
-    padding: 0.875rem 1rem;
-    box-shadow: var(--bs-shadow-xs);
+    box-shadow: 0 4px 14px rgba(16, 42, 67, 0.05);
   }
 
   .portal-table-mobile-card-title {
     font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--bs-navy);
+    color: var(--bs-table-primary);
   }
 
   .portal-table-mobile-card-meta {
-    margin-top: 0.25rem;
-    font-size: 0.8125rem;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--bs-text-muted);
-    line-height: 1.45;
+    line-height: 1.35;
   }
 
   .portal-table-mobile-card-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    margin-top: 0.75rem;
+    margin-top: 0;
+    padding: 0.625rem 0.875rem;
+    border-top: 1px solid var(--bs-table-border);
+  }
+
+  .portal-table-mobile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .portal-table-mobile-grid > div {
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--bs-table-border);
+    border-right: 1px solid var(--bs-table-border);
+  }
+
+  .portal-table-mobile-grid > div:nth-child(2n) {
+    border-right: none;
+  }
+
+  .portal-table-mobile-grid > div:nth-last-child(-n + 2) {
+    border-bottom: none;
+  }
+
+  .portal-table-mobile-grid dt {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--bs-text-muted);
+  }
+
+  .portal-table-mobile-grid dd {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--bs-table-primary);
+  }
+
+  @media (max-width: 359px) {
+    .portal-table-mobile-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .portal-table-mobile-grid > div {
+      border-right: none;
+    }
+
+    .portal-table-mobile-grid > div:last-child {
+      border-bottom: none;
+    }
+
+    .portal-table-mobile-grid > div:nth-last-child(2) {
+      border-bottom: 1px solid var(--bs-table-border);
+    }
   }
 
   .admin-table-badge {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-height: 1.5rem;
     border-radius: 999px;
+    border: 1px solid transparent;
     padding: 0.125rem 0.625rem;
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
   }
 
   .admin-table-badge--success {
-    background: var(--bs-success-soft);
-    color: var(--bs-success);
+    background: #ecfdf5;
+    color: #047857;
+    border-color: rgba(16, 185, 129, 0.28);
   }
 
   .admin-table-badge--danger {
-    background: var(--bs-danger-soft);
-    color: var(--bs-danger);
+    background: #fff1f2;
+    color: #e11d48;
+    border-color: rgba(244, 63, 94, 0.28);
   }
 
   .admin-table-badge--warning {
     background: var(--bs-warning-soft);
     color: var(--bs-warning);
+    border-color: rgba(183, 121, 31, 0.28);
   }
 
   .admin-table-badge--info {
     background: var(--bs-info-soft);
     color: var(--bs-info);
+    border-color: rgba(23, 105, 170, 0.28);
   }
 
   .admin-table-footer {
@@ -2716,22 +2844,26 @@
     position: sticky;
     left: 0;
     z-index: 10;
-    border-right: 1px solid var(--bs-border);
-    background: var(--bs-nav-bg);
+    border-right: 1px solid var(--bs-table-border);
+    background: var(--bs-table-header-bg);
   }
 
   .admin-table tbody td.admin-table-sticky {
     position: sticky;
     left: 0;
     z-index: 1;
-    border-right: 1px solid var(--bs-border);
+    border-right: 1px solid var(--bs-table-border);
     background: var(--bs-surface);
     font-weight: 500;
-    color: var(--bs-text);
+    color: var(--bs-table-primary);
+  }
+
+  .admin-table tbody tr:nth-child(even) td.admin-table-sticky {
+    background: #fbfcfe;
   }
 
   .admin-table tbody tr:hover td.admin-table-sticky {
-    background: var(--bs-surface-soft);
+    background: #f0f6ff;
   }
 
   .portal-table-scroll thead th.admin-table-sticky,
@@ -3717,19 +3849,62 @@
   }
 
   .portal-table-scroll {
-    border-radius: var(--bs-radius-card);
-    border: 1px solid var(--bs-border);
+    border-radius: 1rem;
+    border: 1px solid var(--bs-table-border-strong);
     background-color: var(--bs-surface);
-    box-shadow: var(--bs-shadow-xs);
+    box-shadow: 0 8px 24px rgba(16, 42, 67, 0.06);
+  }
+
+  .portal-table-scroll > table,
+  .portal-table-scroll table.w-full {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
   .portal-table-scroll table thead th {
-    white-space: nowrap;
+    height: 48px;
+    padding: 0.625rem 0.75rem;
+    text-align: left;
     vertical-align: middle;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--bs-table-heading);
+    white-space: nowrap;
+    background: var(--bs-table-header-bg);
+    border-bottom: 1px solid var(--bs-table-border-strong);
+    border-right: 1px solid var(--bs-table-border);
+  }
+
+  .portal-table-scroll table thead th:last-child {
+    border-right: none;
+  }
+
+  .portal-table-scroll table tbody tr:nth-child(even) {
+    background: var(--bs-table-row-alt);
+  }
+
+  .portal-table-scroll table tbody tr:hover {
+    background: var(--bs-table-row-hover);
   }
 
   .portal-table-scroll table tbody td {
+    padding: 0.625rem 0.75rem;
     vertical-align: middle;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--bs-table-text);
+    border-bottom: 1px solid var(--bs-table-border);
+    border-right: 1px solid var(--bs-table-border);
+  }
+
+  .portal-table-scroll table tbody td:last-child {
+    border-right: none;
+  }
+
+  .portal-table-scroll table tbody tr:last-child td {
+    border-bottom: none;
   }
 
   /** Barre de scroll discrète sur les zones tabulaires. */

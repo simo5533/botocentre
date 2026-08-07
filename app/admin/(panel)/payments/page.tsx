@@ -656,20 +656,20 @@ export default function AdminPaymentsPage() {
                   )
                 })}
               </div>
-              <div className="admin-table-wrap hidden border-0 rounded-none shadow-none sm:block sm:rounded-xl sm:border sm:shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div className="admin-table-wrap hidden sm:block">
             <table className="admin-table min-w-[960px]">
               <thead>
                 <tr>
-                  <th className="admin-table-sticky min-w-[160px]">Élève</th>
-                  <th>Classe</th>
-                  <th className="text-right">Mois ({yearMonth})</th>
-                  <th className="text-right">Remise</th>
-                  <th>Mode</th>
-                  <th className="text-right">Inscription</th>
-                  <th className="text-right">Transport</th>
-                  <th className="text-right">Total cumulé</th>
-                  <th className="text-center">Mois payés</th>
-                  <th>Statut</th>
+                  <th className="admin-table-sticky min-w-[220px]">Élève</th>
+                  <th className="min-w-[140px]">Classe</th>
+                  <th className="w-[120px] text-right">Mois ({yearMonth})</th>
+                  <th className="w-[88px] text-right">Remise</th>
+                  <th className="w-[96px]">Mode</th>
+                  <th className="w-[108px] text-right">Inscription</th>
+                  <th className="w-[104px] text-right">Transport</th>
+                  <th className="min-w-[120px] text-right">Total cumulé</th>
+                  <th className="w-[96px] text-center">Mois payés</th>
+                  <th className="min-w-[118px] text-center">Statut</th>
                 </tr>
               </thead>
               <tbody>
@@ -678,50 +678,71 @@ export default function AdminPaymentsPage() {
                   return (
                     <tr key={st.id}>
                       <td className="admin-table-sticky">
-                        <div className="font-medium text-slate-900">
-                          {st.firstName} {st.lastName}
-                        </div>
-                        <div className="text-xs text-slate-500 truncate max-w-[180px]" title={st.email || undefined}>
-                          {st.email?.trim() ? st.email : "—"}
+                        <div className="min-w-0 max-w-[240px]">
+                          <p className="portal-table-primary truncate">
+                            {st.firstName} {st.lastName}
+                          </p>
+                          <p
+                            className="portal-table-secondary truncate"
+                            title={st.email || undefined}
+                          >
+                            {st.email?.trim() ? st.email : "—"}
+                          </p>
                         </div>
                       </td>
                       <td>{st.classe?.name ?? "—"}</td>
-                      <td className="text-right font-medium text-slate-900">
-                        {st.monthPayment?.amount ? formatDh(st.monthPayment.amount) : "—"}
+                      <td className="portal-amount">
+                        {st.monthPayment?.amount ? formatDh(st.monthPayment.amount) : (
+                          <span className="portal-empty-dash">—</span>
+                        )}
                       </td>
-                      <td className="text-right text-emerald-700">
-                        {st.monthPayment?.remise ? formatDh(st.monthPayment.remise) : "—"}
+                      <td className="text-right tabular-nums text-emerald-700">
+                        {st.monthPayment?.remise ? formatDh(st.monthPayment.remise) : (
+                          <span className="portal-empty-dash">—</span>
+                        )}
                       </td>
-                      <td>{paymentMethodLabel(st.monthPayment?.paymentMethod)}</td>
+                      <td>
+                        {paymentMethodLabel(st.monthPayment?.paymentMethod) || (
+                          <span className="portal-empty-dash">—</span>
+                        )}
+                      </td>
                       <td className="text-right">
-                        <div>{st.inscriptionFee ? formatDh(st.inscriptionFee) : "—"}</div>
+                        <div className="tabular-nums">
+                          {st.inscriptionFee ? formatDh(st.inscriptionFee) : (
+                            <span className="portal-empty-dash">—</span>
+                          )}
+                        </div>
                         <span
-                          className={`admin-table-badge ${
+                          className={`mt-1 admin-table-badge ${
                             st.inscriptionFeePaid
                               ? "admin-table-badge--success"
                               : "admin-table-badge--danger"
                           }`}
                         >
-                          {st.inscriptionFeePaid ? "Payé" : "Non"}
+                          {st.inscriptionFeePaid ? "Oui" : "Non"}
                         </span>
                       </td>
                       <td className="text-right">
-                        <div>{st.transportFee ? formatDh(st.transportFee) : "—"}</div>
+                        <div className="tabular-nums">
+                          {st.transportFee ? formatDh(st.transportFee) : (
+                            <span className="portal-empty-dash">—</span>
+                          )}
+                        </div>
                         <span
-                          className={`admin-table-badge ${
+                          className={`mt-1 admin-table-badge ${
                             st.transportFeePaid
                               ? "admin-table-badge--success"
                               : "admin-table-badge--danger"
                           }`}
                         >
-                          {st.transportFeePaid ? "Payé" : "Non"}
+                          {st.transportFeePaid ? "Oui" : "Non"}
                         </span>
                       </td>
-                      <td className="text-right font-semibold text-indigo-800">
-                        {formatDh(st.lifetime.totalAmount)}
+                      <td className="portal-amount">{formatDh(st.lifetime.totalAmount)}</td>
+                      <td className="text-center tabular-nums font-semibold text-slate-800">
+                        {st.lifetime.monthsCount}
                       </td>
-                      <td className="text-center">{st.lifetime.monthsCount}</td>
-                      <td>
+                      <td className="text-center">
                         <span
                           className={`admin-table-badge ${
                             isPaidThisMonth ? "admin-table-badge--success" : "admin-table-badge--danger"
