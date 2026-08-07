@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { usePathname } from "next/navigation"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { ArrowUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const SHOW_AFTER_PX = 400
@@ -167,29 +166,48 @@ export function ScrollToTopButton({
           onClick={handleClick}
           aria-label="Retour en haut de la page"
           title="Retour en haut"
-          initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.92 }}
+          initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 12, scale: 0.88 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.94 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.9 }}
           transition={
             reduceMotion
               ? { duration: 0 }
-              : { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }
+              : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
           }
-          className={cn(
-            "scroll-to-top-btn",
-            "fixed z-[55] inline-flex size-11 items-center justify-center",
-            "rounded-full border border-[var(--bs-border-strong)]",
-            "bg-[var(--bs-surface)]/95 text-[var(--bs-primary-strong)]",
-            "shadow-[0_8px_24px_rgba(16,42,67,0.14)] backdrop-blur-md",
-            "transition-[background,box-shadow,transform] duration-180",
-            "hover:bg-[var(--bs-primary-soft)] hover:shadow-[0_10px_28px_rgba(30,99,233,0.18)]",
-            "active:scale-[0.96]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--bs-primary)]/40 focus-visible:ring-offset-2",
-            "print:hidden",
-            className,
-          )}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+          whileTap={reduceMotion ? undefined : { scale: 0.94 }}
+          className={cn("scroll-to-top-btn", className)}
         >
-          <ArrowUp className="size-5" aria-hidden />
+          <span className="scroll-to-top-btn__ring" aria-hidden />
+          <span className="scroll-to-top-btn__icon" aria-hidden>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="scroll-to-top-btn__svg"
+            >
+              <path
+                d="M12 5.25v13"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+              <path
+                d="M7.4 10.1 12 5.25l4.6 4.85"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M8.75 5.25h6.5"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                opacity="0.45"
+              />
+            </svg>
+          </span>
         </motion.button>
       ) : null}
     </AnimatePresence>
