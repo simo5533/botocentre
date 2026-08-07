@@ -50,11 +50,12 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          'overflow-hidden p-0 rounded-2xl border bg-white/95 backdrop-blur-xl shadow-xl',
+          'overflow-hidden p-0 rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-xl shadow-xl',
           /* Mobile : collé en haut ; desktop : centré */
           'top-[max(0.75rem,env(safe-area-inset-top))] translate-y-0',
           'w-[calc(100vw-1rem)] max-w-none max-h-[min(92dvh,calc(100dvh-1.25rem))]',
           'sm:top-1/2 sm:-translate-y-1/2 sm:w-[640px] sm:max-w-[calc(100vw-2rem)] sm:max-h-[85vh]',
+          'focus:outline-none focus-visible:outline-none',
           className,
         )}
         showCloseButton={showCloseButton}
@@ -74,13 +75,16 @@ function CommandInput({
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex h-9 items-center gap-2 border-b px-3"
+      className="flex h-9 items-center gap-2 border-b border-slate-200/80 px-3"
     >
       <SearchIcon className="size-4 shrink-0 opacity-50" />
       <CommandPrimitive.Input
         data-slot="command-input"
         className={cn(
-          'placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50',
+          'placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm',
+          'outline-none ring-0 border-0 shadow-none',
+          'focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0',
+          'disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         {...props}
