@@ -100,13 +100,12 @@
   --bs-focus-ring: 0 0 0 2px var(--bs-surface), 0 0 0 4px rgba(30, 99, 233, 0.45);
 
   /* ── Direction artistique premium (Enterprise Blue) ── */
-  /* Chrome (header / navbar) un peu plus soutenu pour le contraste logo */
-  --bs-glass-bg: rgba(214, 226, 244, 0.94);
-  --bs-glass-border: rgba(120, 150, 190, 0.42);
+  --bs-glass-bg: rgba(255, 255, 255, 0.82);
+  --bs-glass-border: rgba(255, 255, 255, 0.65);
   --bs-glass-blur: 18px;
   --bs-glass-shadow:
-    0 10px 32px rgba(16, 42, 67, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    0 10px 35px rgba(16, 42, 67, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.80);
 
   --bs-depth-1:
     0 1px 2px rgba(16, 42, 67, 0.03),
@@ -853,17 +852,17 @@
     z-index: 1;
   }
 
-  /** Menu latéral — fond un peu plus sombre pour contraste logo / libellés */
+  /** Menu latéral — léger voile bleu (discret, pas trop sombre) */
   .services-sidebar,
   .portal-sidebar-dark,
   .admin-sidebar-panel {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border-right: 1px solid rgba(100, 130, 175, 0.28);
-    box-shadow: 4px 0 24px rgba(11, 58, 103, 0.1);
+    border-right: 1px solid var(--botoschool-border);
+    box-shadow: 4px 0 24px rgba(11, 58, 103, 0.07);
     color: #102a43;
-    background-color: #c9d8ef;
+    background-color: #e4edfb;
   }
 
   .services-sidebar::after,
@@ -878,7 +877,7 @@
     background-position: center 28%;
     background-size: cover;
     background-repeat: no-repeat;
-    opacity: 0.22;
+    opacity: 0.28;
   }
 
   /** Fonds rôle — menu / barre services (photos dédiées) */
@@ -886,7 +885,7 @@
   .portal-sidebar-dark.services-sidebar-student::after {
     background-image: url("/images/service-bar-student.png");
     background-position: center bottom;
-    opacity: 0.32;
+    opacity: 0.4;
   }
 
   .services-sidebar-admin::after,
@@ -894,21 +893,21 @@
   .admin-sidebar-panel.services-sidebar-admin::after {
     background-image: url("/images/service-bar-admin.png");
     background-position: center bottom;
-    opacity: 0.32;
+    opacity: 0.4;
   }
 
   .services-sidebar-prof::after,
   .portal-sidebar-dark.services-sidebar-prof::after {
     background-image: url("/images/service-bar-prof.png");
     background-position: center bottom;
-    opacity: 0.32;
+    opacity: 0.4;
   }
 
   .services-sidebar-parent::after,
   .portal-sidebar-dark.services-sidebar-parent::after {
     background-image: url("/images/service-bar-parent.png");
     background-position: center bottom;
-    opacity: 0.32;
+    opacity: 0.4;
   }
 
   .services-sidebar-student::before,
@@ -917,9 +916,9 @@
   .services-sidebar-parent::before {
     background: linear-gradient(
       180deg,
-      rgba(186, 204, 232, 0.9) 0%,
-      rgba(176, 196, 226, 0.86) 42%,
-      rgba(164, 186, 220, 0.82) 100%
+      rgba(236, 244, 255, 0.86) 0%,
+      rgba(230, 240, 255, 0.8) 42%,
+      rgba(222, 234, 250, 0.76) 100%
     );
   }
 
@@ -1215,9 +1214,9 @@
     pointer-events: none;
     background: linear-gradient(
       180deg,
-      rgba(188, 206, 232, 0.9) 0%,
-      rgba(176, 196, 226, 0.86) 42%,
-      rgba(162, 184, 218, 0.82) 100%
+      rgba(236, 244, 255, 0.82) 0%,
+      rgba(230, 240, 255, 0.74) 42%,
+      rgba(222, 234, 250, 0.7) 100%
     );
   }
 
@@ -1776,14 +1775,14 @@
     -webkit-backdrop-filter: blur(var(--bs-glass-blur)) saturate(140%);
   }
 
-  /* Assise un peu plus sombre dédiée à la carte d’en-tête */
+  /* Assise très légère sur l’en-tête (moins sombre qu’avant) */
   .portal-header .portal-header-card {
     background: linear-gradient(
       180deg,
-      rgba(210, 222, 240, 0.97) 0%,
-      rgba(198, 214, 236, 0.95) 100%
+      rgba(245, 248, 253, 0.94) 0%,
+      rgba(236, 243, 252, 0.92) 100%
     );
-    border-color: rgba(110, 140, 180, 0.4);
+    border-color: rgba(170, 190, 220, 0.4);
   }
 
   .portal-header-card-centered-title .portal-header-title-centered {
@@ -1997,7 +1996,7 @@
   }
 
   .portal-lateral-menu-header {
-    @apply flex shrink-0 items-center justify-between gap-2 border-b border-[rgba(100,130,175,0.28)] bg-[rgba(170,192,224,0.45)] px-3 py-2.5 backdrop-blur-[2px];
+    @apply flex shrink-0 items-center justify-between gap-2 border-b border-[rgba(29,111,255,0.12)] bg-white/40 px-3 py-2.5 backdrop-blur-[2px];
   }
 
   .portal-lateral-menu-header-logo .portal-lateral-menu-header-brand .logo-header {
@@ -2007,7 +2006,7 @@
   }
 
   .portal-lateral-menu-logo {
-    @apply shrink-0 border-b border-[rgba(100,130,175,0.28)] bg-transparent px-3 py-2.5;
+    @apply shrink-0 border-b border-[rgba(29,111,255,0.12)] bg-transparent px-3 py-2.5;
   }
 
   .portal-lateral-menu-logo img,
@@ -3341,7 +3340,7 @@
     .bs-glass,
     .portal-mobile-navbar,
     .portal-header-card {
-      background: #d4e0f2;
+      background: #ffffff;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
     }
