@@ -179,6 +179,7 @@ export async function POST(req: NextRequest) {
 
     const request = await prisma.studentEnrollmentRequest.create({
       data: {
+        registrationType: data.registrationType,
         firstName: data.firstName.trim(),
         lastName: data.lastName.trim(),
         email,
@@ -204,8 +205,6 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // registrationType est validé (school | application) mais pas encore persisté :
-    // StudentEnrollmentRequest n'a pas de colonne dédiée. Visible dans la notif admin.
     const registrationTypeLabel =
       data.registrationType === "application"
         ? "Inscription dans l’application"

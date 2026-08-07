@@ -926,6 +926,8 @@ model StudentEnrollmentRequest {
   id               Int       @id @default(autoincrement())
   /// PENDING | APPROVED | REJECTED
   status           String    @default("PENDING")
+  /// school | application — parcours choisi sur /inscription
+  registrationType String    @default("school")
   firstName        String
   lastName         String
   email            String
@@ -962,6 +964,7 @@ model StudentEnrollmentRequest {
 
   @@index([status])
   @@index([email])
+  @@index([registrationType])
   @@index([createdAt])
   @@map("student_enrollment_requests")
 }

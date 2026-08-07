@@ -15,6 +15,10 @@ import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
 import { PageHeader } from "@/frontend/components/admin-ui"
 import {
+  RegistrationTypeSelector,
+  type RegistrationType,
+} from "@/frontend/components/inscription/RegistrationTypeSelector"
+import {
   ENROLLMENT_STATUS,
   ENROLLMENT_STATUS_LABEL,
   type EnrollmentStatus,
@@ -23,6 +27,7 @@ import {
 type EnrollmentRow = {
   id: number
   status: string
+  registrationType: RegistrationType | string
   firstName: string
   lastName: string
   email: string
@@ -56,6 +61,7 @@ export default function AdminInscriptionsPage() {
   const [items, setItems] = useState<EnrollmentRow[]>([])
   const [counts, setCounts] = useState({ PENDING: 0, APPROVED: 0, REJECTED: 0 })
   const [filter, setFilter] = useState<string>("PENDING")
+  const [registrationType, setRegistrationType] = useState<RegistrationType>("school")
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<EnrollmentRow | null>(null)
   const [approvePassword, setApprovePassword] = useState("")
@@ -70,6 +76,7 @@ export default function AdminInscriptionsPage() {
     try {
       const params = new URLSearchParams()
       if (filter && filter !== "all") params.set("status", filter)
+      params.set("registrationType", registrationType)
       const res = await fetch(`/api/admin/enrollment-requests?${params}`, { credentials: "include" })
       const data = await res.json()
       if (res.ok && data.success) {
@@ -79,11 +86,15 @@ export default function AdminInscriptionsPage() {
     } finally {
       setLoading(false)
     }
-  }, [filter])
+  }, [filter, registrationType])
 
   useEffect(() => {
     load()
   }, [load])
+
+  useEffect(() => {
+    setSelected(null)
+  }, [registrationType])
 
   useEffect(() => {
     fetch("/api/admin/classes", { credentials: "include" })
@@ -176,6 +187,11 @@ export default function AdminInscriptionsPage() {
         subtitle="Vérifiez les demandes envoyées depuis la page publique d'inscription, puis acceptez ou refusez."
       />
 
+      <RegistrationTypeSelector
+        value={registrationType}
+        onChange={setRegistrationType}
+      />
+
       {message && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">{message}</div>
       )}
@@ -235,6 +251,10 @@ export default function AdminInscriptionsPage() {
                     </p>
                     <p className="text-xs text-slate-500">
                       {r.email} · {r.annee} ({r.filiere})
+                      {" · "}
+                      {r.registrationType === "application"
+                        ? "Application"
+                        : "École"}
                     </p>
                     <p className="text-xs text-slate-400">
                       {new Date(r.createdAt).toLocaleString("fr-FR")}
@@ -264,24 +284,45 @@ export default function AdminInscriptionsPage() {
           </CardHeader>
           <CardContent className="space-y-4">
             <dl className="grid gap-2 sm:grid-cols-2 text-sm">
+              <Info
+                label="Type d’inscription"
+                value={
+                  selected.registrationType === "application"
+                    ? "Inscription dans l’application"
+                    : "Inscription à l’école"
+                }
+              />
               <Info label="Email" value={selected.email} />
               <Info label="Téléphone" value={selected.phone} />
               <Info label="Niveau" value={selected.filiere} />
               <Info label="Classe" value={selected.annee} />
-              <Info label="Date naissance" value={selected.dateOfBirth} />
-              <Info label="Lieu de naissance" value={selected.placeOfBirth} />
-              <Info label="CIN" value={selected.cin} />
-              <Info label="Code Massar" value={selected.codeMassar} />
-              <Info label="Nom du père" value={selected.fatherName} />
-              <Info label="Nom de la mère" value={selected.motherName} />
-              <Info label="Adresse" value={selected.address} />
-              <Info label="Ville" value={[selected.postalCode, selected.city].filter(Boolean).join(" ")} />
-              <Info label="Lien responsable" value={selected.tutorRelation} />
-              <Info label="Responsable" value={selected.tutorFullName} />
-              <Info label="Tél. responsable" value={selected.tutorPhone} />
-              <Info label="Email parent" value={selected.parentEmail} />
+              {selected.registrationType === "application" ? (
+                <>
+                  <Info label="Code Massar" value={selected.codeMassar} />
+                  <Info label="CIN" value={selected.cin} />
+                  <Info label="Nom du père" value={selected.fatherName} />
+                  <Info label="Téléphone du père" value={selected.tutorPhone} />
+                </>
+              ) : (
+                <>
+                  <Info label="Date naissance" value={selected.dateOfBirth} />
+                  <Info label="Lieu de naissance" value={selected.placeOfBirth} />
+                  <Info label="CIN" value={selected.cin} />
+                  <Info label="Code Massar" value={selected.codeMassar} />
+                  <Info label="Nom du père" value={selected.fatherName} />
+                  <Info label="Nom de la mère" value={selected.motherName} />
+                  <Info label="Adresse" value={selected.address} />
+                  <Info label="Ville" value={[selected.postalCode, selected.city].filter(Boolean).join(" ")} />
+                  <Info label="Lien responsable" value={selected.tutorRelation} />
+                  <Info label="Responsable" value={selected.tutorFullName} />
+                  <Info label="Tél. responsable" value={selected.tutorPhone} />
+                  <Info label="Email parent" value={selected.parentEmail} />
+                </>
+              )}
               <div className="sm:col-span-2">
-                <dt className="text-slate-500 text-xs">Document joint</dt>
+                <dt className="text-slate-500 text-xs">
+                  {selected.registrationType === "application" ? "Pièce scolaire" : "Document joint"}
+                </dt>
                 <dd className="text-slate-900">
                   {selected.documentUrl ? (
                     <a
@@ -298,7 +339,7 @@ export default function AdminInscriptionsPage() {
                 </dd>
               </div>
             </dl>
-            {selected.applicantMessage && (
+            {selected.registrationType !== "application" && selected.applicantMessage && (
               <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">{selected.applicantMessage}</p>
             )}
 

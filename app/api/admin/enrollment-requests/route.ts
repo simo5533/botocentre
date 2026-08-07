@@ -8,13 +8,18 @@ export async function GET(req: NextRequest) {
   try {
     await requireAdmin()
     const status = req.nextUrl.searchParams.get('status')
-    const where: { status?: string } = {}
+    const registrationType = req.nextUrl.searchParams.get('registrationType')
+
+    const where: { status?: string; registrationType?: string } = {}
     if (
       status === ENROLLMENT_STATUS.PENDING ||
       status === ENROLLMENT_STATUS.APPROVED ||
       status === ENROLLMENT_STATUS.REJECTED
     ) {
       where.status = status
+    }
+    if (registrationType === 'school' || registrationType === 'application') {
+      where.registrationType = registrationType
     }
 
     const [items, counts] = await Promise.all([
@@ -30,6 +35,10 @@ export async function GET(req: NextRequest) {
       }),
       prisma.studentEnrollmentRequest.groupBy({
         by: ['status'],
+        where:
+          registrationType === 'school' || registrationType === 'application'
+            ? { registrationType }
+            : undefined,
         _count: { id: true },
       }),
     ])
