@@ -50,8 +50,12 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          'overflow-hidden p-0 w-[640px] max-w-[calc(100vw-2rem)] rounded-2xl border bg-white/70 backdrop-blur-xl shadow-xl',
-          className
+          'overflow-hidden p-0 rounded-2xl border bg-white/95 backdrop-blur-xl shadow-xl',
+          /* Mobile : collé en haut ; desktop : centré */
+          'top-[max(0.75rem,env(safe-area-inset-top))] translate-y-0',
+          'w-[calc(100vw-1rem)] max-w-none max-h-[min(92dvh,calc(100dvh-1.25rem))]',
+          'sm:top-1/2 sm:-translate-y-1/2 sm:w-[640px] sm:max-w-[calc(100vw-2rem)] sm:max-h-[85vh]',
+          className,
         )}
         showCloseButton={showCloseButton}
       >

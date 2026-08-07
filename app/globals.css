@@ -1745,11 +1745,11 @@
     padding-top: max(0.25rem, env(safe-area-inset-top));
   }
 
-  /** En-tête portail connecté — carte flottante (maquette BotoSchool) */
+  /** En-tête portail connecté — fixé en haut (mobile + PC). */
   .portal-header {
     position: sticky;
     top: 0;
-    z-index: 40;
+    z-index: var(--bs-z-header);
     background: transparent;
     border: none;
     box-shadow: none;
@@ -1757,6 +1757,13 @@
     -webkit-backdrop-filter: none;
     padding: 0.5rem 0.75rem 0;
     padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  @supports (position: sticky) {
+    .portal-header {
+      position: -webkit-sticky;
+      position: sticky;
+    }
   }
 
   @media (min-width: 768px) {

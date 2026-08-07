@@ -72,15 +72,12 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed left-1/2 top-1/2 z-[10001] w-full max-w-[calc(100%-2rem)] gap-4 rounded-[14px] border border-[var(--bs-border)] bg-[var(--bs-surface)] p-6 shadow-[var(--bs-shadow-modal)]',
+          'fixed left-1/2 z-[10001] w-full max-w-[calc(100%-2rem)] gap-4 rounded-[14px] border border-[var(--bs-border)] bg-[var(--bs-surface)] p-6 shadow-[var(--bs-shadow-modal)]',
           'grid max-h-[85vh] min-w-0 overflow-y-auto overflow-x-hidden',
+          'top-1/2 -translate-x-1/2 -translate-y-1/2',
           'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-200',
-          'relative',
           className,
         )}
-        style={{
-          transform: 'translate(-50%, -50%)',
-        }}
         suppressHydrationWarning
         {...props}
       >
