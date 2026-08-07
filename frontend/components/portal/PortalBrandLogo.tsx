@@ -23,7 +23,8 @@ export function PortalBrandLogo({
       width={2164}
       height={2360}
       priority={priority}
-      sizes="(max-width: 640px) 112px, 160px"
+      quality={100}
+      sizes="(max-width: 640px) 72px, (max-width: 1024px) 88px, 110px"
       className={cn("logo-header shrink-0 bg-transparent object-contain object-center", className)}
     />
   )
