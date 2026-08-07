@@ -1301,7 +1301,29 @@
     @apply min-h-11 min-w-11 inline-flex items-center justify-center;
   }
 
-  /** Safe area iPhone */
+  /** Safe area iPhone + bouton flottant « Retour en haut » */
+  /**
+   * Coin bas-droit, hors docks / FAB / safe-area.
+   * Mobile : un cran plus haut pour éviter FAB (ex. + garde-déjeuner) et bannière PWA.
+   */
+  .scroll-to-top-btn {
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .scroll-to-top-btn {
+      bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .scroll-to-top-btn {
+      right: max(1.25rem, env(safe-area-inset-right, 0px));
+      bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   .safe-bottom {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }

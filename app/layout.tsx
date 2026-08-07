@@ -8,6 +8,7 @@ import { EffectsProvider } from "@/frontend/components/effects/EffectsProvider"
 import { PortalThemeBackground } from "./PortalThemeBackground"
 import { PwaRegister } from "@/frontend/components/pwa/PwaRegister"
 import { InstallPwaBanner } from "@/frontend/components/pwa/InstallPwaBanner"
+import { ScrollToTopButton } from "@/frontend/components/ui/ScrollToTopButton"
 
 // Analytics is optional - only import if available
 let Analytics: any = null
@@ -108,6 +109,7 @@ export default function RootLayout({
           {Analytics && <Analytics />}
           <PwaRegister />
           <InstallPwaBanner />
+          <ScrollToTopButton />
         </div>
       </body>
     </html>
