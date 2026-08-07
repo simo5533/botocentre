@@ -2577,6 +2577,8 @@
     font-weight: 600;
     color: var(--bs-text-secondary);
     border-right: 1px solid var(--bs-border);
+    white-space: nowrap;
+    vertical-align: middle;
   }
 
   .admin-table thead th:last-child {
@@ -2603,6 +2605,69 @@
     font-size: 14px;
     color: var(--bs-text-secondary);
     border-right: 1px solid transparent;
+  }
+
+  /** Colonne d'actions : boutons toujours accessibles, jamais coupés. */
+  .admin-table td.admin-table-actions,
+  .admin-table th.admin-table-actions {
+    white-space: nowrap;
+    min-width: 11rem;
+  }
+
+  .admin-table-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /** Email / adresse : tronqué avec titre natif. */
+  .portal-td-clip {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 1024px) {
+    .portal-td-clip {
+      max-width: 18rem;
+    }
+  }
+
+  /** Cartes mobile miroir des lignes de tableau. */
+  .portal-table-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .portal-table-mobile-card {
+    border-radius: var(--bs-radius-card);
+    border: 1px solid var(--bs-border);
+    background: var(--bs-surface);
+    padding: 0.875rem 1rem;
+    box-shadow: var(--bs-shadow-xs);
+  }
+
+  .portal-table-mobile-card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--bs-navy);
+  }
+
+  .portal-table-mobile-card-meta {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--bs-text-muted);
+    line-height: 1.45;
+  }
+
+  .portal-table-mobile-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
   }
 
   .admin-table-badge {
@@ -2667,6 +2732,20 @@
 
   .admin-table tbody tr:hover td.admin-table-sticky {
     background: var(--bs-surface-soft);
+  }
+
+  .portal-table-scroll thead th.admin-table-sticky,
+  .portal-table-scroll tbody td.admin-table-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--bs-surface);
+    box-shadow: 4px 0 8px rgba(16, 42, 67, 0.05);
+  }
+
+  .portal-table-scroll thead th.admin-table-sticky {
+    z-index: 3;
+    background: rgba(241, 245, 249, 0.98);
   }
 
   .admin-table--grid thead th {
@@ -3642,6 +3721,15 @@
     border: 1px solid var(--bs-border);
     background-color: var(--bs-surface);
     box-shadow: var(--bs-shadow-xs);
+  }
+
+  .portal-table-scroll table thead th {
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+
+  .portal-table-scroll table tbody td {
+    vertical-align: middle;
   }
 
   /** Barre de scroll discrète sur les zones tabulaires. */

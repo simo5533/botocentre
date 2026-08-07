@@ -681,7 +681,9 @@ export default function AdminPaymentsPage() {
                         <div className="font-medium text-slate-900">
                           {st.firstName} {st.lastName}
                         </div>
-                        <div className="text-xs text-slate-500 truncate max-w-[180px]">{st.email}</div>
+                        <div className="text-xs text-slate-500 truncate max-w-[180px]" title={st.email || undefined}>
+                          {st.email?.trim() ? st.email : "—"}
+                        </div>
                       </td>
                       <td>{st.classe?.name ?? "—"}</td>
                       <td className="text-right font-medium text-slate-900">

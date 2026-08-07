@@ -231,37 +231,65 @@ export default function AdminDecisionsPage() {
               Aucune décision pour cette année. Lancez d&apos;abord le calcul ci-dessus.
             </p>
           ) : (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Élève</th>
-                    <th>Année actuelle</th>
-                    <th>Décision</th>
-                    <th>Moyenne</th>
-                    <th>Orientation (classe cible)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {decisions.map((d) => (
-                    <tr key={d.id}>
-                      <td>
-                        {d.student.firstName} {d.student.lastName}
-                      </td>
-                      <td>{d.student.annee}</td>
-                      <td>
-                        {d.decision === "PASSAGE" ? (
-                          <Badge className="bg-blue-600">Passage</Badge>
-                        ) : (
-                          <Badge variant="secondary">Redoublement</Badge>
-                        )}
-                      </td>
-                      <td>{d.average != null ? d.average.toFixed(2) : "–"}</td>
-                      <td className="font-medium text-slate-800">{d.targetAnnee ?? "–"}</td>
+            <div className="space-y-3">
+              <div className="admin-table-wrap hidden md:block">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Élève</th>
+                      <th>Année actuelle</th>
+                      <th>Décision</th>
+                      <th>Moyenne</th>
+                      <th>Orientation (classe cible)</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {decisions.map((d) => (
+                      <tr key={d.id}>
+                        <td>
+                          {d.student.firstName} {d.student.lastName}
+                        </td>
+                        <td>{d.student.annee?.trim() ? d.student.annee : "—"}</td>
+                        <td>
+                          {d.decision === "PASSAGE" ? (
+                            <Badge className="bg-blue-600">Passage</Badge>
+                          ) : (
+                            <Badge variant="secondary">Redoublement</Badge>
+                          )}
+                        </td>
+                        <td className="tabular-nums">{d.average != null ? d.average.toFixed(2) : "—"}</td>
+                        <td className="font-medium text-slate-800">{d.targetAnnee ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="portal-table-mobile-list md:hidden">
+                {decisions.map((d) => (
+                  <div key={d.id} className="portal-table-mobile-card">
+                    <p className="portal-table-mobile-card-title">
+                      {d.student.firstName} {d.student.lastName}
+                    </p>
+                    <p className="portal-table-mobile-card-meta">
+                      Année actuelle : {d.student.annee?.trim() ? d.student.annee : "—"}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      {d.decision === "PASSAGE" ? (
+                        <Badge className="bg-blue-600">Passage</Badge>
+                      ) : (
+                        <Badge variant="secondary">Redoublement</Badge>
+                      )}
+                      <span className="text-sm text-slate-600 tabular-nums">
+                        Moyenne : {d.average != null ? d.average.toFixed(2) : "—"}
+                      </span>
+                    </div>
+                    <p className="portal-table-mobile-card-meta mt-2">
+                      Orientation : {d.targetAnnee ?? "—"}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </CardContent>

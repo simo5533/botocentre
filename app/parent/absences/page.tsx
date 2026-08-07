@@ -234,7 +234,7 @@ export default function ParentAbsencesPage() {
                       <td className="px-4 py-3 text-slate-700">
                         {a.slot.startTime} – {a.slot.endTime}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-800">{a.slot.subject}</td>
+                      <td className="px-4 py-3 font-medium text-slate-800">{a.slot.subject || "—"}</td>
                       <td className="px-4 py-3">
                         {a.justified === true && (
                           <span className="inline-flex items-center gap-1.5 font-medium text-blue-600">

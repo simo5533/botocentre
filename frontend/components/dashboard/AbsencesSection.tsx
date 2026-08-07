@@ -147,47 +147,76 @@ export function AbsencesSection() {
                   Aucune absence enregistrée.
                 </div>
               ) : (
-                <div className="portal-table-scroll">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/80">
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Date</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Jour</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Heure</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Matière</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Justifiée</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {absences.map((a) => (
-                        <tr key={a.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                          <td className="py-3 px-4 text-slate-800">{formatDate(a.date)}</td>
-                          <td className="py-3 px-4 text-slate-700">{dayNameFromDate(a.date)}</td>
-                          <td className="py-3 px-4 text-slate-700">
-                            {a.slot.startTime} – {a.slot.endTime}
-                          </td>
-                          <td className="py-3 px-4 font-medium text-slate-800">{a.slot.subject}</td>
-                          <td className="py-3 px-4">
-                            {a.justified === true && (
-                              <span className="inline-flex items-center gap-1 text-blue-600">
-                                <CheckCircle2 className="h-4 w-4" /> Oui
-                              </span>
-                            )}
-                            {a.justified === false && (
-                              <span className="inline-flex items-center gap-1 text-red-600">
-                                <XCircle className="h-4 w-4" /> Non
-                              </span>
-                            )}
-                            {a.justified == null && (
-                              <span className="inline-flex items-center gap-1 text-slate-500">
-                                <MinusCircle className="h-4 w-4" /> —
-                              </span>
-                            )}
-                          </td>
+                <div className="space-y-3">
+                  <div className="portal-table-scroll hidden md:block">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50/80">
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Date</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Jour</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Heure</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Matière</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Justifiée</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {absences.map((a) => (
+                          <tr key={a.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                            <td className="whitespace-nowrap py-3 px-4 text-slate-800">{formatDate(a.date)}</td>
+                            <td className="py-3 px-4 text-slate-700">{dayNameFromDate(a.date)}</td>
+                            <td className="whitespace-nowrap py-3 px-4 text-slate-700">
+                              {a.slot.startTime} – {a.slot.endTime}
+                            </td>
+                            <td className="py-3 px-4 font-medium text-slate-800">{a.slot.subject || "—"}</td>
+                            <td className="py-3 px-4">
+                              {a.justified === true && (
+                                <span className="inline-flex items-center gap-1 text-blue-600">
+                                  <CheckCircle2 className="h-4 w-4" /> Oui
+                                </span>
+                              )}
+                              {a.justified === false && (
+                                <span className="inline-flex items-center gap-1 text-red-600">
+                                  <XCircle className="h-4 w-4" /> Non
+                                </span>
+                              )}
+                              {a.justified == null && (
+                                <span className="inline-flex items-center gap-1 text-slate-500">
+                                  <MinusCircle className="h-4 w-4" /> —
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="portal-table-mobile-list md:hidden px-3 pb-3">
+                    {absences.map((a) => (
+                      <div key={a.id} className="portal-table-mobile-card">
+                        <p className="portal-table-mobile-card-title">{a.slot.subject || "—"}</p>
+                        <p className="portal-table-mobile-card-meta">
+                          {formatDate(a.date)} · {dayNameFromDate(a.date)} · {a.slot.startTime} – {a.slot.endTime}
+                        </p>
+                        <div className="mt-2">
+                          {a.justified === true && (
+                            <span className="inline-flex items-center gap-1 text-sm text-blue-600">
+                              <CheckCircle2 className="h-4 w-4" /> Justifiée
+                            </span>
+                          )}
+                          {a.justified === false && (
+                            <span className="inline-flex items-center gap-1 text-sm text-red-600">
+                              <XCircle className="h-4 w-4" /> Non justifiée
+                            </span>
+                          )}
+                          {a.justified == null && (
+                            <span className="inline-flex items-center gap-1 text-sm text-slate-500">
+                              <MinusCircle className="h-4 w-4" /> Non renseigné
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </CardContent>
@@ -201,29 +230,44 @@ export function AbsencesSection() {
                     <Clock className="h-4 w-4" /> Mes retards
                   </p>
                 </div>
-                <div className="portal-table-scroll">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/80">
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Date</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Matière</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Cours</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Arrivée</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Motif</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {studentLateness.map((r) => (
-                        <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                          <td className="py-3 px-4 text-slate-800">{formatDate(r.date)}</td>
-                          <td className="py-3 px-4 font-medium text-slate-800">{r.slot.subject}</td>
-                          <td className="py-3 px-4 text-slate-700">{r.slot.startTime} – {r.slot.endTime}</td>
-                          <td className="py-3 px-4 text-amber-700">{r.arrivalTime}</td>
-                          <td className="py-3 px-4 text-slate-600">{r.reason ?? "—"}</td>
+                <div className="space-y-3">
+                  <div className="portal-table-scroll hidden md:block">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50/80">
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Date</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Matière</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Cours</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Arrivée</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Motif</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {studentLateness.map((r) => (
+                          <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                            <td className="whitespace-nowrap py-3 px-4 text-slate-800">{formatDate(r.date)}</td>
+                            <td className="py-3 px-4 font-medium text-slate-800">{r.slot.subject || "—"}</td>
+                            <td className="whitespace-nowrap py-3 px-4 text-slate-700">{r.slot.startTime} – {r.slot.endTime}</td>
+                            <td className="whitespace-nowrap py-3 px-4 text-amber-700">{r.arrivalTime}</td>
+                            <td className="py-3 px-4 text-slate-600">{r.reason?.trim() ? r.reason : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="portal-table-mobile-list md:hidden px-3 pb-3">
+                    {studentLateness.map((r) => (
+                      <div key={r.id} className="portal-table-mobile-card">
+                        <p className="portal-table-mobile-card-title">{r.slot.subject || "—"}</p>
+                        <p className="portal-table-mobile-card-meta">
+                          {formatDate(r.date)} · {r.slot.startTime} – {r.slot.endTime}
+                        </p>
+                        <p className="portal-table-mobile-card-meta">
+                          Arrivée : {r.arrivalTime} · Motif : {r.reason?.trim() ? r.reason : "—"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -237,29 +281,44 @@ export function AbsencesSection() {
                     <Clock className="h-4 w-4" /> Retards professeur
                   </p>
                 </div>
-                <div className="portal-table-scroll">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/80">
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Date</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Matière</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Prévu</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Arrivée prof</th>
-                        <th className="text-left py-3 px-4 font-medium text-slate-700">Motif</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {professorLateness.map((r) => (
-                        <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
-                          <td className="py-3 px-4 text-slate-800">{formatDate(r.date)}</td>
-                          <td className="py-3 px-4 font-medium text-slate-800">{r.slot.subject}</td>
-                          <td className="py-3 px-4 text-slate-700">{r.slot.startTime}</td>
-                          <td className="py-3 px-4 text-orange-700">{r.arrivalTime}</td>
-                          <td className="py-3 px-4 text-slate-600">{r.reason ?? "—"}</td>
+                <div className="space-y-3">
+                  <div className="portal-table-scroll hidden md:block">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50/80">
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Date</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Matière</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Prévu</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Arrivée prof</th>
+                          <th className="whitespace-nowrap text-left py-3 px-4 font-medium text-slate-700">Motif</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {professorLateness.map((r) => (
+                          <tr key={r.id} className="border-b border-slate-100 hover:bg-slate-50/50">
+                            <td className="whitespace-nowrap py-3 px-4 text-slate-800">{formatDate(r.date)}</td>
+                            <td className="py-3 px-4 font-medium text-slate-800">{r.slot.subject || "—"}</td>
+                            <td className="whitespace-nowrap py-3 px-4 text-slate-700">{r.slot.startTime}</td>
+                            <td className="whitespace-nowrap py-3 px-4 text-orange-700">{r.arrivalTime}</td>
+                            <td className="py-3 px-4 text-slate-600">{r.reason?.trim() ? r.reason : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="portal-table-mobile-list md:hidden px-3 pb-3">
+                    {professorLateness.map((r) => (
+                      <div key={r.id} className="portal-table-mobile-card">
+                        <p className="portal-table-mobile-card-title">{r.slot.subject || "—"}</p>
+                        <p className="portal-table-mobile-card-meta">
+                          {formatDate(r.date)} · Prévu {r.slot.startTime} · Arrivée {r.arrivalTime}
+                        </p>
+                        <p className="portal-table-mobile-card-meta">
+                          Motif : {r.reason?.trim() ? r.reason : "—"}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </CardContent>
             </Card>

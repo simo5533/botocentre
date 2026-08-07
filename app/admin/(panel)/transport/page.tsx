@@ -401,49 +401,106 @@ export default function AdminTransportPage() {
               Aucune demande de transport pour l&apos;année en cours.
             </p>
           ) : (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>Nom</th>
-                    <th>Email</th>
-                    <th>Filière / Année</th>
-                    <th>Ville demandée</th>
-                    <th>Adresse acceptée</th>
-                    <th>Ligne live</th>
-                    <th>Statut</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        {row.firstName} {row.lastName}
-                      </td>
-                      <td className="text-slate-600">{row.email}</td>
-                      <td className="text-slate-600">
-                        {row.filiere} / {row.annee}
-                      </td>
-                      <td className="text-slate-500">{row.address || "—"}</td>
-                      <td className="text-slate-700">
-                        {row.transportAccepted ? row.acceptedAddress || row.address || "—" : "—"}
-                      </td>
-                      <td className="text-slate-600">{row.liveRouteName ?? "—"}</td>
-                      <td>
-                        {row.transportAccepted && row.transportGroup != null ? (
-                          <span className="admin-table-badge admin-table-badge--info">
-                            Groupe {row.transportGroup}
-                          </span>
-                        ) : (
-                          <span className="admin-table-badge admin-table-badge--warning">
-                            En attente
-                          </span>
-                        )}
-                      </td>
+            <div className="space-y-3">
+              <div className="admin-table-wrap hidden md:block">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Email</th>
+                      <th>Filière / Année</th>
+                      <th>Ville demandée</th>
+                      <th>Adresse acceptée</th>
+                      <th>Ligne live</th>
+                      <th>Statut</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {list.map((row) => (
+                      <tr key={row.id}>
+                        <td>
+                          {row.firstName} {row.lastName}
+                        </td>
+                        <td
+                          className="portal-td-clip text-slate-600"
+                          title={row.email || undefined}
+                        >
+                          {row.email?.trim() ? row.email : "—"}
+                        </td>
+                        <td className="text-slate-600 whitespace-nowrap">
+                          {row.filiere?.trim() || "—"} / {row.annee?.trim() || "—"}
+                        </td>
+                        <td
+                          className="portal-td-clip text-slate-500"
+                          title={row.address || undefined}
+                        >
+                          {row.address?.trim() ? row.address : "—"}
+                        </td>
+                        <td
+                          className="portal-td-clip text-slate-700"
+                          title={
+                            row.transportAccepted
+                              ? row.acceptedAddress || row.address || undefined
+                              : undefined
+                          }
+                        >
+                          {row.transportAccepted
+                            ? row.acceptedAddress?.trim() || row.address?.trim() || "—"
+                            : "—"}
+                        </td>
+                        <td className="text-slate-600">{row.liveRouteName ?? "—"}</td>
+                        <td>
+                          {row.transportAccepted && row.transportGroup != null ? (
+                            <span className="admin-table-badge admin-table-badge--info">
+                              Groupe {row.transportGroup}
+                            </span>
+                          ) : (
+                            <span className="admin-table-badge admin-table-badge--warning">
+                              En attente
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="portal-table-mobile-list md:hidden">
+                {list.map((row) => (
+                  <div key={row.id} className="portal-table-mobile-card">
+                    <p className="portal-table-mobile-card-title">
+                      {row.firstName} {row.lastName}
+                    </p>
+                    <p className="portal-table-mobile-card-meta break-all">{row.email || "—"}</p>
+                    <p className="portal-table-mobile-card-meta">
+                      {row.filiere || "—"} / {row.annee || "—"}
+                      {" · "}
+                      Ville : {row.address?.trim() ? row.address : "—"}
+                    </p>
+                    <p className="portal-table-mobile-card-meta">
+                      Adresse acceptée :{" "}
+                      {row.transportAccepted
+                        ? row.acceptedAddress?.trim() || row.address?.trim() || "—"
+                        : "—"}
+                    </p>
+                    <p className="portal-table-mobile-card-meta">
+                      Ligne live : {row.liveRouteName ?? "—"}
+                    </p>
+                    <div className="mt-2">
+                      {row.transportAccepted && row.transportGroup != null ? (
+                        <span className="admin-table-badge admin-table-badge--info">
+                          Groupe {row.transportGroup}
+                        </span>
+                      ) : (
+                        <span className="admin-table-badge admin-table-badge--warning">
+                          En attente
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </CardContent>

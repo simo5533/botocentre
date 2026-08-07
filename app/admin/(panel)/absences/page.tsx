@@ -323,66 +323,117 @@ export default function AdminAbsencesPage() {
                     <GraduationCap className="w-4 h-4" />
                     {className}
                   </h3>
-                  <div className="admin-table-wrap">
-                    <table className="admin-table">
-                      <thead>
-                        <tr>
-                          <th>Date</th>
-                          <th>Créneau</th>
-                          <th>Élève</th>
-                          <th>Statut</th>
-                          <th>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {list.map((a) => (
-                          <tr key={a.id}>
-                            <td>{a.date}</td>
-                            <td>
-                              {a.slot.subject} · {DAYS[a.slot.dayOfWeek]} {a.slot.startTime}–{a.slot.endTime}
-                            </td>
-                            <td>
-                              {a.student.firstName} {a.student.lastName}
-                            </td>
-                            <td>
-                              {a.justified === true && (
-                                <Badge variant="default" className="bg-blue-600">Justifiée</Badge>
-                              )}
-                              {a.justified === false && (
-                                <Badge variant="destructive">Non justifiée</Badge>
-                              )}
-                              {a.justified === null && (
-                                <Badge variant="secondary">Non renseigné</Badge>
-                              )}
-                            </td>
-                            <td>
-                              <div className="flex gap-1">
-                                <Button
-                                  size="sm"
-                                  variant={a.justified === true ? "default" : "outline"}
-                                  className="h-7 text-xs"
-                                  disabled={updatingId === a.id}
-                                  onClick={() => setJustified(a.id, true)}
-                                >
-                                  <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                                  Justifiée
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant={a.justified === false ? "destructive" : "outline"}
-                                  className="h-7 text-xs"
-                                  disabled={updatingId === a.id}
-                                  onClick={() => setJustified(a.id, false)}
-                                >
-                                  <XCircle className="w-3.5 h-3.5 mr-1" />
-                                  Non justifiée
-                                </Button>
-                              </div>
-                            </td>
+                  <div className="space-y-3">
+                    {/* Desktop */}
+                    <div className="admin-table-wrap hidden md:block">
+                      <table className="admin-table">
+                        <thead>
+                          <tr>
+                            <th>Date</th>
+                            <th>Créneau</th>
+                            <th>Élève</th>
+                            <th>Statut</th>
+                            <th className="admin-table-actions">Action</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {list.map((a) => (
+                            <tr key={a.id}>
+                              <td className="whitespace-nowrap">{a.date}</td>
+                              <td>
+                                {a.slot.subject} · {DAYS[a.slot.dayOfWeek]} {a.slot.startTime}–{a.slot.endTime}
+                              </td>
+                              <td>
+                                {a.student.firstName} {a.student.lastName}
+                              </td>
+                              <td>
+                                {a.justified === true && (
+                                  <Badge variant="default" className="bg-blue-600">Justifiée</Badge>
+                                )}
+                                {a.justified === false && (
+                                  <Badge variant="destructive">Non justifiée</Badge>
+                                )}
+                                {a.justified === null && (
+                                  <Badge variant="secondary">Non renseigné</Badge>
+                                )}
+                              </td>
+                              <td className="admin-table-actions">
+                                <div className="admin-table-actions-row">
+                                  <Button
+                                    size="sm"
+                                    variant={a.justified === true ? "default" : "outline"}
+                                    className="h-8 text-xs"
+                                    disabled={updatingId === a.id}
+                                    onClick={() => setJustified(a.id, true)}
+                                  >
+                                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                                    Justifiée
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant={a.justified === false ? "destructive" : "outline"}
+                                    className="h-8 text-xs"
+                                    disabled={updatingId === a.id}
+                                    onClick={() => setJustified(a.id, false)}
+                                  >
+                                    <XCircle className="w-3.5 h-3.5 mr-1" />
+                                    Non justifiée
+                                  </Button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile */}
+                    <div className="portal-table-mobile-list md:hidden">
+                      {list.map((a) => (
+                        <div key={a.id} className="portal-table-mobile-card">
+                          <p className="portal-table-mobile-card-title">
+                            {a.student.firstName} {a.student.lastName}
+                          </p>
+                          <p className="portal-table-mobile-card-meta">
+                            {a.date} · {a.slot.subject} · {DAYS[a.slot.dayOfWeek]}{" "}
+                            {a.slot.startTime}–{a.slot.endTime}
+                          </p>
+                          <div className="mt-2">
+                            {a.justified === true && (
+                              <Badge variant="default" className="bg-blue-600">Justifiée</Badge>
+                            )}
+                            {a.justified === false && (
+                              <Badge variant="destructive">Non justifiée</Badge>
+                            )}
+                            {a.justified === null && (
+                              <Badge variant="secondary">Non renseigné</Badge>
+                            )}
+                          </div>
+                          <div className="portal-table-mobile-card-actions">
+                            <Button
+                              size="sm"
+                              variant={a.justified === true ? "default" : "outline"}
+                              className="h-9 text-xs"
+                              disabled={updatingId === a.id}
+                              onClick={() => setJustified(a.id, true)}
+                            >
+                              <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                              Justifiée
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant={a.justified === false ? "destructive" : "outline"}
+                              className="h-9 text-xs"
+                              disabled={updatingId === a.id}
+                              onClick={() => setJustified(a.id, false)}
+                            >
+                              <XCircle className="w-3.5 h-3.5 mr-1" />
+                              Non justifiée
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               ))}

@@ -270,7 +270,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
             </div>
 
             {data.topDebtors.length > 0 && (
-              <div className="overflow-x-auto rounded-2xl border border-amber-100 bg-amber-50/40">
+              <div className="admin-table-wrap">
                 <table className="admin-table min-w-full text-sm">
                   <thead>
                     <tr>
@@ -282,8 +282,8 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                   <tbody>
                     {data.topDebtors.map((d) => (
                       <tr key={d.id}>
-                        <td>{d.name}</td>
-                        <td>{d.classe}</td>
+                        <td>{d.name?.trim() ? d.name : "—"}</td>
+                        <td>{d.classe?.trim() ? d.classe : "—"}</td>
                         <td className="text-right tabular-nums">
                           {d.referenceFee != null ? formatDh(d.referenceFee) : "—"}
                         </td>

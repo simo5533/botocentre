@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/frontend/components/ui/dropdown-menu"
 import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
+import { DesktopOnlyTableNotice } from "@/frontend/components/admin-ui"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 
@@ -825,20 +826,30 @@ function ProfDashboardContent() {
               )}
               {!gradesLoading && gradesConfigSet && gradesRows.length > 0 && (
                 <>
+                  <DesktopOnlyTableNotice label="La saisie des notes" className="mb-3" />
                   <div className="portal-table-scroll">
                     <table className="w-full text-sm">
                       <thead>
                         <tr className="bg-slate-100/80 border-b border-slate-200">
-                          <th className="text-left p-2 font-medium text-slate-700">Élève</th>
+                          <th className="admin-table-sticky text-left p-2 font-medium text-slate-700 whitespace-nowrap">
+                            Élève
+                          </th>
                           {Array.from({ length: gradesNumGrades }, (_, i) => (
-                            <th key={i} className="text-left p-2 font-medium text-slate-700 w-24">Note {i + 1} / 20</th>
+                            <th
+                              key={i}
+                              className="text-left p-2 font-medium text-slate-700 whitespace-nowrap min-w-[5.5rem]"
+                            >
+                              Note {i + 1} / 20
+                            </th>
                           ))}
                         </tr>
                       </thead>
                       <tbody>
                         {gradesRows.map((r) => (
                           <tr key={r.id} className="border-b border-slate-100 last:border-0">
-                            <td className="p-2">{r.firstName} {r.lastName}</td>
+                            <td className="admin-table-sticky p-2 whitespace-nowrap bg-white">
+                              {r.firstName} {r.lastName}
+                            </td>
                             {Array.from({ length: gradesNumGrades }, (_, i) => {
                               const gradeIndex = i + 1
                               const val = getGradeValue(r.id, gradeIndex)
@@ -855,6 +866,7 @@ function ProfDashboardContent() {
                                       setGradeValue(r.id, gradeIndex, v ?? null)
                                     }}
                                     className="w-16 h-8 rounded border border-slate-200 px-2 text-sm"
+                                    aria-label={`Note ${gradeIndex} pour ${r.firstName} ${r.lastName}`}
                                   />
                                 </td>
                               )

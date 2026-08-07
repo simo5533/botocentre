@@ -728,9 +728,11 @@ export default function AdminStudentsPage() {
                             <span className="text-slate-400">—</span>
                           )}
                         </td>
-                        <td>{student.email}</td>
-                        <td>{student.filiere}</td>
-                        <td>{student.annee}</td>
+                        <td className="portal-td-clip" title={student.email || undefined}>
+                          {student.email?.trim() ? student.email : "—"}
+                        </td>
+                        <td>{student.filiere?.trim() ? student.filiere : "—"}</td>
+                        <td>{student.annee?.trim() ? student.annee : "—"}</td>
                         <td>{student.classe?.name ?? '—'}</td>
                         <td>
                           <div className="flex flex-wrap items-center gap-2">
