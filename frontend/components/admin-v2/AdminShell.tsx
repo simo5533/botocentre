@@ -114,13 +114,13 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
     id: "pilotage",
     label: "Pilotage",
     hrefs: ["/admin/dashboard", "/admin/payments"],
-    collapsible: false,
+    collapsible: true,
   },
   {
     id: "eleves",
     label: "Élèves et inscriptions",
     hrefs: ["/admin/students", "/admin/inscriptions", "/admin/classes", "/admin/archives"],
-    collapsible: false,
+    collapsible: true,
   },
   {
     id: "pedagogie",
@@ -133,7 +133,7 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
       "/admin/orientation",
       "/admin/attestations",
     ],
-    collapsible: false,
+    collapsible: true,
   },
   {
     id: "communication",
@@ -345,34 +345,28 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           aria-label="Navigation administration"
         >
           {navSections.map((section) => {
-            const expanded = !section.collapsible || openSections[section.id] !== false
+            const expanded = section.collapsible === false || openSections[section.id] !== false
             const sectionId = `admin-nav-section-${section.id}`
             return (
-              <div key={section.id} className="mb-2">
-                {section.collapsible ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleSection(section.id)}
-                    className="admin-nav-section-label"
-                    aria-expanded={expanded}
-                    aria-controls={sectionId}
-                  >
-                    <span>{section.label}</span>
-                    <ChevronDown
-                      className={cn(
-                        "h-4 w-4 shrink-0 transition-transform duration-200",
-                        expanded ? "rotate-180" : "rotate-0",
-                      )}
-                      aria-hidden
-                    />
-                  </button>
-                ) : (
-                  <p className="admin-nav-section-label admin-nav-section-label-static">
-                    {section.label}
-                  </p>
-                )}
+              <div key={section.id} className="mb-1">
+                <button
+                  type="button"
+                  onClick={() => toggleSection(section.id)}
+                  className="admin-nav-section-label"
+                  aria-expanded={expanded}
+                  aria-controls={sectionId}
+                >
+                  <span>{section.label}</span>
+                  <ChevronDown
+                    className={cn(
+                      "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+                      expanded ? "rotate-180" : "rotate-0",
+                    )}
+                    aria-hidden
+                  />
+                </button>
 
-                <div id={sectionId} hidden={!expanded}>
+                <div id={sectionId} className="space-y-0.5" hidden={!expanded}>
                   {section.items.map((item) => (
                     <ServiceMenuCard
                       key={item.href}

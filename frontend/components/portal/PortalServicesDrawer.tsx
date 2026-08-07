@@ -177,36 +177,30 @@ export function PortalServicesDrawer({
               <nav className="service-menu-nav portal-scroll-y min-h-0 flex-1 p-3 safe-bottom">
                 {groups && groups.length > 0
                   ? groups.map((group) => {
-                      const expanded = !group.collapsible || groupState[group.id] !== false
+                      const expanded = group.collapsible === false || groupState[group.id] !== false
                       const groupId = `portal-drawer-group-${group.id}`
                       return (
-                        <div key={group.id} className="mb-2">
-                          {group.collapsible ? (
-                            <button
-                              type="button"
-                              onClick={() => toggleGroup(group.id)}
-                              className="admin-nav-section-label"
-                              aria-expanded={expanded}
-                              aria-controls={groupId}
-                            >
-                              <span>{group.label}</span>
-                              <ChevronDown
-                                className={cn(
-                                  "h-4 w-4 shrink-0 transition-transform duration-200",
-                                  expanded ? "rotate-180" : "rotate-0",
-                                )}
-                                aria-hidden
-                              />
-                            </button>
-                          ) : (
-                            <p className="admin-nav-section-label admin-nav-section-label-static">
-                              {group.label}
-                            </p>
-                          )}
+                        <div key={group.id} className="mb-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleGroup(group.id)}
+                            className="admin-nav-section-label"
+                            aria-expanded={expanded}
+                            aria-controls={groupId}
+                          >
+                            <span>{group.label}</span>
+                            <ChevronDown
+                              className={cn(
+                                "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+                                expanded ? "rotate-180" : "rotate-0",
+                              )}
+                              aria-hidden
+                            />
+                          </button>
                           <div
                             id={groupId}
                             hidden={!expanded}
-                            className={cn("service-menu-nav", !expanded && "hidden")}
+                            className={cn("service-menu-nav space-y-0.5", !expanded && "hidden")}
                           >
                             {group.items.map((entry) => renderItem(entry))}
                           </div>

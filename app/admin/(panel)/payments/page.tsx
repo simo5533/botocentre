@@ -660,7 +660,7 @@ export default function AdminPaymentsPage() {
             <table className="admin-table min-w-[920px]">
               <thead>
                 <tr>
-                  <th className="admin-table-sticky min-w-[200px]">Élève</th>
+                  <th className="admin-table-sticky min-w-[160px]">Élève</th>
                   <th className="min-w-[130px]">Classe</th>
                   <th className="w-[112px] text-right">Mois ({yearMonth})</th>
                   <th className="w-[80px] text-right">Remise</th>
@@ -678,7 +678,7 @@ export default function AdminPaymentsPage() {
                   return (
                     <tr key={st.id}>
                       <td className="admin-table-sticky">
-                        <div className="portal-table-stack portal-table-stack--start min-w-0 max-w-[220px]">
+                        <div className="portal-table-stack portal-table-stack--start min-w-0 max-w-[180px]">
                           <p className="portal-table-primary truncate w-full">
                             {st.firstName} {st.lastName}
                           </p>
