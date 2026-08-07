@@ -17,8 +17,13 @@ import {
   LABEL_ANNEE,
   type Niveau,
 } from "@/lib/school-levels"
+import {
+  RegistrationTypeSelector,
+  type RegistrationType,
+} from "@/frontend/components/inscription/RegistrationTypeSelector"
 
 export default function InscriptionPage() {
+  const [registrationType, setRegistrationType] = useState<RegistrationType>("school")
   const [filiere, setFiliere] = useState<Niveau | "">("")
   const [annee, setAnnee] = useState("")
   const [firstName, setFirstName] = useState("")
@@ -54,6 +59,7 @@ export default function InscriptionPage() {
     setSending(true)
     try {
       const form = new FormData()
+      form.append("registrationType", registrationType)
       form.append("firstName", firstName.trim())
       form.append("lastName", lastName.trim())
       form.append("email", email.trim())
@@ -152,6 +158,12 @@ export default function InscriptionPage() {
                   {error}
                 </p>
               )}
+
+              <RegistrationTypeSelector
+                value={registrationType}
+                onChange={setRegistrationType}
+                disabled={sending}
+              />
 
               <div className="rounded-lg border border-[#2563EB]/15 bg-[#EFF6FF]/50 p-3 sm:p-4 space-y-3">
                 <p className="text-sm font-semibold text-slate-800">Niveau scolaire</p>

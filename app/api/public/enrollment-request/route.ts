@@ -10,6 +10,7 @@ import { storeFile } from '@/lib/storage'
 import { randomUUID } from 'crypto'
 
 const bodySchema = z.object({
+  registrationType: z.enum(["school", "application"]).default("school"),
   firstName: z.string().min(1).max(120),
   lastName: z.string().min(1).max(120),
   email: z.string().email().max(200),
@@ -69,6 +70,7 @@ async function parseBody(req: NextRequest): Promise<{
   if (contentType.includes('multipart/form-data')) {
     const form = await req.formData()
     const raw = {
+      registrationType: optionalStr(form.get('registrationType')) ?? 'school',
       firstName: optionalStr(form.get('firstName')) ?? '',
       lastName: optionalStr(form.get('lastName')) ?? '',
       email: optionalStr(form.get('email')) ?? '',
@@ -202,10 +204,17 @@ export async function POST(req: NextRequest) {
       },
     })
 
+    // registrationType est validé (school | application) mais pas encore persisté :
+    // StudentEnrollmentRequest n'a pas de colonne dédiée. Visible dans la notif admin.
+    const registrationTypeLabel =
+      data.registrationType === "application"
+        ? "Inscription dans l’application"
+        : "Inscription à l’école"
+
     await notifyAllAdmins({
       type: 'autre',
       title: "Nouvelle demande d'inscription",
-      message: `${request.firstName} ${request.lastName} — ${request.annee} (${request.filiere})`,
+      message: `${request.firstName} ${request.lastName} — ${request.annee} (${request.filiere}) · ${registrationTypeLabel}`,
       linkUrl: '/admin/inscriptions',
       entityType: 'StudentEnrollmentRequest',
       entityId: request.id,
