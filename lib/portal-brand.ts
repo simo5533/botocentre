@@ -31,9 +31,6 @@ export const PORTAL_HERO_BOOK_BG_SRC = "/images/botoschool-hero-book-bg.png"
 /** Ancien slogan retiré de l’UI (logo icône seul). */
 export const PORTAL_MOBILE_TAGLINE = ""
 
-/** Accroche affichée à côté du logo dans la barre d’en-tête. */
-export const PORTAL_HEADER_TAGLINE = "Plateforme digital scolaire"
-
 export const PORTAL_HEADER_INTRO = {
   titleDesktop: "Le portail intelligent de gestion scolaire",
   subtitleDesktop:
