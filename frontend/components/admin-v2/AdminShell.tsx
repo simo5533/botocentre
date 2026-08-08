@@ -27,6 +27,7 @@ import {
   ClipboardCheck,
   Library,
   FileCheck,
+  Database,
   Bus,
   UtensilsCrossed,
   Sandwich,
@@ -74,6 +75,7 @@ const navigation = [
   { name: "Classes", href: "/admin/classes", icon: GraduationCap },
   { name: "Archives effectifs", href: "/admin/archives", icon: Archive },
   { name: "Gestion des absences", href: "/admin/absences", icon: ClipboardList },
+  { name: "Base de données", href: "/admin/base-donnees", icon: Database },
   { name: "Bulletin", href: "/admin/bulletin", icon: FileCheck },
   { name: "Communication & rapports", href: "/admin/parent-messages", icon: Mail },
   { name: "Association Parents", href: "/admin/association-parents", icon: Users },
@@ -127,6 +129,7 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
     label: "Pédagogie",
     hrefs: [
       "/admin/absences",
+      "/admin/base-donnees",
       "/admin/bulletin",
       "/admin/modules-par-annee",
       "/admin/decisions",

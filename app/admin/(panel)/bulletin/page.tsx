@@ -6,7 +6,7 @@
 
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
-import { GraduationCap, Loader2, CheckCircle, Download, RefreshCw, X, FileSpreadsheet, Upload } from "lucide-react"
+import { GraduationCap, Loader2, CheckCircle, Download, RefreshCw, X } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Badge } from "@/frontend/components/ui/badge"
@@ -79,20 +79,10 @@ export default function AdminBulletinPage() {
   const [loading, setLoading] = useState(false)
   const [validating, setValidating] = useState(false)
   const [validatingAnnee, setValidatingAnnee] = useState<string | null>(null)
-  const [pdfMessage, setPdfMessage] = useState<FlashMessage | null>(null)
   const [bulletinMessage, setBulletinMessage] = useState<FlashMessage | null>(null)
   const [pdfLoading, setPdfLoading] = useState(false)
-  const [pdfExtractLoading, setPdfExtractLoading] = useState(false)
-  const [pdfExtractFile, setPdfExtractFile] = useState<File | null>(null)
   const [bulletinNiveau, setBulletinNiveau] = useState<Niveau | null>(null)
   const [bulletinAnnee, setBulletinAnnee] = useState<string | null>(null)
-  const [extractConfig, setExtractConfig] = useState<{
-    ready: boolean
-    pdfCoConfigured: boolean
-    openAiConfigured: boolean
-    pdfCoValid: boolean
-    pdfCoMessage: string
-  } | null>(null)
 
   const filteredBulletinClasses = useMemo(() => {
     if (!bulletinNiveau || !bulletinAnnee) return []
@@ -141,23 +131,6 @@ export default function AdminBulletinPage() {
 
   useEffect(() => {
     refreshPeriodFromConfig()
-  }, [])
-
-  useEffect(() => {
-    fetch("/api/admin/bulletin/extract-pdf", { credentials: "include" })
-      .then((r) => r.json())
-      .then((d) => {
-        if (d.success && d.data) {
-          setExtractConfig({
-            ready: Boolean(d.data.ready),
-            pdfCoConfigured: Boolean(d.data.pdfCoConfigured),
-            openAiConfigured: Boolean(d.data.openAiConfigured),
-            pdfCoValid: Boolean(d.data.pdfCoValid),
-            pdfCoMessage: String(d.data.pdfCoMessage ?? ""),
-          })
-        }
-      })
-      .catch(() => {})
   }, [])
 
   useEffect(() => {
@@ -284,134 +257,6 @@ export default function AdminBulletinPage() {
             <li><strong>Fin d&apos;année</strong> : affichage de la note globale (S1 + S2) ; la validation se fait par semestre (S1 ou S2).</li>
           </ul>
         </details>
-
-      <Card className="admin-data-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <FileSpreadsheet className="w-5 h-5" />
-            Importer un bulletin scanné (PDF → Excel)
-          </CardTitle>
-          <CardDescription>
-            Téléversez un bulletin papier scanné en PDF. L&apos;OCR (pdf.co) et l&apos;IA extraient les infos élève et le tableau des notes, puis génèrent un fichier Excel (.xlsx) à télécharger. Cela n&apos;importe pas automatiquement les notes dans le portail.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {extractConfig?.ready === false && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-              <p className="font-medium">Configuration serveur requise (PDF.co + OpenAI)</p>
-              {!extractConfig.pdfCoConfigured && (
-                <p className="mt-1 text-amber-900">PDF_CO_API_KEY manquante côté serveur.</p>
-              )}
-              {!extractConfig.openAiConfigured && (
-                <p className="mt-1 text-amber-900">OPENAI_API_KEY manquante côté serveur.</p>
-              )}
-              <ol className="mt-2 list-decimal list-inside space-y-1 text-amber-900">
-                <li>
-                  <strong>Production (Vercel)</strong> :{" "}
-                  <a
-                    href="https://vercel.com/dashboard"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2"
-                  >
-                    vercel.com
-                  </a>{" "}
-                  → projet → Settings → Environment Variables
-                </li>
-                <li>Ajoutez <code className="text-xs">PDF_CO_API_KEY</code> et <code className="text-xs">OPENAI_API_KEY</code> (sans guillemets)</li>
-                <li>Clé PDF.co :{" "}
-                  <a
-                    href="https://app.pdf.co/account"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline underline-offset-2"
-                  >
-                    app.pdf.co/account
-                  </a>
-                </li>
-                <li><strong>Redeploy</strong> obligatoire après ajout des variables</li>
-                <li>
-                  <strong>Local</strong> : fichier <code className="text-xs">.env.local</code> à la racine, puis redémarrer <code className="text-xs">npm run dev</code>
-                </li>
-              </ol>
-            </div>
-          )}
-          {extractConfig?.ready && !extractConfig.pdfCoValid && extractConfig.pdfCoMessage && (
-            <p className="text-sm text-slate-600">
-              Note : {extractConfig.pdfCoMessage} Vous pouvez quand même tenter l&apos;import.
-            </p>
-          )}
-          {pdfMessage && (
-            <p className={`text-sm ${pdfMessage.type === "error" ? "text-red-600" : "text-blue-600"}`}>
-              {pdfMessage.text}
-            </p>
-          )}
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex-1 space-y-2">
-              <Label htmlFor="bulletin-pdf-extract">Fichier PDF</Label>
-              <input
-                id="bulletin-pdf-extract"
-                type="file"
-                accept="application/pdf,.pdf"
-                className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border file:border-slate-200 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium hover:file:bg-slate-50"
-                onChange={(e) => setPdfExtractFile(e.target.files?.[0] ?? null)}
-              />
-            </div>
-            <Button
-              type="button"
-              className="w-full sm:w-auto gap-2"
-              disabled={!pdfExtractFile || pdfExtractLoading || extractConfig?.ready === false}
-              onClick={async () => {
-                if (!pdfExtractFile) return
-                setPdfExtractLoading(true)
-                setPdfMessage(null)
-                try {
-                  const form = new FormData()
-                  form.append("file", pdfExtractFile)
-                  const res = await fetch("/api/admin/bulletin/extract-pdf", {
-                    method: "POST",
-                    credentials: "include",
-                    body: form,
-                  })
-                  const contentType = res.headers.get("content-type") ?? ""
-                  if (!res.ok || contentType.includes("application/json")) {
-                    const err = await res.json().catch(() => null)
-                    throw new Error(parseApiErrorBody(err, `Extraction impossible (${res.status}).`))
-                  }
-                  const blob = await res.blob()
-                  if (blob.size === 0) {
-                    throw new Error("Le fichier Excel généré est vide.")
-                  }
-                  const url = URL.createObjectURL(blob)
-                  const a = document.createElement("a")
-                  a.href = url
-                  a.download = `${pdfExtractFile.name.replace(/\.pdf$/i, "")}_extrait.xlsx`
-                  a.click()
-                  URL.revokeObjectURL(url)
-                  setPdfMessage({ type: "success", text: "Bulletin extrait : fichier Excel téléchargé." })
-                } catch (e) {
-                  setPdfMessage({
-                    type: "error",
-                    text: e instanceof Error ? e.message : "Erreur lors de l'extraction PDF.",
-                  })
-                } finally {
-                  setPdfExtractLoading(false)
-                }
-              }}
-            >
-              {pdfExtractLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Upload className="w-4 h-4" />
-              )}
-              {pdfExtractLoading ? "Extraction en cours…" : "Extraire en Excel"}
-            </Button>
-          </div>
-          <p className="text-xs text-slate-500">
-            Nécessite PDF_CO_API_KEY et OPENAI_API_KEY côté serveur (.env.local en local, variables Vercel en production). Durée typique : 30 s à 2 min selon le scan.
-          </p>
-        </CardContent>
-      </Card>
 
       <details className="rounded-lg border border-slate-200 bg-white shadow-sm">
         <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-slate-800 [&::-webkit-details-marker]:hidden flex items-center gap-2">

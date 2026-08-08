@@ -49,6 +49,7 @@ const ADMIN_FEATURE_ENUM = [
   "classes",
   "archives",
   "absences",
+  "base_donnees",
   "bulletin",
   "payments",
   "parent_messages",

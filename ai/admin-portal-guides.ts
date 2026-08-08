@@ -10,6 +10,7 @@ export type AdminFeatureKey =
   | "classes"
   | "archives"
   | "absences"
+  | "base_donnees"
   | "bulletin"
   | "payments"
   | "parent_messages"
@@ -148,21 +149,37 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
       "Saisie depuis un créneau emploi du temps (Classes) ou liste globale selon l’écran.",
       "Marquez justifié / non justifié ; les parents voient le détail dans leur espace.",
     ],
-    related: ["classes", "massar"],
+    related: ["classes", "massar", "base_donnees"],
+  },
+  base_donnees: {
+    key: "base_donnees",
+    title: "Base de données",
+    menuLabel: "Base de données",
+    path: "/admin/base-donnees",
+    summary:
+      "Extraction OCR d’un bulletin scanné (PDF → Excel) via pdf.co et OpenAI, sans import automatique des notes.",
+    steps: [
+      "Menu → « Base de données ».",
+      "Téléversez un PDF de bulletin scanné.",
+      "Cliquez sur « Extraire en Excel » et téléchargez le fichier .xlsx.",
+      "Vérifiez PDF_CO_API_KEY et OPENAI_API_KEY si l’extraction échoue.",
+    ],
+    related: ["bulletin", "absences"],
   },
   bulletin: {
     key: "bulletin",
     title: "Bulletins et notes",
     menuLabel: "Bulletin",
     path: "/admin/bulletin",
-    summary: "Import PDF notes, validation bulletin, publication aux élèves/parents.",
+    summary: "Consultation et validation des notes par classe pour publication aux élèves/parents.",
     steps: [
       "Menu → « Bulletin ».",
-      "Importez ou saisissez les notes selon le workflow de l’établissement.",
+      "Filtrez niveau, année et section, puis consultez les notes.",
       "Validez le bulletin avant publication.",
+      "L’extraction PDF → Excel se fait dans « Base de données ».",
       "Les élèves consultent dans « Mes notes » ; parents dans leur dashboard.",
     ],
-    related: ["students", "decisions"],
+    related: ["students", "decisions", "base_donnees"],
   },
   payments: {
     key: "payments",
@@ -418,6 +435,7 @@ PANNEAU ADMIN BotoSchool — menu latéral actuel :
 - Classes : /admin/classes
 - Archives effectifs : /admin/archives
 - Gestion des absences : /admin/absences
+- Base de données : /admin/base-donnees (extraction bulletin PDF → Excel)
 - Bulletin : /admin/bulletin
 - Trésorerie : /admin/payments
 - Communication & rapports : /admin/parent-messages
@@ -463,6 +481,7 @@ export function resolveAdminFeatureKey(query: string): AdminFeatureKey | null {
     { keys: ["classe", "emploi du temps", "créneau", "creneau", "planning"], feature: "classes" },
     { keys: ["archive", "effectif archiv"], feature: "archives" },
     { keys: ["absence", "justifier"], feature: "absences" },
+    { keys: ["base de données", "base donnees", "pdf excel", "pdf.co", "ocr bulletin", "extraire excel"], feature: "base_donnees" },
     { keys: ["bulletin", "note", "moyenne"], feature: "bulletin" },
     { keys: ["paiement", "scolarité", "scolarite", "tresorerie", "trésorerie"], feature: "payments" },
     { keys: ["message parent", "communication", "rapport parent"], feature: "parent_messages" },
