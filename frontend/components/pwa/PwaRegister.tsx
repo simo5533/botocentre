@@ -8,7 +8,7 @@ export function PwaRegister() {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return
     if (process.env.NODE_ENV === "development") return
 
-    navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {
+    navigator.serviceWorker.register("/sw.js?v=20260808", { scope: "/" }).catch(() => {
       // Non bloquant
     })
   }, [])

@@ -35,6 +35,15 @@ export async function GET(req: NextRequest) {
     })
     return successResponse(posts.map(formatOrientationPost))
   } catch (e) {
+    const msg = e instanceof Error ? e.message : "Erreur"
+    const isAuth =
+      msg.includes("authentif") ||
+      msg.includes("Non authentifié") ||
+      msg.includes("Administrateur") ||
+      msg.includes("désactivé")
+    if (isAuth) {
+      return errorResponse(msg, 401)
+    }
     logger.error("[admin/orientation] GET", { error: e })
     return errorResponse("Erreur chargement publications", 500)
   }
