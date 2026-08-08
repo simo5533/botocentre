@@ -280,27 +280,27 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                     className="w-full table-fixed border-separate border-spacing-0"
                   >
                     <colgroup>
-                      <col className="w-[32%]" />
-                      <col className="w-[52%]" />
-                      <col className="w-[16%]" />
+                      <col className="w-[40%]" />
+                      <col className="w-[36%]" />
+                      <col className="w-[24%]" />
                     </colgroup>
                     <thead className="bg-[#EAF1F8]">
                       <tr>
                         <th
                           scope="col"
-                          className="border-b border-r border-slate-300/80 px-1.5 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:px-2 sm:text-[11px]"
+                          className="border-b border-r border-slate-300/80 px-2 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
                         >
                           Élève
                         </th>
                         <th
                           scope="col"
-                          className="border-b border-r border-slate-300/80 px-1.5 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:px-2 sm:text-[11px]"
+                          className="border-b border-r border-slate-300/80 px-2 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
                         >
                           Classe
                         </th>
                         <th
                           scope="col"
-                          className="border-b border-slate-300/80 px-1 py-2 text-right align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:px-1.5 sm:text-[11px]"
+                          className="border-b border-slate-300/80 px-2 py-2 text-right align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
                         >
                           Frais réf.
                         </th>
@@ -315,7 +315,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                             key={d.id}
                             className="bg-white transition-colors even:bg-slate-50/45 hover:bg-blue-50/40"
                           >
-                            <td className="min-w-0 border-b border-r border-slate-200 px-1.5 py-1.5 align-middle sm:px-2">
+                            <td className="min-w-0 border-b border-r border-slate-200 px-2 py-1.5 align-middle">
                               {studentName ? (
                                 <span
                                   className="block min-w-0 truncate text-[11px] font-medium leading-4 text-slate-700 sm:text-xs"
@@ -327,10 +327,10 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                                 <span className="text-slate-400">—</span>
                               )}
                             </td>
-                            <td className="min-w-0 border-b border-r border-slate-200 px-1.5 py-1.5 align-middle sm:px-2">
+                            <td className="min-w-0 border-b border-r border-slate-200 px-2 py-1.5 align-middle">
                               {classeLabel ? (
                                 <span
-                                  className="line-clamp-2 break-words text-[10.5px] font-medium leading-[1.2] text-slate-600 sm:text-[11px]"
+                                  className="line-clamp-2 break-words text-[11px] font-medium leading-[1.25] text-slate-600"
                                   title={classeLabel}
                                 >
                                   {classeLabel}
@@ -339,7 +339,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                                 <span className="text-slate-400">—</span>
                               )}
                             </td>
-                            <td className="border-b border-slate-200 px-1 py-1.5 text-right align-middle text-[11px] font-semibold tabular-nums text-slate-700 sm:px-1.5 sm:text-xs">
+                            <td className="border-b border-slate-200 px-2 py-1.5 text-right align-middle text-[11px] font-semibold tabular-nums text-slate-700 sm:text-xs">
                               {d.referenceFee != null ? (
                                 formatDh(d.referenceFee)
                               ) : (
