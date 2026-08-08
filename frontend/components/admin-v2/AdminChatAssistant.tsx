@@ -185,9 +185,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         const data = await res.json()
         if (!res.ok || !data.success) {
           throw new Error(
-            data.code === "LEGACY_OPENAI_DISABLED"
-              ? "Assistant temporairement indisponible. Réessayez ou utilisez le bouton flottant Assistant IA."
-              : data.error || "Erreur assistant",
+            data.error || "Erreur assistant",
           )
         }
         const answer = data.data.answer as string

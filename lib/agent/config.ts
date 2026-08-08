@@ -53,9 +53,10 @@ export const agentConfig = {
   },
 
   /**
-   * Ancien chat OpenAI admin. Défaut false : aucun appel cloud pour le compagnon legacy.
+   * Ancien chat OpenAI (carte dashboard). Défaut true pour conserver le comportement habituel.
+   * Le compagnon flottant utilise toujours /api/agent/* (Ollama), indépendamment de ce flag.
    */
-  legacyOpenAiChatEnabled: envBool("LEGACY_OPENAI_CHAT_ENABLED", false),
+  legacyOpenAiChatEnabled: envBool("LEGACY_OPENAI_CHAT_ENABLED", true),
 
   /**
    * Confiance minimale pour exécuter un outil en mode heuristique (sans LLM).

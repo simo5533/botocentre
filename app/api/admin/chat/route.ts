@@ -11,8 +11,6 @@ import {
 } from "@/ai/assistant/admin-ai-tools"
 import { sanitizeInput } from "@/lib/sanitize"
 import { logger } from "@/lib/logger"
-import { agentConfig } from "@/lib/agent/config"
-import { runAgentChat } from "@/lib/agent/orchestrator"
 
 const historyMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -24,30 +22,10 @@ const adminChatSchema = z.object({
   history: z.array(historyMessageSchema).max(20).optional(),
 })
 
-/** Bridge UI dashboard → agent local (Ollama) quand OpenAI legacy est off. */
-async function answerViaLocalAgent(input: {
-  adminId: number
-  adminRole: string
-  question: string
-}): Promise<{ answer: string; usedFallback: boolean; source: "agent" }> {
-  const result = await runAgentChat({
-    role: "ADMIN",
-    userId: input.adminId,
-    adminRole: input.adminRole,
-    request: {
-      message: input.question,
-      pathname: "/admin/dashboard",
-      pageModule: "dashboard",
-      localeHint: "fr",
-    },
-  })
-  return {
-    answer: result.message || "Je n’ai pas pu répondre. Réessayez.",
-    usedFallback: Boolean(result.usedFallback),
-    source: "agent",
-  }
-}
-
+/**
+ * Ancien assistant admin (carte / icône dashboard) — OpenAI comme avant.
+ * Le compagnon flottant (AICompanion) utilise /api/agent/chat (Ollama).
+ */
 export async function POST(req: NextRequest) {
   try {
     const admin = await requireAdmin()
@@ -62,25 +40,6 @@ export async function POST(req: NextRequest) {
     const question = sanitizeInput(parsed.data.question)
     const history = parsed.data.history ?? []
 
-    // Par défaut : assistant agentique local (ne plus renvoyer 410 / « désactivé »).
-    if (!agentConfig.legacyOpenAiChatEnabled) {
-      if (admin.role === "PROFESSEUR") {
-        return errorResponse("Utilisez l’espace professeur pour l’assistant.", 403, "WRONG_PORTAL")
-      }
-      try {
-        const out = await answerViaLocalAgent({
-          adminId: admin.adminId,
-          adminRole: admin.role,
-          question,
-        })
-        return successResponse(out)
-      } catch (agentErr) {
-        logger.error("[admin/chat] agent bridge failed", agentErr)
-        const answer = getLocalAdminAssistantAnswer(question)
-        return successResponse({ answer, usedFallback: true, source: "heuristic" })
-      }
-    }
-
     const userContext = [
       `Administrateur connecté : ${admin.email} (rôle : ${admin.role}).`,
       admin.role.toUpperCase() === "SCOLARITE"
@@ -92,18 +51,8 @@ export async function POST(req: NextRequest) {
     ].join("\n")
 
     if (!openai) {
-      // Pas de clé OpenAI → bascule agent local
-      try {
-        const out = await answerViaLocalAgent({
-          adminId: admin.adminId,
-          adminRole: admin.role,
-          question,
-        })
-        return successResponse(out)
-      } catch {
-        const answer = getLocalAdminAssistantAnswer(question)
-        return successResponse({ answer, usedFallback: true })
-      }
+      const answer = getLocalAdminAssistantAnswer(question)
+      return successResponse({ answer, usedFallback: true })
     }
 
     const tools = adminToolsToOpenAIFunctions()

@@ -47,7 +47,8 @@ npm run prisma:migrate:deploy
 
 ## Legacy OpenAI
 
-`LEGACY_OPENAI_CHAT_ENABLED=false` (défaut) → `/api/admin/chat` renvoie 410.
+`LEGACY_OPENAI_CHAT_ENABLED=true` (défaut) → `/api/admin/chat` = **ancien assistant OpenAI** (carte dashboard).  
+Le bouton flottant `AICompanion` utilise `/api/agent/*` (Ollama), indépendamment.
 
 ## Multi-école
 
