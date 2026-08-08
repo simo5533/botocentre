@@ -400,95 +400,156 @@ export default function AdminStudentsPage() {
         </p>
       )}
 
-      {/* Dialog Générer des élèves */}
+      {/* Dialog Générer des élèves — ancré en haut, champs toujours visibles */}
       {generateDialogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">
-              <Users className="w-5 h-5" />
-              Générer des élèves automatiquement
-            </h3>
-            <p className="text-sm text-slate-600 mb-4">
-              Crée des comptes élèves avec email <code className="text-xs bg-slate-100 px-1 rounded">etudiant.xxx@test.local</code> et mot de passe <code className="text-xs bg-slate-100 px-1 rounded">password123</code>, assignés à la classe choisie.
-            </p>
-            <div className="space-y-4">
-              <div>
-                <Label>Classe</Label>
-                <select
-                  value={generateClassId}
-                  onChange={(e) => setGenerateClassId(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm mt-1"
+        <div
+          className="fixed inset-0 z-[10000] flex items-start justify-center bg-black/50 px-3 pt-[max(0.5rem,env(safe-area-inset-top))] sm:items-center sm:px-4 sm:pt-0"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setGenerateDialogOpen(false)
+              setGenerateMessage(null)
+            }
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="generate-students-title"
+            className="flex max-h-[min(92dvh,calc(100dvh-1rem))] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xl sm:max-h-[85vh]"
+          >
+            <div className="sticky top-0 z-10 shrink-0 border-b border-slate-100 bg-white px-4 pb-4 pt-3 sm:px-6 sm:pt-5">
+              <div
+                className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 sm:hidden"
+                aria-hidden="true"
+              />
+              <h3
+                id="generate-students-title"
+                className="flex items-center gap-2 text-base font-semibold text-slate-900 sm:text-lg"
+              >
+                <Users className="h-5 w-5 shrink-0 text-[#1E63E9]" aria-hidden="true" />
+                Générer des élèves automatiquement
+              </h3>
+              <p className="mt-2 text-sm leading-5 text-slate-600">
+                Crée des comptes élèves avec email{" "}
+                <code className="rounded bg-slate-100 px-1 text-xs">etudiant.xxx@test.local</code> et mot de passe{" "}
+                <code className="rounded bg-slate-100 px-1 text-xs">password123</code>, assignés à la classe choisie.
+              </p>
+
+              <div className="mt-4 space-y-3">
+                <div>
+                  <Label htmlFor="generate-class">Classe</Label>
+                  <select
+                    id="generate-class"
+                    value={generateClassId}
+                    onChange={(e) => setGenerateClassId(e.target.value)}
+                    className="mt-1 flex h-11 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
+                  >
+                    <option value="">Choisir une classe</option>
+                    {classesSchoolCycle
+                      .filter((c) => (c.studentCount ?? 0) < (c.capacity ?? 30))
+                      .map((c) => (
+                        <option key={c.id} value={String(c.id)}>
+                          {formatClasseOptionLabel(c)}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                <div>
+                  <Label htmlFor="generate-count">Nombre d&apos;élèves à créer (1–100)</Label>
+                  <Input
+                    id="generate-count"
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={generateCount}
+                    onChange={(e) =>
+                      setGenerateCount(Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1)))
+                    }
+                    className="mt-1 h-11"
+                  />
+                  {generateClassId &&
+                    (() => {
+                      const c = classes.find((x) => String(x.id) === generateClassId)
+                      const cap = c?.capacity ?? 30
+                      const current = c?.studentCount ?? 0
+                      const maxNew = Math.max(0, cap - current)
+                      return (
+                        maxNew < 100 && (
+                          <p className="mt-1 text-xs text-slate-500">
+                            Places restantes dans cette classe : {maxNew}
+                          </p>
+                        )
+                      )
+                    })()}
+                </div>
+              </div>
+            </div>
+
+            {generateMessage ? (
+              <div className="shrink-0 px-4 py-3 sm:px-6">
+                <p
+                  className={`text-sm ${generateMessage.type === "error" ? "text-red-600" : "text-blue-600"}`}
+                  role="status"
                 >
-                  <option value="">Choisir une classe</option>
-                  {classesSchoolCycle
-                    .filter((c) => (c.studentCount ?? 0) < (c.capacity ?? 30))
-                    .map((c) => (
-                    <option key={c.id} value={String(c.id)}>
-                      {formatClasseOptionLabel(c)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label>Nombre d&apos;élèves à créer (1–100)</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  max={100}
-                  value={generateCount}
-                  onChange={(e) => setGenerateCount(Math.min(100, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-                  className="mt-1"
-                />
-                {generateClassId && (() => {
-                  const c = classes.find((x) => String(x.id) === generateClassId)
-                  const cap = c?.capacity ?? 30
-                  const current = c?.studentCount ?? 0
-                  const maxNew = Math.max(0, cap - current)
-                  return maxNew < 100 && (
-                    <p className="text-xs text-slate-500 mt-1">Places restantes dans cette classe : {maxNew}</p>
-                  )
-                })()}
-              </div>
-              {generateMessage && (
-                <p className={`text-sm ${generateMessage.type === 'error' ? 'text-red-600' : 'text-blue-600'}`}>
                   {generateMessage.text}
                 </p>
-              )}
-            </div>
-            <div className="flex justify-end gap-2 mt-6">
-              <Button variant="outline" onClick={() => { setGenerateDialogOpen(false); setGenerateMessage(null) }}>
+              </div>
+            ) : null}
+
+            <div className="mt-auto flex shrink-0 justify-end gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:px-6">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setGenerateDialogOpen(false)
+                  setGenerateMessage(null)
+                }}
+              >
                 Annuler
               </Button>
               <Button
+                type="button"
                 disabled={!generateClassId || generateLoading}
                 onClick={async () => {
                   setGenerateMessage(null)
                   setGenerateLoading(true)
                   try {
-                    const res = await fetch('/api/admin/students/generate', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      credentials: 'include',
-                      body: JSON.stringify({ classId: Number(generateClassId), count: generateCount }),
+                    const res = await fetch("/api/admin/students/generate", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({
+                        classId: Number(generateClassId),
+                        count: generateCount,
+                      }),
                     })
                     const data = await res.json()
                     if (data.success) {
-                      setGenerateMessage({ type: 'success', text: data.data?.message ?? `${data.data?.created ?? 0} élève(s) créé(s).` })
+                      setGenerateMessage({
+                        type: "success",
+                        text:
+                          data.data?.message ??
+                          `${data.data?.created ?? 0} élève(s) créé(s).`,
+                      })
                       fetchClasses()
                       fetchStudents(1)
-                      setTimeout(() => { setGenerateDialogOpen(false); setGenerateMessage(null) }, 2500)
+                      setTimeout(() => {
+                        setGenerateDialogOpen(false)
+                        setGenerateMessage(null)
+                      }, 2500)
                     } else {
-                      setGenerateMessage({ type: 'error', text: data.error ?? 'Erreur' })
+                      setGenerateMessage({ type: "error", text: data.error ?? "Erreur" })
                     }
                   } catch {
-                    setGenerateMessage({ type: 'error', text: 'Erreur réseau' })
+                    setGenerateMessage({ type: "error", text: "Erreur réseau" })
                   } finally {
                     setGenerateLoading(false)
                   }
                 }}
               >
-                {generateLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                {generateLoading ? 'Génération…' : 'Générer'}
+                {generateLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                {generateLoading ? "Génération…" : "Générer"}
               </Button>
             </div>
           </div>
