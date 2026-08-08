@@ -270,27 +270,88 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
             </div>
 
             {data.topDebtors.length > 0 && (
-              <div className="admin-table-wrap">
-                <table className="admin-table min-w-full text-sm">
-                  <thead>
-                    <tr>
-                      <th className="text-left">Élèves sans paiement (extrait)</th>
-                      <th className="text-left">Classe</th>
-                      <th className="text-right">Frais réf.</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.topDebtors.map((d) => (
-                      <tr key={d.id}>
-                        <td>{d.name?.trim() ? d.name : "—"}</td>
-                        <td>{d.classe?.trim() ? d.classe : "—"}</td>
-                        <td className="text-right tabular-nums">
-                          {d.referenceFee != null ? formatDh(d.referenceFee) : "—"}
-                        </td>
+              <div className="w-full space-y-1.5">
+                <p className="px-0.5 text-[10px] font-medium leading-4 text-slate-500">
+                  Extrait de la liste
+                </p>
+                <div className="w-full overflow-hidden rounded-xl border border-slate-300/80 bg-white">
+                  <table
+                    aria-label="Élèves sans paiement"
+                    className="w-full table-fixed border-separate border-spacing-0"
+                  >
+                    <colgroup>
+                      <col className="w-[42%]" />
+                      <col className="w-[40%]" />
+                      <col className="w-[18%]" />
+                    </colgroup>
+                    <thead className="bg-[#EAF1F8]">
+                      <tr>
+                        <th
+                          scope="col"
+                          className="border-b border-r border-slate-300/80 px-2 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
+                        >
+                          Élèves sans paiement
+                        </th>
+                        <th
+                          scope="col"
+                          className="border-b border-r border-slate-300/80 px-2 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
+                        >
+                          Classe
+                        </th>
+                        <th
+                          scope="col"
+                          className="border-b border-slate-300/80 px-1.5 py-2 text-right align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
+                        >
+                          Frais réf.
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {data.topDebtors.map((d) => {
+                        const studentName = d.name?.trim() ? d.name : ""
+                        const classeLabel = d.classe?.trim() ? d.classe : ""
+                        return (
+                          <tr
+                            key={d.id}
+                            className="bg-white transition-colors even:bg-slate-50/45 hover:bg-blue-50/40"
+                          >
+                            <td className="min-w-0 border-b border-r border-slate-200 px-2 py-1.5 align-middle">
+                              {studentName ? (
+                                <span
+                                  className="block min-w-0 truncate text-[11px] font-medium leading-4 text-slate-700 sm:text-xs"
+                                  title={studentName}
+                                >
+                                  {studentName}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">—</span>
+                              )}
+                            </td>
+                            <td className="min-w-0 border-b border-r border-slate-200 px-2 py-1.5 align-middle">
+                              {classeLabel ? (
+                                <span
+                                  className="line-clamp-2 break-words text-[10.5px] font-medium leading-[1.2] text-slate-600 sm:text-[11px]"
+                                  title={classeLabel}
+                                >
+                                  {classeLabel}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400">—</span>
+                              )}
+                            </td>
+                            <td className="border-b border-slate-200 px-1.5 py-1.5 text-right align-middle text-[11px] font-semibold tabular-nums text-slate-700 sm:text-xs">
+                              {d.referenceFee != null ? (
+                                formatDh(d.referenceFee)
+                              ) : (
+                                <span className="text-slate-400">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </>
