@@ -478,7 +478,15 @@ export async function runAgentChat(input: {
   }
 
   timeline[4].status = "running"
-  const parsed = tool.inputSchema.safeParse(args)
+  // Les petits LLM injectent souvent des clés hors schéma (module, entityType…) — on laisse Zod stripper
+  // et on coerce les nombres envoyés en string.
+  const coercedArgs: Record<string, unknown> = { ...args }
+  for (const [k, v] of Object.entries(coercedArgs)) {
+    if (typeof v === "string" && /^(take|limit|classId|page|pageSize)$/i.test(k) && /^\d+$/.test(v.trim())) {
+      coercedArgs[k] = Number.parseInt(v, 10)
+    }
+  }
+  const parsed = tool.inputSchema.safeParse(coercedArgs)
   if (!parsed.success) {
     timeline[4].status = "error"
     return {

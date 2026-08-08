@@ -6,14 +6,14 @@ import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
 import type { AgentToolDefinition } from "../types"
 
-const emptySchema = z.object({}).strict()
+const emptySchema = z.object({})
 
 const searchSchema = z
   .object({
     q: z.string().trim().min(1).max(120).optional(),
     take: z.number().int().min(1).max(50).optional(),
   })
-  .strict()
+  
 
 export function registerAdminReadTools(): void {
   const dashboard: AgentToolDefinition = {
@@ -112,7 +112,7 @@ export function registerAdminReadTools(): void {
         status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
         take: z.number().int().min(1).max(50).optional(),
       })
-      .strict(),
+      ,
     async execute(input) {
       const status = input.status ?? ENROLLMENT_STATUS.PENDING
       const take = input.take ?? 15
@@ -173,7 +173,7 @@ export function registerAdminReadTools(): void {
           .optional(),
         take: z.number().int().min(1).max(50).optional(),
       })
-      .strict(),
+      ,
     async execute(input) {
       const now = new Date()
       const yearMonth =
@@ -217,7 +217,7 @@ export function registerAdminReadTools(): void {
     allowedRoles: ["ADMIN"],
     requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ABSENCES_READ],
     riskLevel: 1,
-    inputSchema: z.object({ take: z.number().int().min(1).max(50).optional() }).strict(),
+    inputSchema: z.object({ take: z.number().int().min(1).max(50).optional() }),
     async execute(input) {
       const take = input.take ?? 20
       const rows = await prisma.classAbsence.findMany({
@@ -247,7 +247,7 @@ export function registerAdminReadTools(): void {
     allowedRoles: ["ADMIN"],
     requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CALENDAR_READ],
     riskLevel: 1,
-    inputSchema: z.object({ take: z.number().int().min(1).max(50).optional() }).strict(),
+    inputSchema: z.object({ take: z.number().int().min(1).max(50).optional() }),
     async execute(input) {
       const take = input.take ?? 15
       const events = await prisma.calendarEvent.findMany({

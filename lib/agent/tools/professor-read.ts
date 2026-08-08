@@ -4,7 +4,7 @@ import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
 import type { AgentToolDefinition } from "../types"
 
-const emptySchema = z.object({}).strict()
+const emptySchema = z.object({})
 
 /** Convertit JS getDay() (0=dimanche) → schéma BotoSchool (0=lundi … 5=samedi). */
 function jsToSchoolDay(jsDay: number): number {
@@ -95,7 +95,7 @@ export function registerProfessorReadTools(): void {
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_CLASSES],
     riskLevel: 1,
-    inputSchema: z.object({ classId: z.number().int().positive() }).strict(),
+    inputSchema: z.object({ classId: z.number().int().positive() }),
     async execute(input, context) {
       const classId = (input as { classId: number }).classId
       const taught = await prisma.classScheduleSlot.findFirst({
@@ -128,7 +128,7 @@ export function registerProfessorReadTools(): void {
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_ABSENCES_READ],
     riskLevel: 1,
-    inputSchema: z.object({ take: z.number().int().min(1).max(50).optional() }).strict(),
+    inputSchema: z.object({ take: z.number().int().min(1).max(50).optional() }),
     async execute(input, context) {
       const slotIds = await prisma.classScheduleSlot.findMany({
         where: { professorId: context.userId },
