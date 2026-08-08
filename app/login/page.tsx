@@ -291,7 +291,7 @@ export default function LoginPage() {
                 <div className="pt-1 text-center">
                   <p className="mb-2 text-sm text-[var(--bs-text-secondary)]">Pas encore de compte ?</p>
                   <Button type="button" variant="outline" size="lg" className="w-full" asChild>
-                    <Link href="/inscription">Ajouter une inscription</Link>
+                    <Link href="/inscription">Ajouter inscription dans l&apos;app</Link>
                   </Button>
                 </div>
               )}
