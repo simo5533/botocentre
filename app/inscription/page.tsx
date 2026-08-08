@@ -10,6 +10,9 @@ import { SocialLinksBar } from "@/frontend/components/SocialLinksBar"
 import { MobileBrandBar } from "@/frontend/components/MobileBrandBar"
 import { SchoolRegistrationRequestForm } from "@/frontend/components/inscription/SchoolRegistrationRequestForm"
 
+/** Valeur backend pour « Inscription dans l'application » (z.enum school | application). */
+const APPLICATION_REGISTRATION_TYPE = "application" as const
+
 export default function InscriptionPage() {
   const [success, setSuccess] = useState(false)
 
@@ -19,10 +22,10 @@ export default function InscriptionPage() {
         <Card className="w-full max-w-md border-blue-100/80 bg-white/95 shadow-lg">
           <CardContent className="space-y-4 pt-8 pb-8 text-center">
             <CheckCircle2 className="mx-auto h-14 w-14 text-emerald-600" aria-hidden="true" />
-            <h1 className="portal-title text-xl">Demande enregistrée</h1>
+            <h1 className="portal-title text-xl">Inscription enregistrée</h1>
             <p className="text-sm text-slate-600">
-              L&apos;administration vérifiera vos informations. Vous serez contacté par email une fois la demande
-              traitée.
+              L&apos;inscription dans l&apos;application BotoSchool a bien été enregistrée. Vous pourrez vous
+              connecter dès que l&apos;accès élève sera activé.
             </p>
             <Button asChild className="w-full bg-[#2563EB] hover:bg-[#1D4ED8]">
               <Link href="/login">Retour à la connexion</Link>
@@ -59,14 +62,18 @@ export default function InscriptionPage() {
 
         <Card className="border-[#2563EB]/15 shadow-md">
           <CardHeader className="px-4 py-4 sm:px-6 sm:py-6">
-            <CardTitle className="portal-title text-xl sm:text-2xl">Demande d&apos;inscription à l&apos;école</CardTitle>
-            <CardDescription className="text-sm">
-              Remplissez le formulaire ci-dessous. L&apos;administration vérifiera vos informations avant de créer
-              votre compte élève.
+            <CardTitle className="portal-title text-xl sm:text-2xl">Ajouter une inscription</CardTitle>
+            <CardDescription className="mt-1.5 text-sm leading-6 sm:mt-2">
+              Remplissez le formulaire ci-dessous pour créer directement le compte BotoSchool de l&apos;élève.
             </CardDescription>
           </CardHeader>
           <CardContent className="px-4 pb-4 sm:px-6 sm:pb-6">
-            <SchoolRegistrationRequestForm onSuccess={async () => setSuccess(true)} />
+            <SchoolRegistrationRequestForm
+              registrationType={APPLICATION_REGISTRATION_TYPE}
+              submitLabel="Ajouter l'inscription"
+              submittingLabel="Ajout en cours…"
+              onSuccess={async () => setSuccess(true)}
+            />
           </CardContent>
         </Card>
       </div>

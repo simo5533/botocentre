@@ -13,6 +13,8 @@ import {
   type Niveau,
 } from "@/lib/school-levels"
 
+export type EnrollmentRegistrationType = "school" | "application"
+
 export type SchoolRegistrationRequestFormProps = {
   /** Libellé du bouton principal */
   submitLabel?: string
@@ -22,11 +24,16 @@ export type SchoolRegistrationRequestFormProps = {
   onSuccess?: () => void | Promise<void>
   /** Endpoint de soumission (défaut : API publique) */
   endpoint?: string
+  /**
+   * Type d’inscription envoyé au backend.
+   * Défaut : « school » (demandes d’admission).
+   */
+  registrationType?: EnrollmentRegistrationType
 }
 
 /**
- * Formulaire d’inscription à l’école (demande d’admission).
- * registrationType forcé à « school ».
+ * Formulaire d’inscription (champs dossier élève).
+ * Le type est fixé par props — aucun sélecteur UI.
  */
 export function SchoolRegistrationRequestForm({
   submitLabel = "Envoyer l’inscription",
@@ -35,6 +42,7 @@ export function SchoolRegistrationRequestForm({
   onCancel,
   onSuccess,
   endpoint = "/api/public/enrollment-request",
+  registrationType = "school",
 }: SchoolRegistrationRequestFormProps) {
   const [filiere, setFiliere] = useState<Niveau | "">("")
   const [annee, setAnnee] = useState("")
@@ -70,7 +78,7 @@ export function SchoolRegistrationRequestForm({
     setSending(true)
     try {
       const form = new FormData()
-      form.append("registrationType", "school")
+      form.append("registrationType", registrationType)
       form.append("firstName", firstName.trim())
       form.append("lastName", lastName.trim())
       form.append("email", email.trim())
