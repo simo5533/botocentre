@@ -69,6 +69,3 @@ Thumbs.db
 /backups/
 /backups/**/*.sql
 /backups/**/*.sql.gz
-# Local Postgres / Ollama install artifacts
-.local-pg/
-
