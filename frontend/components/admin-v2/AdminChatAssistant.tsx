@@ -186,7 +186,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         if (!res.ok || !data.success) {
           throw new Error(
             data.code === "LEGACY_OPENAI_DISABLED"
-              ? "Ancien chat OpenAI désactivé. Utilisez le bouton flottant Assistant IA BotoSchool."
+              ? "Assistant temporairement indisponible. Réessayez ou utilisez le bouton flottant Assistant IA."
               : data.error || "Erreur assistant",
           )
         }
