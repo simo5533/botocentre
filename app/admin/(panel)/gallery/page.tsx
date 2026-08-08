@@ -331,7 +331,82 @@ export default function AdminGalleryPage() {
           <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
         </div>
       ) : albums.length === 0 ? (
-        <p className="text-center text-slate-500 py-12">Aucun album pour le moment.</p>
+        <div
+          role="status"
+          aria-live="polite"
+          className="relative overflow-hidden rounded-2xl border border-[rgba(16,42,67,0.10)] bg-gradient-to-br from-white via-[#F7FAFD] to-[#E9F1FF] shadow-[0_10px_28px_rgba(16,42,67,0.07)]"
+        >
+          <div
+            className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#1E63E9]/10 blur-2xl"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute -bottom-12 -left-8 h-36 w-36 rounded-full bg-[#E9A72F]/15 blur-2xl"
+            aria-hidden="true"
+          />
+
+          <div className="relative flex flex-col items-center px-5 py-10 text-center sm:px-8 sm:py-12">
+            <div className="relative mb-6 h-[88px] w-[120px]" aria-hidden="true">
+              <div className="absolute left-0 top-3 h-16 w-20 -rotate-[-8deg] rounded-xl border border-white/80 bg-white/70 shadow-md" />
+              <div className="absolute right-0 top-2 h-16 w-20 rotate-[10deg] rounded-xl border border-white/80 bg-white/80 shadow-md" />
+              <div className="absolute left-1/2 top-0 flex h-[72px] w-[88px] -translate-x-1/2 items-center justify-center rounded-2xl border border-[#1E63E9]/15 bg-gradient-to-br from-[#E9F1FF] to-white shadow-[0_12px_24px_rgba(30,99,233,0.18)]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1E63E9] text-white shadow-sm">
+                  <Images className="h-5 w-5" />
+                </span>
+              </div>
+            </div>
+
+            <h3 className="text-lg font-bold tracking-tight text-[#102A43] sm:text-xl">
+              {filterStatus
+                ? "Aucun album pour ce filtre"
+                : "Aucun album pour le moment"}
+            </h3>
+            <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+              {filterStatus
+                ? "Essayez un autre statut, ou créez un nouvel album pour partager les moments de l’école."
+                : "Créez votre premier album pour publier les photos de sorties, événements et activités — visibles par les élèves et parents concernés."}
+            </p>
+
+            <div className="mt-6 flex w-full max-w-sm flex-col gap-2 sm:flex-row sm:justify-center">
+              <Button
+                type="button"
+                className="min-h-11 w-full gap-2 bg-[#1E63E9] hover:bg-[#1854C7] sm:w-auto"
+                onClick={() => {
+                  setShowForm(true)
+                  window.scrollTo({ top: 0, behavior: "smooth" })
+                }}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Nouvel album
+              </Button>
+              {filterStatus ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 w-full rounded-xl sm:w-auto"
+                  onClick={() => setFilterStatus("")}
+                >
+                  Voir tous les albums
+                </Button>
+              ) : null}
+            </div>
+
+            <ul className="mt-8 grid w-full max-w-lg gap-2 text-left text-xs text-slate-500 sm:grid-cols-3 sm:gap-3">
+              {[
+                "Ciblez les classes",
+                "Ajoutez des légendes",
+                "Publiez en un clic",
+              ].map((tip) => (
+                <li
+                  key={tip}
+                  className="rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2.5 text-center font-medium text-slate-600 backdrop-blur-sm"
+                >
+                  {tip}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {albums.map((album) => (
