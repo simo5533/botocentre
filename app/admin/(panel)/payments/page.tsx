@@ -5,7 +5,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ChevronDown, ChevronRight, FileDown, History, Loader2, Save, UserCircle2, Users, Wallet } from "lucide-react"
+import { ChevronDown, ChevronRight, FileDown, History, Loader2, RefreshCw, Save, Search, UserCircle2, Users, Wallet } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -16,7 +16,7 @@ import {
   paymentMethodSelectOptions,
 } from "@/lib/payment-methods"
 import { PAYMENT_MOTIF_SUGGESTIONS } from "@/lib/payment-motifs"
-import { PageHeader, AdminFilterPanel, AdminFilterField, AdminSearchInput } from "@/frontend/components/admin-ui"
+import { PageHeader } from "@/frontend/components/admin-ui"
 import { TreasuryAnalyticsBot } from "@/frontend/components/admin/TreasuryAnalyticsBot"
 
 type MonthRow = {
@@ -449,41 +449,71 @@ export default function AdminPaymentsPage() {
         subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif de référence de la classe."
       />
 
-      <AdminFilterPanel>
-        <AdminFilterField label="Mois à traiter">
-          <Input
-            id="yearMonth"
-            type="month"
-            value={yearMonth}
-            onChange={(e) => {
-              setYearMonth(e.target.value)
-              setPage(1)
-            }}
-            className="admin-filter-input max-w-xs"
-          />
-        </AdminFilterField>
-        <AdminSearchInput
-          value={search}
-          onChange={(v) => { setSearch(v); setPage(1) }}
-          placeholder="Nom, prénom ou email…"
-        />
-      </AdminFilterPanel>
+      <section
+        aria-label="Filtres trésorerie"
+        className="overflow-hidden rounded-2xl border border-[rgba(16,42,67,0.10)] bg-white shadow-[0_8px_24px_rgba(16,42,67,0.06)]"
+      >
+        <div className="flex flex-col gap-4 p-4 sm:gap-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Label
+                htmlFor="yearMonth"
+                className="text-xs font-semibold tracking-wide text-[#466787]"
+              >
+                Mois à traiter
+              </Label>
+              <div className="relative max-w-full sm:max-w-[220px]">
+                <Input
+                  id="yearMonth"
+                  type="month"
+                  value={yearMonth}
+                  onChange={(e) => {
+                    setYearMonth(e.target.value)
+                    setPage(1)
+                  }}
+                  className="h-11 rounded-xl border-slate-200/90 bg-[#F8FAFC] px-3 text-sm font-medium text-[#102A43] shadow-none focus-visible:border-[#1E63E9] focus-visible:ring-[#1E63E9]/20"
+                />
+              </div>
+            </div>
 
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          className="w-full sm:w-auto"
-          onClick={() => {
-            loadMonth()
-            loadRecap()
-          }}
-          disabled={loading || recapLoading}
-        >
-          {loading || recapLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-          Rafraîchir
-        </Button>
-      </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full shrink-0 rounded-xl border-slate-200 bg-white px-5 text-sm font-semibold text-[#102A43] shadow-none transition-colors hover:border-[#1E63E9]/35 hover:bg-[#E9F1FF] hover:text-[#1854C7] sm:w-auto"
+              onClick={() => {
+                loadMonth()
+                loadRecap()
+              }}
+              disabled={loading || recapLoading}
+            >
+              {loading || recapLoading ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+              )}
+              Rafraîchir
+            </Button>
+          </div>
+
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value)
+                setPage(1)
+              }}
+              placeholder="Nom, prénom ou email…"
+              aria-label="Rechercher un élève"
+              className="h-11 rounded-xl border-slate-200/90 bg-[#F8FAFC] pl-10 text-sm text-[#102A43] shadow-none placeholder:text-slate-400 focus-visible:border-[#1E63E9] focus-visible:ring-[#1E63E9]/20"
+            />
+          </div>
+        </div>
+      </section>
 
       <TreasuryAnalyticsBot yearMonth={yearMonth} search={search} />
 
