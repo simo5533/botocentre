@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/frontend/components/
 import { Input } from "@/frontend/components/ui/input"
 import { Label } from "@/frontend/components/ui/label"
 import { LostFoundPhotoField } from "@/frontend/components/lost-found/LostFoundPhotoField"
-import { PageHeader, AdminFilterPanel, AdminFilterField } from "@/frontend/components/admin-ui"
+import { PageHeader } from "@/frontend/components/admin-ui"
 
 type ClassRow = { id: number; name: string; filiere?: string | null; annee?: string | null }
 
@@ -311,10 +311,20 @@ export default function AdminGalleryPage() {
         </Card>
       )}
 
-      <AdminFilterPanel>
-        <AdminFilterField label="Statut">
+      <section
+        aria-label="Filtres galerie"
+        className="admin-glass-filters"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <Label
+            htmlFor="gallery-filter-status"
+            className="shrink-0 text-xs font-semibold tracking-wide text-slate-600 sm:min-w-[4.75rem]"
+          >
+            Statut
+          </Label>
           <select
-            className="admin-filter-input"
+            id="gallery-filter-status"
+            className="admin-filter-input w-full min-w-0 sm:max-w-xs"
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as typeof filterStatus)}
           >
@@ -323,8 +333,8 @@ export default function AdminGalleryPage() {
             <option value="DRAFT">Brouillons</option>
             <option value="ARCHIVED">Archivés</option>
           </select>
-        </AdminFilterField>
-      </AdminFilterPanel>
+        </div>
+      </section>
 
       {loading ? (
         <div className="flex justify-center py-16">
