@@ -92,16 +92,18 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
   inscriptions: {
     key: "inscriptions",
     title: "Demandes d'inscription",
-    menuLabel: "Inscriptions",
+    menuLabel: "Demandes d'inscription",
     path: "/admin/inscriptions",
-    summary: "Traiter les demandes publiques (/inscription) avant création d’un compte élève.",
+    summary:
+      "Consulter, ajouter et traiter les demandes d’inscription à l’école (page publique ou ajout admin). L’inscription directe dans l’application se fait depuis le Dashboard.",
     steps: [
-      "Menu → « Inscriptions ».",
-      "Liste des demandes en attente avec détail dossier.",
-      "Validez ou refusez ; créez l’élève depuis une demande acceptée si proposé.",
-      "Vérifiez niveau, classe souhaitée et coordonnées tuteur.",
+      "Menu → « Demandes d'inscription ».",
+      "Liste des demandes scolaires en attente avec détail dossier.",
+      "Ajoutez une demande via « Ajouter une demande » si besoin.",
+      "Validez ou refusez ; l’acceptation crée le compte élève.",
+      "Pour créer un compte sans demande : Dashboard → « Inscription dans l'application ».",
     ],
-    related: ["students", "classes"],
+    related: ["students", "classes", "dashboard"],
   },
   classes: {
     key: "classes",
@@ -410,8 +412,9 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
 export const ADMIN_PORTAL_SITE_REFERENCE_FR = `
 PANNEAU ADMIN BotoSchool — menu latéral actuel :
 - Dashboard IA : /admin/dashboard (KPI + assistant guide)
-- Étudiants : /admin/students
-- Inscriptions : /admin/inscriptions
+- Élèves : /admin/students
+- Demandes d'inscription : /admin/inscriptions (admission école uniquement)
+- Inscription dans l'application : /admin/inscription-application (création directe de compte depuis le Dashboard)
 - Classes : /admin/classes
 - Archives effectifs : /admin/archives
 - Gestion des absences : /admin/absences

@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   XCircle,
   Eye,
+  Plus,
 } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
@@ -14,9 +15,13 @@ import { Label } from "@/frontend/components/ui/label"
 import { Badge } from "@/frontend/components/ui/badge"
 import { PageHeader } from "@/frontend/components/admin-ui"
 import {
-  RegistrationTypeSelector,
-  type RegistrationType,
-} from "@/frontend/components/inscription/RegistrationTypeSelector"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/frontend/components/ui/dialog"
+import { SchoolRegistrationRequestForm } from "@/frontend/components/inscription/SchoolRegistrationRequestForm"
 import {
   ENROLLMENT_STATUS,
   ENROLLMENT_STATUS_LABEL,
@@ -26,7 +31,7 @@ import {
 type EnrollmentRow = {
   id: number
   status: string
-  registrationType: RegistrationType | string
+  registrationType: string
   firstName: string
   lastName: string
   email: string
@@ -56,11 +61,12 @@ type EnrollmentRow = {
 
 type ClasseOption = { id: number; name: string; filiere: string; annee: string }
 
+const SCHOOL_TYPE = "school"
+
 export default function AdminInscriptionsPage() {
   const [items, setItems] = useState<EnrollmentRow[]>([])
   const [counts, setCounts] = useState({ PENDING: 0, APPROVED: 0, REJECTED: 0 })
   const [filter, setFilter] = useState<string>("PENDING")
-  const [registrationType, setRegistrationType] = useState<RegistrationType>("school")
   const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<EnrollmentRow | null>(null)
   const [approvePassword, setApprovePassword] = useState("")
@@ -69,13 +75,14 @@ export default function AdminInscriptionsPage() {
   const [rejectReason, setRejectReason] = useState("")
   const [processing, setProcessing] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [addOpen, setAddOpen] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
     try {
       const params = new URLSearchParams()
       if (filter && filter !== "all") params.set("status", filter)
-      params.set("registrationType", registrationType)
+      params.set("registrationType", SCHOOL_TYPE)
       const res = await fetch(`/api/admin/enrollment-requests?${params}`, { credentials: "include" })
       const data = await res.json()
       if (res.ok && data.success) {
@@ -85,15 +92,11 @@ export default function AdminInscriptionsPage() {
     } finally {
       setLoading(false)
     }
-  }, [filter, registrationType])
+  }, [filter])
 
   useEffect(() => {
     load()
   }, [load])
-
-  useEffect(() => {
-    setSelected(null)
-  }, [registrationType])
 
   useEffect(() => {
     fetch("/api/admin/classes", { credentials: "include" })
@@ -106,7 +109,7 @@ export default function AdminInscriptionsPage() {
               name: c.name,
               filiere: c.filiere,
               annee: c.annee,
-            }))
+            })),
           )
         }
       })
@@ -183,32 +186,39 @@ export default function AdminInscriptionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Demandes d'inscription"
-        subtitle="Vérifiez les demandes envoyées depuis la page publique d'inscription, puis acceptez ou refusez."
-      />
-
-      <RegistrationTypeSelector
-        value={registrationType}
-        onChange={setRegistrationType}
+        subtitle="Consultez, ajoutez et traitez les demandes d'inscription à l'école. Vérifiez chaque dossier avant de l'accepter ou de le refuser."
+        actions={
+          <Button
+            type="button"
+            className="min-h-11 w-full bg-[#2563EB] hover:bg-[#1D4ED8] sm:w-auto"
+            onClick={() => setAddOpen(true)}
+          >
+            <Plus className="mr-2 h-4 w-4" aria-hidden="true" />
+            Ajouter une demande
+          </Button>
+        }
       />
 
       {message && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">{message}</div>
+        <div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900" role="status">
+          {message}
+        </div>
       )}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Card>
+        <Card collapsible={false}>
           <CardContent className="pt-4">
             <p className="text-xs text-slate-500">En attente</p>
             <p className="text-2xl font-bold text-amber-700">{counts.PENDING}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card collapsible={false}>
           <CardContent className="pt-4">
             <p className="text-xs text-slate-500">Acceptées</p>
             <p className="text-2xl font-bold text-emerald-700">{counts.APPROVED}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card collapsible={false}>
           <CardContent className="pt-4">
             <p className="text-xs text-slate-500">Refusées</p>
             <p className="text-2xl font-bold text-red-700">{counts.REJECTED}</p>
@@ -223,6 +233,7 @@ export default function AdminInscriptionsPage() {
             className="h-9 rounded-md border border-slate-200 bg-white px-3 text-sm"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
+            aria-label="Filtrer par statut"
           >
             <option value="PENDING">En attente</option>
             <option value="APPROVED">Acceptées</option>
@@ -236,24 +247,20 @@ export default function AdminInscriptionsPage() {
               <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
             </div>
           ) : items.length === 0 ? (
-            <p className="text-sm text-slate-500 py-8 text-center">Aucune demande pour ce filtre.</p>
+            <p className="py-8 text-center text-sm text-slate-500">Aucune demande pour ce filtre.</p>
           ) : (
-            <ul className="divide-y border rounded-lg">
+            <ul className="divide-y rounded-lg border">
               {items.map((r) => (
                 <li
                   key={r.id}
-                  className="p-3 flex flex-wrap items-center justify-between gap-2 hover:bg-slate-50"
+                  className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-slate-50"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-medium">
                       {r.firstName} {r.lastName}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="truncate text-xs text-slate-500">
                       {r.email} · {r.annee} ({r.filiere})
-                      {" · "}
-                      {r.registrationType === "application"
-                        ? "Application"
-                        : "École"}
                     </p>
                     <p className="text-xs text-slate-400">
                       {new Date(r.createdAt).toLocaleString("fr-FR")}
@@ -262,7 +269,7 @@ export default function AdminInscriptionsPage() {
                   <div className="flex items-center gap-2">
                     <StatusBadge status={r.status as EnrollmentStatus} />
                     <Button type="button" size="sm" variant="outline" onClick={() => setSelected(r)}>
-                      <Eye className="h-4 w-4 mr-1" />
+                      <Eye className="mr-1 h-4 w-4" aria-hidden="true" />
                       Vérifier
                     </Button>
                   </div>
@@ -282,46 +289,25 @@ export default function AdminInscriptionsPage() {
             <CardDescription>Contrôlez les informations avant validation.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <dl className="grid gap-2 sm:grid-cols-2 text-sm">
-              <Info
-                label="Type d’inscription"
-                value={
-                  selected.registrationType === "application"
-                    ? "Inscription dans l’application"
-                    : "Inscription à l’école"
-                }
-              />
+            <dl className="grid gap-2 text-sm sm:grid-cols-2">
               <Info label="Email" value={selected.email} />
               <Info label="Téléphone" value={selected.phone} />
               <Info label="Niveau" value={selected.filiere} />
               <Info label="Classe" value={selected.annee} />
-              {selected.registrationType === "application" ? (
-                <>
-                  <Info label="Code Massar" value={selected.codeMassar} />
-                  <Info label="CIN" value={selected.cin} />
-                  <Info label="Nom du père" value={selected.fatherName} />
-                  <Info label="Téléphone du père" value={selected.tutorPhone} />
-                </>
-              ) : (
-                <>
-                  <Info label="Date naissance" value={selected.dateOfBirth} />
-                  <Info label="Lieu de naissance" value={selected.placeOfBirth} />
-                  <Info label="CIN" value={selected.cin} />
-                  <Info label="Code Massar" value={selected.codeMassar} />
-                  <Info label="Nom du père" value={selected.fatherName} />
-                  <Info label="Nom de la mère" value={selected.motherName} />
-                  <Info label="Adresse" value={selected.address} />
-                  <Info label="Ville" value={[selected.postalCode, selected.city].filter(Boolean).join(" ")} />
-                  <Info label="Lien responsable" value={selected.tutorRelation} />
-                  <Info label="Responsable" value={selected.tutorFullName} />
-                  <Info label="Tél. responsable" value={selected.tutorPhone} />
-                  <Info label="Email parent" value={selected.parentEmail} />
-                </>
-              )}
+              <Info label="Date naissance" value={selected.dateOfBirth} />
+              <Info label="Lieu de naissance" value={selected.placeOfBirth} />
+              <Info label="CIN" value={selected.cin} />
+              <Info label="Code Massar" value={selected.codeMassar} />
+              <Info label="Nom du père" value={selected.fatherName} />
+              <Info label="Nom de la mère" value={selected.motherName} />
+              <Info label="Adresse" value={selected.address} />
+              <Info label="Ville" value={[selected.postalCode, selected.city].filter(Boolean).join(" ")} />
+              <Info label="Lien responsable" value={selected.tutorRelation} />
+              <Info label="Responsable" value={selected.tutorFullName} />
+              <Info label="Tél. responsable" value={selected.tutorPhone} />
+              <Info label="Email parent" value={selected.parentEmail} />
               <div className="sm:col-span-2">
-                <dt className="text-slate-500 text-xs">
-                  {selected.registrationType === "application" ? "Pièce scolaire" : "Document joint"}
-                </dt>
+                <dt className="text-xs text-slate-500">Document joint</dt>
                 <dd className="text-slate-900">
                   {selected.documentUrl ? (
                     <a
@@ -338,12 +324,12 @@ export default function AdminInscriptionsPage() {
                 </dd>
               </div>
             </dl>
-            {selected.registrationType !== "application" && selected.applicantMessage && (
-              <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3">{selected.applicantMessage}</p>
-            )}
+            {selected.applicantMessage ? (
+              <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">{selected.applicantMessage}</p>
+            ) : null}
 
             {selected.status === ENROLLMENT_STATUS.PENDING && (
-              <div className="border-t pt-4 space-y-4">
+              <div className="space-y-4 border-t pt-4">
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div>
                     <Label>Mot de passe initial du compte *</Label>
@@ -379,9 +365,9 @@ export default function AdminInscriptionsPage() {
                     disabled={processing}
                   >
                     {processing ? (
-                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                     ) : (
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                      <CheckCircle2 className="mr-2 h-4 w-4" aria-hidden="true" />
                     )}
                     Accepter et créer le compte
                   </Button>
@@ -392,17 +378,12 @@ export default function AdminInscriptionsPage() {
                 <div className="space-y-2">
                   <Label>Motif de refus</Label>
                   <textarea
-                    className="w-full min-h-[70px] rounded-md border border-slate-200 px-3 py-2 text-sm"
+                    className="min-h-[70px] w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
                     value={rejectReason}
                     onChange={(e) => setRejectReason(e.target.value)}
                   />
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={handleReject}
-                    disabled={processing}
-                  >
-                    <XCircle className="h-4 w-4 mr-2" />
+                  <Button type="button" variant="destructive" onClick={handleReject} disabled={processing}>
+                    <XCircle className="mr-2 h-4 w-4" aria-hidden="true" />
                     Refuser la demande
                   </Button>
                 </div>
@@ -411,6 +392,31 @@ export default function AdminInscriptionsPage() {
           </CardContent>
         </Card>
       )}
+
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent
+          className="max-h-[min(92dvh,calc(100dvh-1.25rem))] w-[calc(100vw-1rem)] max-w-2xl overflow-y-auto top-[max(0.75rem,env(safe-area-inset-top))] translate-y-0 sm:top-1/2 sm:-translate-y-1/2"
+          showCloseButton
+        >
+          <DialogHeader>
+            <DialogTitle>Ajouter une demande d&apos;inscription</DialogTitle>
+            <DialogDescription>
+              Saisissez les informations du futur élève. La demande sera ajoutée à la liste et pourra ensuite être
+              vérifiée, acceptée ou refusée.
+            </DialogDescription>
+          </DialogHeader>
+          <SchoolRegistrationRequestForm
+            submitLabel="Ajouter la demande"
+            submittingLabel="Ajout en cours…"
+            onCancel={() => setAddOpen(false)}
+            onSuccess={async () => {
+              setAddOpen(false)
+              setMessage("La demande d'inscription a été ajoutée avec succès.")
+              await load()
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
@@ -418,7 +424,7 @@ export default function AdminInscriptionsPage() {
 function Info({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <div>
-      <dt className="text-slate-500 text-xs">{label}</dt>
+      <dt className="text-xs text-slate-500">{label}</dt>
       <dd className="text-slate-900">{value?.trim() ? value : "—"}</dd>
     </div>
   )

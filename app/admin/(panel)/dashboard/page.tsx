@@ -5,7 +5,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Link from "next/link"
 import { motion } from "framer-motion"
+import { AppWindow, ArrowRight } from "lucide-react"
 import { AdminDashboardHero } from "@/frontend/components/admin-v2/AdminDashboardHero"
 import { KPICard } from "@/frontend/components/admin-v2/KPICard"
 import { AdminAIAssistantCard } from "@/frontend/components/admin-v2/AdminAIAssistantCard"
@@ -126,6 +128,41 @@ export default function AdminDashboardPage() {
           />
         </StaggerItem>
       </StaggerChildren>
+
+      <motion.section
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.28 }}
+        aria-labelledby="admin-quick-actions-heading"
+        className="space-y-3"
+      >
+        <h2 id="admin-quick-actions-heading" className="px-1 text-sm font-semibold tracking-tight text-[#102A43] sm:text-base">
+          Actions rapides
+        </h2>
+        <Link
+          href="/admin/inscription-application"
+          className="group flex min-h-[150px] w-full flex-col justify-between rounded-2xl border border-blue-200/70 bg-gradient-to-br from-white to-blue-50/80 p-5 shadow-[0_8px_24px_rgba(16,42,67,0.06)] transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-[0_14px_32px_rgba(30,99,233,0.12)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/15"
+        >
+          <div className="flex items-start gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E9F1FF] text-[#1E63E9]">
+              <AppWindow className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-base font-semibold text-[#102A43]">Inscription dans l&apos;application</p>
+              <p className="mt-1 text-sm leading-6 text-slate-600">
+                Créez directement le compte BotoSchool d&apos;un élève déjà admis dans l&apos;établissement.
+              </p>
+            </div>
+          </div>
+          <span className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#1E63E9]">
+            Créer un compte
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        </Link>
+      </motion.section>
 
       <motion.div
         initial={{ opacity: 0 }}

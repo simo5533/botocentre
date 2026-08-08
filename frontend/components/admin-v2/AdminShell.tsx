@@ -70,7 +70,7 @@ const navigation = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Shield },
   { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Élèves", href: "/admin/students", icon: Users },
-  { name: "Inscriptions", href: "/admin/inscriptions", icon: UserPlus },
+  { name: "Demandes d'inscription", href: "/admin/inscriptions", icon: UserPlus },
   { name: "Classes", href: "/admin/classes", icon: GraduationCap },
   { name: "Archives effectifs", href: "/admin/archives", icon: Archive },
   { name: "Gestion des absences", href: "/admin/absences", icon: ClipboardList },
