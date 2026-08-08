@@ -184,7 +184,11 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         })
         const data = await res.json()
         if (!res.ok || !data.success) {
-          throw new Error(data.error || "Erreur assistant")
+          throw new Error(
+            data.code === "LEGACY_OPENAI_DISABLED"
+              ? "Ancien chat OpenAI désactivé. Utilisez le bouton flottant Assistant IA BotoSchool."
+              : data.error || "Erreur assistant",
+          )
         }
         const answer = data.data.answer as string
         const answerId = `a-${Date.now()}`

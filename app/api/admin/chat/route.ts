@@ -11,6 +11,7 @@ import {
 } from "@/ai/assistant/admin-ai-tools"
 import { sanitizeInput } from "@/lib/sanitize"
 import { logger } from "@/lib/logger"
+import { agentConfig } from "@/lib/agent/config"
 
 const historyMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -25,6 +26,15 @@ const adminChatSchema = z.object({
 export async function POST(req: NextRequest) {
   try {
     const admin = await requireAdmin()
+
+    if (!agentConfig.legacyOpenAiChatEnabled) {
+      return errorResponse(
+        "L’ancien chat OpenAI est désactivé (LEGACY_OPENAI_CHAT_ENABLED=false). Utilisez l’Assistant IA BotoSchool (agent local).",
+        410,
+        "LEGACY_OPENAI_DISABLED",
+      )
+    }
+
     const body = await req.json()
     const parsed = adminChatSchema.safeParse(body)
 

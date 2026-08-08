@@ -1,0 +1,592 @@
+import { randomUUID } from "crypto"
+import {
+  AgentDecisionSchema,
+  type AgentChatRequest,
+  type AgentChatResponse,
+  type AgentContext,
+  type AgentDecision,
+  type AgentRole,
+  type AgentTimelineStep,
+  type IntentResult,
+} from "./types"
+import { agentConfig } from "./config"
+import { detectLocale } from "./language"
+import { localModelClient } from "./model-client"
+import { permissionsForRole, canUseTool } from "./permission-engine"
+import { requiresConfirmation } from "./risk-engine"
+import { getTool, listToolsForRole, toolCatalogForPrompt } from "./tool-registry"
+import { ensureAgentToolsRegistered } from "./tools"
+import { logAgentAudit } from "./audit"
+import {
+  appendAgentMessage,
+  createPendingAction,
+  ensureConversation,
+} from "./persistence"
+import { resolveSchoolFromAdminId } from "./school-context"
+import { checkLocalLLMHealth, isLocalLLMReady } from "./health"
+import { GLOBAL_SYSTEM_PROMPT } from "./prompts/global-system"
+import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
+import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
+
+const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "role", "permissions", "adminId"])
+
+function pageModuleFromPath(pathname: string): string | null {
+  if (!pathname) return null
+  const parts = pathname.split("/").filter(Boolean)
+  if (parts[0] === "admin" || parts[0] === "prof") return parts[1] ?? parts[0]
+  return parts[0] ?? null
+}
+
+function stripForbiddenArgs(args: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(args)) {
+    if (!FORBIDDEN_ARG_KEYS.has(k)) out[k] = v
+  }
+  return out
+}
+
+/** Heuristique : proposition uniquement. Ne propose rien sous faible confiance. */
+function heuristicIntent(message: string, role: AgentRole): IntentResult {
+  const m = message.toLowerCase()
+  const tools = listToolsForRole(role)
+
+  const rules: Array<{ re: RegExp; tool: string; intent: IntentResult["intent"]; conf: number }> = [
+    { re: /impay|sans paiement|non pay|unpaid|ما خلص|ma khlles/i, tool: "admin_get_unpaid_students", intent: "READ_DATA", conf: 0.9 },
+    { re: /demande.*inscription|inscription.*attente|en attente/i, tool: "admin_list_registration_requests", intent: "READ_DATA", conf: 0.88 },
+    { re: /\b(dashboard|priorit[ée]s?|r[ée]sumer? les priorit|kpi|probl[èe]mes? à traiter)\b/i, tool: "admin_get_dashboard_summary", intent: "ANALYZE", conf: 0.86 },
+    { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|élève\s+[a-zàâäéèêëïîôùûüç]/i, tool: "admin_list_students", intent: "SEARCH", conf: 0.86 },
+    { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "admin_list_absences", intent: "READ_DATA", conf: 0.86 },
+    { re: /calendrier|r[ée]union|event/i, tool: "admin_get_calendar_events", intent: "READ_DATA", conf: 0.86 },
+    { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
+    { re: /emploi du temps|mon emploi|today'?s schedule|my schedule/i, tool: "professor_get_today_schedule", intent: "READ_DATA", conf: 0.9 },
+    { re: /mes classes|my classes|classes affect|show me my classes/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
+  ]
+
+  for (const r of rules) {
+    if (!r.re.test(m)) continue
+    const tool = tools.find((t) => t.name === r.tool)
+    if (!tool) continue
+    return {
+      intent: r.intent,
+      module: null,
+      entityType: null,
+      riskLevel: tool.riskLevel,
+      confidence: r.conf,
+      missingFields: [],
+      proposedTool: tool.name,
+    }
+  }
+
+  return {
+    intent: "UNKNOWN",
+    module: null,
+    entityType: null,
+    riskLevel: 0,
+    confidence: 0.2,
+    missingFields: [],
+    proposedTool: null,
+  }
+}
+
+function extractSearchQuery(message: string): string | undefined {
+  const m = message.match(/(?:élève|eleve|cherche|recherche|named?)\s+(.+)$/i)
+  if (m?.[1]) return m[1].replace(/[?.!]/g, "").trim().slice(0, 80)
+  return undefined
+}
+
+function extractClassId(message: string, selectedEntityId: string | null): number | undefined {
+  if (selectedEntityId && /^\d+$/.test(selectedEntityId)) return Number(selectedEntityId)
+  const m = message.match(/class(?:e)?\s*(?:id\s*)?(\d+)/i)
+  if (m) return Number(m[1])
+  return undefined
+}
+
+function formatToolResultForUser(toolName: string, result: unknown, locale: string): string {
+  const data = result as Record<string, unknown>
+  if (toolName === "admin_get_dashboard_summary") {
+    return locale.startsWith("ar") || locale === "darija"
+      ? `ملخص: ${data.totalStudents} تلميذ، ${data.pendingEnrollmentRequests} طلب تسجيل قيد الانتظار، ${data.paidStudentsThisMonth} أداء هذا الشهر (${data.yearMonth}).`
+      : `Résumé : ${data.totalStudents} élève(s), ${data.pendingEnrollmentRequests} demande(s) d’inscription en attente, ${data.paidStudentsThisMonth} élève(s) ayant payé en ${data.yearMonth}.`
+  }
+  if (toolName === "admin_get_unpaid_students") {
+    const students = (data.students as Array<{ name: string; className: string | null }>) || []
+    const lines = students.slice(0, 12).map((s) => `• ${s.name}${s.className ? ` — ${s.className}` : ""}`)
+    return `Élèves sans paiement (${data.yearMonth}) — extrait ${data.count} :\n${lines.join("\n") || "Aucun."}`
+  }
+  if (toolName === "admin_list_registration_requests") {
+    const counts = data.counts as Record<string, number>
+    return `Demandes d’inscription (école) — En attente : ${counts.PENDING}, Acceptées : ${counts.APPROVED}, Refusées : ${counts.REJECTED}.`
+  }
+  if (toolName === "admin_list_students") {
+    const students = (data.students as Array<{ name: string; email: string }>) || []
+    return `Élèves trouvés (${data.count}) :\n${students.map((s) => `• ${s.name} <${s.email}>`).join("\n") || "Aucun résultat."}`
+  }
+  if (toolName === "professor_get_today_schedule") {
+    const slots = (data.slots as Array<{ className: string; module: string; startTime: string; endTime: string }>) || []
+    return `Emploi du temps aujourd’hui (${data.date}) :\n${slots.map((s) => `• ${s.startTime}–${s.endTime} — ${s.className} (${s.module})`).join("\n") || "Aucun cours aujourd’hui."}`
+  }
+  if (toolName === "professor_list_own_classes") {
+    const classes = (data.classes as Array<{ name: string; modules: string[] }>) || []
+    return `Vos classes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucune classe."}`
+  }
+  return typeof result === "string" ? result : JSON.stringify(result, null, 2).slice(0, 1200)
+}
+
+async function planWithLocalModel(
+  context: AgentContext,
+  message: string,
+  repairHint?: string,
+): Promise<{ decision: AgentDecision | null; usedLocalModel: boolean; parseError?: string }> {
+  const health = await checkLocalLLMHealth()
+  if (!isLocalLLMReady(health)) {
+    return { decision: null, usedLocalModel: false, parseError: health.error || "LLM indisponible" }
+  }
+
+  const rolePrompt = context.role === "PROFESSOR" ? PROFESSOR_SYSTEM_PROMPT : ADMIN_SYSTEM_PROMPT
+  const catalog = toolCatalogForPrompt(context.role)
+  const allowedNames = new Set(listToolsForRole(context.role).map((t) => t.name))
+
+  const system = `${GLOBAL_SYSTEM_PROMPT}\n\n${rolePrompt}\n\nOutils disponibles :\n${catalog}\n\nRéponds UNIQUEMENT en JSON strict (AgentDecisionSchema) : language, intent, confidence, module, entityType, toolName, arguments, missingFields, riskLevel, requiresConfirmation, userFacingSummary.\nN’inclus jamais schoolId, userId, role ou permissions dans arguments.`
+
+  const userPayload = {
+    message,
+    locale: context.locale,
+    pathname: context.pathname,
+    pageModule: context.pageModule,
+    selectedEntityType: context.selectedEntityType,
+    selectedEntityId: context.selectedEntityId,
+    role: context.role,
+    readOnly: agentConfig.readOnly,
+    repairHint: repairHint ?? null,
+  }
+
+  try {
+    const out = await localModelClient.chat({
+      formatJson: true,
+      temperature: 0.1,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: JSON.stringify(userPayload) },
+      ],
+    })
+    const parsedJson = JSON.parse(out.content) as unknown
+    const decision = AgentDecisionSchema.parse(parsedJson)
+    if (decision.toolName && !allowedNames.has(decision.toolName)) {
+      return { decision: null, usedLocalModel: true, parseError: `Outil non autorisé : ${decision.toolName}` }
+    }
+    decision.arguments = stripForbiddenArgs(decision.arguments ?? {})
+    return { decision, usedLocalModel: true }
+  } catch (e) {
+    return {
+      decision: null,
+      usedLocalModel: true,
+      parseError: e instanceof Error ? e.message : "JSON invalide",
+    }
+  }
+}
+
+export async function runAgentChat(input: {
+  role: AgentRole
+  userId: number
+  adminRole?: string
+  request: AgentChatRequest
+}): Promise<AgentChatResponse> {
+  ensureAgentToolsRegistered()
+
+  const requestId = randomUUID()
+  const pathname = input.request.pathname || "/"
+  const locale = detectLocale(input.request.message, input.request.localeHint)
+  const school = await resolveSchoolFromAdminId(input.userId)
+
+  const conversationId = await ensureConversation({
+    conversationId: input.request.conversationId,
+    userId: input.userId,
+    schoolId: school.schoolId,
+    role: input.role,
+    pathname,
+  })
+
+  const context: AgentContext = {
+    requestId,
+    conversationId,
+    userId: input.userId,
+    schoolId: school.schoolId,
+    schoolSlug: school.schoolSlug,
+    tenantMode: school.tenantMode,
+    role: input.role,
+    adminRole: input.adminRole,
+    permissions: permissionsForRole(input.role, input.adminRole),
+    locale,
+    pathname,
+    pageModule: input.request.pageModule ?? pageModuleFromPath(pathname),
+    selectedEntityType: input.request.selectedEntityType ?? null,
+    selectedEntityId: input.request.selectedEntityId ?? null,
+    currentDateTime: new Date().toISOString(),
+  }
+
+  await appendAgentMessage({
+    conversationId,
+    role: "user",
+    content: input.request.message,
+  }).catch(() => undefined)
+
+  if (!agentConfig.enabled) {
+    return {
+      requestId,
+      conversationId,
+      state: "REJECTED",
+      locale,
+      message: "L’assistant agentique est désactivé.",
+      errorCode: "AGENT_DISABLED",
+    }
+  }
+
+  const timeline: AgentTimelineStep[] = [
+    { id: "auth", label: "Authentification", status: "done" },
+    { id: "lang", label: "Langue", status: "done" },
+    { id: "intent", label: "Intention", status: "running" },
+    { id: "perm", label: "Permissions", status: "pending" },
+    { id: "exec", label: "Exécution", status: "pending" },
+    { id: "verify", label: "Vérification", status: "pending" },
+  ]
+
+  const health = await checkLocalLLMHealth()
+  const modelReady = isLocalLLMReady(health)
+
+  let decision: AgentDecision | null = null
+  let usedLocalModel = false
+  let usedFallback = false
+  let heuristicToolExecution = false
+
+  if (modelReady) {
+    const first = await planWithLocalModel(context, input.request.message)
+    usedLocalModel = first.usedLocalModel
+    decision = first.decision
+    if (!decision && first.parseError) {
+      const repaired = await planWithLocalModel(
+        context,
+        input.request.message,
+        `Réparation : ${first.parseError}. Produis un JSON AgentDecisionSchema valide.`,
+      )
+      decision = repaired.decision
+      if (!decision) {
+        timeline[2].status = "done"
+        const msg =
+          "Je n’ai pas pu interpréter la demande de façon structurée. Reformulez plus précisément (ex. « Afficher les impayés », « Mon emploi du temps »)."
+        await appendAgentMessage({ conversationId, role: "assistant", content: msg }).catch(() => undefined)
+        return {
+          requestId,
+          conversationId,
+          state: "MISSING_INFORMATION",
+          locale,
+          message: msg,
+          timeline,
+          usedLocalModel: true,
+          localModelAvailable: true,
+          errorCode: "STRUCTURED_OUTPUT_FAILED",
+        }
+      }
+    }
+  } else {
+    usedFallback = true
+  }
+
+  let intent: IntentResult
+  let toolName: string | null
+  let args: Record<string, unknown> = {}
+
+  if (decision) {
+    intent = {
+      intent: decision.intent,
+      module: decision.module,
+      entityType: decision.entityType,
+      riskLevel: decision.riskLevel as IntentResult["riskLevel"],
+      confidence: decision.confidence,
+      missingFields: decision.missingFields,
+      proposedTool: decision.toolName,
+    }
+    toolName = decision.toolName
+    args = stripForbiddenArgs(decision.arguments ?? {})
+  } else {
+    intent = heuristicIntent(input.request.message, context.role)
+    toolName = intent.proposedTool
+    // Sécurité : sans LLM, n’exécuter un outil que si confiance ≥ seuil et risk ≤ 1
+    if (
+      !toolName ||
+      intent.confidence < agentConfig.heuristicMinConfidence ||
+      intent.riskLevel > 1
+    ) {
+      timeline[2].status = "done"
+      const msg = modelReady
+        ? "Précisez votre demande."
+        : `Modèle local indisponible (${health.error || "hors ligne"}). Je ne consulte pas les données métier sans modèle ou intention claire. Relancez Ollama ou reformulez une commande de lecture explicite (ex. « Afficher les impayés », « Mes classes »).`
+      await appendAgentMessage({ conversationId, role: "assistant", content: msg }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: modelReady ? "MISSING_INFORMATION" : "FAILED",
+        locale,
+        message: msg,
+        intent,
+        timeline,
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: modelReady,
+        localModelError: health.error ?? null,
+        errorCode: modelReady ? "LOW_CONFIDENCE" : "LLM_UNAVAILABLE",
+        suggestions:
+          context.role === "ADMIN"
+            ? ["Afficher les impayés", "Demandes en attente", "Résumer les priorités"]
+            : ["Mon emploi du temps", "Mes classes"],
+      }
+    }
+    heuristicToolExecution = true
+  }
+
+  if (toolName === "admin_list_students" && !args.q) {
+    const q = extractSearchQuery(input.request.message)
+    if (q) args = { ...args, q }
+  }
+  if (toolName === "professor_get_own_class_students" && args.classId == null) {
+    const classId = extractClassId(input.request.message, context.selectedEntityId)
+    if (classId) args = { ...args, classId }
+    else {
+      timeline[2].status = "done"
+      return {
+        requestId,
+        conversationId,
+        state: "MISSING_INFORMATION",
+        locale,
+        message: "Quelle classe ? Indiquez l’identifiant de la classe (classId).",
+        intent,
+        timeline,
+        usedLocalModel,
+        usedFallback,
+        localModelAvailable: modelReady,
+        suggestions: ["Liste mes classes"],
+      }
+    }
+  }
+
+  timeline[2].status = "done"
+  timeline[3].status = "running"
+
+  if (!toolName) {
+    timeline[3].status = "done"
+    const message =
+      decision?.userFacingSummary ||
+      "Je peux expliquer BotoSchool ou consulter des données en lecture. Les écritures sont désactivées."
+    await appendAgentMessage({ conversationId, role: "assistant", content: message }).catch(() => undefined)
+    return {
+      requestId,
+      conversationId,
+      state: "COMPLETED",
+      locale,
+      message,
+      intent,
+      timeline,
+      usedLocalModel,
+      usedFallback,
+      localModelAvailable: modelReady,
+      suggestions:
+        context.role === "ADMIN"
+          ? ["Résumer les priorités", "Afficher les impayés", "Demandes en attente"]
+          : ["Mon emploi du temps", "Mes classes"],
+    }
+  }
+
+  const tool = getTool(toolName)
+  if (!tool) {
+    return {
+      requestId,
+      conversationId,
+      state: "FAILED",
+      locale,
+      message: `Outil inconnu : ${toolName}`,
+      errorCode: "UNKNOWN_TOOL",
+      timeline,
+      localModelAvailable: modelReady,
+    }
+  }
+
+  // Interdit : heuristique ou modèle ne doit pas déclencher risk≥2 sans confirmation flow dédié
+  if (heuristicToolExecution && tool.riskLevel >= 2) {
+    return {
+      requestId,
+      conversationId,
+      state: "REJECTED",
+      locale,
+      message: "Cette action sensible ne peut pas être démarrée sans modèle local disponible.",
+      errorCode: "HEURISTIC_WRITE_FORBIDDEN",
+      timeline,
+      localModelAvailable: modelReady,
+    }
+  }
+
+  const perm = canUseTool(tool, context)
+  if (perm.ok === false) {
+    timeline[3].status = "error"
+    await logAgentAudit({
+      context,
+      action: "PERMISSION_DENIED",
+      toolName,
+      status: "ERROR",
+      error: perm.reason,
+    })
+    return {
+      requestId,
+      conversationId,
+      state: "REJECTED",
+      locale,
+      message: perm.reason,
+      intent,
+      toolName,
+      timeline,
+      errorCode: "PERMISSION_DENIED",
+      localModelAvailable: modelReady,
+    }
+  }
+  timeline[3].status = "done"
+
+  if (requiresConfirmation(tool.riskLevel)) {
+    const pending = await createPendingAction({
+      conversationId,
+      userId: context.userId,
+      schoolId: context.schoolId,
+      role: context.role,
+      toolName: tool.name,
+      arguments: args,
+      humanSummary: decision?.userFacingSummary || `Exécuter ${tool.name}`,
+      riskLevel: tool.riskLevel,
+    })
+    return {
+      requestId,
+      conversationId,
+      state: "AWAITING_CONFIRMATION",
+      locale,
+      message: `Confirmation requise pour : ${tool.description}`,
+      requiresConfirmation: true,
+      pendingActionId: pending.id,
+      confirmationSummary: pending.humanSummary,
+      intent,
+      toolName,
+      timeline,
+      usedLocalModel,
+      usedFallback,
+      localModelAvailable: modelReady,
+    }
+  }
+
+  timeline[4].status = "running"
+  const parsed = tool.inputSchema.safeParse(args)
+  if (!parsed.success) {
+    timeline[4].status = "error"
+    return {
+      requestId,
+      conversationId,
+      state: "MISSING_INFORMATION",
+      locale,
+      message: `Arguments invalides : ${parsed.error.issues.map((e) => e.message).join("; ")}`,
+      intent,
+      toolName,
+      timeline,
+      localModelAvailable: modelReady,
+    }
+  }
+
+  try {
+    const result = await tool.execute(parsed.data, context)
+    timeline[4].status = "done"
+    timeline[5].status = "running"
+    if (tool.verify) {
+      const v = await tool.verify(parsed.data, result, context)
+      if (!v.ok) {
+        timeline[5].status = "error"
+        await logAgentAudit({
+          context,
+          action: "VERIFY_FAILED",
+          toolName,
+          status: "ERROR",
+          error: v.message,
+        })
+        return {
+          requestId,
+          conversationId,
+          state: "FAILED",
+          locale,
+          message: v.message || "Vérification du résultat échouée.",
+          toolName,
+          toolResult: result,
+          timeline,
+          errorCode: "VERIFY_FAILED",
+          localModelAvailable: modelReady,
+        }
+      }
+    }
+    timeline[5].status = "done"
+    await logAgentAudit({
+      context,
+      action: "TOOL_SUCCESS",
+      toolName,
+      status: "SUCCESS",
+      details: {
+        riskLevel: tool.riskLevel,
+        heuristicToolExecution,
+        usedLocalModel,
+        schoolId: context.schoolId,
+        tenantMode: context.tenantMode,
+      },
+    })
+
+    const message = formatToolResultForUser(tool.name, result, locale)
+    await appendAgentMessage({
+      conversationId,
+      role: "assistant",
+      content: message,
+      meta: { toolName, heuristicToolExecution },
+    }).catch(() => undefined)
+
+    return {
+      requestId,
+      conversationId,
+      state: "COMPLETED",
+      locale,
+      message,
+      intent,
+      toolName,
+      toolResult: result,
+      timeline,
+      usedLocalModel,
+      usedFallback,
+      heuristicToolExecution,
+      localModelAvailable: modelReady,
+      suggestions:
+        context.role === "ADMIN"
+          ? ["Afficher les impayés", "Demandes en attente", "Résumer le dashboard"]
+          : ["Mon emploi du temps", "Mes classes", "Absences récentes"],
+    }
+  } catch (e) {
+    timeline[4].status = "error"
+    const err = e instanceof Error ? e.message : "Erreur outil"
+    await logAgentAudit({
+      context,
+      action: "TOOL_ERROR",
+      toolName,
+      status: "ERROR",
+      error: err,
+    })
+    return {
+      requestId,
+      conversationId,
+      state: "FAILED",
+      locale,
+      message: err,
+      toolName,
+      timeline,
+      errorCode: "TOOL_ERROR",
+      usedLocalModel,
+      usedFallback,
+      localModelAvailable: modelReady,
+    }
+  }
+}

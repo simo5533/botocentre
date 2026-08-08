@@ -55,6 +55,7 @@ import { PortalShellHeader } from "@/frontend/components/portal/PortalShellHeade
 import { AdminHeaderToolbar } from "@/frontend/components/admin-v2/AdminHeaderToolbar"
 import { AdminMobileNav } from "@/frontend/components/admin-v2/AdminMobileNav"
 import { AdminConstellationSvg } from "@/frontend/components/admin-v2/AdminFeatherDecor"
+import { AICompanion } from "@/frontend/components/ai-companion/AICompanion"
 import { cn } from "@/lib/utils"
 
 interface AdminShellProps {
@@ -504,6 +505,8 @@ export function AdminShell({ children, admin }: AdminShellProps) {
           </CommandGroup>
         </CommandList>
       </CommandDialog>
+
+      <AICompanion portal="admin" />
     </div>
   )
 }

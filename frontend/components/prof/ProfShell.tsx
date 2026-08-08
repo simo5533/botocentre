@@ -8,6 +8,7 @@ import { PortalTopNavbar } from "@/frontend/components/portal/PortalTopNavbar"
 import { ProfMobileNav } from "@/frontend/components/prof/ProfMobileNav"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { PROF_DASHBOARD_NAV } from "@/lib/prof-dashboard-nav"
+import { AICompanion } from "@/frontend/components/ai-companion/AICompanion"
 
 const HIDE_SHELL = ["/prof/login"]
 
@@ -64,6 +65,7 @@ export function ProfShell({ children }: { children: React.ReactNode }) {
         </main>
         <PortalConnectedFooter />
       </div>
+      <AICompanion portal="prof" />
     </div>
   )
 }

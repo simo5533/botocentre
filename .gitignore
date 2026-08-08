@@ -40,6 +40,9 @@ next-env.d.ts
 /prisma/dev.db
 /prisma/*.db
 
+# Local install artifacts (Ollama/Postgres downloads)
+.local-pg/
+
 # IDE
 .vscode/
 .idea/
@@ -66,3 +69,6 @@ Thumbs.db
 /backups/
 /backups/**/*.sql
 /backups/**/*.sql.gz
+# Local Postgres / Ollama install artifacts
+.local-pg/
+
