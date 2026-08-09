@@ -11,6 +11,8 @@ import {
 } from "@/ai/assistant/admin-ai-tools"
 import { sanitizeInput } from "@/lib/sanitize"
 import { logger } from "@/lib/logger"
+import { agentConfig } from "@/lib/agent/config"
+import { runAgentChat } from "@/lib/agent/orchestrator"
 
 const historyMessageSchema = z.object({
   role: z.enum(["user", "assistant"]),
@@ -20,11 +22,13 @@ const historyMessageSchema = z.object({
 const adminChatSchema = z.object({
   question: z.string().min(1).max(2000),
   history: z.array(historyMessageSchema).max(20).optional(),
+  conversationId: z.string().max(80).optional(),
+  pathname: z.string().max(300).optional(),
 })
 
 /**
- * Ancien assistant admin (carte / icône dashboard) — OpenAI comme avant.
- * Le compagnon flottant (AICompanion) utilise /api/agent/chat (Ollama).
+ * Compat dashboard : par défaut délègue à l’agent local (/api/agent).
+ * OpenAI uniquement si LEGACY_OPENAI_CHAT_ENABLED=true.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -38,8 +42,27 @@ export async function POST(req: NextRequest) {
     }
 
     const question = sanitizeInput(parsed.data.question)
-    const history = parsed.data.history ?? []
 
+    if (!agentConfig.legacyOpenAiChatEnabled) {
+      const agent = await runAgentChat({
+        role: "ADMIN",
+        userId: admin.adminId,
+        adminRole: admin.role,
+        request: {
+          message: question,
+          conversationId: parsed.data.conversationId,
+          pathname: parsed.data.pathname || "/admin/dashboard",
+          pageModule: "dashboard",
+        },
+      })
+      return successResponse({
+        answer: agent.message,
+        usedFallback: Boolean(agent.usedFallback),
+        agent,
+      })
+    }
+
+    const history = parsed.data.history ?? []
     const userContext = [
       `Administrateur connecté : ${admin.email} (rôle : ${admin.role}).`,
       admin.role.toUpperCase() === "SCOLARITE"

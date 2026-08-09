@@ -578,6 +578,7 @@ async function execApproveEnrollment(
         status: ENROLLMENT_STATUS.APPROVED,
         reviewedByAdminId: adminId ?? null,
         reviewedAt: new Date(),
+        createdStudentId: student.id,
       },
     })
     return student

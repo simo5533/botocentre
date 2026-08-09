@@ -109,7 +109,13 @@ export async function POST(req: Request) {
       return errorResponse(perm.reason, 403, "PERMISSION_DENIED")
     }
 
-    const args = tool.inputSchema.safeParse(claimed.arguments)
+    let execArgs = { ...claimed.arguments }
+    // Le LLM ne doit jamais poser confirm=true — injection serveur uniquement
+    if (claimed.toolName === "deleteStudent") {
+      execArgs = { ...execArgs, confirm: true }
+    }
+    // Ne jamais réinjecter un mot de passe dans les logs d’audit
+    const args = tool.inputSchema.safeParse(execArgs)
     if (!args.success) {
       await completePending(claimed.id, "FAILED", undefined, "VALIDATION_ERROR")
       return errorResponse("Arguments invalides (stockés)", 400, "VALIDATION_ERROR")

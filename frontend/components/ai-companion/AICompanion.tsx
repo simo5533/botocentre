@@ -120,67 +120,6 @@ export function AICompanion({
       .catch(() => {})
   }, [open, portal])
 
-  const sendAdminMessage = useCallback(
-    async (raw: string, prior: ChatMessage[]) => {
-      const text = raw.trim()
-      if (!text) return
-      const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text }
-      setMessages((m) => [...m, userMsg])
-      setBusy(true)
-      setInput("")
-      setModelHint(null)
-
-      const history = [...prior, userMsg]
-        .filter((m) => m.id !== "welcome" && m.role !== "system")
-        .slice(-10)
-        .map((m) => ({
-          role: m.role === "user" ? ("user" as const) : ("assistant" as const),
-          content: m.content,
-        }))
-
-      try {
-        const res = await fetch("/api/admin/chat", {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: text, history }),
-        })
-        const json = await res.json()
-        if (!res.ok || !json?.success) {
-          setMessages((m) => [
-            ...m,
-            {
-              id: `e-${Date.now()}`,
-              role: "assistant",
-              content: json?.error || "Impossible de joindre l’assistant.",
-            },
-          ])
-          return
-        }
-        setMessages((m) => [
-          ...m,
-          {
-            id: `a-${Date.now()}`,
-            role: "assistant",
-            content: String(json.data?.answer ?? ""),
-          },
-        ])
-      } catch {
-        setMessages((m) => [
-          ...m,
-          {
-            id: `e-${Date.now()}`,
-            role: "assistant",
-            content: "Erreur réseau. Réessayez.",
-          },
-        ])
-      } finally {
-        setBusy(false)
-      }
-    },
-    [],
-  )
-
   const sendAgentMessage = useCallback(
     async (raw: string) => {
       const text = raw.trim()
@@ -260,13 +199,9 @@ export function AICompanion({
     async (raw: string) => {
       const text = raw.trim()
       if (!text || busy) return
-      if (portal === "admin") {
-        await sendAdminMessage(text, messages)
-        return
-      }
       await sendAgentMessage(text)
     },
-    [busy, portal, messages, sendAdminMessage, sendAgentMessage],
+    [busy, sendAgentMessage],
   )
 
   const confirmAction = async (pendingActionId: string) => {
@@ -315,11 +250,8 @@ export function AICompanion({
   }
 
   const suggestions =
-    portal === "admin"
-      ? adminSuggestions.length > 0
-        ? adminSuggestions
-        : defaultSuggestions(portal, pathname)
-      : (messages[messages.length - 1]?.suggestions ?? defaultSuggestions(portal, pathname))
+    messages[messages.length - 1]?.suggestions ??
+    (adminSuggestions.length > 0 ? adminSuggestions : defaultSuggestions(portal, pathname))
 
   const dockOffset =
     portal === "prof"
@@ -372,9 +304,9 @@ export function AICompanion({
                   {portal === "prof" ? "Professeur" : "Administration"}
                 </span>
                 <span className="rounded-md bg-[#1D6FFF]/08 px-1.5 py-0.5 text-[10px] font-medium text-[#1D6FFF]">
-                  {portal === "admin" ? "Ordres → actions" : contextBadge}
+                  {contextBadge}
                 </span>
-                {portal !== "admin" && modelHint && (
+                {modelHint && (
                   <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 ring-1 ring-amber-200">
                     Modèle local indisponible
                   </span>
@@ -403,10 +335,10 @@ export function AICompanion({
                 )}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
-                {portal !== "admin" && msg.usedFallback && (
-                  <p className="mt-1 text-[10px] text-slate-400">Mode hors modèle local (heuristiques)</p>
+                {msg.usedFallback && (
+                  <p className="mt-1 text-[10px] text-slate-400">Mode hors modèle local (lectures déterministes uniquement)</p>
                 )}
-                {portal !== "admin" && msg.timeline && msg.timeline.length > 0 && (
+                {msg.timeline && msg.timeline.length > 0 && (
                   <ul className="mt-2 space-y-0.5 border-t border-slate-200/80 pt-2 text-[11px] text-slate-500">
                     {msg.timeline.map((s) => (
                       <li key={s.id} className="flex justify-between gap-2">
@@ -416,7 +348,7 @@ export function AICompanion({
                     ))}
                   </ul>
                 )}
-                {portal !== "admin" && msg.pendingActionId && (
+                {msg.pendingActionId && (
                   <div className="mt-3 flex gap-2">
                     <button
                       type="button"

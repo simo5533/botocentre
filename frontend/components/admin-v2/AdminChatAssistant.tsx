@@ -19,6 +19,7 @@ type ChatMessage = {
   id: string
   sender: "user" | "assistant"
   text: string
+  pendingActionId?: string | null
 }
 
 interface AdminChatAssistantProps {
@@ -50,6 +51,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
   const [voiceEnabled, setVoiceEnabled] = useState(true)
   const [hasUserInteracted, setHasUserInteracted] = useState(false)
   const [speechSupported, setSpeechSupported] = useState({ recognition: false, synthesis: false })
+  const [conversationId, setConversationId] = useState<string | undefined>()
   const endRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -167,35 +169,41 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       setMessages((prev) => [...prev, userMsg])
       setLoading(true)
 
-      const history = [...messages, userMsg]
-        .filter((m) => m.id !== "welcome")
-        .slice(-10)
-        .map((m) => ({
-          role: m.sender === "user" ? ("user" as const) : ("assistant" as const),
-          content: m.text,
-        }))
-
       try {
-        const res = await fetch("/api/admin/chat", {
+        const res = await fetch("/api/agent/chat", {
           method: "POST",
           credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question: q, history }),
+          body: JSON.stringify({
+            message: q,
+            conversationId,
+            pathname: typeof window !== "undefined" ? window.location.pathname : "/admin/dashboard",
+            pageModule: "dashboard",
+            portal: "admin",
+          }),
         })
         const data = await res.json()
         if (!res.ok || !data.success) {
-          throw new Error(
-            data.error || "Erreur assistant",
-          )
+          throw new Error(data.error || "Erreur assistant")
         }
-        const answer = data.data.answer as string
+        const payload = data.data as {
+          message: string
+          conversationId?: string
+          pendingActionId?: string | null
+          confirmationSummary?: string | null
+        }
+        if (payload.conversationId) setConversationId(payload.conversationId)
+        const answer = payload.message
         const answerId = `a-${Date.now()}`
         setMessages((prev) => [
           ...prev,
           {
             id: answerId,
             sender: "assistant",
-            text: answer,
+            text: payload.pendingActionId
+              ? `${answer}${payload.confirmationSummary ? `\n\n${payload.confirmationSummary}` : ""}`
+              : answer,
+            pendingActionId: payload.pendingActionId ?? null,
           },
         ])
         lastSpokenIdRef.current = answerId
@@ -209,8 +217,57 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         textareaRef.current?.focus()
       }
     },
-    [loading, messages, voiceEnabled, speakAnswer],
+    [loading, conversationId, voiceEnabled, speakAnswer],
   )
+
+  const confirmPending = useCallback(
+    async (pendingActionId: string) => {
+      setLoading(true)
+      setError(null)
+      try {
+        const res = await fetch("/api/agent/confirm", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pendingActionId, portal: "admin" }),
+        })
+        const data = await res.json()
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `c-${Date.now()}`,
+            sender: "assistant",
+            text: data?.success
+              ? data.data?.message || "Action confirmée."
+              : data?.error || "Confirmation refusée.",
+          },
+        ])
+      } catch {
+        setError("Erreur réseau")
+      } finally {
+        setLoading(false)
+      }
+    },
+    [],
+  )
+
+  const cancelPending = useCallback(async (pendingActionId: string) => {
+    setLoading(true)
+    try {
+      await fetch("/api/agent/cancel", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pendingActionId, portal: "admin" }),
+      })
+      setMessages((prev) => [
+        ...prev,
+        { id: `x-${Date.now()}`, sender: "assistant", text: "Action annulée." },
+      ])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   const handleVoiceInput = useCallback(async () => {
     if (!speechSupported.recognition) {
@@ -295,9 +352,9 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                   <Bot className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">Guide admin IA</p>
+                  <p className="text-sm font-semibold text-slate-900">Assistant admin IA</p>
                   <p className="text-xs text-slate-500">
-                    Texte ou voix — {isMobileDevice() ? "appuyez sur « Écouter » après chaque réponse" : "comme l'assistant élève"}
+                    Agent local — ordres → actions (confirmation pour les écritures)
                   </p>
                 </div>
               </div>
@@ -339,6 +396,27 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                   ) : (
                     <div className="space-y-2">
                       <div className="space-y-1">{renderMarkdownLite(m.text)}</div>
+                      {m.pendingActionId && (
+                        <div className="flex gap-2 pt-1">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={loading}
+                            onClick={() => void cancelPending(m.pendingActionId!)}
+                          >
+                            Annuler
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            disabled={loading}
+                            onClick={() => void confirmPending(m.pendingActionId!)}
+                          >
+                            Confirmer
+                          </Button>
+                        </div>
+                      )}
                       {m.id !== "welcome" && voiceEnabled && speechSupported.synthesis && (
                         <Button
                           type="button"

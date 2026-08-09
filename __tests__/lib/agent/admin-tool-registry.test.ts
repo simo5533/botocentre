@@ -1,0 +1,93 @@
+/**
+ * Tests unitaires — schémas outils admin + normalisation entités.
+ */
+import {
+  createStudentSchema,
+  deleteStudentSchema,
+  recordPaymentSchema,
+} from "@/lib/agent/tools/admin-tool-schemas"
+import {
+  normalizePaymentMethod,
+  normalizeYearMonth,
+} from "@/lib/agent/entity-resolution/admin-entity-resolver"
+import { ADMIN_AGENT_TOOL_NAMES } from "@/lib/agent/tools/admin-tool-registry"
+import { requiresConfirmation } from "@/lib/agent/risk-engine"
+
+describe("admin-tool-schemas", () => {
+  it("accepte createStudent valide", () => {
+    const r = createStudentSchema.safeParse({
+      firstName: "Sara",
+      lastName: "Benali",
+      email: "sara@test.com",
+      annee: "5ème A",
+    })
+    expect(r.success).toBe(true)
+  })
+
+  it("refuse createStudent sans email", () => {
+    const r = createStudentSchema.safeParse({
+      firstName: "Sara",
+      lastName: "Benali",
+      annee: "5ème A",
+    })
+    expect(r.success).toBe(false)
+  })
+
+  it("refuse propriétés supplémentaires (strict)", () => {
+    const r = createStudentSchema.safeParse({
+      firstName: "Sara",
+      lastName: "Benali",
+      email: "sara@test.com",
+      annee: "5ème A",
+      schoolId: 1,
+    })
+    expect(r.success).toBe(false)
+  })
+
+  it("deleteStudent n’exige pas confirm du LLM", () => {
+    const r = deleteStudentSchema.safeParse({ studentId: 12 })
+    expect(r.success).toBe(true)
+  })
+
+  it("recordPayment valide montant", () => {
+    const r = recordPaymentSchema.safeParse({
+      studentId: 1,
+      amount: 500,
+      yearMonth: "2026-08",
+      paymentMethod: "CASH",
+    })
+    expect(r.success).toBe(true)
+  })
+
+  it("recordPayment refuse montant négatif", () => {
+    const r = recordPaymentSchema.safeParse({ studentId: 1, amount: -1 })
+    expect(r.success).toBe(false)
+  })
+})
+
+describe("entity normalization", () => {
+  it("normalise août 2026", () => {
+    expect(normalizeYearMonth("août 2026")).toBe("2026-08")
+  })
+
+  it("normalise espèces → CASH", () => {
+    expect(normalizePaymentMethod("espèces")).toBe("CASH")
+  })
+
+  it("normalise virement → TRANSFER", () => {
+    expect(normalizePaymentMethod("virement")).toBe("TRANSFER")
+  })
+})
+
+describe("registry catalog", () => {
+  it("expose 23 outils canoniques", () => {
+    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(23)
+  })
+
+  it("écritures risk≥2 demandent confirmation", () => {
+    expect(requiresConfirmation(2)).toBe(true)
+    expect(requiresConfirmation(3)).toBe(true)
+    expect(requiresConfirmation(4)).toBe(true)
+    expect(requiresConfirmation(1)).toBe(false)
+  })
+})

@@ -6,10 +6,19 @@ export const AGENT_PERMISSIONS = {
   ADMIN_READ: "admin:read",
   ADMIN_STATS: "admin:stats",
   ADMIN_STUDENTS_READ: "admin:students:read",
+  ADMIN_STUDENTS_WRITE: "admin:students:write",
+  ADMIN_STUDENTS_DELETE: "admin:students:delete",
   ADMIN_ENROLLMENT_READ: "admin:enrollment:read",
+  ADMIN_ENROLLMENT_WRITE: "admin:enrollment:write",
   ADMIN_PAYMENTS_READ: "admin:payments:read",
+  ADMIN_PAYMENTS_WRITE: "admin:payments:write",
   ADMIN_ABSENCES_READ: "admin:absences:read",
+  ADMIN_ABSENCES_WRITE: "admin:absences:write",
+  ADMIN_ATTESTATIONS_WRITE: "admin:attestations:write",
   ADMIN_CALENDAR_READ: "admin:calendar:read",
+  ADMIN_CALENDAR_WRITE: "admin:calendar:write",
+  ADMIN_CLASSES_WRITE: "admin:classes:write",
+  ADMIN_PERSONNEL_READ: "admin:personnel:read",
   PROF_READ: "professor:read",
   PROF_SCHEDULE: "professor:schedule",
   PROF_CLASSES: "professor:classes",
@@ -27,18 +36,40 @@ export function permissionsForRole(role: AgentRole, adminRole?: string): string[
       AGENT_PERMISSIONS.PROF_GRADES_READ,
     ]
   }
-  const base = [
+  const base: string[] = [
     AGENT_PERMISSIONS.ADMIN_READ,
     AGENT_PERMISSIONS.ADMIN_STATS,
     AGENT_PERMISSIONS.ADMIN_STUDENTS_READ,
+    AGENT_PERMISSIONS.ADMIN_STUDENTS_WRITE,
     AGENT_PERMISSIONS.ADMIN_ENROLLMENT_READ,
+    AGENT_PERMISSIONS.ADMIN_ENROLLMENT_WRITE,
     AGENT_PERMISSIONS.ADMIN_PAYMENTS_READ,
+    AGENT_PERMISSIONS.ADMIN_PAYMENTS_WRITE,
     AGENT_PERMISSIONS.ADMIN_ABSENCES_READ,
+    AGENT_PERMISSIONS.ADMIN_ABSENCES_WRITE,
+    AGENT_PERMISSIONS.ADMIN_ATTESTATIONS_WRITE,
     AGENT_PERMISSIONS.ADMIN_CALENDAR_READ,
+    AGENT_PERMISSIONS.ADMIN_CALENDAR_WRITE,
+    AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE,
   ]
-  // SCOLARITE a les mêmes lectures (personnel/settings exclus côté UI, pas ici)
-  void adminRole
+  const ar = (adminRole || "").toUpperCase()
+  if (ar !== "SCOLARITE") {
+    base.push(AGENT_PERMISSIONS.ADMIN_PERSONNEL_READ, AGENT_PERMISSIONS.ADMIN_STUDENTS_DELETE)
+  }
   return base
+}
+
+const TOOL_FLAG_BY_NAME: Record<string, keyof typeof agentConfig.toolFlags> = {
+  createStudent: "createStudent",
+  updateStudent: "updateStudent",
+  deleteStudent: "deleteStudent",
+  recordPayment: "recordPayment",
+  approveEnrollment: "approveEnrollment",
+  rejectEnrollment: "rejectEnrollment",
+  createClass: "createClass",
+  justifyAbsence: "justifyAbsence",
+  updateAttestationStatus: "updateAttestation",
+  createCalendarEvent: "createCalendarEvent",
 }
 
 export function canUseTool(
@@ -65,14 +96,19 @@ export function canUseTool(
   if (!isWriteToolAllowed(tool.riskLevel)) {
     return {
       ok: false,
-      reason: "Mode lecture seule : les actions d’écriture sont désactivées (AGENT_READ_ONLY).",
+      reason:
+        "Le modèle local est momentanément indisponible ou le mode lecture seule est actif. Les actions de modification sont désactivées.",
     }
   }
-  if (tool.riskLevel >= 4) {
+  const flagKey = TOOL_FLAG_BY_NAME[tool.name]
+  if (flagKey && !agentConfig.toolFlags[flagKey]) {
+    return { ok: false, reason: `Outil désactivé (AGENT_TOOL_* / ${flagKey}).` }
+  }
+  // risk 4 = suppression : autorisé uniquement si flag + confirmation (pas d’interdiction globale)
+  if (tool.riskLevel >= 4 && tool.name !== "deleteStudent") {
     return { ok: false, reason: "Action interdite (niveau de risque 4)." }
   }
-  if (tool.enabledFlag && process.env[tool.enabledFlag] !== "true" && process.env[tool.enabledFlag] !== "1") {
-    // Si le flag est défini sur l'outil et non activé
+  if (tool.enabledFlag) {
     const v = process.env[tool.enabledFlag]
     if (v !== undefined && v !== "" && v !== "true" && v !== "1") {
       return { ok: false, reason: `Outil désactivé (${tool.enabledFlag}).` }

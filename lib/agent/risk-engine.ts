@@ -15,6 +15,6 @@ export function riskLabel(level: AgentRiskLevel): string {
     case 3:
       return "Action sensible"
     case 4:
-      return "Interdit"
+      return "Irréversible"
   }
 }

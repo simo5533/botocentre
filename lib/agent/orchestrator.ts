@@ -51,15 +51,16 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
   const tools = listToolsForRole(role)
 
   const rules: Array<{ re: RegExp; tool: string; intent: IntentResult["intent"]; conf: number }> = [
-    { re: /impay|sans paiement|non pay|unpaid|ما خلص|ma khlles/i, tool: "admin_get_unpaid_students", intent: "READ_DATA", conf: 0.9 },
-    { re: /demande.*inscription|inscription.*attente|en attente/i, tool: "admin_list_registration_requests", intent: "READ_DATA", conf: 0.88 },
-    { re: /\b(dashboard|priorit[ée]s?|r[ée]sumer? les priorit|kpi|probl[èe]mes? à traiter)\b/i, tool: "admin_get_dashboard_summary", intent: "ANALYZE", conf: 0.86 },
-    { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|élève\s+[a-zàâäéèêëïîôùûüç]/i, tool: "admin_list_students", intent: "SEARCH", conf: 0.86 },
-    { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "admin_list_absences", intent: "READ_DATA", conf: 0.86 },
-    { re: /calendrier|r[ée]union|event/i, tool: "admin_get_calendar_events", intent: "READ_DATA", conf: 0.86 },
+    { re: /impay|sans paiement|non pay|unpaid|ما خلص|ma khlles/i, tool: "listUnpaidStudents", intent: "READ_DATA", conf: 0.9 },
+    { re: /demande.*inscription|inscription.*attente|en attente/i, tool: "listPendingEnrollments", intent: "READ_DATA", conf: 0.88 },
+    { re: /\b(dashboard|priorit[ée]s?|r[ée]sumer?|kpi|stats?|statistiques)\b/i, tool: "getAdminStatsSummary", intent: "ANALYZE", conf: 0.86 },
+    { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|liste?\s+(les\s+)?élèves|listStudents/i, tool: "listStudents", intent: "SEARCH", conf: 0.86 },
+    { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
+    { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
     { re: /emploi du temps|mon emploi|today'?s schedule|my schedule/i, tool: "professor_get_today_schedule", intent: "READ_DATA", conf: 0.9 },
     { re: /mes classes|my classes|classes affect|show me my classes/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
+    { re: /liste?\s+(les\s+)?classes|listClasses/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
   ]
 
   for (const r of rules) {
@@ -102,24 +103,52 @@ function extractClassId(message: string, selectedEntityId: string | null): numbe
 }
 
 function formatToolResultForUser(toolName: string, result: unknown, locale: string): string {
-  const data = result as Record<string, unknown>
-  if (toolName === "admin_get_dashboard_summary") {
+  const data = (result || {}) as Record<string, unknown>
+  if (toolName === "getAdminStatsSummary" || toolName === "admin_get_dashboard_summary") {
     return locale.startsWith("ar") || locale === "darija"
-      ? `ملخص: ${data.totalStudents} تلميذ، ${data.pendingEnrollmentRequests} طلب تسجيل قيد الانتظار، ${data.paidStudentsThisMonth} أداء هذا الشهر (${data.yearMonth}).`
-      : `Résumé : ${data.totalStudents} élève(s), ${data.pendingEnrollmentRequests} demande(s) d’inscription en attente, ${data.paidStudentsThisMonth} élève(s) ayant payé en ${data.yearMonth}.`
+      ? `ملخص: ${data.totalStudents} تلميذ، ${data.pendingEnrollments ?? data.pendingEnrollmentRequests} طلب تسجيل، ${data.pendingAttestations} شهادة قيد المعالجة.`
+      : `Résumé : ${data.totalStudents} élève(s), ${data.pendingEnrollments ?? data.pendingEnrollmentRequests} inscription(s) en attente, ${data.pendingAttestations} attestation(s) en cours.`
   }
-  if (toolName === "admin_get_unpaid_students") {
-    const students = (data.students as Array<{ name: string; className: string | null }>) || []
-    const lines = students.slice(0, 12).map((s) => `• ${s.name}${s.className ? ` — ${s.className}` : ""}`)
-    return `Élèves sans paiement (${data.yearMonth}) — extrait ${data.count} :\n${lines.join("\n") || "Aucun."}`
+  if (toolName === "listUnpaidStudents" || toolName === "admin_get_unpaid_students") {
+    const students = (data.students as Array<{ name: string; annee?: string; className?: string | null }>) || []
+    const lines = students.slice(0, 12).map((s) => `• ${s.name}${s.className || s.annee ? ` — ${s.className || s.annee}` : ""}`)
+    return `Élèves sans paiement (${data.yearMonth}) — ${data.count} :\n${lines.join("\n") || "Aucun."}`
   }
-  if (toolName === "admin_list_registration_requests") {
-    const counts = data.counts as Record<string, number>
-    return `Demandes d’inscription (école) — En attente : ${counts.PENDING}, Acceptées : ${counts.APPROVED}, Refusées : ${counts.REJECTED}.`
+  if (toolName === "listPendingEnrollments" || toolName === "admin_list_registration_requests") {
+    if (data.counts) {
+      const counts = data.counts as Record<string, number>
+      return `Demandes — En attente : ${counts.PENDING}, Acceptées : ${counts.APPROVED}, Refusées : ${counts.REJECTED}.`
+    }
+    const items = (data.items as Array<{ id: number; firstName: string; lastName: string }>) || []
+    return `Demandes en attente (${items.length}) :\n${items.map((i) => `• #${i.id} ${i.firstName} ${i.lastName}`).join("\n") || "Aucune."}`
   }
-  if (toolName === "admin_list_students") {
-    const students = (data.students as Array<{ name: string; email: string }>) || []
-    return `Élèves trouvés (${data.count}) :\n${students.map((s) => `• ${s.name} <${s.email}>`).join("\n") || "Aucun résultat."}`
+  if (toolName === "listStudents" || toolName === "admin_list_students") {
+    const items = (data.items as Array<{ firstName: string; lastName: string; email: string }>) ||
+      (data.students as Array<{ name: string; email: string }>) ||
+      []
+    const lines = items.map((s) =>
+      "name" in s && s.name
+        ? `• ${s.name} <${s.email}>`
+        : `• ${(s as { firstName: string }).firstName} ${(s as { lastName: string }).lastName} <${s.email}>`,
+    )
+    return `Élèves (${data.count ?? data.total ?? items.length}) :\n${lines.join("\n") || "Aucun résultat."}`
+  }
+  if (toolName === "createStudent") {
+    const student = data.student as { id?: number; firstName?: string; lastName?: string; email?: string; annee?: string }
+    const pwd = data.temporaryPassword as string | undefined
+    return [
+      `L’élève ${student?.firstName} ${student?.lastName} a été créé.`,
+      `Identifiant : ${student?.id}`,
+      `E-mail : ${student?.email}`,
+      student?.annee ? `Classe scolaire : ${student.annee}` : null,
+      pwd ? `Mot de passe temporaire : ${pwd}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n")
+  }
+  if (toolName === "recordPayment") {
+    const entry = data.entry as { id?: number; studentId?: number; yearMonth?: string; amount?: number }
+    return `Paiement enregistré : ${entry?.amount} MAD — ${entry?.yearMonth} — élève #${entry?.studentId}. Référence : ${entry?.id}.`
   }
   if (toolName === "professor_get_today_schedule") {
     const slots = (data.slots as Array<{ className: string; module: string; startTime: string; endTime: string }>) || []
@@ -129,6 +158,7 @@ function formatToolResultForUser(toolName: string, result: unknown, locale: stri
     const classes = (data.classes as Array<{ name: string; modules: string[] }>) || []
     return `Vos classes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucune classe."}`
   }
+  if (typeof data.message === "string" && data.message) return data.message
   return typeof result === "string" ? result : JSON.stringify(result, null, 2).slice(0, 1200)
 }
 

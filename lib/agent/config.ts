@@ -53,10 +53,26 @@ export const agentConfig = {
   },
 
   /**
-   * Ancien chat OpenAI (carte dashboard). Défaut true pour conserver le comportement habituel.
-   * Le compagnon flottant utilise toujours /api/agent/* (Ollama), indépendamment de ce flag.
+   * Flags par outil (écriture). Lectures toujours actives si AGENT_ADMIN_ENABLED.
+   * Sensibles (delete / payment / enroll) : off jusqu’aux tests E2E.
    */
-  legacyOpenAiChatEnabled: envBool("LEGACY_OPENAI_CHAT_ENABLED", true),
+  toolFlags: {
+    createStudent: envBool("AGENT_TOOL_CREATE_STUDENT", true),
+    updateStudent: envBool("AGENT_TOOL_UPDATE_STUDENT", true),
+    deleteStudent: envBool("AGENT_TOOL_DELETE_STUDENT", false),
+    recordPayment: envBool("AGENT_TOOL_RECORD_PAYMENT", false),
+    approveEnrollment: envBool("AGENT_TOOL_APPROVE_ENROLLMENT", false),
+    rejectEnrollment: envBool("AGENT_TOOL_REJECT_ENROLLMENT", false),
+    createClass: envBool("AGENT_TOOL_CREATE_CLASS", true),
+    justifyAbsence: envBool("AGENT_TOOL_JUSTIFY_ABSENCE", true),
+    updateAttestation: envBool("AGENT_TOOL_UPDATE_ATTESTATION", true),
+    createCalendarEvent: envBool("AGENT_TOOL_CREATE_CALENDAR_EVENT", true),
+  },
+
+  /**
+   * Ancien chat OpenAI. Défaut false : Dashboard + FAB utilisent /api/agent/*.
+   */
+  legacyOpenAiChatEnabled: envBool("LEGACY_OPENAI_CHAT_ENABLED", false),
 
   /**
    * Confiance minimale pour exécuter un outil en mode heuristique (sans LLM).

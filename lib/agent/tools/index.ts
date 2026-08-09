@@ -1,11 +1,17 @@
 import { registerAdminReadTools } from "./admin-read"
+import { registerAdminActionTools } from "./admin-tool-registry"
 import { registerProfessorReadTools } from "./professor-read"
 
 let registered = false
 
-/** Enregistre les outils Phase 1 (lecture). Idempotent. */
+/**
+ * Enregistre les outils agent.
+ * Admin : registre unique (lectures + écritures + guides) via admin-tool-registry.
+ * Les anciens admin_list_* restent pour compat heuristique / eval Phase 1.
+ */
 export function ensureAgentToolsRegistered(): void {
   if (registered) return
+  registerAdminActionTools()
   registerAdminReadTools()
   registerProfessorReadTools()
   registered = true

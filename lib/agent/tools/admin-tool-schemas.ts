@@ -1,0 +1,174 @@
+/**
+ * Schémas Zod stricts — outils admin agent (alignés sur admin-action-tools).
+ */
+import { z } from "zod"
+
+const take = z.coerce.number().int().min(1).max(80).optional()
+
+export const createStudentSchema = z
+  .object({
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().min(1).max(80),
+    email: z.string().trim().email().max(160),
+    annee: z.string().trim().min(1).max(80),
+    password: z.string().min(6).max(128).optional(),
+    phone: z.string().trim().max(40).optional(),
+    classId: z.coerce.number().int().positive().optional(),
+    fatherName: z.string().trim().max(120).optional(),
+    motherName: z.string().trim().max(120).optional(),
+    codeMassar: z.string().trim().max(40).optional(),
+  })
+  .strict()
+
+export const updateStudentSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    email: z.string().trim().email().max(160).optional(),
+    phone: z.string().trim().max(40).optional(),
+    annee: z.string().trim().min(1).max(80).optional(),
+    classId: z.coerce.number().int().min(0).optional(),
+    password: z.string().min(6).max(128).optional(),
+    isLoginBlocked: z.boolean().optional(),
+    financialStatus: z.enum(["PAID", "UNPAID"]).optional(),
+  })
+  .strict()
+
+export const deleteStudentSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive(),
+    /** Injecté uniquement par /api/agent/confirm — jamais par le LLM. */
+    confirm: z.literal(true).optional(),
+  })
+  .strict()
+
+export const listStudentsSchema = z
+  .object({
+    q: z.string().trim().min(1).max(120).optional(),
+    take,
+  })
+  .strict()
+
+export const getStudentSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive().optional(),
+    email: z.string().trim().email().optional(),
+  })
+  .strict()
+  .refine((v) => v.studentId != null || v.email != null, {
+    message: "studentId ou email requis",
+  })
+
+export const listUnpaidStudentsSchema = z
+  .object({
+    yearMonth: z
+      .string()
+      .regex(/^\d{4}-\d{2}$/)
+      .optional(),
+    take,
+  })
+  .strict()
+
+export const recordPaymentSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive(),
+    amount: z.coerce.number().positive().max(1_000_000),
+    yearMonth: z
+      .string()
+      .regex(/^\d{4}-\d{2}$/)
+      .optional(),
+    note: z.string().trim().max(500).optional(),
+    paymentMethod: z.enum(["CASH", "CHEQUE", "TRANSFER", "OTHER"]).optional(),
+  })
+  .strict()
+
+export const listPendingEnrollmentsSchema = z.object({ take }).strict()
+
+export const approveEnrollmentSchema = z
+  .object({
+    enrollmentId: z.coerce.number().int().positive(),
+    password: z.string().min(6).max(128),
+    classId: z.coerce.number().int().positive().optional(),
+  })
+  .strict()
+
+export const rejectEnrollmentSchema = z
+  .object({
+    enrollmentId: z.coerce.number().int().positive(),
+    rejectionReason: z.string().trim().min(2).max(500),
+  })
+  .strict()
+
+export const listClassesSchema = z
+  .object({
+    annee: z.string().trim().max(80).optional(),
+    filiere: z.enum(["Primaire", "Collège", "Lycée"]).optional(),
+  })
+  .strict()
+
+export const createClassSchema = z
+  .object({
+    annee: z.string().trim().max(80).optional(),
+    filiere: z.enum(["Primaire", "Collège", "Lycée"]).optional(),
+    capacity: z.coerce.number().int().min(1).max(200).optional(),
+  })
+  .strict()
+
+export const listAbsencesSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive().optional(),
+    take,
+  })
+  .strict()
+
+export const justifyAbsenceSchema = z
+  .object({
+    absenceId: z.coerce.number().int().positive(),
+    justified: z.boolean(),
+  })
+  .strict()
+
+export const listAttestationsSchema = z
+  .object({
+    status: z.enum(["EN_COURS", "TERMINEE", "ANNULEE"]).optional(),
+    take,
+  })
+  .strict()
+
+export const updateAttestationStatusSchema = z
+  .object({
+    attestationId: z.coerce.number().int().positive(),
+    status: z.enum(["EN_COURS", "TERMINEE", "ANNULEE"]),
+  })
+  .strict()
+
+export const listCalendarEventsSchema = z.object({ take }).strict()
+
+export const createCalendarEventSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200),
+    date: z.string().trim().min(1).max(120),
+    type: z.enum(["event", "exam", "inscription", "holiday", "semester", "excursion"]),
+    category: z.string().trim().min(1).max(80),
+    description: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+
+export const listPersonnelSchema = z
+  .object({
+    role: z.enum(["SUPER_ADMIN", "SCOLARITE", "PROFESSEUR", "DRIVER"]).optional(),
+    take,
+  })
+  .strict()
+
+export const getAdminStatsSummarySchema = z.object({}).strict()
+
+export const explainAdminFeatureSchema = z
+  .object({
+    feature: z.string().trim().min(1).max(60),
+    question: z.string().trim().max(500).optional(),
+  })
+  .strict()
+
+export const emptyGuideSchema = z.object({}).strict()
