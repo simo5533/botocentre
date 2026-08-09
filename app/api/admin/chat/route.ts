@@ -83,10 +83,13 @@ export async function POST(req: NextRequest) {
         const toolResults = await Promise.all(
           toolCalls.map(async (toolCall) => {
             try {
-              const result = await executeAdminTool({
-                name: toolCall.function.name,
-                arguments: JSON.parse(toolCall.function.arguments || "{}"),
-              })
+              const result = await executeAdminTool(
+                {
+                  name: toolCall.function.name,
+                  arguments: JSON.parse(toolCall.function.arguments || "{}"),
+                },
+                { adminId: admin.adminId },
+              )
               return {
                 role: "tool" as const,
                 tool_call_id: toolCall.id,
