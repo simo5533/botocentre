@@ -117,7 +117,8 @@ async function probeStructuredJson(): Promise<{ ok: boolean; latencyMs: number; 
 }
 
 let cached: { at: number; health: LocalLLMHealth } | null = null
-const CACHE_MS = 15_000
+/** Court TTL : un Ollama relancé doit être re-détecté vite (évite « fetch failed » stale). */
+const CACHE_MS = 5_000
 
 export async function checkLocalLLMHealth(opts?: { force?: boolean }): Promise<LocalLLMHealth> {
   if (!opts?.force && cached && Date.now() - cached.at < CACHE_MS) {
