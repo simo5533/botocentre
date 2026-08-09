@@ -106,7 +106,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         {
           id: "welcome",
           sender: "assistant",
-          text: "Bonjour ! Je suis votre **guide admin BotoSchool**. Demandez-moi comment utiliser une rubrique du panneau : élèves, classes, absences, attestations, transport… Je réponds avec des étapes claires, comme une démo.",
+          text: "Bonjour ! Je suis l’assistant admin BotoSchool : je **guide** et j’**exécute** vos ordres (ex. « Ajoute un élève … », « Affiche les impayés », « Demandes en attente »).",
         },
       ])
     }

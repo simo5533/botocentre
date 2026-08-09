@@ -12,6 +12,7 @@ import {
   listAdminSectionsText,
   resolveAdminFeatureKey,
 } from "@/ai/admin-portal-guides"
+import { createStudentRecord } from "@/lib/admin/create-student"
 
 export interface AdminToolDefinition {
   name: string
@@ -175,11 +176,230 @@ export async function executeGetAdminStatsSummary(): Promise<AdminToolResult> {
   }
 }
 
+/** ——— Actions métier réelles ——— */
+
+export const createStudentTool: AdminToolDefinition = {
+  name: "createStudent",
+  description:
+    "Crée RÉELLEMENT un élève en base. À utiliser dès que l’admin demande d’ajouter/créer un étudiant et que prénom, nom, email et année/classe sont connus. Mot de passe optionnel (généré sinon).",
+  parameters: {
+    type: "object",
+    properties: {
+      firstName: { type: "string", description: "Prénom" },
+      lastName: { type: "string", description: "Nom de famille" },
+      email: { type: "string", description: "Email de connexion unique" },
+      annee: {
+        type: "string",
+        description: "Classe scolaire exacte (ex. « 1ère année primaire », « 2ème année collège »)",
+      },
+      password: {
+        type: "string",
+        description: "Mot de passe (≥6). Si omis, un mot de passe temporaire est généré.",
+      },
+      phone: { type: "string", description: "Téléphone (optionnel)" },
+      classId: { type: "number", description: "ID classe BotoSchool (optionnel)" },
+      fatherName: { type: "string", description: "Nom du père (optionnel)" },
+      motherName: { type: "string", description: "Nom de la mère (optionnel)" },
+      codeMassar: { type: "string", description: "Code MASSAR (optionnel)" },
+    },
+    required: ["firstName", "lastName", "email", "annee"],
+  },
+}
+
+export const listStudentsTool: AdminToolDefinition = {
+  name: "listStudents",
+  description: "Liste ou recherche des élèves (données réelles).",
+  parameters: {
+    type: "object",
+    properties: {
+      q: { type: "string", description: "Recherche nom / email" },
+      take: { type: "number", description: "Nombre max (défaut 15)" },
+    },
+  },
+}
+
+export const listUnpaidStudentsTool: AdminToolDefinition = {
+  name: "listUnpaidStudents",
+  description: "Liste les élèves sans paiement pour le mois courant (données réelles).",
+  parameters: {
+    type: "object",
+    properties: {
+      take: { type: "number", description: "Nombre max (défaut 20)" },
+    },
+  },
+}
+
+export const listPendingEnrollmentsTool: AdminToolDefinition = {
+  name: "listPendingEnrollments",
+  description: "Demandes d’inscription école en attente (données réelles).",
+  parameters: {
+    type: "object",
+    properties: {
+      take: { type: "number", description: "Nombre max (défaut 15)" },
+    },
+  },
+}
+
+export async function executeCreateStudent(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const classIdRaw = args.classId
+  const classId =
+    typeof classIdRaw === "number"
+      ? classIdRaw
+      : typeof classIdRaw === "string" && /^\d+$/.test(classIdRaw)
+        ? Number.parseInt(classIdRaw, 10)
+        : undefined
+
+  const result = await createStudentRecord({
+    firstName: String(args.firstName ?? ""),
+    lastName: String(args.lastName ?? ""),
+    email: String(args.email ?? ""),
+    annee: String(args.annee ?? ""),
+    password: args.password != null && String(args.password).trim() ? String(args.password) : undefined,
+    phone: args.phone != null ? String(args.phone) : undefined,
+    fatherName: args.fatherName != null ? String(args.fatherName) : undefined,
+    motherName: args.motherName != null ? String(args.motherName) : undefined,
+    codeMassar: args.codeMassar != null ? String(args.codeMassar) : undefined,
+    classId: classId ?? null,
+  })
+
+  if (result.ok === false) {
+    return { success: false, error: result.error }
+  }
+
+  return {
+    success: true,
+    data: {
+      created: true,
+      student: result.student,
+      temporaryPassword: result.temporaryPassword,
+      passwordWasGenerated: result.passwordWasGenerated,
+      studentsPath: "/admin/students",
+      message: result.passwordWasGenerated
+        ? `Élève créé. Mot de passe temporaire : ${result.temporaryPassword}`
+        : "Élève créé avec le mot de passe fourni.",
+    },
+  }
+}
+
+export async function executeListStudents(args: Record<string, unknown>): Promise<AdminToolResult> {
+  try {
+    const q = args.q != null ? String(args.q).trim() : ""
+    const take = Math.min(50, Math.max(1, Number(args.take) || 15))
+    const where = q
+      ? {
+          OR: [
+            { email: { contains: q } },
+            { firstName: { contains: q } },
+            { lastName: { contains: q } },
+          ],
+        }
+      : {}
+    const [items, total] = await Promise.all([
+      prisma.student.findMany({
+        where,
+        take,
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          annee: true,
+          filiere: true,
+          classId: true,
+        },
+      }),
+      prisma.student.count({ where }),
+    ])
+    return { success: true, data: { total, take, items } }
+  } catch (error) {
+    logger.error("[Admin AI Tools] listStudents", error)
+    return { success: false, error: "Liste élèves indisponible" }
+  }
+}
+
+export async function executeListUnpaidStudents(args: Record<string, unknown>): Promise<AdminToolResult> {
+  try {
+    const take = Math.min(50, Math.max(1, Number(args.take) || 20))
+    const now = new Date()
+    const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`
+    const paid = await prisma.studentMonthlyPaymentEntry.findMany({
+      where: { yearMonth },
+      select: { studentId: true },
+      distinct: ["studentId"],
+    })
+    const paidIds = new Set(paid.map((p) => p.studentId))
+    const students = await prisma.student.findMany({
+      take: 500,
+      orderBy: { lastName: "asc" },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        annee: true,
+        classId: true,
+      },
+    })
+    const unpaid = students.filter((s) => !paidIds.has(s.id)).slice(0, take)
+    return {
+      success: true,
+      data: {
+        yearMonth,
+        count: unpaid.length,
+        students: unpaid.map((s) => ({
+          id: s.id,
+          name: `${s.firstName} ${s.lastName}`,
+          email: s.email,
+          annee: s.annee,
+        })),
+      },
+    }
+  } catch (error) {
+    logger.error("[Admin AI Tools] listUnpaidStudents", error)
+    return { success: false, error: "Impayés indisponibles" }
+  }
+}
+
+export async function executeListPendingEnrollments(
+  args: Record<string, unknown>,
+): Promise<AdminToolResult> {
+  try {
+    const take = Math.min(50, Math.max(1, Number(args.take) || 15))
+    const items = await prisma.studentEnrollmentRequest.findMany({
+      where: { status: "PENDING", registrationType: "school" },
+      orderBy: { createdAt: "desc" },
+      take,
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        annee: true,
+        filiere: true,
+        status: true,
+        createdAt: true,
+      },
+    })
+    const pendingCount = await prisma.studentEnrollmentRequest.count({
+      where: { status: "PENDING", registrationType: "school" },
+    })
+    return { success: true, data: { pendingCount, items } }
+  } catch (error) {
+    logger.error("[Admin AI Tools] listPendingEnrollments", error)
+    return { success: false, error: "Inscriptions indisponibles" }
+  }
+}
+
 export const adminAvailableTools: AdminToolDefinition[] = [
   explainAdminFeatureTool,
   getAdminPortalOverviewTool,
   listAdminSectionsTool,
   getAdminStatsSummaryTool,
+  createStudentTool,
+  listStudentsTool,
+  listUnpaidStudentsTool,
+  listPendingEnrollmentsTool,
 ]
 
 export function adminToolsToOpenAIFunctions() {
@@ -208,6 +428,14 @@ export async function executeAdminTool(toolCall: AdminToolCall): Promise<AdminTo
         return await executeListAdminSections()
       case "getAdminStatsSummary":
         return await executeGetAdminStatsSummary()
+      case "createStudent":
+        return await executeCreateStudent(args)
+      case "listStudents":
+        return await executeListStudents(args)
+      case "listUnpaidStudents":
+        return await executeListUnpaidStudents(args)
+      case "listPendingEnrollments":
+        return await executeListPendingEnrollments(args)
       default:
         return { success: false, error: `Outil inconnu: ${name}` }
     }
@@ -221,7 +449,7 @@ export async function executeAdminTool(toolCall: AdminToolCall): Promise<AdminTo
 export function getLocalAdminAssistantAnswer(question: string): string {
   const trimmed = question.trim()
   if (!trimmed) {
-    return "Posez-moi une question sur le panneau admin : par exemple « Comment ajouter un étudiant ? » ou « Où gérer les absences ? »."
+    return "Posez une question ou un ordre : « Ajouter un élève … », « Afficher les impayés », « Demandes en attente »."
   }
 
   const q = trimmed.toLowerCase()
@@ -245,13 +473,12 @@ export function getLocalAdminAssistantAnswer(question: string): string {
   }
 
   return [
-    "Je suis l'assistant guide du panneau admin BotoSchool.",
+    "Je suis l’assistant admin BotoSchool : je **guide** et j’**exécute** des actions.",
     "",
-    "Je peux vous expliquer :",
-    "- **Étudiants**, **Classes**, **Absences**, **Attestations**",
-    "- **Transport**, **Cantine**, **Orientation**, **Bulletin**",
-    "- **Personnel**, **Paramètres**, **Archives**, etc.",
-    "",
-    "💡 Exemples : « Comment créer une classe ? », « Où valider une attestation ? », « Liste des rubriques admin »",
+    "Exemples d’ordres :",
+    "- « Ajoute un élève Sara Amrani, email sara@ecole.ma, 1ère année primaire »",
+    "- « Affiche les impayés »",
+    "- « Liste les demandes d’inscription »",
+    "- « Combien d’élèves ? »",
   ].join("\n")
 }
