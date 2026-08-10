@@ -51,9 +51,10 @@ function modelMatches(available: string[], wanted: string): boolean {
   })
 }
 
-/** Probe JSON structuré (pas seulement tags). */
+/** Probe JSON structuré (pas seulement tags). Timeout court pour ne pas bloquer. */
 async function probeStructuredJson(): Promise<{ ok: boolean; latencyMs: number; error?: string }> {
   const started = Date.now()
+  const probeTimeoutMs = Math.min(12_000, agentConfig.llmTimeoutMs)
   try {
     if (agentConfig.llm.provider === "vllm") {
       const headers: Record<string, string> = { "Content-Type": "application/json" }
@@ -61,7 +62,7 @@ async function probeStructuredJson(): Promise<{ ok: boolean; latencyMs: number; 
       const res = await fetch(`${agentConfig.llm.baseUrl}/chat/completions`, {
         method: "POST",
         headers,
-        signal: AbortSignal.timeout(agentConfig.llmTimeoutMs),
+        signal: AbortSignal.timeout(probeTimeoutMs),
         body: JSON.stringify({
           model: agentConfig.llm.model,
           temperature: 0,
@@ -86,7 +87,7 @@ async function probeStructuredJson(): Promise<{ ok: boolean; latencyMs: number; 
     const res = await fetch(`${agentConfig.llm.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(agentConfig.llmTimeoutMs),
+      signal: AbortSignal.timeout(probeTimeoutMs),
       body: JSON.stringify({
         model: agentConfig.llm.model,
         stream: false,
@@ -105,13 +106,16 @@ async function probeStructuredJson(): Promise<{ ok: boolean; latencyMs: number; 
     }
     const data = (await res.json()) as { message?: { content?: string } }
     const content = data.message?.content ?? ""
-    ProbeSchema.parse(JSON.parse(content))
+    // Qwen3 peut envelopper le JSON ; extraire le premier objet
+    const jsonMatch = content.match(/\{[\s\S]*\}/)
+    ProbeSchema.parse(JSON.parse(jsonMatch?.[0] ?? content))
     return { ok: true, latencyMs: Date.now() - started }
   } catch (e) {
+    const msg = e instanceof Error ? e.message : "probe failed"
     return {
       ok: false,
       latencyMs: Date.now() - started,
-      error: e instanceof Error ? e.message : "probe failed",
+      error: /abort|timeout/i.test(msg) ? "probe timeout" : msg,
     }
   }
 }
@@ -149,9 +153,10 @@ export async function checkLocalLLMHealth(opts?: { force?: boolean }): Promise<L
     const probe = await probeStructuredJson()
     base.latencyMs = probe.latencyMs
     base.structuredOutputsSupported = probe.ok
-    base.toolCallingSupported = probe.ok // proxy : JSON OK ⇒ pipeline utilisable ; tool calling natif non prouvé
+    // Tool calling : on ne bloque plus l’agent sur la probe (souvent lente / flaky sous charge)
+    base.toolCallingSupported = base.modelAvailable
     if (!probe.ok) {
-      base.error = probe.error || "Échec probe JSON structuré"
+      base.error = `Probe JSON soft-fail (${probe.error}) — modèle listé, on tente quand même.`
     }
   } catch (e) {
     base.error = e instanceof Error ? e.message : "LLM injoignable"
@@ -161,6 +166,10 @@ export async function checkLocalLLMHealth(opts?: { force?: boolean }): Promise<L
   return base
 }
 
+/**
+ * Prêt si Ollama répond et le modèle est installé.
+ * La probe JSON n’est plus un hard-gate (évite « fetch failed » / timeout → assistant mort).
+ */
 export function isLocalLLMReady(health: LocalLLMHealth): boolean {
-  return health.reachable && health.modelAvailable && health.structuredOutputsSupported
+  return health.reachable && health.modelAvailable
 }

@@ -75,6 +75,12 @@ export const agentConfig = {
   legacyOpenAiChatEnabled: envBool("LEGACY_OPENAI_CHAT_ENABLED", false),
 
   /**
+   * Si Ollama/vLLM est down ou ne planifie pas : repli OpenAI (outils admin) pour le rôle ADMIN.
+   * Défaut true — évite un assistant bloqué quand le local échoue.
+   */
+  fallbackOpenAiWhenLocalDown: envBool("AGENT_FALLBACK_OPENAI", true),
+
+  /**
    * Confiance minimale pour exécuter un outil en mode heuristique (sans LLM).
    * En dessous : aide / reformulation uniquement — pas de données métier.
    */

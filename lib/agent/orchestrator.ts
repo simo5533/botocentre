@@ -27,6 +27,7 @@ import { checkLocalLLMHealth, isLocalLLMReady } from "./health"
 import { GLOBAL_SYSTEM_PROMPT } from "./prompts/global-system"
 import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
 import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
+import { runAdminOpenAiFallback } from "./openai-fallback"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "role", "permissions", "adminId"])
 
@@ -347,9 +348,41 @@ export async function runAgentChat(input: {
       intent.riskLevel > 1
     ) {
       timeline[2].status = "done"
+
+      // Repli OpenAI admin si local down / intention non exécutable en heuristique
+      if (context.role === "ADMIN") {
+        const fb = await runAdminOpenAiFallback(input.request.message, context)
+        if (fb.ok) {
+          await appendAgentMessage({ conversationId, role: "assistant", content: fb.answer }).catch(
+            () => undefined,
+          )
+          return {
+            requestId,
+            conversationId,
+            state: "COMPLETED",
+            locale,
+            message: fb.answer,
+            intent,
+            timeline,
+            usedLocalModel: false,
+            usedFallback: true,
+            localModelAvailable: modelReady,
+            localModelError: health.error ?? null,
+            suggestions: ["Afficher les impayés", "Demandes en attente", "Liste les élèves"],
+          }
+        }
+      }
+
+      const writeHint = /supprim|delete|crée|creer|enregistre|paiement|approuv|refus/i.test(
+        input.request.message,
+      )
       const msg = modelReady
-        ? "Précisez votre demande."
-        : `Modèle local indisponible (${health.error || "hors ligne"}). Je ne consulte pas les données métier sans modèle ou intention claire. Relancez Ollama ou reformulez une commande de lecture explicite (ex. « Afficher les impayés », « Mes classes »).`
+        ? writeHint
+          ? "Précisez l’ordre (ex. « Supprime l’élève #12 » avec confirmation, ou « Affiche les impayés »)."
+          : "Précisez votre demande."
+        : writeHint
+          ? `Modèle local indisponible (${health.error || "hors ligne"}). Relancez Ollama, ou activez le repli OpenAI (AGENT_FALLBACK_OPENAI + clé). Les suppressions/paiements ne passent pas en mode heuristique.`
+          : `Modèle local indisponible (${health.error || "hors ligne"}). Relancez Ollama ou utilisez une lecture explicite (ex. « Afficher les impayés »).`
       await appendAgentMessage({ conversationId, role: "assistant", content: msg }).catch(() => undefined)
       return {
         requestId,

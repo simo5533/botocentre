@@ -48,6 +48,8 @@ async function chatOllama(input: LocalChatInput): Promise<LocalChatOutput> {
         model: agentConfig.llm.model,
         stream: false,
         format: input.formatJson ? "json" : undefined,
+        // Qwen3 : désactive le « thinking » pour accélérer et stabiliser le JSON
+        think: false,
         options: { temperature: input.temperature ?? 0.2 },
         messages: input.messages.map((m) => ({
           role: m.role === "tool" ? "assistant" : m.role,
