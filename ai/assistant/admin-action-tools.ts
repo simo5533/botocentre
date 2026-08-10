@@ -6,9 +6,9 @@
 import bcrypt from "bcryptjs"
 import { prisma } from "@/database/db"
 import { logger } from "@/lib/logger"
-import { createStudentRecord } from "@/lib/admin/create-student"
+import { createStudentRecord, UNASSIGNED_ANNEE } from "@/lib/admin/create-student"
 import { ENROLLMENT_STATUS } from "@/lib/enrollment/constants"
-import { getNiveauForAnnee, NIVEAUX, TOUTES_ANNEES } from "@/lib/school-levels"
+import { ANNEES_VALIDES, getNiveauForAnnee, NIVEAUX, TOUTES_ANNEES } from "@/lib/school-levels"
 import type { AdminToolDefinition, AdminToolResult } from "./admin-tool-types"
 
 function num(v: unknown): number | undefined {
@@ -30,14 +30,14 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   {
     name: "createStudent",
     description:
-      "Crée un élève en base. Requis: firstName, lastName, email, annee. password optionnel (généré sinon).",
+      "Crée un élève via l’assistant. Requis uniquement: firstName, lastName, email. annee et le reste sont optionnels (mot de passe généré sinon).",
     parameters: {
       type: "object",
       properties: {
         firstName: { type: "string", description: "Prénom" },
         lastName: { type: "string", description: "Nom" },
         email: { type: "string", description: "Email unique" },
-        annee: { type: "string", description: "Classe scolaire exacte" },
+        annee: { type: "string", description: "Classe scolaire (optionnel)" },
         password: { type: "string", description: "Mot de passe ≥6 (optionnel)" },
         phone: { type: "string", description: "Téléphone" },
         classId: { type: "number", description: "ID classe" },
@@ -45,7 +45,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
         motherName: { type: "string", description: "Mère" },
         codeMassar: { type: "string", description: "Code MASSAR" },
       },
-      required: ["firstName", "lastName", "email", "annee"],
+      required: ["firstName", "lastName", "email"],
     },
   },
   {
@@ -298,11 +298,18 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
 ]
 
 async function execCreateStudent(args: Record<string, unknown>): Promise<AdminToolResult> {
+  // Assistant only: firstName + lastName + email suffisent ; annee optionnelle.
+  const anneeRaw = str(args.annee)
+  const annee =
+    anneeRaw && (ANNEES_VALIDES as readonly string[]).includes(anneeRaw)
+      ? anneeRaw
+      : UNASSIGNED_ANNEE
+
   const result = await createStudentRecord({
     firstName: str(args.firstName),
     lastName: str(args.lastName),
     email: str(args.email),
-    annee: str(args.annee),
+    annee,
     password: str(args.password) || undefined,
     phone: str(args.phone) || undefined,
     fatherName: str(args.fatherName) || undefined,

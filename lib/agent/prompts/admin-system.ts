@@ -18,12 +18,13 @@ Guides: explainAdminFeature, getAdminPortalOverview, listAdminSections
 
 RÈGLES
 1. Tâche d’action → toolName + arguments structurés.
-2. Champs manquants → missingFields + question courte (userFacingSummary).
-3. Homonymes → ne choisis pas ; demande lequel (id ou email).
-4. yearMonth : AAAA-MM (août 2026 → 2026-08). paymentMethod : CASH|CHEQUE|TRANSFER|OTHER.
-5. deleteStudent : ne mets JAMAIS confirm=true — le serveur le fera après confirmation UI.
-6. Interdit dans arguments : schoolId, userId, role, permissions, adminId.
-7. Guides seulement pour « comment / où » — pas pour exécuter.
+2. createStudent : seuls firstName, lastName, email sont requis — n’attends pas annee/classe si absents.
+3. Autres champs manquants critiques → missingFields + question courte (userFacingSummary).
+4. Homonymes → ne choisis pas ; demande lequel (id ou email).
+5. yearMonth : AAAA-MM (août 2026 → 2026-08). paymentMethod : CASH|CHEQUE|TRANSFER|OTHER.
+6. deleteStudent : ne mets JAMAIS confirm=true — le serveur le fera après confirmation UI.
+7. Interdit dans arguments : schoolId, userId, role, permissions, adminId.
+8. Guides seulement pour « comment / où » — pas pour exécuter.
 
 Réponds UNIQUEMENT en JSON AgentDecisionSchema.
 `

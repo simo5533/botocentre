@@ -8,6 +8,13 @@ import { getNiveauForAnnee, ANNEES_VALIDES, NIVEAUX } from "@/lib/school-levels"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
 
+/**
+ * Sentinelle utilisée uniquement par l’assistant quand la classe n’est pas fournie.
+ * Le formulaire admin continue d’exiger une année valide (ANNEES_VALIDES).
+ */
+export const UNASSIGNED_ANNEE = "Non assignée"
+export const UNASSIGNED_FILIERE = "Non assigné"
+
 export const createStudentInputSchema = z.object({
   firstName: z.string().trim().min(1).max(120),
   lastName: z.string().trim().min(1).max(120),
@@ -79,7 +86,8 @@ export async function createStudentRecord(
   const passwordWasGenerated = !password
   const temporaryPassword = password || `Eleve${Math.floor(100000 + Math.random() * 900000)}`
 
-  if (!(ANNEES_VALIDES as readonly string[]).includes(annee)) {
+  const isUnassigned = annee === UNASSIGNED_ANNEE
+  if (!isUnassigned && !(ANNEES_VALIDES as readonly string[]).includes(annee)) {
     return {
       ok: false,
       code: "INVALID_ANNEE",
@@ -87,12 +95,16 @@ export async function createStudentRecord(
     }
   }
 
-  filiere = getNiveauForAnnee(annee) ?? filiere ?? "Primaire"
-  if (filiere && !(NIVEAUX as readonly string[]).includes(filiere as (typeof NIVEAUX)[number])) {
-    filiere = getNiveauForAnnee(annee) ?? "Primaire"
+  if (isUnassigned) {
+    filiere = UNASSIGNED_FILIERE
+  } else {
+    filiere = getNiveauForAnnee(annee) ?? filiere ?? "Primaire"
+    if (filiere && !(NIVEAUX as readonly string[]).includes(filiere as (typeof NIVEAUX)[number])) {
+      filiere = getNiveauForAnnee(annee) ?? "Primaire"
+    }
   }
 
-  if (classId == null && filiere?.trim() && annee?.trim()) {
+  if (classId == null && !isUnassigned && filiere?.trim() && annee?.trim()) {
     const candidates = await prisma.classe.findMany({
       where: { filiere: filiere.trim(), annee: annee.trim() },
       include: { _count: { select: { students: true } } },

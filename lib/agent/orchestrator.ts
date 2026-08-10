@@ -100,7 +100,7 @@ function buildConfirmationSummary(
       `• Prénom : ${args.firstName ?? "?"}`,
       `• Nom : ${args.lastName ?? "?"}`,
       `• E-mail : ${args.email ?? "?"}`,
-      `• Classe : ${args.annee ?? "?"}`,
+      args.annee ? `• Classe : ${args.annee}` : "• Classe : (non renseignée — optionnel)",
       "",
       "Cliquez **Confirmer** pour créer le compte.",
     ].join("\n")

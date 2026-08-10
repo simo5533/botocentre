@@ -66,7 +66,7 @@ export function registerAdminActionTools(): void {
   const tools: AgentToolDefinition[] = [
     def({
       name: "createStudent",
-      description: "Crée un élève (firstName, lastName, email, annee).",
+      description: "Crée un élève (requis: firstName, lastName, email ; annee optionnelle).",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_STUDENTS_WRITE],
       riskLevel: 3,
       toolFlag: "createStudent",

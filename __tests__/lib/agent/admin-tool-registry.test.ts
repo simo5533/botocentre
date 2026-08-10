@@ -24,6 +24,15 @@ describe("admin-tool-schemas", () => {
     expect(r.success).toBe(true)
   })
 
+  it("accepte createStudent sans annee (optionnelle)", () => {
+    const r = createStudentSchema.safeParse({
+      firstName: "Sara",
+      lastName: "Benali",
+      email: "sara@test.com",
+    })
+    expect(r.success).toBe(true)
+  })
+
   it("refuse createStudent sans email", () => {
     const r = createStudentSchema.safeParse({
       firstName: "Sara",
