@@ -63,7 +63,7 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
 }
 
 const ADMIN_WELCOME =
-  "Bonjour ! Donnez-moi un ordre : créer un élève, enregistrer un paiement, approuver une inscription, lister les impayés, gérer absences / attestations / calendrier… Je l’exécute vraiment."
+  "Bonjour ! Donnez-moi une tâche : créer un élève, enregistrer un paiement, approuver une inscription, lister les impayés, gérer absences / attestations / calendrier… Je l’exécute vraiment."
 
 export function AICompanion({
   portal,

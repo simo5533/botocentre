@@ -26,7 +26,7 @@ export async function runAdminOpenAiFallback(
   const tools = adminToolsToOpenAIFunctions()
   const userContext = [
     `Administrateur id=${context.userId} rôle=${context.adminRole || "ADMIN"}.`,
-    "Exécute les outils si l’ordre est clair. Pour une suppression, exige une confirmation verbale explicite dans le dialogue.",
+    "Exécute les outils si la tâche est claire. Pour une suppression, exige une confirmation verbale explicite dans le dialogue.",
     "",
     "=== QUESTION ===",
     question,

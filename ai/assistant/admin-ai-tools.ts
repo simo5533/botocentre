@@ -162,7 +162,7 @@ export async function executeAdminTool(
 export function getLocalAdminAssistantAnswer(question: string): string {
   const trimmed = question.trim()
   if (!trimmed) {
-    return "Donnez un ordre : « Ajoute un élève … », « Affiche les impayés », « Approuve l’inscription #12 », « Enregistre un paiement »…"
+    return "Donnez une tâche : « Ajoute un élève … », « Affiche les impayés », « Approuve l’inscription #12 », « Enregistre un paiement »…"
   }
 
   const q = trimmed.toLowerCase()
@@ -176,7 +176,7 @@ export function getLocalAdminAssistantAnswer(question: string): string {
   if (key) return formatAdminGuideForAssistant(getAdminGuideForFeature(key))
 
   return [
-    "Assistant admin BotoSchool — **ordres → actions réelles** (avec OpenAI + outils).",
+    "Assistant admin BotoSchool — **tâches → actions réelles** (avec OpenAI + outils).",
     "Exemples : créer élève, paiement, approuver inscription, classes, absences, attestations, calendrier.",
   ].join("\n")
 }

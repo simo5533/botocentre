@@ -1,4 +1,4 @@
-/** Détecte un ordre d’écriture admin (création, paiement, inscription, etc.). */
+/** Détecte une tâche d’écriture admin (création, paiement, inscription, etc.). */
 export function isAdminWriteMessage(message: string): boolean {
   const m = message.toLowerCase()
   return (

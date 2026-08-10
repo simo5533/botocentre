@@ -108,7 +108,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         {
           id: "welcome",
           sender: "assistant",
-          text: "Bonjour ! Donnez-moi un **ordre** : créer un élève, enregistrer un paiement, approuver une inscription, lister les impayés, gérer absences / attestations / calendrier… Je l’exécute vraiment.",
+          text: "Bonjour ! Donnez-moi une **tâche** : créer un élève, enregistrer un paiement, approuver une inscription, lister les impayés, gérer absences / attestations / calendrier… Je l’exécute vraiment.",
         },
       ])
     }
@@ -358,7 +358,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Assistant admin IA</p>
                   <p className="text-xs text-slate-500">
-                    Agent local — ordres → actions (confirmation pour les écritures)
+                    Agent local — tâches → actions (confirmation pour les écritures)
                   </p>
                 </div>
               </div>

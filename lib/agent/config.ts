@@ -81,7 +81,7 @@ export const agentConfig = {
   fallbackOpenAiWhenLocalDown: envBool("AGENT_FALLBACK_OPENAI", true),
 
   /**
-   * Ordres d’écriture admin → OpenAI direct (plus fiable que qwen3:1.7b pour createStudent, etc.).
+   * Tâches d’écriture admin → OpenAI direct (plus fiable que qwen3:1.7b pour createStudent, etc.).
    */
   preferOpenAiForAdminWrites: envBool("AGENT_PREFER_OPENAI_WRITES", true),
 

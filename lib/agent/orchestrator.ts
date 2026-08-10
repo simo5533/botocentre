@@ -382,7 +382,7 @@ export async function runAgentChat(input: {
       )
       const msg = modelReady
         ? writeHint
-          ? "Précisez l’ordre (ex. « Supprime l’élève #12 » avec confirmation, ou « Affiche les impayés »)."
+          ? "Précisez la tâche (ex. « Supprime l’élève #12 » avec confirmation, ou « Affiche les impayés »)."
           : "Précisez votre demande."
         : writeHint
           ? `Modèle local indisponible (${health.error || "hors ligne"}). Relancez Ollama, ou activez le repli OpenAI (AGENT_FALLBACK_OPENAI + clé). Les suppressions/paiements ne passent pas en mode heuristique.`
