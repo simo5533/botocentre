@@ -1,0 +1,67 @@
+/** Messages utilisateur après exécution d’un outil agent. */
+export function formatToolResultForUser(toolName: string, result: unknown, locale: string): string {
+  const data = (result || {}) as Record<string, unknown>
+  if (toolName === "getAdminStatsSummary" || toolName === "admin_get_dashboard_summary") {
+    return locale.startsWith("ar") || locale === "darija"
+      ? `ملخص: ${data.totalStudents} تلميذ، ${data.pendingEnrollments ?? data.pendingEnrollmentRequests} طلب تسجيل، ${data.pendingAttestations} شهادة قيد المعالجة.`
+      : `Résumé : ${data.totalStudents} élève(s), ${data.pendingEnrollments ?? data.pendingEnrollmentRequests} inscription(s) en attente, ${data.pendingAttestations} attestation(s) en cours.`
+  }
+  if (toolName === "listUnpaidStudents" || toolName === "admin_get_unpaid_students") {
+    const students = (data.students as Array<{ name: string; annee?: string; className?: string | null }>) || []
+    const lines = students.slice(0, 12).map((s) => `• ${s.name}${s.className || s.annee ? ` — ${s.className || s.annee}` : ""}`)
+    return `Élèves sans paiement (${data.yearMonth}) — ${data.count} :\n${lines.join("\n") || "Aucun."}`
+  }
+  if (toolName === "listPendingEnrollments" || toolName === "admin_list_registration_requests") {
+    if (data.counts) {
+      const counts = data.counts as Record<string, number>
+      return `Demandes — En attente : ${counts.PENDING}, Acceptées : ${counts.APPROVED}, Refusées : ${counts.REJECTED}.`
+    }
+    const items = (data.items as Array<{ id: number; firstName: string; lastName: string }>) || []
+    return `Demandes en attente (${items.length}) :\n${items.map((i) => `• #${i.id} ${i.firstName} ${i.lastName}`).join("\n") || "Aucune."}`
+  }
+  if (toolName === "listStudents" || toolName === "admin_list_students") {
+    const items =
+      (data.items as Array<{ firstName: string; lastName: string; email: string }>) ||
+      (data.students as Array<{ name: string; email: string }>) ||
+      []
+    const lines = items.map((s) =>
+      "name" in s && s.name
+        ? `• ${s.name} <${s.email}>`
+        : `• ${(s as { firstName: string }).firstName} ${(s as { lastName: string }).lastName} <${s.email}>`,
+    )
+    return `Élèves (${data.count ?? data.total ?? items.length}) :\n${lines.join("\n") || "Aucun résultat."}`
+  }
+  if (toolName === "createStudent") {
+    const student = data.student as {
+      id?: number
+      firstName?: string
+      lastName?: string
+      email?: string
+      annee?: string
+    }
+    const pwd = data.temporaryPassword as string | undefined
+    return [
+      `L’élève ${student?.firstName} ${student?.lastName} a été créé avec succès.`,
+      `Identifiant : ${student?.id}`,
+      `E-mail : ${student?.email}`,
+      student?.annee ? `Classe scolaire : ${student.annee}` : null,
+      pwd ? `Mot de passe temporaire : ${pwd}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n")
+  }
+  if (toolName === "recordPayment") {
+    const entry = data.entry as { id?: number; studentId?: number; yearMonth?: string; amount?: number }
+    return `Paiement enregistré : ${entry?.amount} MAD — ${entry?.yearMonth} — élève #${entry?.studentId}. Référence : ${entry?.id}.`
+  }
+  if (toolName === "professor_get_today_schedule") {
+    const slots = (data.slots as Array<{ className: string; module: string; startTime: string; endTime: string }>) || []
+    return `Emploi du temps aujourd’hui (${data.date}) :\n${slots.map((s) => `• ${s.startTime}–${s.endTime} — ${s.className} (${s.module})`).join("\n") || "Aucun cours aujourd’hui."}`
+  }
+  if (toolName === "professor_list_own_classes") {
+    const classes = (data.classes as Array<{ name: string; modules: string[] }>) || []
+    return `Vos classes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucune classe."}`
+  }
+  if (typeof data.message === "string" && data.message) return data.message
+  return typeof result === "string" ? result : JSON.stringify(result, null, 2).slice(0, 1200)
+}

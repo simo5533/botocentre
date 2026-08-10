@@ -17,8 +17,8 @@ function envInt(name: string, fallback: number): number {
 export const agentConfig = {
   /** Kill switch global */
   enabled: envBool("AGENT_ENABLED", true),
-  /** Phase 1 : lecture seule (écritures bloquées même si outils enregistrés) */
-  readOnly: envBool("AGENT_READ_ONLY", true),
+  /** Phase 1 : lecture seule — défaut false pour permettre les écritures agent */
+  readOnly: envBool("AGENT_READ_ONLY", false),
   adminEnabled: envBool("AGENT_ADMIN_ENABLED", true),
   professorEnabled: envBool("AGENT_PROFESSOR_ENABLED", true),
 
@@ -47,7 +47,7 @@ export const agentConfig = {
     accountCreation: envBool("AGENT_ENABLE_ACCOUNT_CREATION", false),
     professorAbsenceWrite: envBool("AGENT_ENABLE_PROFESSOR_ABSENCE_WRITE", false),
     professorGradeDraft: envBool("AGENT_ENABLE_PROFESSOR_GRADE_DRAFT", false),
-    writesEnabled: envBool("AGENT_WRITES_ENABLED", false),
+    writesEnabled: envBool("AGENT_WRITES_ENABLED", true),
     ragEnabled: envBool("AGENT_RAG_ENABLED", false),
     voiceEnabled: envBool("AGENT_VOICE_ENABLED", false),
   },
@@ -79,6 +79,11 @@ export const agentConfig = {
    * Défaut true — évite un assistant bloqué quand le local échoue.
    */
   fallbackOpenAiWhenLocalDown: envBool("AGENT_FALLBACK_OPENAI", true),
+
+  /**
+   * Ordres d’écriture admin → OpenAI direct (plus fiable que qwen3:1.7b pour createStudent, etc.).
+   */
+  preferOpenAiForAdminWrites: envBool("AGENT_PREFER_OPENAI_WRITES", true),
 
   /**
    * Confiance minimale pour exécuter un outil en mode heuristique (sans LLM).

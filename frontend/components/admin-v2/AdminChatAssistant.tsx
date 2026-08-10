@@ -232,14 +232,18 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
           body: JSON.stringify({ pendingActionId, portal: "admin" }),
         })
         const data = await res.json()
+        const msgText = data?.success
+          ? (data.data?.message as string) ||
+            (data.data?.toolResult
+              ? JSON.stringify(data.data.toolResult)
+              : "Action confirmée.")
+          : data?.error || "Confirmation refusée."
         setMessages((prev) => [
           ...prev,
           {
             id: `c-${Date.now()}`,
             sender: "assistant",
-            text: data?.success
-              ? data.data?.message || "Action confirmée."
-              : data?.error || "Confirmation refusée.",
+            text: msgText,
           },
         ])
       } catch {

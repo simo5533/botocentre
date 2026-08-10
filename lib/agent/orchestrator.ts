@@ -1,14 +1,5 @@
 import { randomUUID } from "crypto"
-import {
-  AgentDecisionSchema,
-  type AgentChatRequest,
-  type AgentChatResponse,
-  type AgentContext,
-  type AgentDecision,
-  type AgentRole,
-  type AgentTimelineStep,
-  type IntentResult,
-} from "./types"
+import { AgentDecisionSchema, type AgentChatRequest, type AgentChatResponse, type AgentContext, type AgentDecision, type AgentLocale, type AgentRole, type AgentTimelineStep, type IntentResult } from "./types"
 import { agentConfig } from "./config"
 import { detectLocale } from "./language"
 import { localModelClient } from "./model-client"
@@ -28,6 +19,8 @@ import { GLOBAL_SYSTEM_PROMPT } from "./prompts/global-system"
 import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
 import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
+import { formatToolResultForUser } from "./format-tool-result"
+import { isAdminWriteMessage } from "./write-routing"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "role", "permissions", "adminId"])
 
@@ -96,71 +89,65 @@ function extractSearchQuery(message: string): string | undefined {
   return undefined
 }
 
+function buildConfirmationSummary(
+  toolName: string,
+  args: Record<string, unknown>,
+  fallback?: string,
+): string {
+  if (toolName === "createStudent") {
+    return [
+      "Action proposée : créer un élève",
+      `• Prénom : ${args.firstName ?? "?"}`,
+      `• Nom : ${args.lastName ?? "?"}`,
+      `• E-mail : ${args.email ?? "?"}`,
+      `• Classe : ${args.annee ?? "?"}`,
+      "",
+      "Cliquez **Confirmer** pour créer le compte.",
+    ].join("\n")
+  }
+  return fallback || `Exécuter ${toolName}`
+}
+
+async function tryOpenAiWritePath(
+  context: AgentContext,
+  conversationId: string,
+  requestId: string,
+  message: string,
+  locale: AgentLocale,
+): Promise<AgentChatResponse | null> {
+  if (context.role !== "ADMIN" || !isAdminWriteMessage(message)) return null
+  if (!agentConfig.preferOpenAiForAdminWrites && !agentConfig.fallbackOpenAiWhenLocalDown) {
+    return null
+  }
+  const fb = await runAdminOpenAiFallback(message, context)
+  if (!fb.ok) return null
+  await appendAgentMessage({ conversationId, role: "assistant", content: fb.answer }).catch(() => undefined)
+  return {
+    requestId,
+    conversationId,
+    state: "COMPLETED",
+    locale,
+    message: fb.answer,
+    timeline: [
+      { id: "auth", label: "Authentification", status: "done" },
+      { id: "lang", label: "Langue", status: "done" },
+      { id: "intent", label: "Intention", status: "done" },
+      { id: "perm", label: "Permissions", status: "done" },
+      { id: "exec", label: "Exécution", status: "done" },
+      { id: "verify", label: "Vérification", status: "done" },
+    ],
+    usedLocalModel: false,
+    usedFallback: true,
+    localModelAvailable: false,
+    suggestions: ["Liste les élèves", "Afficher les impayés"],
+  }
+}
+
 function extractClassId(message: string, selectedEntityId: string | null): number | undefined {
   if (selectedEntityId && /^\d+$/.test(selectedEntityId)) return Number(selectedEntityId)
   const m = message.match(/class(?:e)?\s*(?:id\s*)?(\d+)/i)
   if (m) return Number(m[1])
   return undefined
-}
-
-function formatToolResultForUser(toolName: string, result: unknown, locale: string): string {
-  const data = (result || {}) as Record<string, unknown>
-  if (toolName === "getAdminStatsSummary" || toolName === "admin_get_dashboard_summary") {
-    return locale.startsWith("ar") || locale === "darija"
-      ? `ملخص: ${data.totalStudents} تلميذ، ${data.pendingEnrollments ?? data.pendingEnrollmentRequests} طلب تسجيل، ${data.pendingAttestations} شهادة قيد المعالجة.`
-      : `Résumé : ${data.totalStudents} élève(s), ${data.pendingEnrollments ?? data.pendingEnrollmentRequests} inscription(s) en attente, ${data.pendingAttestations} attestation(s) en cours.`
-  }
-  if (toolName === "listUnpaidStudents" || toolName === "admin_get_unpaid_students") {
-    const students = (data.students as Array<{ name: string; annee?: string; className?: string | null }>) || []
-    const lines = students.slice(0, 12).map((s) => `• ${s.name}${s.className || s.annee ? ` — ${s.className || s.annee}` : ""}`)
-    return `Élèves sans paiement (${data.yearMonth}) — ${data.count} :\n${lines.join("\n") || "Aucun."}`
-  }
-  if (toolName === "listPendingEnrollments" || toolName === "admin_list_registration_requests") {
-    if (data.counts) {
-      const counts = data.counts as Record<string, number>
-      return `Demandes — En attente : ${counts.PENDING}, Acceptées : ${counts.APPROVED}, Refusées : ${counts.REJECTED}.`
-    }
-    const items = (data.items as Array<{ id: number; firstName: string; lastName: string }>) || []
-    return `Demandes en attente (${items.length}) :\n${items.map((i) => `• #${i.id} ${i.firstName} ${i.lastName}`).join("\n") || "Aucune."}`
-  }
-  if (toolName === "listStudents" || toolName === "admin_list_students") {
-    const items = (data.items as Array<{ firstName: string; lastName: string; email: string }>) ||
-      (data.students as Array<{ name: string; email: string }>) ||
-      []
-    const lines = items.map((s) =>
-      "name" in s && s.name
-        ? `• ${s.name} <${s.email}>`
-        : `• ${(s as { firstName: string }).firstName} ${(s as { lastName: string }).lastName} <${s.email}>`,
-    )
-    return `Élèves (${data.count ?? data.total ?? items.length}) :\n${lines.join("\n") || "Aucun résultat."}`
-  }
-  if (toolName === "createStudent") {
-    const student = data.student as { id?: number; firstName?: string; lastName?: string; email?: string; annee?: string }
-    const pwd = data.temporaryPassword as string | undefined
-    return [
-      `L’élève ${student?.firstName} ${student?.lastName} a été créé.`,
-      `Identifiant : ${student?.id}`,
-      `E-mail : ${student?.email}`,
-      student?.annee ? `Classe scolaire : ${student.annee}` : null,
-      pwd ? `Mot de passe temporaire : ${pwd}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n")
-  }
-  if (toolName === "recordPayment") {
-    const entry = data.entry as { id?: number; studentId?: number; yearMonth?: string; amount?: number }
-    return `Paiement enregistré : ${entry?.amount} MAD — ${entry?.yearMonth} — élève #${entry?.studentId}. Référence : ${entry?.id}.`
-  }
-  if (toolName === "professor_get_today_schedule") {
-    const slots = (data.slots as Array<{ className: string; module: string; startTime: string; endTime: string }>) || []
-    return `Emploi du temps aujourd’hui (${data.date}) :\n${slots.map((s) => `• ${s.startTime}–${s.endTime} — ${s.className} (${s.module})`).join("\n") || "Aucun cours aujourd’hui."}`
-  }
-  if (toolName === "professor_list_own_classes") {
-    const classes = (data.classes as Array<{ name: string; modules: string[] }>) || []
-    return `Vos classes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucune classe."}`
-  }
-  if (typeof data.message === "string" && data.message) return data.message
-  return typeof result === "string" ? result : JSON.stringify(result, null, 2).slice(0, 1200)
 }
 
 async function planWithLocalModel(
@@ -272,6 +259,15 @@ export async function runAgentChat(input: {
     }
   }
 
+  const writeViaOpenAi = await tryOpenAiWritePath(
+    context,
+    conversationId,
+    requestId,
+    input.request.message,
+    locale,
+  )
+  if (writeViaOpenAi) return writeViaOpenAi
+
   const timeline: AgentTimelineStep[] = [
     { id: "auth", label: "Authentification", status: "done" },
     { id: "lang", label: "Langue", status: "done" },
@@ -302,8 +298,16 @@ export async function runAgentChat(input: {
       decision = repaired.decision
       if (!decision) {
         timeline[2].status = "done"
+        const openAiRetry = await tryOpenAiWritePath(
+          context,
+          conversationId,
+          requestId,
+          input.request.message,
+          locale,
+        )
+        if (openAiRetry) return openAiRetry
         const msg =
-          "Je n’ai pas pu interpréter la demande de façon structurée. Reformulez plus précisément (ex. « Afficher les impayés », « Mon emploi du temps »)."
+          "Je n’ai pas pu interpréter la demande de façon structurée. Reformulez plus précisément (ex. « Ajoute l’élève Sara Benali, email sara@test.com, 5ème A »)."
         await appendAgentMessage({ conversationId, role: "assistant", content: msg }).catch(() => undefined)
         return {
           requestId,
@@ -519,7 +523,11 @@ export async function runAgentChat(input: {
       role: context.role,
       toolName: tool.name,
       arguments: args,
-      humanSummary: decision?.userFacingSummary || `Exécuter ${tool.name}`,
+      humanSummary: buildConfirmationSummary(
+        tool.name,
+        args,
+        decision?.userFacingSummary || `Exécuter ${tool.name}`,
+      ),
       riskLevel: tool.riskLevel,
     })
     return {

@@ -14,6 +14,7 @@ import { canUseTool, permissionsForRole } from "@/lib/agent/permission-engine"
 import { resolveSchoolFromAdminId } from "@/lib/agent/school-context"
 import { logAgentAudit } from "@/lib/agent/audit"
 import type { AgentContext, AgentRole } from "@/lib/agent/types"
+import { formatToolResultForUser } from "@/lib/agent/format-tool-result"
 import { randomUUID } from "crypto"
 import { logger } from "@/lib/logger"
 
@@ -153,9 +154,10 @@ export async function POST(req: Request) {
         status: "SUCCESS",
         details: { pendingActionId: claimed.id, idempotencyKey: claimed.idempotencyKey },
       })
+      const userMessage = formatToolResultForUser(tool.name, result, context.locale)
       return successResponse({
         state: "COMPLETED",
-        message: "Action confirmée et exécutée.",
+        message: userMessage,
         toolName: tool.name,
         toolResult: result,
         pendingActionId: claimed.id,
