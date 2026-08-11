@@ -926,12 +926,15 @@ function monday0FromDate(dateStr: string): number {
   return js === 0 ? 6 : js - 1
 }
 
+type SlotResolveOk = { ok: true; slot: { id: number; subject: string; classId: number } }
+type SlotResolveErr = { ok: false; error: string }
+
 async function resolveSlotForAbsence(opts: {
   studentId: number
   date: string
   slotId?: number
   classId?: number
-}): Promise<{ ok: true; slot: { id: number; subject: string; classId: number } } | { ok: false; error: string }> {
+}): Promise<SlotResolveOk | SlotResolveErr> {
   if (opts.slotId) {
     const slot = await prisma.classScheduleSlot.findUnique({
       where: { id: opts.slotId },
@@ -995,19 +998,22 @@ async function execCreateAbsence(args: Record<string, unknown>): Promise<AdminTo
     slotId: num(args.slotId),
     classId: num(args.classId),
   })
-  if (!slotRes.ok) return { success: false, error: slotRes.error }
+  if (slotRes.ok === false) {
+    return { success: false, error: slotRes.error }
+  }
+  const slot = slotRes.slot
 
   const justified = typeof args.justified === "boolean" ? args.justified : undefined
   const absence = await prisma.classAbsence.upsert({
     where: {
       classScheduleSlotId_studentId_date: {
-        classScheduleSlotId: slotRes.slot.id,
+        classScheduleSlotId: slot.id,
         studentId,
         date,
       },
     },
     create: {
-      classScheduleSlotId: slotRes.slot.id,
+      classScheduleSlotId: slot.id,
       studentId,
       date,
       ...(justified !== undefined ? { justified } : {}),
@@ -1021,8 +1027,8 @@ async function execCreateAbsence(args: Record<string, unknown>): Promise<AdminTo
     data: {
       absence,
       studentName: resolved.match.label,
-      subject: slotRes.slot.subject,
-      message: `Absence enregistrée pour ${resolved.match.label} le ${date} (${slotRes.slot.subject}).`,
+      subject: slot.subject,
+      message: `Absence enregistrée pour ${resolved.match.label} le ${date} (${slot.subject}).`,
     },
   }
 }
