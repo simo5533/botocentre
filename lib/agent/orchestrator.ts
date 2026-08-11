@@ -193,7 +193,7 @@ async function tryKeywordCommandPath(
     const profTool = getTool(cmd.toolName)
     if (!profTool) return null
     const allowed = canUseTool(profTool, context)
-    if (!allowed.ok) {
+    if (allowed.ok === false) {
       await appendAgentMessage({ conversationId, role: "assistant", content: allowed.reason }).catch(() => undefined)
       return {
         requestId,
