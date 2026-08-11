@@ -9,6 +9,12 @@ import { logger } from "@/lib/logger"
 import { createStudentRecord, UNASSIGNED_ANNEE } from "@/lib/admin/create-student"
 import { ENROLLMENT_STATUS } from "@/lib/enrollment/constants"
 import { ANNEES_VALIDES, getNiveauForAnnee, NIVEAUX, TOUTES_ANNEES } from "@/lib/school-levels"
+import {
+  extractEmail,
+  extractStudentNameQuery,
+  resolveStudentFromArgs,
+  studentLookupWhere,
+} from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import type { AdminToolDefinition, AdminToolResult } from "./admin-tool-types"
 
 function num(v: unknown): number | undefined {
@@ -70,17 +76,21 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "deleteStudent",
-    description: "Supprime définitivement un élève (studentId). Action irréversible.",
+    description:
+      "Supprime définitivement un élève. Identifie par studentId, email, ou firstName+lastName / name. Action irréversible.",
     parameters: {
       type: "object",
       properties: {
-        studentId: { type: "number", description: "ID élève" },
+        studentId: { type: "number", description: "ID élève si connu" },
+        email: { type: "string", description: "E-mail de l’élève" },
+        firstName: { type: "string", description: "Prénom" },
+        lastName: { type: "string", description: "Nom" },
+        name: { type: "string", description: "Nom complet si prénom/nom non séparés" },
         confirm: {
           type: "boolean",
-          description: "Doit être true pour confirmer la suppression",
+          description: "true pour confirmer la suppression",
         },
       },
-      required: ["studentId", "confirm"],
     },
   },
   {
@@ -96,12 +106,15 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "getStudent",
-    description: "Détail d’un élève par id ou email.",
+    description: "Détail d’un élève par id, email ou nom.",
     parameters: {
       type: "object",
       properties: {
         studentId: { type: "number", description: "ID" },
         email: { type: "string", description: "Email" },
+        firstName: { type: "string", description: "Prénom" },
+        lastName: { type: "string", description: "Nom" },
+        name: { type: "string", description: "Nom complet" },
       },
     },
   },
@@ -517,17 +530,20 @@ async function execUpdateStudent(args: Record<string, unknown>): Promise<AdminTo
 }
 
 async function execDeleteStudent(args: Record<string, unknown>): Promise<AdminToolResult> {
-  const studentId = num(args.studentId)
-  if (!studentId) return { success: false, error: "studentId requis" }
+  const resolved = await resolveStudentFromArgs(args)
+  if (resolved.status === "ambiguous") return { success: false, error: resolved.message }
+  if (resolved.status !== "resolved") {
+    return { success: false, error: resolved.message }
+  }
   if (args.confirm !== true) {
     return { success: false, error: "confirm=true obligatoire pour supprimer" }
   }
   try {
     const student = await prisma.student.delete({
-      where: { id: studentId },
+      where: { id: resolved.match.id },
       select: { id: true, firstName: true, lastName: true, email: true },
     })
-    return { success: true, data: { deleted: student, message: "Élève supprimé." } }
+    return { success: true, data: { deleted: student, message: `Élève ${student.firstName} ${student.lastName} supprimé.` } }
   } catch (e) {
     return { success: false, error: e instanceof Error ? e.message : "Suppression impossible" }
   }
@@ -536,12 +552,13 @@ async function execDeleteStudent(args: Record<string, unknown>): Promise<AdminTo
 async function execListStudents(args: Record<string, unknown>): Promise<AdminToolResult> {
   const q = str(args.q)
   const take = Math.min(50, Math.max(1, num(args.take) || 20))
+  const email = extractEmail(q)
+  const name = extractStudentNameQuery(q) || q
   const where = q
     ? {
         OR: [
-          { email: { contains: q } },
-          { firstName: { contains: q } },
-          { lastName: { contains: q } },
+          ...(email ? [{ email: { equals: email, mode: "insensitive" as const } }] : []),
+          ...((studentLookupWhere(name) as { OR: object[] }).OR ?? []),
         ],
       }
     : {}
@@ -567,11 +584,11 @@ async function execListStudents(args: Record<string, unknown>): Promise<AdminToo
 }
 
 async function execGetStudent(args: Record<string, unknown>): Promise<AdminToolResult> {
-  const studentId = num(args.studentId)
-  const email = str(args.email).toLowerCase()
-  if (!studentId && !email) return { success: false, error: "studentId ou email requis" }
-  const student = await prisma.student.findFirst({
-    where: studentId ? { id: studentId } : { email },
+  const resolved = await resolveStudentFromArgs(args)
+  if (resolved.status === "ambiguous") return { success: false, error: resolved.message }
+  if (resolved.status !== "resolved") return { success: false, error: resolved.message }
+  const student = await prisma.student.findUnique({
+    where: { id: resolved.match.id },
     select: {
       id: true,
       firstName: true,

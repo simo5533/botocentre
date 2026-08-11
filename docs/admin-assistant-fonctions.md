@@ -1,7 +1,9 @@
 # Agent IA admin BotoSchool — fonctions disponibles
 
 L’**Agent IA** (icône dashboard **et** bouton flottant) appelle ces outils pour **lire et écrire** en base.  
-Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/admin-ai-tools.ts`.
+Source code : `ai/assistant/admin-action-tools.ts` + `lib/agent/tools/admin-tool-registry.ts`.
+
+Catalogue global de l’app : `docs/FONCTIONS_APP.md`.
 
 ---
 
@@ -9,18 +11,17 @@ Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/a
 
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
-| `createStudent` | Écriture | Crée un élève | **Requis :** `firstName`, `lastName`, `email`, `annee`. Optionnel : `password`, `phone`, `classId`, `fatherName`, `motherName`, `codeMassar` |
+| `createStudent` | Écriture | Crée un élève | **Requis :** `firstName`, `lastName`, `email`. Optionnel : `annee`, `password`, `phone`, `classId`, `fatherName`, `motherName`, `codeMassar` |
 | `updateStudent` | Écriture | Modifie un élève | **Requis :** `studentId`. Optionnel : `firstName`, `lastName`, `email`, `phone`, `annee`, `classId` (0 = retirer), `password`, `isLoginBlocked`, `financialStatus` (`PAID` \| `UNPAID`) |
-| `deleteStudent` | Écriture | Supprime un élève (irréversible) | **Requis :** `studentId`, `confirm` = `true` |
+| `deleteStudent` | Écriture | Supprime un élève (irréversible) | **Requis :** `studentId` (+ confirmation UI) |
 | `listStudents` | Lecture | Liste / recherche | Optionnel : `q` (nom/email), `take` (défaut 20) |
 | `getStudent` | Lecture | Détail d’un élève | `studentId` **ou** `email` |
 
-**Exemples de prompts**
-- « Crée un élève Sara Benali, email sara@test.com, année 5ème A »
+**Exemples**
+- « Ajoute Sara Benali, email sara@test.com »
 - « Liste les élèves qui s’appellent Dupont »
-- « Affiche le détail de l’élève #42 »
 - « Bloque la connexion de l’élève #12 »
-- « Supprime l’élève #99 » *(l’assistant demandera confirmation)*
+- « Supprime l’élève #99 » *(bouton Confirmer)*
 
 ---
 
@@ -30,10 +31,7 @@ Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/a
 |-------|------|-------------|------------|
 | `listUnpaidStudents` | Lecture | Élèves sans paiement du mois | Optionnel : `yearMonth` (`AAAA-MM`), `take` |
 | `recordPayment` | Écriture | Enregistre un paiement mensuel | **Requis :** `studentId`, `amount`. Optionnel : `yearMonth`, `note`, `paymentMethod` (`CASH` \| `CHEQUE` \| `TRANSFER` \| `OTHER`) |
-
-**Exemples**
-- « Affiche les impayés »
-- « Enregistre 500 MAD pour l’élève 45 en espèces »
+| `deletePayment` | Écriture | Supprime un paiement | **Requis :** `paymentId` (+ confirmation UI) |
 
 ---
 
@@ -45,23 +43,16 @@ Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/a
 | `approveEnrollment` | Écriture | Approuve + crée le compte élève | **Requis :** `enrollmentId`, `password` (≥6). Optionnel : `classId` |
 | `rejectEnrollment` | Écriture | Refuse une demande | **Requis :** `enrollmentId`, `rejectionReason` |
 
-**Exemples**
-- « Montre les demandes d’inscription en attente »
-- « Approuve l’inscription #8 avec mot de passe Temp1234 »
-- « Refuse l’inscription #3 : dossier incomplet »
-
 ---
 
 ## Classes
 
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
-| `listClasses` | Lecture | Liste classes + effectifs | Optionnel : `annee`, `filiere` (`Primaire` \| `Collège` \| `Lycée`) |
-| `createClass` | Écriture | Crée une classe | Optionnel : `annee`, `filiere`, `capacity` (défaut 30) |
-
-**Exemples**
-- « Liste les classes du collège »
-- « Crée une classe Primaire capacité 25 »
+| `listClasses` | Lecture | Liste classes + effectifs | Optionnel : `annee`, `filiere` |
+| `createClass` | Écriture | Crée une classe | Optionnel : `annee`, `filiere`, `capacity`, `name` |
+| `updateClass` | Écriture | Modifie une classe | **Requis :** `classId`. Optionnel : `name`, `filiere`, `annee`, `capacity` |
+| `deleteClass` | Écriture | Supprime une classe (élèves détachés) | **Requis :** `classId` (+ confirmation UI) |
 
 ---
 
@@ -70,11 +61,8 @@ Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/a
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
 | `listAbsences` | Lecture | Absences récentes | Optionnel : `studentId`, `take` |
-| `justifyAbsence` | Écriture | Justifiée / non justifiée | **Requis :** `absenceId`, `justified` (`true` \| `false`) |
-
-**Exemples**
-- « Liste les absences »
-- « Marque l’absence #15 comme justifiée »
+| `justifyAbsence` | Écriture | Justifiée / non justifiée | **Requis :** `absenceId`, `justified` |
+| `deleteAbsence` | Écriture | Supprime une absence | **Requis :** `absenceId` (+ confirmation UI) |
 
 ---
 
@@ -85,25 +73,18 @@ Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/a
 | `listAttestations` | Lecture | Demandes d’attestation | Optionnel : `status` (`EN_COURS` \| `TERMINEE` \| `ANNULEE`), `take` |
 | `updateAttestationStatus` | Écriture | Change le statut | **Requis :** `attestationId`, `status` |
 
-**Exemples**
-- « Attestations en cours »
-- « Passe l’attestation #7 en TERMINEE »
-
 ---
 
 ## Calendrier
 
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
-| `listCalendarEvents` | Lecture | Événements calendrier | Optionnel : `take` |
+| `listCalendarEvents` | Lecture | Événements | Optionnel : `take` |
 | `createCalendarEvent` | Écriture | Crée un événement | **Requis :** `title`, `date`, `type`, `category`. Optionnel : `description` |
+| `updateCalendarEvent` | Écriture | Modifie un événement | **Requis :** `eventId` + champs |
+| `deleteCalendarEvent` | Écriture | Supprime un événement | **Requis :** `eventId` (+ confirmation UI) |
 
-**Types** : `event` \| `exam` \| `inscription` \| `holiday` \| `semester` \| `excursion`  
-**Date** : texte affiché (ex. `15 septembre 2026`)
-
-**Exemples**
-- « Liste le calendrier »
-- « Crée un examen Maths le 20 septembre 2026, catégorie Examens »
+**Types** : `event` \| `exam` \| `inscription` \| `holiday` \| `semester` \| `excursion`
 
 ---
 
@@ -111,65 +92,48 @@ Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/a
 
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
-| `listPersonnel` | Lecture | Liste admins / profs / secrétariat / chauffeurs | Optionnel : `role` (`SUPER_ADMIN` \| `SCOLARITE` \| `PROFESSEUR` \| `DRIVER`), `take` |
-
-**Exemple**
-- « Liste les professeurs »
-
----
-
-## Statistiques (dashboard)
-
-| Outil | Type | Description | Paramètres |
-|-------|------|-------------|------------|
-| `getAdminStatsSummary` | Lecture | KPI (élèves, attestations, etc.) | — |
-
-**Exemple**
-- « Résume le dashboard » / « Donne les stats »
+| `listPersonnel` | Lecture | Liste le personnel | Optionnel : `role`, `take` |
+| `createPersonnel` | Écriture | Crée un compte | **Requis :** `firstName`, `lastName`, `email`. Optionnel : `role` (`PROFESSEUR` par défaut), `password`, `phone` |
+| `updatePersonnel` | Écriture | Modifie | **Requis :** `personnelId` + champs |
+| `deletePersonnel` | Écriture | Désactive le compte | **Requis :** `personnelId` (+ confirmation UI) |
 
 ---
 
-## Guides UI (pas d’écriture en base)
+## Statistiques
 
-Utilisés seulement si on demande **comment** / **où cliquer**.
+| Outil | Type | Description |
+|-------|------|-------------|
+| `getAdminStatsSummary` | Lecture | KPI dashboard |
+
+---
+
+## Guides UI
 
 | Outil | Description |
 |-------|-------------|
-| `explainAdminFeature` | Explique une rubrique du panneau (paramètre `feature`) |
-| `getAdminPortalOverview` | Vue d’ensemble pour nouveaux admins |
-| `listAdminSections` | Liste des sections du menu |
-
-**Rubriques `feature` possibles** : `overview`, `dashboard`, `students`, `inscriptions`, `classes`, `archives`, `absences`, `base_donnees`, `bulletin`, `payments`, `parent_messages`, `association_parents`, `modules_par_annee`, `decisions`, `orientation`, `attestations`, `massar`, `calendar`, `canteen`, `transport`, `transport_live`, `objets_perdus`, `personnel`, `kb`, `audit_logs`, `settings`, `assistant`
+| `explainAdminFeature` | Explique une rubrique (`feature`) |
+| `getAdminPortalOverview` | Vue d’ensemble |
+| `listAdminSections` | Liste du menu |
 
 ---
 
-## Récap rapide
+## Récap
 
 | Domaine | Lecture | Écriture |
 |---------|---------|----------|
 | Élèves | `listStudents`, `getStudent` | `createStudent`, `updateStudent`, `deleteStudent` |
-| Paiements | `listUnpaidStudents` | `recordPayment` |
+| Paiements | `listUnpaidStudents` | `recordPayment`, `deletePayment` |
 | Inscriptions | `listPendingEnrollments` | `approveEnrollment`, `rejectEnrollment` |
 | Classes | `listClasses` | `createClass`, `updateClass`, `deleteClass` |
 | Absences | `listAbsences` | `justifyAbsence`, `deleteAbsence` |
 | Attestations | `listAttestations` | `updateAttestationStatus` |
 | Calendrier | `listCalendarEvents` | `createCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent` |
 | Personnel | `listPersonnel` | `createPersonnel`, `updatePersonnel`, `deletePersonnel` |
-| Paiements | `listUnpaidStudents` | `recordPayment`, `deletePayment` |
 | Stats | `getAdminStatsSummary` | — |
-| Guides | `explainAdminFeature`, `getAdminPortalOverview`, `listAdminSections` | — |
+| Guides | 3 outils | — |
 
-**Total : 32 outils** (29 actions métier + 3 guides).
-
----
-
-## Règles importantes
-
-1. Un ordre clair → l’assistant **appelle l’outil** (il ne dit pas « c’est fait » sans succès réel).
-2. Suppression élève : confirmation explicite (`confirm=true`).
-3. Champs manquants : une question courte, puis exécution.
-4. Après succès : résumé concret (ids, emails, montants, mots de passe générés).
+**Total : 32 outils** (29 actions + 3 guides).
 
 ---
 
-*Dernière mise à jour : aligné sur le code assistant admin OpenAI (`/api/admin/chat`).*
+*Dernière mise à jour : Agent IA CRUD (août 2026).*

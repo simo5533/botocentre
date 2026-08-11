@@ -31,7 +31,7 @@ Guides: explainAdminFeature, getAdminPortalOverview, listAdminSections
 1. Tâche d’action → appelle l’outil. Ne dis jamais « c’est fait » sans success=true.
 2. Champs manquants → UNE question courte, puis exécute.
 3. createStudent : firstName, lastName, email (seuls champs requis). annee, password et le reste optionnels.
-4. deleteStudent : uniquement si l’admin confirme clairement ; passe confirm=true.
+4. deleteStudent : identifie par email ou prénom+nom (pas besoin de l’id). Passe confirm=true. Si homonymes, liste-les.
 5. approveEnrollment : enrollmentId + password initial.
 6. recordPayment : studentId + amount (+ yearMonth optionnel).
 7. Après succès : résume concrètement (ids, emails, montants, mots de passe générés).

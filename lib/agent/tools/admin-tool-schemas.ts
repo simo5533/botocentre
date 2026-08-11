@@ -38,11 +38,18 @@ export const updateStudentSchema = z
 
 export const deleteStudentSchema = z
   .object({
-    studentId: z.coerce.number().int().positive(),
+    studentId: z.coerce.number().int().positive().optional(),
+    email: z.string().trim().email().max(160).optional(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    name: z.string().trim().min(1).max(160).optional(),
     /** Injecté uniquement par /api/agent/confirm — jamais par le LLM. */
     confirm: z.literal(true).optional(),
   })
   .strict()
+  .refine((v) => v.studentId != null || v.email != null || v.name != null || (v.firstName != null && v.lastName != null), {
+    message: "studentId, email ou nom requis",
+  })
 
 export const listStudentsSchema = z
   .object({
@@ -55,11 +62,15 @@ export const getStudentSchema = z
   .object({
     studentId: z.coerce.number().int().positive().optional(),
     email: z.string().trim().email().optional(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    name: z.string().trim().min(1).max(160).optional(),
   })
   .strict()
-  .refine((v) => v.studentId != null || v.email != null, {
-    message: "studentId ou email requis",
-  })
+  .refine(
+    (v) => v.studentId != null || v.email != null || v.name != null || (v.firstName != null && v.lastName != null),
+    { message: "studentId, email ou nom requis" },
+  )
 
 export const listUnpaidStudentsSchema = z
   .object({

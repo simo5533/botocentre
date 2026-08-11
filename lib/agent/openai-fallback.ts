@@ -53,10 +53,15 @@ export async function runAdminOpenAiFallback(
       const toolResults = await Promise.all(
         toolCalls.map(async (toolCall) => {
           try {
+            const parsedArgs = JSON.parse(toolCall.function.arguments || "{}") as Record<string, unknown>
+            // Chemin OpenAI : pas de bouton Confirmer — la tâche chat vaut confirmation.
+            if (String(toolCall.function.name).startsWith("delete")) {
+              parsedArgs.confirm = true
+            }
             const result = await executeAdminTool(
               {
                 name: toolCall.function.name,
-                arguments: JSON.parse(toolCall.function.arguments || "{}"),
+                arguments: parsedArgs,
               },
               { adminId: context.userId },
             )

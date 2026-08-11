@@ -7,6 +7,8 @@ import {
   recordPaymentSchema,
 } from "@/lib/agent/tools/admin-tool-schemas"
 import {
+  extractEmail,
+  extractStudentNameQuery,
   normalizePaymentMethod,
   normalizeYearMonth,
 } from "@/lib/agent/entity-resolution/admin-entity-resolver"
@@ -58,6 +60,16 @@ describe("admin-tool-schemas", () => {
     expect(r.success).toBe(true)
   })
 
+  it("accepte deleteStudent par email", () => {
+    const r = deleteStudentSchema.safeParse({ email: "sara@test.com" })
+    expect(r.success).toBe(true)
+  })
+
+  it("accepte deleteStudent par nom", () => {
+    const r = deleteStudentSchema.safeParse({ firstName: "Sara", lastName: "Benali" })
+    expect(r.success).toBe(true)
+  })
+
   it("recordPayment valide montant", () => {
     const r = recordPaymentSchema.safeParse({
       studentId: 1,
@@ -75,6 +87,14 @@ describe("admin-tool-schemas", () => {
 })
 
 describe("entity normalization", () => {
+  it("extrait un e-mail d’une phrase", () => {
+    expect(extractEmail("Supprime Mohamed email sara@test.com")).toBe("sara@test.com")
+  })
+
+  it("extrait le nom hors mots-outils", () => {
+    expect(extractStudentNameQuery("Supprime l'élève Sara Benali email sara@test.com")).toBe("Sara Benali")
+  })
+
   it("normalise août 2026", () => {
     expect(normalizeYearMonth("août 2026")).toBe("2026-08")
   })

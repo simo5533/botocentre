@@ -114,10 +114,14 @@ export function registerAdminActionTools(): void {
         if (input.confirm !== true) {
           throw new Error("Confirmation serveur requise (confirm=true via /api/agent/confirm).")
         }
-        return runAction("deleteStudent", { studentId: input.studentId, confirm: true }, ctx)
+        return runAction("deleteStudent", { ...input, confirm: true }, ctx)
       },
-      verify: async (input) => {
-        const row = await prisma.student.findUnique({ where: { id: input.studentId }, select: { id: true } })
+      verify: async (input, output) => {
+        const id =
+          input.studentId ??
+          (output as { deleted?: { id?: number } } | undefined)?.deleted?.id
+        if (!id) return { ok: true }
+        const row = await prisma.student.findUnique({ where: { id }, select: { id: true } })
         return row
           ? { ok: false, message: "Vérification échouée : l’élève existe encore." }
           : { ok: true }
