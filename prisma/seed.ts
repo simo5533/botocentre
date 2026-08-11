@@ -85,6 +85,27 @@ async function main() {
   })
   console.log('✅ Created/updated professor:', prof.email)
 
+  const driverPassword = await bcrypt.hash('chauffeur123', 10)
+  const driver = await prisma.admin.upsert({
+    where: { email: 'chauffeur@ecole.ma' },
+    update: {
+      password: driverPassword,
+      role: 'DRIVER',
+      isActive: true,
+      firstName: 'Hassan',
+      lastName: 'El Idrissi',
+    },
+    create: {
+      email: 'chauffeur@ecole.ma',
+      password: driverPassword,
+      firstName: 'Hassan',
+      lastName: 'El Idrissi',
+      role: 'DRIVER',
+      isActive: true,
+    },
+  })
+  console.log('✅ Created/updated driver:', driver.email)
+
   // ============================================================================
   // 2c. CLASSE + EDT POUR LE PROF (prof a un compte et enseigne déjà une classe)
   // ============================================================================
