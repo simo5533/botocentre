@@ -13,6 +13,7 @@ import {
   normalizeYearMonth,
 } from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import { ADMIN_AGENT_TOOL_NAMES } from "@/lib/agent/tools/admin-tool-registry"
+import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
 import { requiresConfirmation } from "@/lib/agent/risk-engine"
 
 describe("admin-tool-schemas", () => {
@@ -93,6 +94,11 @@ describe("entity normalization", () => {
 
   it("extrait le nom hors mots-outils", () => {
     expect(extractStudentNameQuery("Supprime l'élève Sara Benali email sara@test.com")).toBe("Sara Benali")
+  })
+
+  it("parse un paiement « ajouter montant à Omar 2000 dh »", () => {
+    const p = parseRecordPaymentTask("ajouter montant a omar laasri 2000 dh montant de paiment")
+    expect(p).toEqual({ amount: 2000, nameQuery: "omar laasri" })
   })
 
   it("normalise août 2026", () => {

@@ -171,7 +171,7 @@ export function registerAdminActionTools(): void {
           where: { id },
           select: { id: true, studentId: true, amount: true },
         })
-        if (!row || row.studentId !== input.studentId) {
+        if (!row || (input.studentId != null && row.studentId !== input.studentId)) {
           return { ok: false, message: "Vérification échouée : paiement introuvable." }
         }
         return { ok: true }

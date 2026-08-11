@@ -71,7 +71,8 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
   }
   if (toolName === "recordPayment") {
     const entry = data.entry as { id?: number; studentId?: number; yearMonth?: string; amount?: number }
-    return `Paiement enregistré : ${entry?.amount} MAD — ${entry?.yearMonth} — élève #${entry?.studentId}. Référence : ${entry?.id}.`
+    const who = typeof data.studentName === "string" ? data.studentName : `élève #${entry?.studentId}`
+    return `Paiement enregistré : ${entry?.amount} MAD pour ${who} (${entry?.yearMonth}). Référence : ${entry?.id}.`
   }
   if (toolName === "professor_get_today_schedule") {
     const slots = (data.slots as Array<{ className: string; module: string; startTime: string; endTime: string }>) || []

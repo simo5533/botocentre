@@ -20,7 +20,8 @@ import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
 import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
-import { isAdminWriteMessage } from "./write-routing"
+import { isAdminWriteMessage, parseRecordPaymentTask } from "./write-routing"
+import { executeActionTool } from "@/ai/assistant/admin-action-tools"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
 
@@ -106,6 +107,47 @@ function buildConfirmationSummary(
     ].join("\n")
   }
   return fallback || `Exécuter ${toolName}`
+}
+
+async function tryDeterministicPaymentPath(
+  context: AgentContext,
+  conversationId: string,
+  requestId: string,
+  message: string,
+  locale: AgentLocale,
+): Promise<AgentChatResponse | null> {
+  if (context.role !== "ADMIN") return null
+  const parsed = parseRecordPaymentTask(message)
+  if (!parsed) return null
+  const result = await executeActionTool(
+    "recordPayment",
+    { name: parsed.nameQuery, amount: parsed.amount },
+    { adminId: context.userId },
+  )
+  if (!result) return null
+  const answer = result.success
+    ? formatToolResultForUser("recordPayment", result.data, locale)
+    : result.error || "Impossible d’enregistrer le paiement."
+  await appendAgentMessage({ conversationId, role: "assistant", content: answer }).catch(() => undefined)
+  return {
+    requestId,
+    conversationId,
+    state: result.success ? "COMPLETED" : "FAILED",
+    locale,
+    message: answer,
+    timeline: [
+      { id: "auth", label: "Authentification", status: "done" },
+      { id: "lang", label: "Langue", status: "done" },
+      { id: "intent", label: "Intention", status: "done" },
+      { id: "perm", label: "Permissions", status: "done" },
+      { id: "exec", label: "Exécution", status: result.success ? "done" : "error" },
+      { id: "verify", label: "Vérification", status: result.success ? "done" : "error" },
+    ],
+    usedLocalModel: false,
+    usedFallback: true,
+    localModelAvailable: false,
+    suggestions: ["Afficher les impayés", "Liste les élèves"],
+  }
 }
 
 async function tryOpenAiWritePath(
@@ -259,6 +301,15 @@ export async function runAgentChat(input: {
     }
   }
 
+  const paymentDirect = await tryDeterministicPaymentPath(
+    context,
+    conversationId,
+    requestId,
+    input.request.message,
+    locale,
+  )
+  if (paymentDirect) return paymentDirect
+
   const writeViaOpenAi = await tryOpenAiWritePath(
     context,
     conversationId,
@@ -377,7 +428,7 @@ export async function runAgentChat(input: {
         }
       }
 
-      const writeHint = /supprim|delete|crée|creer|enregistre|paiement|approuv|refus/i.test(
+      const writeHint = /supprim|delete|crée|creer|enregistre|paiement|paiment|montant|approuv|refus|ajoute/i.test(
         input.request.message,
       )
       const msg = modelReady

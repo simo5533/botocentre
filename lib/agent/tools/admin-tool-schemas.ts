@@ -84,7 +84,11 @@ export const listUnpaidStudentsSchema = z
 
 export const recordPaymentSchema = z
   .object({
-    studentId: z.coerce.number().int().positive(),
+    studentId: z.coerce.number().int().positive().optional(),
+    email: z.string().trim().email().max(160).optional(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    name: z.string().trim().min(1).max(160).optional(),
     amount: z.coerce.number().positive().max(1_000_000),
     yearMonth: z
       .string()
@@ -94,6 +98,10 @@ export const recordPaymentSchema = z
     paymentMethod: z.enum(["CASH", "CHEQUE", "TRANSFER", "OTHER"]).optional(),
   })
   .strict()
+  .refine(
+    (v) => v.studentId != null || v.email != null || v.name != null || (v.firstName != null && v.lastName != null),
+    { message: "élève requis (studentId, email ou nom)" },
+  )
 
 export const listPendingEnrollmentsSchema = z.object({ take }).strict()
 

@@ -131,12 +131,17 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "recordPayment",
-    description: "Enregistre un paiement mensuel pour un élève (écriture réelle).",
+    description:
+      "Enregistre un paiement mensuel. Identifie l’élève par studentId, email, ou firstName+lastName / name. Requis: amount.",
     parameters: {
       type: "object",
       properties: {
-        studentId: { type: "number", description: "ID élève" },
-        amount: { type: "number", description: "Montant" },
+        studentId: { type: "number", description: "ID élève si connu" },
+        email: { type: "string", description: "E-mail élève" },
+        firstName: { type: "string", description: "Prénom" },
+        lastName: { type: "string", description: "Nom" },
+        name: { type: "string", description: "Nom complet" },
+        amount: { type: "number", description: "Montant en MAD" },
         yearMonth: { type: "string", description: "AAAA-MM (défaut mois courant)" },
         note: { type: "string", description: "Note" },
         paymentMethod: {
@@ -145,7 +150,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
           enum: ["CASH", "CHEQUE", "TRANSFER", "OTHER"],
         },
       },
-      required: ["studentId", "amount"],
+      required: ["amount"],
     },
   },
   {
@@ -639,17 +644,18 @@ async function execListUnpaid(args: Record<string, unknown>): Promise<AdminToolR
 }
 
 async function execRecordPayment(args: Record<string, unknown>): Promise<AdminToolResult> {
-  const studentId = num(args.studentId)
   const amount = typeof args.amount === "number" ? args.amount : Number(args.amount)
-  if (!studentId || !Number.isFinite(amount) || amount < 0) {
-    return { success: false, error: "studentId et amount valides requis" }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { success: false, error: "Montant valide requis" }
   }
+  const resolved = await resolveStudentFromArgs(args)
+  if (resolved.status === "ambiguous") return { success: false, error: resolved.message }
+  if (resolved.status !== "resolved") return { success: false, error: resolved.message }
+  const studentId = resolved.match.id
   const yearMonth = str(args.yearMonth) || currentYearMonth()
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(yearMonth)) {
     return { success: false, error: "yearMonth invalide (AAAA-MM)" }
   }
-  const student = await prisma.student.findUnique({ where: { id: studentId }, select: { id: true } })
-  if (!student) return { success: false, error: "Élève introuvable" }
   const method = str(args.paymentMethod) || "CASH"
   const entry = await prisma.studentMonthlyPaymentEntry.create({
     data: {
@@ -664,7 +670,8 @@ async function execRecordPayment(args: Record<string, unknown>): Promise<AdminTo
     success: true,
     data: {
       entry: { id: entry.id, studentId, yearMonth, amount: Number(entry.amount) },
-      message: `Paiement ${amount} MAD enregistré pour ${yearMonth}.`,
+      studentName: resolved.match.label,
+      message: `Paiement ${amount} MAD enregistré pour ${resolved.match.label} (${yearMonth}).`,
     },
   }
 }

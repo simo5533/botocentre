@@ -16,7 +16,7 @@ export async function runAdminOpenAiFallback(
   question: string,
   context: AgentContext,
 ): Promise<{ ok: true; answer: string } | { ok: false; error: string }> {
-  if (!agentConfig.fallbackOpenAiWhenLocalDown) {
+  if (!agentConfig.fallbackOpenAiWhenLocalDown && !agentConfig.preferOpenAiForAdminWrites) {
     return { ok: false, error: "Repli OpenAI désactivé (AGENT_FALLBACK_OPENAI)." }
   }
   if (!openai) {

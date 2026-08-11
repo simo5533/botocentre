@@ -336,7 +336,7 @@ export function AICompanion({
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
                 {msg.usedFallback && (
-                  <p className="mt-1 text-[10px] text-slate-400">Mode hors modèle local (lectures déterministes uniquement)</p>
+                  <p className="mt-1 text-[10px] text-slate-400">Mode hors modèle local (écritures toujours possibles)</p>
                 )}
                 {msg.timeline && msg.timeline.length > 0 && (
                   <ul className="mt-2 space-y-0.5 border-t border-slate-200/80 pt-2 text-[11px] text-slate-500">
