@@ -210,6 +210,13 @@ describe("mots-clés agent professeur", () => {
   it("emploi du temps", () => {
     expect(parseProfessorKeywordCommand("emploi du temps")?.toolName).toBe("professor_get_today_schedule")
   })
+
+  it("notes aléatoires", () => {
+    expect(parseProfessorKeywordCommand("ajouter les notes aleatoire")?.toolName).toBe(
+      "professor_fill_random_grades",
+    )
+    expect(parseKeywordCommand("ajouter les notes aleatoire")?.toolName).toBe("fillRandomGrades")
+  })
 })
 
 describe("parse class spec", () => {

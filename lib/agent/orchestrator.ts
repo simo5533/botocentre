@@ -53,6 +53,7 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|liste?\s+(les\s+)?élèves|listStudents/i, tool: "listStudents", intent: "SEARCH", conf: 0.86 },
     { re: /(?:ajoute|ajouter|ajout|crée|creer|créer|marque|marquer).{0,40}(?:absenc|absent)|(?:^|\s)absent[es]?\b/i, tool: role === "PROFESSOR" ? "professor_create_absence" : "createAbsence", intent: "CREATE", conf: 0.92 },
     { re: /\bnotes?\b.{0,40}\d|\d.{0,20}\bnotes?\b/i, tool: "professor_record_grade", intent: "CREATE", conf: 0.88 },
+    { re: /\bnotes?\b.*al[eé]atoir|al[eé]atoir.*\bnotes?\b/i, tool: role === "PROFESSOR" ? "professor_fill_random_grades" : "fillRandomGrades", intent: "CREATE", conf: 0.93 },
     { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
     { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },

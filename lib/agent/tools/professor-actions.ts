@@ -12,6 +12,7 @@ import {
   studentLookupWhere,
 } from "../entity-resolution/admin-entity-resolver"
 import type { AgentContext, AgentToolDefinition } from "../types"
+import { fillRandomGrades } from "../fill-random-grades"
 
 function monday0FromDate(dateStr: string): number {
   const js = new Date(`${dateStr}T12:00:00`).getDay()
@@ -244,7 +245,26 @@ export function registerProfessorActionTools(): void {
     },
   }
 
-  for (const t of [createAbsence, recordGrade]) {
+  const fillRandom: AgentToolDefinition = {
+    name: "professor_fill_random_grades",
+    description: "Remplit des notes aléatoires (0–20) pour tous les élèves de vos classes / matières.",
+    allowedRoles: ["PROFESSOR"],
+    requiredPermissions: [AGENT_PERMISSIONS.PROF_GRADES_WRITE],
+    riskLevel: 2,
+    inputSchema: z.object({}).strict(),
+    async execute(_input, context: AgentContext) {
+      if (!agentConfig.flags.professorGradeDraft) {
+        throw new Error("Saisie de notes professeur désactivée.")
+      }
+      const r = await fillRandomGrades({ professorId: context.userId })
+      return {
+        ...r,
+        message: `Notes aléatoires enregistrées : ${r.saved} notes pour ${r.students} élève(s), ${r.classes} classe(s), ${r.modules} matière(s).`,
+      }
+    },
+  }
+
+  for (const t of [createAbsence, recordGrade, fillRandom]) {
     registerTool(t)
   }
 }

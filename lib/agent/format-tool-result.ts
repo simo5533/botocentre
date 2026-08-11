@@ -123,7 +123,12 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
     const lines = abs.map((a) => `• ${a.date} — ${a.studentName}${a.className ? ` (${a.className})` : ""}`)
     return `Absences (${data.count ?? abs.length}) :\n${lines.join("\n") || "Aucune."}`
   }
-  if (toolName === "professor_create_absence" || toolName === "professor_record_grade") {
+  if (
+    toolName === "professor_create_absence" ||
+    toolName === "professor_record_grade" ||
+    toolName === "professor_fill_random_grades" ||
+    toolName === "fillRandomGrades"
+  ) {
     if (typeof data.message === "string" && data.message) return data.message
   }
   if (typeof data.message === "string" && data.message) return data.message

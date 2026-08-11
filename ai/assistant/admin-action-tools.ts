@@ -17,6 +17,7 @@ import {
   studentLookupWhere,
 } from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import type { AdminToolDefinition, AdminToolResult } from "./admin-tool-types"
+import { fillRandomGrades } from "@/lib/agent/fill-random-grades"
 
 function num(v: unknown): number | undefined {
   if (typeof v === "number" && Number.isFinite(v)) return v
@@ -1399,6 +1400,21 @@ async function execStats(): Promise<AdminToolResult> {
   }
 }
 
+async function execFillRandomGrades(): Promise<AdminToolResult> {
+  try {
+    const r = await fillRandomGrades()
+    return {
+      success: true,
+      data: {
+        ...r,
+        message: `Notes aléatoires enregistrées : ${r.saved} notes pour ${r.students} élève(s), ${r.classes} classe(s), ${r.modules} matière(s).`,
+      },
+    }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Impossible de saisir les notes." }
+  }
+}
+
 export async function executeActionTool(
   name: string,
   args: Record<string, unknown>,
@@ -1466,6 +1482,8 @@ export async function executeActionTool(
         return await execDeletePersonnel(args)
       case "getAdminStatsSummary":
         return await execStats()
+      case "fillRandomGrades":
+        return await execFillRandomGrades()
       default:
         return null
     }

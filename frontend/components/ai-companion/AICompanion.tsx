@@ -51,7 +51,7 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
   if (portal === "prof") {
-    return ["Mon emploi du temps", "Mes classes", "ajoute absence", "mes élèves"]
+    return ["Mon emploi du temps", "Mes classes", "ajoute absence", "ajoute notes aléatoires"]
   }
   if (pathname.includes("tresorerie")) {
     return ["Afficher les impayés", "Enregistrer un paiement"]

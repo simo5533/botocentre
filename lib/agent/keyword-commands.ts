@@ -82,6 +82,10 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
   const name = splitName(text)
   const numericId = idIn(text)
 
+  if (isRandomGradesTask(text)) {
+    return { toolName: "fillRandomGrades", args: {}, summary: "Remplir des notes aléatoires" }
+  }
+
   if (isAddAbsence(text)) {
     const args: Record<string, unknown> = { date: parseDateInMessage(text) }
     if (numericId) args.studentId = numericId
@@ -322,6 +326,11 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
   return null
 }
 
+export function isRandomGradesTask(text: string): boolean {
+  if (!/\bnotes?\b/i.test(text)) return false
+  return /al[eé]atoir|random|hasard|fictiv|dummy/i.test(text)
+}
+
 function parseProfessorGrade(text: string): { name: string; value: number; moduleName?: string } | null {
   if (!/\bnotes?\b|\bmoyenne\b|\bnote[rz]\b/i.test(text)) return null
   const num = text.match(/\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:\/\s*20)?\b/)
@@ -343,6 +352,14 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
 
   const email = extractEmail(text)
   const name = splitName(text)
+
+  if (isRandomGradesTask(text)) {
+    return {
+      toolName: "professor_fill_random_grades",
+      args: {},
+      summary: "Remplir des notes aléatoires",
+    }
+  }
 
   if (isAddAbsence(text)) {
     const args: Record<string, unknown> = { date: parseDateInMessage(text) }
