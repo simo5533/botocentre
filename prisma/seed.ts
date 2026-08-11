@@ -65,7 +65,14 @@ async function main() {
   const profPassword = await bcrypt.hash('prof123', 10)
   const prof = await prisma.admin.upsert({
     where: { email: 'prof@ecole.ma' },
-    update: {},
+    update: {
+      password: profPassword,
+      role: 'PROFESSEUR',
+      isActive: true,
+      firstName: 'Karim',
+      lastName: 'Benjelloun',
+      modules: 'Mathématiques,Algorithmique',
+    },
     create: {
       email: 'prof@ecole.ma',
       password: profPassword,

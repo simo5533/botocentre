@@ -111,6 +111,12 @@ export default function LoginPage() {
       })
       const data = await res.json().catch(() => null)
       if (!res.ok || !data?.success) {
+        if (data?.code === "USE_PROF_LOGIN") {
+          setError("Cochez « Professeur » (pas Administration), puis reconnectez-vous.")
+          setPortalRole("prof")
+          setIsLoading(false)
+          return
+        }
         const errorMsg = (data?.error || "Connexion impossible").replace(/\x1b\[[0-9;]*m/g, "")
         setError(errorMsg)
         setIsLoading(false)
