@@ -63,7 +63,7 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
 }
 
 const ADMIN_WELCOME =
-  "Bonjour ! Je suis l’Agent IA. Donnez-moi une tâche : ajouter, modifier ou supprimer (élève, classe, paiement, inscription, absence, attestation, calendrier, personnel). Je l’exécute vraiment."
+  "Bonjour ! Je suis l’Agent IA. Mots-clés simples : « ajoute Sara Benali sara@test.com », « supprime Omar Laasri », « montant Omar 2000 dh », « liste élèves », « impayés »."
 
 export function AICompanion({
   portal,

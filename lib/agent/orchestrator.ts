@@ -20,7 +20,8 @@ import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
 import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
-import { isAdminWriteMessage, parseRecordPaymentTask } from "./write-routing"
+import { isAdminWriteMessage } from "./write-routing"
+import { parseKeywordCommand } from "./keyword-commands"
 import { executeActionTool } from "@/ai/assistant/admin-action-tools"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
@@ -109,7 +110,18 @@ function buildConfirmationSummary(
   return fallback || `Exécuter ${toolName}`
 }
 
-async function tryDeterministicPaymentPath(
+function keywordTimeline(exec: "done" | "error" | "pending" = "done"): AgentTimelineStep[] {
+  return [
+    { id: "auth", label: "Authentification", status: "done" },
+    { id: "lang", label: "Langue", status: "done" },
+    { id: "intent", label: "Intention", status: "done" },
+    { id: "perm", label: "Permissions", status: "done" },
+    { id: "exec", label: "Exécution", status: exec === "pending" ? "pending" : exec },
+    { id: "verify", label: "Vérification", status: exec === "done" ? "done" : exec === "pending" ? "pending" : "error" },
+  ]
+}
+
+async function tryKeywordCommandPath(
   context: AgentContext,
   conversationId: string,
   requestId: string,
@@ -117,17 +129,64 @@ async function tryDeterministicPaymentPath(
   locale: AgentLocale,
 ): Promise<AgentChatResponse | null> {
   if (context.role !== "ADMIN") return null
-  const parsed = parseRecordPaymentTask(message)
-  if (!parsed) return null
-  const result = await executeActionTool(
-    "recordPayment",
-    { name: parsed.nameQuery, amount: parsed.amount },
-    { adminId: context.userId },
-  )
+  const cmd = parseKeywordCommand(message)
+  if (!cmd) return null
+
+  if (cmd.missing?.length) {
+    const ask = cmd.ask || `Il manque : ${cmd.missing.join(", ")}.`
+    await appendAgentMessage({ conversationId, role: "assistant", content: ask }).catch(() => undefined)
+    return {
+      requestId,
+      conversationId,
+      state: "MISSING_INFORMATION",
+      locale,
+      message: ask,
+      toolName: cmd.toolName,
+      timeline: keywordTimeline("pending"),
+      usedLocalModel: false,
+      usedFallback: true,
+      localModelAvailable: false,
+    }
+  }
+
+  const tool = getTool(cmd.toolName)
+  const isDelete = cmd.toolName.startsWith("delete")
+  if (tool && isDelete && requiresConfirmation(tool.riskLevel)) {
+    const pending = await createPendingAction({
+      conversationId,
+      userId: context.userId,
+      schoolId: context.schoolId,
+      role: context.role,
+      toolName: cmd.toolName,
+      arguments: cmd.args,
+      humanSummary: cmd.summary,
+      riskLevel: tool.riskLevel,
+    })
+    const msg = `${cmd.summary}\n\nCliquez **Confirmer** pour exécuter.`
+    await appendAgentMessage({ conversationId, role: "assistant", content: msg }).catch(() => undefined)
+    return {
+      requestId,
+      conversationId,
+      state: "AWAITING_CONFIRMATION",
+      locale,
+      message: msg,
+      requiresConfirmation: true,
+      pendingActionId: pending.id,
+      confirmationSummary: pending.humanSummary,
+      toolName: cmd.toolName,
+      timeline: keywordTimeline("pending"),
+      usedLocalModel: false,
+      usedFallback: true,
+      localModelAvailable: false,
+    }
+  }
+
+  const execArgs = isDelete ? { ...cmd.args, confirm: true } : cmd.args
+  const result = await executeActionTool(cmd.toolName, execArgs, { adminId: context.userId })
   if (!result) return null
   const answer = result.success
-    ? formatToolResultForUser("recordPayment", result.data, locale)
-    : result.error || "Impossible d’enregistrer le paiement."
+    ? formatToolResultForUser(cmd.toolName, result.data, locale)
+    : result.error || `Échec : ${cmd.toolName}`
   await appendAgentMessage({ conversationId, role: "assistant", content: answer }).catch(() => undefined)
   return {
     requestId,
@@ -135,18 +194,12 @@ async function tryDeterministicPaymentPath(
     state: result.success ? "COMPLETED" : "FAILED",
     locale,
     message: answer,
-    timeline: [
-      { id: "auth", label: "Authentification", status: "done" },
-      { id: "lang", label: "Langue", status: "done" },
-      { id: "intent", label: "Intention", status: "done" },
-      { id: "perm", label: "Permissions", status: "done" },
-      { id: "exec", label: "Exécution", status: result.success ? "done" : "error" },
-      { id: "verify", label: "Vérification", status: result.success ? "done" : "error" },
-    ],
+    toolName: cmd.toolName,
+    timeline: keywordTimeline(result.success ? "done" : "error"),
     usedLocalModel: false,
     usedFallback: true,
     localModelAvailable: false,
-    suggestions: ["Afficher les impayés", "Liste les élèves"],
+    suggestions: ["liste élèves", "impayés", "ajoute élève"],
   }
 }
 
@@ -301,14 +354,14 @@ export async function runAgentChat(input: {
     }
   }
 
-  const paymentDirect = await tryDeterministicPaymentPath(
+  const keywordDirect = await tryKeywordCommandPath(
     context,
     conversationId,
     requestId,
     input.request.message,
     locale,
   )
-  if (paymentDirect) return paymentDirect
+  if (keywordDirect) return keywordDirect
 
   const writeViaOpenAi = await tryOpenAiWritePath(
     context,

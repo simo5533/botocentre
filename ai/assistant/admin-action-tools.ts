@@ -489,8 +489,13 @@ async function execCreateStudent(args: Record<string, unknown>): Promise<AdminTo
 }
 
 async function execUpdateStudent(args: Record<string, unknown>): Promise<AdminToolResult> {
-  const studentId = num(args.studentId)
-  if (!studentId) return { success: false, error: "studentId requis" }
+  let studentId = num(args.studentId)
+  if (!studentId) {
+    const resolved = await resolveStudentFromArgs(args)
+    if (resolved.status === "ambiguous") return { success: false, error: resolved.message }
+    if (resolved.status !== "resolved") return { success: false, error: resolved.message }
+    studentId = resolved.match.id
+  }
   const data: Record<string, unknown> = {}
   if (args.firstName != null) data.firstName = str(args.firstName)
   if (args.lastName != null) data.lastName = str(args.lastName)

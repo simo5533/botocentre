@@ -14,6 +14,7 @@ import {
 } from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import { ADMIN_AGENT_TOOL_NAMES } from "@/lib/agent/tools/admin-tool-registry"
 import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
+import { parseKeywordCommand } from "@/lib/agent/keyword-commands"
 import { requiresConfirmation } from "@/lib/agent/risk-engine"
 
 describe("admin-tool-schemas", () => {
@@ -100,7 +101,42 @@ describe("entity normalization", () => {
     const p = parseRecordPaymentTask("ajouter montant a omar laasri 2000 dh montant de paiment")
     expect(p).toEqual({ amount: 2000, nameQuery: "omar laasri" })
   })
+})
 
+describe("mots-clés agent", () => {
+  it("ajoute élève + email", () => {
+    const c = parseKeywordCommand("ajoute Sara Benali sara@test.com")
+    expect(c?.toolName).toBe("createStudent")
+    expect(c?.args.email).toBe("sara@test.com")
+    expect(c?.args.firstName).toBe("Sara")
+  })
+
+  it("supprime par nom", () => {
+    const c = parseKeywordCommand("supprime Omar Laasri")
+    expect(c?.toolName).toBe("deleteStudent")
+    expect(c?.args.name).toMatch(/Omar/i)
+  })
+
+  it("montant dh", () => {
+    const c = parseKeywordCommand("montant omar laasri 2000 dh")
+    expect(c?.toolName).toBe("recordPayment")
+    expect(c?.args.amount).toBe(2000)
+  })
+
+  it("liste élèves", () => {
+    expect(parseKeywordCommand("liste eleves")?.toolName).toBe("listStudents")
+  })
+
+  it("impayés", () => {
+    expect(parseKeywordCommand("impayes")?.toolName).toBe("listUnpaidStudents")
+  })
+
+  it("stats", () => {
+    expect(parseKeywordCommand("stats")?.toolName).toBe("getAdminStatsSummary")
+  })
+})
+
+describe("entity dates / paiement", () => {
   it("normalise août 2026", () => {
     expect(normalizeYearMonth("août 2026")).toBe("2026-08")
   })

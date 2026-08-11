@@ -108,7 +108,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         {
           id: "welcome",
           sender: "assistant",
-          text: "Bonjour ! Je suis l’**Agent IA**. Donnez-moi une **tâche** : ajouter, modifier ou supprimer (élève, classe, paiement, inscription, absence, attestation, calendrier, personnel). Je l’exécute vraiment.",
+          text: "Bonjour ! Je suis l’**Agent IA**. Utilisez des **mots-clés simples** :\n• `ajoute Sara Benali sara@test.com`\n• `supprime Omar Laasri`\n• `montant Omar 2000 dh`\n• `liste élèves` · `impayés` · `stats`",
         },
       ])
     }
@@ -498,7 +498,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={isListening ? "Écoute en cours…" : "Ex. : Ajoute l’élève Sara Benali, email sara@test.com"}
+                  placeholder={isListening ? "Écoute en cours…" : "Ex. : ajoute Sara Benali sara@test.com"}
                   rows={2}
                   className="admin-filter-input min-h-[44px] flex-1 resize-none py-2.5"
                   disabled={loading || isListening}
