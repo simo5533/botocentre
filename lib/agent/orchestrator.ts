@@ -21,7 +21,7 @@ import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
-import { parseKeywordCommand } from "./keyword-commands"
+import { parseKeywordCommand, parseProfessorKeywordCommand } from "./keyword-commands"
 import { executeActionTool } from "@/ai/assistant/admin-action-tools"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
@@ -51,7 +51,8 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: /demande.*inscription|inscription.*attente|en attente/i, tool: "listPendingEnrollments", intent: "READ_DATA", conf: 0.88 },
     { re: /\b(dashboard|priorit[ée]s?|r[ée]sumer?|kpi|stats?|statistiques)\b/i, tool: "getAdminStatsSummary", intent: "ANALYZE", conf: 0.86 },
     { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|liste?\s+(les\s+)?élèves|listStudents/i, tool: "listStudents", intent: "SEARCH", conf: 0.86 },
-    { re: /(?:ajoute|ajouter|ajout|crée|creer|créer|marque|marquer).{0,40}(?:absenc|absent)|(?:^|\s)absent[es]?\b/i, tool: "createAbsence", intent: "CREATE", conf: 0.92 },
+    { re: /(?:ajoute|ajouter|ajout|crée|creer|créer|marque|marquer).{0,40}(?:absenc|absent)|(?:^|\s)absent[es]?\b/i, tool: role === "PROFESSOR" ? "professor_create_absence" : "createAbsence", intent: "CREATE", conf: 0.92 },
+    { re: /\bnotes?\b.{0,40}\d|\d.{0,20}\bnotes?\b/i, tool: "professor_record_grade", intent: "CREATE", conf: 0.88 },
     { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
     { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
@@ -129,8 +130,12 @@ async function tryKeywordCommandPath(
   message: string,
   locale: AgentLocale,
 ): Promise<AgentChatResponse | null> {
-  if (context.role !== "ADMIN") return null
-  const cmd = parseKeywordCommand(message)
+  const cmd =
+    context.role === "ADMIN"
+      ? parseKeywordCommand(message)
+      : context.role === "PROFESSOR"
+        ? parseProfessorKeywordCommand(message)
+        : null
   if (!cmd) return null
 
   if (cmd.missing?.length) {
@@ -183,6 +188,61 @@ async function tryKeywordCommandPath(
   }
 
   const execArgs = isDelete ? { ...cmd.args, confirm: true } : cmd.args
+
+  if (context.role === "PROFESSOR") {
+    const profTool = getTool(cmd.toolName)
+    if (!profTool) return null
+    const allowed = canUseTool(profTool, context)
+    if (!allowed.ok) {
+      await appendAgentMessage({ conversationId, role: "assistant", content: allowed.reason }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: "FAILED",
+        locale,
+        message: allowed.reason,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("error"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+      }
+    }
+    try {
+      const data = await profTool.execute(execArgs, context)
+      const answer = formatToolResultForUser(cmd.toolName, data, locale)
+      await appendAgentMessage({ conversationId, role: "assistant", content: answer }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: "COMPLETED",
+        locale,
+        message: answer,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("done"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+        suggestions: ["mes classes", "emploi du temps", "ajoute absence"],
+      }
+    } catch (e) {
+      const err = e instanceof Error ? e.message : `Échec : ${cmd.toolName}`
+      await appendAgentMessage({ conversationId, role: "assistant", content: err }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: "FAILED",
+        locale,
+        message: err,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("error"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+      }
+    }
+  }
+
   const result = await executeActionTool(cmd.toolName, execArgs, { adminId: context.userId })
   if (!result) return null
   const answer = result.success
@@ -522,22 +582,6 @@ export async function runAgentChat(input: {
   if (toolName === "professor_get_own_class_students" && args.classId == null) {
     const classId = extractClassId(input.request.message, context.selectedEntityId)
     if (classId) args = { ...args, classId }
-    else {
-      timeline[2].status = "done"
-      return {
-        requestId,
-        conversationId,
-        state: "MISSING_INFORMATION",
-        locale,
-        message: "Quelle classe ? Indiquez l’identifiant de la classe (classId).",
-        intent,
-        timeline,
-        usedLocalModel,
-        usedFallback,
-        localModelAvailable: modelReady,
-        suggestions: ["Liste mes classes"],
-      }
-    }
   }
 
   timeline[2].status = "done"

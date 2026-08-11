@@ -66,7 +66,7 @@ export function extractStudentNameQuery(raw: string | null | undefined): string 
   const cleaned = raw
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
     .replace(
-      /(?:supprime[rz]?|delete|efface[rz]?|modifie[rz]?|update|ajoute[rz]?|ajout|crée[rz]?|creer|l['’]?élève|eleve|étudiant|etudiant|student|email|e-mail|mail|nom|prénom|prenom|montant|paiement|paiment|paye|payé|dirhams?|\b(?:dh|mad|dhs)\b|l['’]?absences?|absences?|justifi[ée]?e?s?|aujourd['’]?hui|hier|today|yesterday|marque[rz]?|signale[rz]?|absent[es]?|\bune?\b|\bpour\b|\bà\b|\ba\b)\b/gi,
+      /(?:supprime[rz]?|delete|efface[rz]?|modifie[rz]?|update|ajoute[rz]?|ajout|crée[rz]?|creer|l['’]?élève|eleve|étudiant|etudiant|student|email|e-mail|mail|nom|prénom|prenom|montant|paiement|paiment|paye|payé|dirhams?|\b(?:dh|mad|dhs)\b|l['’]?absences?|absences?|justifi[ée]?e?s?|notes?|moyenne|aujourd['’]?hui|hier|today|yesterday|marque[rz]?|signale[rz]?|absent[es]?|\bune?\b|\bpour\b|\bà\b|\ba\b)\b/gi,
       " ",
     )
     .replace(/[#\d]+/g, " ")

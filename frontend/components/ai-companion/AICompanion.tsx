@@ -51,7 +51,7 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
   if (portal === "prof") {
-    return ["Mon emploi du temps", "Mes classes", "Absences récentes"]
+    return ["Mon emploi du temps", "Mes classes", "ajoute absence", "mes élèves"]
   }
   if (pathname.includes("tresorerie")) {
     return ["Afficher les impayés", "Enregistrer un paiement"]
@@ -86,7 +86,7 @@ export function AICompanion({
       role: "assistant",
       content:
         portal === "prof"
-          ? "Bonjour — je suis l’Agent IA BotoSchool (lecture). Demandez votre emploi du temps, vos classes ou les absences."
+          ? "Bonjour ! Je suis l’Agent IA professeur. Ex. « mes classes », « emploi du temps », « ajoute absence Omar Laasri », « note Omar 15 », « mes élèves »."
           : ADMIN_WELCOME,
     },
   ])

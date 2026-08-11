@@ -117,10 +117,12 @@ Le secrétariat (`SCOLARITE`) n’accède pas à Personnel, Paramètres ni Audit
 | Tableau de bord | Classes affectées |
 | Emploi du temps | Cours du jour / semaine |
 | Élèves de la classe | Liste |
-| Absences | Consulter (lecture Agent IA prof) |
+| Absences | Consulter et **saisir** via l’Agent IA |
+| Notes | Saisir via l’Agent IA (`note Omar 15`) |
 | Orientation | Consulter les publications |
 
-L’Agent IA professeur est en **lecture** (emploi du temps, classes, absences).
+L’**Agent IA professeur** agit sur ses classes : emploi du temps, élèves, absences, notes.  
+Détail : `docs/prof-assistant-fonctions.md`.
 
 ---
 

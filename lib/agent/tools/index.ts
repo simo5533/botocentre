@@ -1,6 +1,7 @@
 import { registerAdminReadTools } from "./admin-read"
 import { registerAdminActionTools } from "./admin-tool-registry"
 import { registerProfessorReadTools } from "./professor-read"
+import { registerProfessorActionTools } from "./professor-actions"
 
 let registered = false
 
@@ -14,5 +15,6 @@ export function ensureAgentToolsRegistered(): void {
   registerAdminActionTools()
   registerAdminReadTools()
   registerProfessorReadTools()
+  registerProfessorActionTools()
   registered = true
 }

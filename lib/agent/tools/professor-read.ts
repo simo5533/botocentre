@@ -95,28 +95,38 @@ export function registerProfessorReadTools(): void {
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_CLASSES],
     riskLevel: 1,
-    inputSchema: z.object({ classId: z.number().int().positive() }),
+    inputSchema: z.object({ classId: z.number().int().positive().optional() }),
     async execute(input, context) {
-      const classId = (input as { classId: number }).classId
-      const taught = await prisma.classScheduleSlot.findFirst({
-        where: { professorId: context.userId, classId },
-        select: { id: true },
+      const classId = (input as { classId?: number }).classId
+      const slotWhere = classId
+        ? { professorId: context.userId, classId }
+        : { professorId: context.userId }
+      const taught = await prisma.classScheduleSlot.findMany({
+        where: slotWhere,
+        select: { classId: true, classe: { select: { name: true } } },
       })
-      if (!taught) {
-        throw new Error("Classe non autorisée : vous n’êtes pas affecté à cette classe.")
+      const classIds = [...new Set(taught.map((s) => s.classId))]
+      if (classIds.length === 0) {
+        throw new Error(
+          classId
+            ? "Classe non autorisée : vous n’êtes pas affecté à cette classe."
+            : "Vous n’êtes affecté à aucune classe.",
+        )
       }
+      const nameByClass = new Map(taught.map((s) => [s.classId, s.classe.name]))
       const rows = await prisma.student.findMany({
-        where: { classId },
+        where: { classId: { in: classIds } },
         orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-        select: { id: true, firstName: true, lastName: true, email: true },
+        select: { id: true, firstName: true, lastName: true, email: true, classId: true },
       })
       return {
-        classId,
+        classId: classId ?? null,
         count: rows.length,
         students: rows.map((s) => ({
           id: s.id,
           name: `${s.firstName} ${s.lastName}`.trim(),
           email: s.email,
+          className: s.classId ? nameByClass.get(s.classId) ?? null : null,
         })),
       }
     },

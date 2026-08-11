@@ -111,6 +111,21 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
     const classes = (data.classes as Array<{ name: string; modules: string[] }>) || []
     return `Vos classes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucune classe."}`
   }
+  if (toolName === "professor_get_own_class_students") {
+    const students =
+      (data.students as Array<{ name: string; email: string; className?: string | null }>) || []
+    const lines = students.map((s) => `• ${s.name} <${s.email}>${s.className ? ` — ${s.className}` : ""}`)
+    return `Élèves (${data.count ?? students.length}) :\n${lines.join("\n") || "Aucun."}`
+  }
+  if (toolName === "professor_list_own_class_absences") {
+    const abs =
+      (data.absences as Array<{ date: string; studentName: string; className?: string | null }>) || []
+    const lines = abs.map((a) => `• ${a.date} — ${a.studentName}${a.className ? ` (${a.className})` : ""}`)
+    return `Absences (${data.count ?? abs.length}) :\n${lines.join("\n") || "Aucune."}`
+  }
+  if (toolName === "professor_create_absence" || toolName === "professor_record_grade") {
+    if (typeof data.message === "string" && data.message) return data.message
+  }
   if (typeof data.message === "string" && data.message) return data.message
   return typeof result === "string" ? result : JSON.stringify(result, null, 2).slice(0, 1200)
 }

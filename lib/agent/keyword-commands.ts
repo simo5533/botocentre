@@ -321,3 +321,81 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
 
   return null
 }
+
+function parseProfessorGrade(text: string): { name: string; value: number; moduleName?: string } | null {
+  if (!/\bnotes?\b|\bmoyenne\b|\bnote[rz]\b/i.test(text)) return null
+  const num = text.match(/\b(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:\/\s*20)?\b/)
+  if (!num?.[1]) return null
+  const value = Number(String(num[1]).replace(",", "."))
+  if (!Number.isFinite(value) || value < 0 || value > 20) return null
+  const rest = text.replace(num[0], " ")
+  const name = extractStudentNameQuery(
+    rest.replace(/\b(?:notes?|moyenne|module|mati[eè]re|semestre|ds)\b/gi, " "),
+  )
+  if (!name || name.length < 2) return null
+  return { name, value }
+}
+
+/** Mots-clés Agent IA professeur (sans LLM). */
+export function parseProfessorKeywordCommand(message: string): KeywordCommand | null {
+  const text = message.trim()
+  if (!text) return null
+
+  const email = extractEmail(text)
+  const name = splitName(text)
+
+  if (isAddAbsence(text)) {
+    const args: Record<string, unknown> = { date: parseDateInMessage(text) }
+    if (email) args.email = email
+    if (name) {
+      args.firstName = name.firstName
+      args.lastName = name.lastName
+      args.name = `${name.firstName} ${name.lastName}`.trim()
+    }
+    if (!args.email && !args.name) {
+      return {
+        toolName: "professor_create_absence",
+        args,
+        summary: "Ajouter une absence",
+        missing: ["nom"],
+        ask: "Pour quel élève ? Ex. « ajoute absence Omar Laasri ».",
+      }
+    }
+    return {
+      toolName: "professor_create_absence",
+      args,
+      summary: `Absence ${args.date} — ${email || args.name}`,
+    }
+  }
+
+  if ((LIST.test(text) && ABSENCE.test(text)) || /^(absences?)$/i.test(text)) {
+    return { toolName: "professor_list_own_class_absences", args: {}, summary: "Absences de mes classes" }
+  }
+
+  const grade = parseProfessorGrade(text)
+  if (grade) {
+    return {
+      toolName: "professor_record_grade",
+      args: { name: grade.name, value: grade.value },
+      summary: `Note ${grade.value}/20 pour ${grade.name}`,
+    }
+  }
+
+  if (
+    (LIST.test(text) && STUDENT.test(text)) ||
+    /mes [ée]l[eè]ves/i.test(text) ||
+    /^(élèves?|eleves?)$/i.test(text)
+  ) {
+    return { toolName: "professor_get_own_class_students", args: {}, summary: "Mes élèves" }
+  }
+
+  if ((LIST.test(text) && CLASS_.test(text)) || /mes classes/i.test(text) || /^(classes?)$/i.test(text)) {
+    return { toolName: "professor_list_own_classes", args: {}, summary: "Mes classes" }
+  }
+
+  if (/emploi|edt|\bmes cours\b|mon emploi/i.test(text)) {
+    return { toolName: "professor_get_today_schedule", args: {}, summary: "Emploi du temps du jour" }
+  }
+
+  return null
+}

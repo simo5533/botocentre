@@ -15,7 +15,7 @@ import {
 } from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import { ADMIN_AGENT_TOOL_NAMES } from "@/lib/agent/tools/admin-tool-registry"
 import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
-import { parseKeywordCommand } from "@/lib/agent/keyword-commands"
+import { parseKeywordCommand, parseProfessorKeywordCommand } from "@/lib/agent/keyword-commands"
 import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 import { requiresConfirmation } from "@/lib/agent/risk-engine"
 
@@ -186,6 +186,29 @@ describe("mots-clés agent", () => {
     const c = parseKeywordCommand("liste les classes du college")
     expect(c?.toolName).toBe("listClasses")
     expect(c?.args.filiere).toBe("Collège")
+  })
+})
+
+describe("mots-clés agent professeur", () => {
+  it("ajoute une absence", () => {
+    const c = parseProfessorKeywordCommand("ajoute absence omar laasri")
+    expect(c?.toolName).toBe("professor_create_absence")
+    expect(String(c?.args.name)).toMatch(/omar/i)
+  })
+
+  it("note /20", () => {
+    const c = parseProfessorKeywordCommand("note omar 15")
+    expect(c?.toolName).toBe("professor_record_grade")
+    expect(c?.args.value).toBe(15)
+    expect(String(c?.args.name)).toMatch(/omar/i)
+  })
+
+  it("mes classes", () => {
+    expect(parseProfessorKeywordCommand("mes classes")?.toolName).toBe("professor_list_own_classes")
+  })
+
+  it("emploi du temps", () => {
+    expect(parseProfessorKeywordCommand("emploi du temps")?.toolName).toBe("professor_get_today_schedule")
   })
 })
 

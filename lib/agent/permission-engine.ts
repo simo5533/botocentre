@@ -24,7 +24,9 @@ export const AGENT_PERMISSIONS = {
   PROF_SCHEDULE: "professor:schedule",
   PROF_CLASSES: "professor:classes",
   PROF_ABSENCES_READ: "professor:absences:read",
+  PROF_ABSENCES_WRITE: "professor:absences:write",
   PROF_GRADES_READ: "professor:grades:read",
+  PROF_GRADES_WRITE: "professor:grades:write",
 } as const
 
 export function permissionsForRole(role: AgentRole, adminRole?: string): string[] {
@@ -34,7 +36,9 @@ export function permissionsForRole(role: AgentRole, adminRole?: string): string[
       AGENT_PERMISSIONS.PROF_SCHEDULE,
       AGENT_PERMISSIONS.PROF_CLASSES,
       AGENT_PERMISSIONS.PROF_ABSENCES_READ,
+      AGENT_PERMISSIONS.PROF_ABSENCES_WRITE,
       AGENT_PERMISSIONS.PROF_GRADES_READ,
+      AGENT_PERMISSIONS.PROF_GRADES_WRITE,
     ]
   }
   const base: string[] = [
