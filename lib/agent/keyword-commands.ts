@@ -3,6 +3,7 @@
  * Verbe + objet + infos (email, montant, nom) → outil.
  */
 import { extractEmail, extractStudentNameQuery } from "@/lib/agent/entity-resolution/admin-entity-resolver"
+import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
 
 export type KeywordCommand = {
@@ -186,7 +187,15 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
   }
 
   if (LIST.test(text) && CLASS_.test(text)) {
-    return { toolName: "listClasses", args: {}, summary: "Lister les classes" }
+    const spec = parseClassSpec(text)
+    const args: Record<string, unknown> = {}
+    if (spec.filiere) args.filiere = spec.filiere
+    if (spec.annee) args.annee = spec.annee
+    return {
+      toolName: "listClasses",
+      args,
+      summary: spec.filiere ? `Lister les classes ${spec.filiere}` : "Lister les classes",
+    }
   }
 
   if ((LIST.test(text) && ENROLL.test(text)) || /en attente/i.test(text)) {
@@ -213,8 +222,33 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     return { toolName: "getAdminStatsSummary", args: {}, summary: "Résumé dashboard" }
   }
 
-  if (ADD.test(text) && CLASS_.test(text)) {
-    return { toolName: "createClass", args: {}, summary: "Créer une classe" }
+  if (
+    ADD.test(text) &&
+    (CLASS_.test(text) || /(?:primaire|coll[eè]ge|lyc[eé]e|tronc commun)/i.test(text)) &&
+    !STUDENT.test(text) &&
+    !ABSENCE.test(text) &&
+    !PAY.test(text)
+  ) {
+    const spec = completeClassSpec(parseClassSpec(text))
+    if (!spec.filiere && !spec.annee) {
+      return {
+        toolName: "createClass",
+        args: {},
+        summary: "Créer une classe",
+        missing: ["niveau/année"],
+        ask: "Quelle classe ? Ex. « crée classe 2ème année collège » ou « crée classe 5ème primaire ».",
+      }
+    }
+    const args: Record<string, unknown> = {}
+    if (spec.filiere) args.filiere = spec.filiere
+    if (spec.annee) args.annee = spec.annee
+    if (spec.name) args.name = spec.name
+    if (spec.capacity) args.capacity = spec.capacity
+    return {
+      toolName: "createClass",
+      args,
+      summary: `Créer ${spec.annee || spec.filiere}`,
+    }
   }
 
   if (DEL.test(text) && CLASS_.test(text) && numericId) {

@@ -50,7 +50,7 @@ Catalogue global de l’app : `docs/FONCTIONS_APP.md`.
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
 | `listClasses` | Lecture | Liste classes + effectifs | Optionnel : `annee`, `filiere` |
-| `createClass` | Écriture | Crée une classe | Optionnel : `annee`, `filiere`, `capacity`, `name` |
+| `createClass` | Écriture | Crée une classe | **Requis :** `filiere` et/ou `annee` (ex. Collège / 2ème année collège). Optionnel : `capacity`, `name`. Pas de défaut Primaire. |
 | `updateClass` | Écriture | Modifie une classe | **Requis :** `classId`. Optionnel : `name`, `filiere`, `annee`, `capacity` |
 | `deleteClass` | Écriture | Supprime une classe (élèves détachés) | **Requis :** `classId` (+ confirmation UI) |
 

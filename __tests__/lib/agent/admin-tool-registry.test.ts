@@ -16,6 +16,7 @@ import {
 import { ADMIN_AGENT_TOOL_NAMES } from "@/lib/agent/tools/admin-tool-registry"
 import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
 import { parseKeywordCommand } from "@/lib/agent/keyword-commands"
+import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 import { requiresConfirmation } from "@/lib/agent/risk-engine"
 
 describe("admin-tool-schemas", () => {
@@ -150,6 +151,33 @@ describe("mots-clés agent", () => {
 
   it("liste absences n’est pas une création", () => {
     expect(parseKeywordCommand("liste absences")?.toolName).toBe("listAbsences")
+  })
+
+  it("crée classe collège (pas Primaire)", () => {
+    const c = parseKeywordCommand("crée classe 2ème collège")
+    expect(c?.toolName).toBe("createClass")
+    expect(c?.args.filiere).toBe("Collège")
+    expect(c?.args.annee).toBe("2ème année collège")
+  })
+
+  it("demande le niveau si classe sans précision", () => {
+    const c = parseKeywordCommand("crée une classe")
+    expect(c?.toolName).toBe("createClass")
+    expect(c?.missing).toContain("niveau/année")
+  })
+
+  it("liste classes collège", () => {
+    const c = parseKeywordCommand("liste les classes du college")
+    expect(c?.toolName).toBe("listClasses")
+    expect(c?.args.filiere).toBe("Collège")
+  })
+})
+
+describe("parse class spec", () => {
+  it("complète l’année si seul le niveau est dit", () => {
+    const s = completeClassSpec(parseClassSpec("crée classe lycée"))
+    expect(s.filiere).toBe("Lycée")
+    expect(s.annee).toBe("Tronc commun Sciences")
   })
 })
 

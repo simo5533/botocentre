@@ -192,14 +192,14 @@ export default function AdminClassesPage() {
 
   const fetchClasses = async () => {
     try {
-      if (!filterNiveau || !filterAnnee) {
+      if (!filterNiveau) {
         setClasses([])
         return
       }
       const params = new URLSearchParams({
-        annee: filterAnnee,
         filiere: filterNiveau,
       })
+      if (filterAnnee) params.set("annee", filterAnnee)
       const res = await fetch(`/api/admin/classes?${params.toString()}`, { credentials: "include" })
       if (res.ok) {
         const data = await res.json()
@@ -1145,7 +1145,7 @@ export default function AdminClassesPage() {
             Liste des classes
           </CardTitle>
           <CardDescription>
-            Choisissez d&apos;abord le <strong>niveau</strong> puis l&apos;<strong>année</strong> (classe) : la liste des classes s&apos;affiche seulement après ces deux filtres. Cliquez sur une classe pour gérer les élèves et l&apos;emploi du temps.
+            Choisissez un <strong>niveau</strong> pour voir les classes (y compris celles sans année). Affinez avec l&apos;<strong>année</strong> si besoin. Cliquez sur une classe pour gérer les élèves et l&apos;emploi du temps.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1219,16 +1219,18 @@ export default function AdminClassesPage() {
               </Button>
             </div>
           </div>
-          {!filterNiveau || !filterAnnee ? (
+          {!filterNiveau ? (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-4 py-8 text-center text-sm text-slate-600">
-              Sélectionnez un <strong>niveau</strong> puis une <strong>année</strong> pour afficher les classes correspondantes.
+              Sélectionnez un <strong>niveau</strong> (Primaire, Collège ou Lycée) pour afficher les classes.
             </div>
           ) : null}
           {isLoading ? (
             <div className="text-center py-8 text-slate-500">Chargement...</div>
-          ) : !filterNiveau || !filterAnnee ? null : classes.length === 0 ? (
+          ) : !filterNiveau ? null : classes.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
-              {`Aucune classe pour ${filterNiveau} · ${filterAnnee}. Créez une classe avec ces critères.`}
+              {filterAnnee
+                ? `Aucune classe pour ${filterNiveau} · ${filterAnnee}. Créez une classe avec ces critères.`
+                : `Aucune classe pour ${filterNiveau}.`}
             </div>
           ) : (
             <div className="space-y-2">

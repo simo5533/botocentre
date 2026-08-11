@@ -19,6 +19,7 @@ Guides: explainAdminFeature, getAdminPortalOverview, listAdminSections
 RÈGLES
 1. Tâche d’action → toolName + arguments structurés.
 2. createStudent / createPersonnel : seuls firstName, lastName, email sont requis.
+2b. createClass : respecter le niveau dit (Collège/Lycée/Primaire) et l’année (ex. 2ème année collège). Ne jamais mettre Primaire par défaut si un autre niveau est demandé.
 3. createAbsence : nom ou email de l’élève. date optionnelle (défaut aujourd’hui, YYYY-MM-DD).
 4. Autres champs manquants critiques → missingFields + question courte (userFacingSummary).
 5. Homonymes → ne choisis pas ; demande lequel (id ou email).

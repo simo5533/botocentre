@@ -69,6 +69,29 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
       .filter(Boolean)
       .join("\n")
   }
+  if (toolName === "listClasses") {
+    const items =
+      (data.items as Array<{
+        id?: number
+        name?: string
+        filiere?: string | null
+        annee?: string | null
+        studentCount?: number
+        capacity?: number
+      }>) || []
+    const lines = items.slice(0, 40).map((c) => {
+      const where = [c.filiere, c.annee].filter(Boolean).join(" · ")
+      const fill =
+        c.studentCount != null && c.capacity != null ? ` (${c.studentCount}/${c.capacity})` : ""
+      return `• #${c.id} ${c.name ?? "—"}${where ? ` — ${where}` : ""}${fill}`
+    })
+    return `Classes (${items.length}) :\n${lines.join("\n") || "Aucune."}`
+  }
+  if (toolName === "createClass") {
+    if (typeof data.message === "string" && data.message) return data.message
+    const c = data.classe as { id?: number; name?: string; filiere?: string; annee?: string }
+    return `Classe « ${c?.name} » créée (#${c?.id}) — ${c?.filiere ?? ""} ${c?.annee ?? ""}`.trim()
+  }
   if (toolName === "createAbsence") {
     const who = typeof data.studentName === "string" ? data.studentName : "l’élève"
     if (typeof data.message === "string" && data.message) return data.message

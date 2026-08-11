@@ -167,7 +167,7 @@ Les **suppressions** demandent le bouton **Confirmer**.
 | Action | Exemple |
 |--------|---------|
 | Lister | « Liste les classes du collège » |
-| Créer | « Crée une classe Primaire capacité 25 » |
+| Créer | « Crée classe 2ème année collège » / « Crée une classe lycée tronc commun » |
 | Modifier | « Passe la capacité de la classe #4 à 30 » |
 | Supprimer | « Supprime la classe #3 » |
 

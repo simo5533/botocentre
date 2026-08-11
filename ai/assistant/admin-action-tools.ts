@@ -9,6 +9,7 @@ import { logger } from "@/lib/logger"
 import { createStudentRecord, UNASSIGNED_ANNEE } from "@/lib/admin/create-student"
 import { ENROLLMENT_STATUS } from "@/lib/enrollment/constants"
 import { ANNEES_VALIDES, getNiveauForAnnee, NIVEAUX, TOUTES_ANNEES } from "@/lib/school-levels"
+import { completeClassSpec, normalizeNiveau, resolveAnneeLabel } from "@/lib/agent/parse-class-spec"
 import {
   extractEmail,
   extractStudentNameQuery,
@@ -213,14 +214,15 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "createClass",
-    description: "Crée une classe (filiere/annee/capacity/name). Tous les champs optionnels.",
+    description:
+      "Crée une classe. Requis: filiere (Primaire|Collège|Lycée) et/ou annee (ex. « 2ème année collège »). Ne jamais forcer Primaire si un autre niveau est dit.",
     parameters: {
       type: "object",
       properties: {
-        annee: { type: "string", description: "Année scolaire libellé" },
+        annee: { type: "string", description: "Année : 1ère année primaire, 2ème année collège, Tronc commun Sciences…" },
         filiere: { type: "string", description: "Primaire|Collège|Lycée" },
         capacity: { type: "number", description: "Capacité (défaut 30)" },
-        name: { type: "string", description: "Nom de classe (optionnel)" },
+        name: { type: "string", description: "Nom de classe (optionnel, sinon généré)" },
       },
     },
   },
@@ -829,7 +831,7 @@ async function execListClasses(args: Record<string, unknown>): Promise<AdminTool
       ...(annee ? { annee } : {}),
       ...(filiere ? { filiere } : {}),
     },
-    orderBy: { name: "asc" },
+    orderBy: [{ createdAt: "desc" }, { name: "asc" }],
     include: { _count: { select: { students: true } } },
   })
   return {
@@ -848,21 +850,36 @@ async function execListClasses(args: Record<string, unknown>): Promise<AdminTool
 }
 
 async function execCreateClass(args: Record<string, unknown>): Promise<AdminToolResult> {
-  const anneeVal = str(args.annee) || null
+  const completed = completeClassSpec({
+    filiere: normalizeNiveau(str(args.filiere)) ?? undefined,
+    annee: resolveAnneeLabel(str(args.annee), normalizeNiveau(str(args.filiere))) ?? undefined,
+    name: str(args.name) || undefined,
+    capacity: num(args.capacity),
+  })
+  if (!completed.filiere && !completed.annee) {
+    return {
+      success: false,
+      error:
+        "Indiquez le niveau et l’année (ex. « crée classe 2ème année collège », « crée classe lycée tronc commun »).",
+    }
+  }
+  const anneeVal = completed.annee ?? null
   if (anneeVal && !TOUTES_ANNEES.includes(anneeVal)) {
     return { success: false, error: `Année invalide. Ex: ${TOUTES_ANNEES.slice(0, 5).join(", ")}…` }
   }
   const filiereTrim =
-    (anneeVal ? getNiveauForAnnee(anneeVal) : null) ??
-    (str(args.filiere) || "Primaire")
-  const capacity = Math.min(200, Math.max(1, num(args.capacity) || 30))
+    (anneeVal ? getNiveauForAnnee(anneeVal) : null) ?? completed.filiere ?? null
+  if (!filiereTrim || !anneeVal) {
+    return {
+      success: false,
+      error: "Niveau ou année manquant. Ex. « 2ème année collège » ou « 5ème année primaire ».",
+    }
+  }
+  const capacity = Math.min(200, Math.max(1, completed.capacity || 30))
   const count = await prisma.classe.count({
-    where: {
-      filiere: filiereTrim,
-      ...(anneeVal ? { annee: anneeVal } : {}),
-    },
+    where: { filiere: filiereTrim, annee: anneeVal },
   })
-  const name = str(args.name) || `${filiereTrim} ${count + 1}`
+  const name = completed.name || `${anneeVal} ${count + 1}`
   const classe = await prisma.classe.create({
     data: {
       name,
@@ -871,7 +888,13 @@ async function execCreateClass(args: Record<string, unknown>): Promise<AdminTool
       capacity,
     },
   })
-  return { success: true, data: { classe, message: `Classe « ${name} » créée.` } }
+  return {
+    success: true,
+    data: {
+      classe,
+      message: `Classe « ${name} » créée (${filiereTrim} · ${anneeVal}). Dans Classes, filtrez ${filiereTrim} puis « ${anneeVal} ».`,
+    },
+  }
 }
 
 async function execUpdateClass(args: Record<string, unknown>): Promise<AdminToolResult> {
