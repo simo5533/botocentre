@@ -153,6 +153,26 @@ export const deleteClassSchema = z
   })
   .strict()
 
+export const createAbsenceSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive().optional(),
+    email: z.string().trim().email().max(160).optional(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    name: z.string().trim().min(1).max(160).optional(),
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Date YYYY-MM-DD")
+      .optional(),
+    slotId: z.coerce.number().int().positive().optional(),
+    classId: z.coerce.number().int().positive().optional(),
+    justified: z.boolean().optional(),
+  })
+  .strict()
+  .refine((v) => v.studentId != null || v.email != null || v.name != null || (v.firstName != null && v.lastName != null), {
+    message: "studentId, email ou nom requis",
+  })
+
 export const listAbsencesSchema = z
   .object({
     studentId: z.coerce.number().int().positive().optional(),

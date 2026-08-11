@@ -252,6 +252,25 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
     },
   },
   {
+    name: "createAbsence",
+    description:
+      "Enregistre une absence. Requis: nom/email/studentId de l’élève. date optionnelle (YYYY-MM-DD, défaut aujourd’hui).",
+    parameters: {
+      type: "object",
+      properties: {
+        studentId: { type: "number", description: "ID élève" },
+        email: { type: "string", description: "E-mail élève" },
+        firstName: { type: "string", description: "Prénom" },
+        lastName: { type: "string", description: "Nom" },
+        name: { type: "string", description: "Nom complet" },
+        date: { type: "string", description: "Date YYYY-MM-DD (défaut aujourd’hui)" },
+        slotId: { type: "number", description: "ID créneau emploi du temps (optionnel)" },
+        classId: { type: "number", description: "ID classe si l’élève n’en a pas" },
+        justified: { type: "boolean", description: "true = justifiée" },
+      },
+    },
+  },
+  {
     name: "listAbsences",
     description: "Liste les absences récentes.",
     parameters: {
@@ -898,6 +917,116 @@ async function execDeleteClass(args: Record<string, unknown>): Promise<AdminTool
   }
 }
 
+function todayISOCasablanca(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" })
+}
+
+function monday0FromDate(dateStr: string): number {
+  const js = new Date(`${dateStr}T12:00:00`).getDay()
+  return js === 0 ? 6 : js - 1
+}
+
+async function resolveSlotForAbsence(opts: {
+  studentId: number
+  date: string
+  slotId?: number
+  classId?: number
+}): Promise<{ ok: true; slot: { id: number; subject: string; classId: number } } | { ok: false; error: string }> {
+  if (opts.slotId) {
+    const slot = await prisma.classScheduleSlot.findUnique({
+      where: { id: opts.slotId },
+      select: { id: true, subject: true, classId: true },
+    })
+    if (!slot) return { ok: false, error: `Créneau #${opts.slotId} introuvable.` }
+    return { ok: true, slot }
+  }
+
+  const student = await prisma.student.findUnique({
+    where: { id: opts.studentId },
+    select: { classId: true, firstName: true, lastName: true },
+  })
+  const classId = opts.classId ?? student?.classId ?? undefined
+  if (!classId) {
+    return {
+      ok: false,
+      error: `${student?.firstName ?? "Cet élève"} n’est pas assigné à une classe. Assignez-le à une classe pour enregistrer une absence.`,
+    }
+  }
+
+  const dayOfWeek = monday0FromDate(opts.date)
+  const forDay = await prisma.classScheduleSlot.findFirst({
+    where: { classId, dayOfWeek },
+    orderBy: { startTime: "asc" },
+    select: { id: true, subject: true, classId: true },
+  })
+  if (forDay) return { ok: true, slot: forDay }
+
+  const any = await prisma.classScheduleSlot.findFirst({
+    where: { classId },
+    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+    select: { id: true, subject: true, classId: true },
+  })
+  if (any) return { ok: true, slot: any }
+
+  const created = await prisma.classScheduleSlot.create({
+    data: {
+      classId,
+      dayOfWeek,
+      startTime: "08:00",
+      endTime: "18:00",
+      subject: "Journée",
+    },
+    select: { id: true, subject: true, classId: true },
+  })
+  return { ok: true, slot: created }
+}
+
+async function execCreateAbsence(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const resolved = await resolveStudentFromArgs(args)
+  if (resolved.status === "ambiguous") return { success: false, error: resolved.message }
+  if (resolved.status !== "resolved") return { success: false, error: resolved.message }
+
+  const dateRaw = str(args.date)
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(dateRaw) ? dateRaw : todayISOCasablanca()
+  const studentId = resolved.match.id
+  const slotRes = await resolveSlotForAbsence({
+    studentId,
+    date,
+    slotId: num(args.slotId),
+    classId: num(args.classId),
+  })
+  if (!slotRes.ok) return { success: false, error: slotRes.error }
+
+  const justified = typeof args.justified === "boolean" ? args.justified : undefined
+  const absence = await prisma.classAbsence.upsert({
+    where: {
+      classScheduleSlotId_studentId_date: {
+        classScheduleSlotId: slotRes.slot.id,
+        studentId,
+        date,
+      },
+    },
+    create: {
+      classScheduleSlotId: slotRes.slot.id,
+      studentId,
+      date,
+      ...(justified !== undefined ? { justified } : {}),
+    },
+    update: justified !== undefined ? { justified } : {},
+    select: { id: true, date: true, justified: true, studentId: true },
+  })
+
+  return {
+    success: true,
+    data: {
+      absence,
+      studentName: resolved.match.label,
+      subject: slotRes.slot.subject,
+      message: `Absence enregistrée pour ${resolved.match.label} le ${date} (${slotRes.slot.subject}).`,
+    },
+  }
+}
+
 async function execListAbsences(args: Record<string, unknown>): Promise<AdminToolResult> {
   const take = Math.min(80, Math.max(1, num(args.take) || 30))
   const studentId = num(args.studentId)
@@ -1234,6 +1363,8 @@ export async function executeActionTool(
         return await execUpdateClass(args)
       case "deleteClass":
         return await execDeleteClass(args)
+      case "createAbsence":
+        return await execCreateAbsence(args)
       case "listAbsences":
         return await execListAbsences(args)
       case "justifyAbsence":

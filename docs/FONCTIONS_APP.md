@@ -176,6 +176,7 @@ Les **suppressions** demandent le bouton **Confirmer**.
 | Action | Exemple |
 |--------|---------|
 | Lister | « Liste les absences » |
+| Ajouter | « Ajoute absence Omar Laasri » / « Ajoute une absence pour Sara Benali aujourd’hui » |
 | Justifier | « Marque l’absence #15 comme justifiée » |
 | Supprimer | « Supprime l’absence #15 » |
 
@@ -208,13 +209,13 @@ Les **suppressions** demandent le bouton **Confirmer**.
 
 « Résume le dashboard » / « Donne les stats »
 
-### Outils techniques (32)
+### Outils techniques (33)
 
 `createStudent`, `updateStudent`, `deleteStudent`, `listStudents`, `getStudent`,  
 `listUnpaidStudents`, `recordPayment`, `deletePayment`,  
 `listPendingEnrollments`, `approveEnrollment`, `rejectEnrollment`,  
 `listClasses`, `createClass`, `updateClass`, `deleteClass`,  
-`listAbsences`, `justifyAbsence`, `deleteAbsence`,  
+`createAbsence`, `listAbsences`, `justifyAbsence`, `deleteAbsence`,  
 `listAttestations`, `updateAttestationStatus`,  
 `listCalendarEvents`, `createCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent`,  
 `listPersonnel`, `createPersonnel`, `updatePersonnel`, `deletePersonnel`,  

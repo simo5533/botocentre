@@ -69,6 +69,12 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
       .filter(Boolean)
       .join("\n")
   }
+  if (toolName === "createAbsence") {
+    const who = typeof data.studentName === "string" ? data.studentName : "l’élève"
+    if (typeof data.message === "string" && data.message) return data.message
+    const abs = data.absence as { id?: number; date?: string } | undefined
+    return `Absence enregistrée pour ${who}${abs?.date ? ` le ${abs.date}` : ""}. Référence : ${abs?.id ?? "—"}.`
+  }
   if (toolName === "recordPayment") {
     const entry = data.entry as { id?: number; studentId?: number; yearMonth?: string; amount?: number }
     const who = typeof data.studentName === "string" ? data.studentName : `élève #${entry?.studentId}`

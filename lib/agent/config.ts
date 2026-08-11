@@ -67,6 +67,7 @@ export const agentConfig = {
     createClass: envBool("AGENT_TOOL_CREATE_CLASS", true),
     updateClass: envBool("AGENT_TOOL_UPDATE_CLASS", true),
     deleteClass: envBool("AGENT_TOOL_DELETE_CLASS", true),
+    createAbsence: envBool("AGENT_TOOL_CREATE_ABSENCE", true),
     justifyAbsence: envBool("AGENT_TOOL_JUSTIFY_ABSENCE", true),
     deleteAbsence: envBool("AGENT_TOOL_DELETE_ABSENCE", true),
     updateAttestation: envBool("AGENT_TOOL_UPDATE_ATTESTATION", true),

@@ -75,6 +75,7 @@ const TOOL_FLAG_BY_NAME: Record<string, keyof typeof agentConfig.toolFlags> = {
   createClass: "createClass",
   updateClass: "updateClass",
   deleteClass: "deleteClass",
+  createAbsence: "createAbsence",
   justifyAbsence: "justifyAbsence",
   deleteAbsence: "deleteAbsence",
   updateAttestationStatus: "updateAttestation",

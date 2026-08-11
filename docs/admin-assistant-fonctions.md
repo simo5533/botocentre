@@ -60,6 +60,7 @@ Catalogue global de l’app : `docs/FONCTIONS_APP.md`.
 
 | Outil | Type | Description | Paramètres |
 |-------|------|-------------|------------|
+| `createAbsence` | Écriture | Enregistre une absence | **Requis :** nom, email ou `studentId`. Optionnel : `date` (YYYY-MM-DD, défaut aujourd’hui), `slotId`, `classId`, `justified` |
 | `listAbsences` | Lecture | Absences récentes | Optionnel : `studentId`, `take` |
 | `justifyAbsence` | Écriture | Justifiée / non justifiée | **Requis :** `absenceId`, `justified` |
 | `deleteAbsence` | Écriture | Supprime une absence | **Requis :** `absenceId` (+ confirmation UI) |
@@ -125,14 +126,14 @@ Catalogue global de l’app : `docs/FONCTIONS_APP.md`.
 | Paiements | `listUnpaidStudents` | `recordPayment`, `deletePayment` |
 | Inscriptions | `listPendingEnrollments` | `approveEnrollment`, `rejectEnrollment` |
 | Classes | `listClasses` | `createClass`, `updateClass`, `deleteClass` |
-| Absences | `listAbsences` | `justifyAbsence`, `deleteAbsence` |
+| Absences | `listAbsences` | `createAbsence`, `justifyAbsence`, `deleteAbsence` |
 | Attestations | `listAttestations` | `updateAttestationStatus` |
 | Calendrier | `listCalendarEvents` | `createCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent` |
 | Personnel | `listPersonnel` | `createPersonnel`, `updatePersonnel`, `deletePersonnel` |
 | Stats | `getAdminStatsSummary` | — |
 | Guides | 3 outils | — |
 
-**Total : 32 outils** (29 actions + 3 guides).
+**Total : 33 outils** (30 actions + 3 guides).
 
 ---
 

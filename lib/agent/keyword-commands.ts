@@ -44,9 +44,64 @@ function idIn(message: string): number | undefined {
   return undefined
 }
 
+function todayISO(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" })
+}
+
+function parseDateInMessage(message: string): string {
+  if (/\baujourd['’]?hui\b|\btoday\b/i.test(message)) return todayISO()
+  if (/\bhier\b|\byesterday\b/i.test(message)) {
+    const d = new Date(`${todayISO()}T12:00:00`)
+    d.setDate(d.getDate() - 1)
+    return d.toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" })
+  }
+  const iso = message.match(/\b(\d{4}-\d{2}-\d{2})\b/)
+  if (iso?.[1]) return iso[1]
+  const fr = message.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/)
+  if (fr) {
+    return `${fr[3]}-${String(fr[2]).padStart(2, "0")}-${String(fr[1]).padStart(2, "0")}`
+  }
+  return todayISO()
+}
+
+function isAddAbsence(text: string): boolean {
+  if (ADD.test(text) && ABSENCE.test(text)) return true
+  return /(?:marque[rz]?|signale[rz]?|note[rz]?).{0,40}absent/i.test(text)
+}
+
 export function parseKeywordCommand(message: string): KeywordCommand | null {
   const text = message.trim()
   if (!text) return null
+
+  const email = extractEmail(text)
+  const name = splitName(text)
+  const numericId = idIn(text)
+
+  if (isAddAbsence(text)) {
+    const args: Record<string, unknown> = { date: parseDateInMessage(text) }
+    if (numericId) args.studentId = numericId
+    if (email) args.email = email
+    if (name && !numericId) {
+      args.firstName = name.firstName
+      args.lastName = name.lastName
+      args.name = `${name.firstName} ${name.lastName}`.trim()
+    }
+    if (/justifi/i.test(text)) args.justified = true
+    if (!args.studentId && !args.email && !args.name) {
+      return {
+        toolName: "createAbsence",
+        args,
+        summary: "Ajouter une absence",
+        missing: ["nom ou email"],
+        ask: "Pour qui ? Donnez le nom de l’élève (ex. « ajoute absence Omar Laasri »).",
+      }
+    }
+    return {
+      toolName: "createAbsence",
+      args,
+      summary: `Absence ${args.date} — ${email || args.name || `#${numericId}`}`,
+    }
+  }
 
   const payment = parseRecordPaymentTask(text)
   if (payment) {
@@ -57,9 +112,22 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     }
   }
 
-  const email = extractEmail(text)
-  const name = splitName(text)
-  const numericId = idIn(text)
+  if (DEL.test(text) && ABSENCE.test(text)) {
+    if (!numericId) {
+      return {
+        toolName: "deleteAbsence",
+        args: {},
+        summary: "Supprimer une absence",
+        missing: ["absenceId"],
+        ask: "Quel numéro d’absence ? (ex. « supprime absence #15 »).",
+      }
+    }
+    return {
+      toolName: "deleteAbsence",
+      args: { absenceId: numericId },
+      summary: `Supprimer l’absence #${numericId}`,
+    }
+  }
 
   if (DEL.test(text) && (STUDENT.test(text) || email || name)) {
     const args: Record<string, unknown> = {}

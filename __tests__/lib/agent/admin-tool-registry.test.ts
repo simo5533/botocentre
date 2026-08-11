@@ -2,6 +2,7 @@
  * Tests unitaires — schémas outils admin + normalisation entités.
  */
 import {
+  createAbsenceSchema,
   createStudentSchema,
   deleteStudentSchema,
   recordPaymentSchema,
@@ -86,6 +87,11 @@ describe("admin-tool-schemas", () => {
     const r = recordPaymentSchema.safeParse({ studentId: 1, amount: -1 })
     expect(r.success).toBe(false)
   })
+
+  it("accepte createAbsence par nom", () => {
+    const r = createAbsenceSchema.safeParse({ name: "Omar Laasri", date: "2026-08-11" })
+    expect(r.success).toBe(true)
+  })
 })
 
 describe("entity normalization", () => {
@@ -134,6 +140,17 @@ describe("mots-clés agent", () => {
   it("stats", () => {
     expect(parseKeywordCommand("stats")?.toolName).toBe("getAdminStatsSummary")
   })
+
+  it("ajoute une absence par nom", () => {
+    const c = parseKeywordCommand("ajoute absence omar laasri")
+    expect(c?.toolName).toBe("createAbsence")
+    expect(String(c?.args.name)).toMatch(/omar/i)
+    expect(c?.args.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it("liste absences n’est pas une création", () => {
+    expect(parseKeywordCommand("liste absences")?.toolName).toBe("listAbsences")
+  })
 })
 
 describe("entity dates / paiement", () => {
@@ -151,8 +168,9 @@ describe("entity dates / paiement", () => {
 })
 
 describe("registry catalog", () => {
-  it("expose 32 outils canoniques", () => {
-    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(32)
+  it("expose 33 outils canoniques", () => {
+    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(33)
+    expect(ADMIN_AGENT_TOOL_NAMES).toContain("createAbsence")
   })
 
   it("écritures risk≥2 demandent confirmation", () => {

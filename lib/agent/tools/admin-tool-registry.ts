@@ -314,6 +314,23 @@ export function registerAdminActionTools(): void {
     }),
 
     def({
+      name: "createAbsence",
+      description: "Enregistre une absence (élève par nom/email, date optionnelle).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ABSENCES_WRITE],
+      riskLevel: 2,
+      toolFlag: "createAbsence",
+      inputSchema: schemas.createAbsenceSchema,
+      execute: (input, ctx) => runAction("createAbsence", input as unknown as Record<string, unknown>, ctx),
+      verify: async (_input, output) => {
+        const data = output as { absence?: { id?: number } }
+        const id = data?.absence?.id
+        if (!id) return { ok: false, message: "Absence non vérifiable (pas d’id)." }
+        const row = await prisma.classAbsence.findUnique({ where: { id }, select: { id: true } })
+        return row ? { ok: true } : { ok: false, message: "Vérification échouée : absence introuvable." }
+      },
+    }),
+
+    def({
       name: "listAbsences",
       description: "Liste les absences récentes.",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ABSENCES_READ],
@@ -612,6 +629,7 @@ export const ADMIN_AGENT_TOOL_NAMES = [
   "createClass",
   "updateClass",
   "deleteClass",
+  "createAbsence",
   "listAbsences",
   "justifyAbsence",
   "deleteAbsence",
