@@ -949,8 +949,79 @@ function monday0FromDate(dateStr: string): number {
   return js === 0 ? 6 : js - 1
 }
 
-type SlotResolveOk = { ok: true; slot: { id: number; subject: string; classId: number } }
+type SlotResolveOk = {
+  ok: true
+  slot: { id: number; subject: string; classId: number }
+  classe: { name: string; filiere: string | null; annee: string | null }
+}
 type SlotResolveErr = { ok: false; error: string }
+
+const slotSelect = { id: true, subject: true, classId: true } as const
+
+async function slotWithClasse(
+  slot: { id: number; subject: string; classId: number },
+): Promise<SlotResolveOk> {
+  const classe = await prisma.classe.findUnique({
+    where: { id: slot.classId },
+    select: { name: true, filiere: true, annee: true },
+  })
+  return {
+    ok: true,
+    slot,
+    classe: {
+      name: classe?.name ?? "Classe",
+      filiere: classe?.filiere ?? null,
+      annee: classe?.annee ?? null,
+    },
+  }
+}
+
+async function findOrCreateAbsenceClass(student: {
+  classId: number | null
+  annee: string | null
+  filiere: string | null
+}): Promise<number> {
+  if (student.classId) return student.classId
+  const annee =
+    student.annee && TOUTES_ANNEES.includes(student.annee) ? student.annee : "1ère année primaire"
+  const filiere = getNiveauForAnnee(annee) ?? "Primaire"
+  const existing = await prisma.classe.findFirst({
+    where: { annee, filiere },
+    orderBy: { id: "asc" },
+    select: { id: true },
+  })
+  if (existing) return existing.id
+  const created = await prisma.classe.create({
+    data: { name: `Absences · ${annee}`, filiere, annee, capacity: 200 },
+  })
+  return created.id
+}
+
+async function ensureDaySlot(classId: number, date: string): Promise<{ id: number; subject: string; classId: number }> {
+  const dayOfWeek = monday0FromDate(date)
+  const forDay = await prisma.classScheduleSlot.findFirst({
+    where: { classId, dayOfWeek },
+    orderBy: { startTime: "asc" },
+    select: slotSelect,
+  })
+  if (forDay) return forDay
+  const any = await prisma.classScheduleSlot.findFirst({
+    where: { classId },
+    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+    select: slotSelect,
+  })
+  if (any) return any
+  return prisma.classScheduleSlot.create({
+    data: {
+      classId,
+      dayOfWeek,
+      startTime: "08:00",
+      endTime: "18:00",
+      subject: "Journée",
+    },
+    select: slotSelect,
+  })
+}
 
 async function resolveSlotForAbsence(opts: {
   studentId: number
@@ -961,50 +1032,21 @@ async function resolveSlotForAbsence(opts: {
   if (opts.slotId) {
     const slot = await prisma.classScheduleSlot.findUnique({
       where: { id: opts.slotId },
-      select: { id: true, subject: true, classId: true },
+      select: slotSelect,
     })
     if (!slot) return { ok: false, error: `Créneau #${opts.slotId} introuvable.` }
-    return { ok: true, slot }
+    return slotWithClasse(slot)
   }
 
   const student = await prisma.student.findUnique({
     where: { id: opts.studentId },
-    select: { classId: true, firstName: true, lastName: true },
+    select: { classId: true, annee: true, filiere: true },
   })
-  const classId = opts.classId ?? student?.classId ?? undefined
-  if (!classId) {
-    return {
-      ok: false,
-      error: `${student?.firstName ?? "Cet élève"} n’est pas assigné à une classe. Assignez-le à une classe pour enregistrer une absence.`,
-    }
-  }
+  if (!student) return { ok: false, error: "Élève introuvable." }
 
-  const dayOfWeek = monday0FromDate(opts.date)
-  const forDay = await prisma.classScheduleSlot.findFirst({
-    where: { classId, dayOfWeek },
-    orderBy: { startTime: "asc" },
-    select: { id: true, subject: true, classId: true },
-  })
-  if (forDay) return { ok: true, slot: forDay }
-
-  const any = await prisma.classScheduleSlot.findFirst({
-    where: { classId },
-    orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-    select: { id: true, subject: true, classId: true },
-  })
-  if (any) return { ok: true, slot: any }
-
-  const created = await prisma.classScheduleSlot.create({
-    data: {
-      classId,
-      dayOfWeek,
-      startTime: "08:00",
-      endTime: "18:00",
-      subject: "Journée",
-    },
-    select: { id: true, subject: true, classId: true },
-  })
-  return { ok: true, slot: created }
+  const classId = opts.classId ?? (await findOrCreateAbsenceClass(student))
+  const slot = await ensureDaySlot(classId, opts.date)
+  return slotWithClasse(slot)
 }
 
 async function execCreateAbsence(args: Record<string, unknown>): Promise<AdminToolResult> {
@@ -1045,13 +1087,15 @@ async function execCreateAbsence(args: Record<string, unknown>): Promise<AdminTo
     select: { id: true, date: true, justified: true, studentId: true },
   })
 
+  const whereHint = [slotRes.classe.filiere, slotRes.classe.annee].filter(Boolean).join(" → ")
   return {
     success: true,
     data: {
       absence,
       studentName: resolved.match.label,
       subject: slot.subject,
-      message: `Absence enregistrée pour ${resolved.match.label} le ${date} (${slot.subject}).`,
+      className: slotRes.classe.name,
+      message: `Absence enregistrée pour ${resolved.match.label} le ${date} (${slot.subject}, ${slotRes.classe.name}). Dans Absences, filtrez ${whereHint || slotRes.classe.name}.`,
     },
   }
 }

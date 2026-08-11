@@ -94,7 +94,7 @@ export default function AdminAbsencesPage() {
   )
 
   useEffect(() => {
-    if (!filterNiveau || !anneeFilter) {
+    if (!filterNiveau) {
       if (classFilter) setClassFilter("")
       return
     }
@@ -104,15 +104,15 @@ export default function AdminAbsencesPage() {
   }, [filterNiveau, anneeFilter, classFilter, classesForSelect])
 
   useEffect(() => {
-    if (!filterNiveau || !anneeFilter) {
+    if (!filterNiveau) {
       setAbsences([])
       setIsLoading(false)
       return
     }
     setIsLoading(true)
     const params = new URLSearchParams()
-    params.set("annee", anneeFilter)
     params.set("filiere", filterNiveau)
+    if (anneeFilter) params.set("annee", anneeFilter)
     if (classFilter) params.set("classId", classFilter)
     fetch(`/api/admin/absences?${params.toString()}`, { credentials: "include" })
       .then((r) => r.json())
@@ -303,13 +303,13 @@ export default function AdminAbsencesPage() {
             Liste des absences
           </CardTitle>
           <CardDescription>
-            Les données se chargent après le choix du <strong>niveau</strong> et de l&apos;<strong>année</strong>. Vous pouvez restreindre à une <strong>section</strong> (classe précise).
+            Choisissez un <strong>niveau</strong> pour voir les absences. L&apos;<strong>année</strong> et la <strong>section</strong> affinent la liste.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {!filterNiveau || !anneeFilter ? (
+          {!filterNiveau ? (
             <p className="text-slate-500 py-6 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-4">
-              Aucune donnée affichée : choisissez d&apos;abord un <strong>niveau</strong> et une <strong>année</strong>. Les absences ne sont chargées qu&apos;après cette sélection.
+              Choisissez un <strong>niveau</strong> (Primaire, Collège ou Lycée) pour afficher les absences.
             </p>
           ) : isLoading ? (
             <p className="text-slate-500 py-6">Chargement…</p>

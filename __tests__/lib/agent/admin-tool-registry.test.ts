@@ -104,6 +104,10 @@ describe("entity normalization", () => {
     expect(extractStudentNameQuery("Supprime l'élève Sara Benali email sara@test.com")).toBe("Sara Benali")
   })
 
+  it("extrait le nom depuis « ajoute l'absence a … »", () => {
+    expect(extractStudentNameQuery("ajoute l'absence a Sara Benali")).toBe("Sara Benali")
+  })
+
   it("parse un paiement « ajouter montant à Omar 2000 dh »", () => {
     const p = parseRecordPaymentTask("ajouter montant a omar laasri 2000 dh montant de paiment")
     expect(p).toEqual({ amount: 2000, nameQuery: "omar laasri" })
@@ -147,6 +151,18 @@ describe("mots-clés agent", () => {
     expect(c?.toolName).toBe("createAbsence")
     expect(String(c?.args.name)).toMatch(/omar/i)
     expect(c?.args.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it("absence + nom sans verbe « ajoute »", () => {
+    const c = parseKeywordCommand("absence omar laasri")
+    expect(c?.toolName).toBe("createAbsence")
+    expect(String(c?.args.name)).toMatch(/omar/i)
+  })
+
+  it("l’absence de l’élève", () => {
+    const c = parseKeywordCommand("ajoute l'absence a sara benali")
+    expect(c?.toolName).toBe("createAbsence")
+    expect(String(c?.args.name)).toMatch(/sara/i)
   })
 
   it("liste absences n’est pas une création", () => {

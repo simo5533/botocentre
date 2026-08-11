@@ -66,8 +66,12 @@ function parseDateInMessage(message: string): string {
 }
 
 function isAddAbsence(text: string): boolean {
-  if (ADD.test(text) && ABSENCE.test(text)) return true
-  return /(?:marque[rz]?|signale[rz]?|note[rz]?).{0,40}absent/i.test(text)
+  if (LIST.test(text) || DEL.test(text)) return false
+  if (ADD.test(text) && (ABSENCE.test(text) || /absent/i.test(text))) return true
+  if (/(?:marque[rz]?|signale[rz]?|note[rz]?).{0,40}absent/i.test(text)) return true
+  if (/\babsent[es]?\b/i.test(text)) return true
+  if (ABSENCE.test(text) && (extractEmail(text) || extractStudentNameQuery(text))) return true
+  return false
 }
 
 export function parseKeywordCommand(message: string): KeywordCommand | null {

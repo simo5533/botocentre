@@ -51,7 +51,7 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: /demande.*inscription|inscription.*attente|en attente/i, tool: "listPendingEnrollments", intent: "READ_DATA", conf: 0.88 },
     { re: /\b(dashboard|priorit[ée]s?|r[ée]sumer?|kpi|stats?|statistiques)\b/i, tool: "getAdminStatsSummary", intent: "ANALYZE", conf: 0.86 },
     { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|liste?\s+(les\s+)?élèves|listStudents/i, tool: "listStudents", intent: "SEARCH", conf: 0.86 },
-    { re: /(?:ajoute|ajouter|crée|creer|créer|marque|marquer).{0,40}(?:absenc|absent)/i, tool: "createAbsence", intent: "CREATE", conf: 0.9 },
+    { re: /(?:ajoute|ajouter|ajout|crée|creer|créer|marque|marquer).{0,40}(?:absenc|absent)|(?:^|\s)absent[es]?\b/i, tool: "createAbsence", intent: "CREATE", conf: 0.92 },
     { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
     { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
