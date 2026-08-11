@@ -31,9 +31,9 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
           </div>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-[#1D6FFF] sm:text-base">Assistant IA BotoSchool</p>
+          <p className="text-sm font-bold text-[#1D6FFF] sm:text-base">Agent IA BotoSchool</p>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
-            Analysez vos données scolaires et identifiez les priorités de votre établissement.
+            Donnez une tâche : ajouter, modifier ou supprimer (élèves, classes, paiements, inscriptions…).
           </p>
         </div>
       </div>

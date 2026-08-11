@@ -113,6 +113,24 @@ export const createClassSchema = z
     annee: z.string().trim().max(80).optional(),
     filiere: z.enum(["Primaire", "Collège", "Lycée"]).optional(),
     capacity: z.coerce.number().int().min(1).max(200).optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+  })
+  .strict()
+
+export const updateClassSchema = z
+  .object({
+    classId: z.coerce.number().int().positive(),
+    name: z.string().trim().min(1).max(120).optional(),
+    filiere: z.enum(["Primaire", "Collège", "Lycée"]).optional(),
+    annee: z.string().trim().max(80).optional(),
+    capacity: z.coerce.number().int().min(1).max(200).optional(),
+  })
+  .strict()
+
+export const deleteClassSchema = z
+  .object({
+    classId: z.coerce.number().int().positive(),
+    confirm: z.literal(true).optional(),
   })
   .strict()
 
@@ -153,6 +171,69 @@ export const createCalendarEventSchema = z
     type: z.enum(["event", "exam", "inscription", "holiday", "semester", "excursion"]),
     category: z.string().trim().min(1).max(80),
     description: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+
+export const updateCalendarEventSchema = z
+  .object({
+    eventId: z.coerce.number().int().positive(),
+    title: z.string().trim().min(1).max(200).optional(),
+    date: z.string().trim().min(1).max(120).optional(),
+    type: z.enum(["event", "exam", "inscription", "holiday", "semester", "excursion"]).optional(),
+    category: z.string().trim().min(1).max(80).optional(),
+    description: z.string().trim().max(2000).optional(),
+  })
+  .strict()
+
+export const deleteCalendarEventSchema = z
+  .object({
+    eventId: z.coerce.number().int().positive(),
+    confirm: z.literal(true).optional(),
+  })
+  .strict()
+
+export const deleteAbsenceSchema = z
+  .object({
+    absenceId: z.coerce.number().int().positive(),
+    confirm: z.literal(true).optional(),
+  })
+  .strict()
+
+export const deletePaymentSchema = z
+  .object({
+    paymentId: z.coerce.number().int().positive(),
+    confirm: z.literal(true).optional(),
+  })
+  .strict()
+
+export const createPersonnelSchema = z
+  .object({
+    firstName: z.string().trim().min(1).max(80),
+    lastName: z.string().trim().min(1).max(80),
+    email: z.string().trim().email().max(160),
+    role: z.enum(["SCOLARITE", "PROFESSEUR", "DRIVER"]).optional(),
+    password: z.string().min(6).max(128).optional(),
+    phone: z.string().trim().max(40).optional(),
+  })
+  .strict()
+
+export const updatePersonnelSchema = z
+  .object({
+    personnelId: z.coerce.number().int().positive(),
+    firstName: z.string().trim().min(1).max(80).optional(),
+    lastName: z.string().trim().min(1).max(80).optional(),
+    email: z.string().trim().email().max(160).optional(),
+    phone: z.string().trim().max(40).optional(),
+    role: z.enum(["SCOLARITE", "PROFESSEUR", "DRIVER"]).optional(),
+    isActive: z.boolean().optional(),
+    password: z.string().min(6).max(128).optional(),
+  })
+  .strict()
+
+export const deletePersonnelSchema = z
+  .object({
+    personnelId: z.coerce.number().int().positive(),
+    confirm: z.literal(true).optional(),
   })
   .strict()
 

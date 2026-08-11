@@ -89,8 +89,8 @@ describe("entity normalization", () => {
 })
 
 describe("registry catalog", () => {
-  it("expose 23 outils canoniques", () => {
-    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(23)
+  it("expose 32 outils canoniques", () => {
+    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(32)
   })
 
   it("écritures risk≥2 demandent confirmation", () => {

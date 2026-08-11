@@ -175,6 +175,30 @@ export function registerAdminActionTools(): void {
     }),
 
     def({
+      name: "deletePayment",
+      description: "Supprime un paiement mensuel (confirmation serveur obligatoire).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_PAYMENTS_WRITE],
+      riskLevel: 3,
+      toolFlag: "deletePayment",
+      inputSchema: schemas.deletePaymentSchema,
+      execute: async (input, ctx) => {
+        if (input.confirm !== true) {
+          throw new Error("Confirmation serveur requise (confirm=true via /api/agent/confirm).")
+        }
+        return runAction("deletePayment", { paymentId: input.paymentId, confirm: true }, ctx)
+      },
+      verify: async (input) => {
+        const row = await prisma.studentMonthlyPaymentEntry.findUnique({
+          where: { id: input.paymentId },
+          select: { id: true },
+        })
+        return row
+          ? { ok: false, message: "Vérification échouée : le paiement existe encore." }
+          : { ok: true }
+      },
+    }),
+
+    def({
       name: "listPendingEnrollments",
       description: "Demandes d’inscription en attente.",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ENROLLMENT_READ],
@@ -251,6 +275,41 @@ export function registerAdminActionTools(): void {
     }),
 
     def({
+      name: "updateClass",
+      description: "Modifie une classe (classId + champs).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE],
+      riskLevel: 2,
+      toolFlag: "updateClass",
+      inputSchema: schemas.updateClassSchema,
+      execute: (input, ctx) => runAction("updateClass", input as unknown as Record<string, unknown>, ctx),
+      verify: async (input) => {
+        const row = await prisma.classe.findUnique({ where: { id: input.classId }, select: { id: true } })
+        return row ? { ok: true } : { ok: false, message: "Vérification échouée : classe introuvable." }
+      },
+    }),
+
+    def({
+      name: "deleteClass",
+      description: "Supprime une classe (confirmation serveur obligatoire).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE],
+      riskLevel: 4,
+      toolFlag: "deleteClass",
+      inputSchema: schemas.deleteClassSchema,
+      execute: async (input, ctx) => {
+        if (input.confirm !== true) {
+          throw new Error("Confirmation serveur requise (confirm=true via /api/agent/confirm).")
+        }
+        return runAction("deleteClass", { classId: input.classId, confirm: true }, ctx)
+      },
+      verify: async (input) => {
+        const row = await prisma.classe.findUnique({ where: { id: input.classId }, select: { id: true } })
+        return row
+          ? { ok: false, message: "Vérification échouée : la classe existe encore." }
+          : { ok: true }
+      },
+    }),
+
+    def({
       name: "listAbsences",
       description: "Liste les absences récentes.",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ABSENCES_READ],
@@ -275,6 +334,27 @@ export function registerAdminActionTools(): void {
         return row?.justified === input.justified
           ? { ok: true }
           : { ok: false, message: "Vérification échouée : justified non mis à jour." }
+      },
+    }),
+
+    def({
+      name: "deleteAbsence",
+      description: "Supprime une absence (confirmation serveur obligatoire).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ABSENCES_WRITE],
+      riskLevel: 3,
+      toolFlag: "deleteAbsence",
+      inputSchema: schemas.deleteAbsenceSchema,
+      execute: async (input, ctx) => {
+        if (input.confirm !== true) {
+          throw new Error("Confirmation serveur requise (confirm=true via /api/agent/confirm).")
+        }
+        return runAction("deleteAbsence", { absenceId: input.absenceId, confirm: true }, ctx)
+      },
+      verify: async (input) => {
+        const row = await prisma.classAbsence.findUnique({ where: { id: input.absenceId }, select: { id: true } })
+        return row
+          ? { ok: false, message: "Vérification échouée : l’absence existe encore." }
+          : { ok: true }
       },
     }),
 
@@ -336,6 +416,42 @@ export function registerAdminActionTools(): void {
     }),
 
     def({
+      name: "updateCalendarEvent",
+      description: "Modifie un événement calendrier (eventId + champs).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CALENDAR_WRITE],
+      riskLevel: 2,
+      toolFlag: "updateCalendarEvent",
+      inputSchema: schemas.updateCalendarEventSchema,
+      execute: (input, ctx) =>
+        runAction("updateCalendarEvent", input as unknown as Record<string, unknown>, ctx),
+      verify: async (input) => {
+        const row = await prisma.calendarEvent.findUnique({ where: { id: input.eventId }, select: { id: true } })
+        return row ? { ok: true } : { ok: false, message: "Vérification échouée : événement introuvable." }
+      },
+    }),
+
+    def({
+      name: "deleteCalendarEvent",
+      description: "Supprime un événement calendrier (confirmation serveur obligatoire).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CALENDAR_WRITE],
+      riskLevel: 3,
+      toolFlag: "deleteCalendarEvent",
+      inputSchema: schemas.deleteCalendarEventSchema,
+      execute: async (input, ctx) => {
+        if (input.confirm !== true) {
+          throw new Error("Confirmation serveur requise (confirm=true via /api/agent/confirm).")
+        }
+        return runAction("deleteCalendarEvent", { eventId: input.eventId, confirm: true }, ctx)
+      },
+      verify: async (input) => {
+        const row = await prisma.calendarEvent.findUnique({ where: { id: input.eventId }, select: { id: true } })
+        return row
+          ? { ok: false, message: "Vérification échouée : l’événement existe encore." }
+          : { ok: true }
+      },
+    }),
+
+    def({
       name: "listPersonnel",
       description: "Liste le personnel (réservé SUPER_ADMIN / ADMIN).",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_PERSONNEL_READ],
@@ -347,6 +463,65 @@ export function registerAdminActionTools(): void {
           throw new Error("Ressource introuvable ou inaccessible.")
         }
         return runAction("listPersonnel", input as unknown as Record<string, unknown>, ctx)
+      },
+    }),
+
+    def({
+      name: "createPersonnel",
+      description: "Crée un membre du personnel (firstName, lastName, email).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_PERSONNEL_WRITE],
+      riskLevel: 3,
+      toolFlag: "createPersonnel",
+      inputSchema: schemas.createPersonnelSchema,
+      execute: (input, ctx) =>
+        runAction("createPersonnel", input as unknown as Record<string, unknown>, ctx),
+      verify: async (input, output) => {
+        const id = (output as { personnel?: { id?: number; email?: string } })?.personnel?.id
+        if (!id) return { ok: false, message: "Création non vérifiable." }
+        const row = await prisma.admin.findUnique({ where: { id }, select: { email: true } })
+        if (!row || row.email.toLowerCase() !== String(input.email).toLowerCase()) {
+          return { ok: false, message: "Vérification échouée : personnel introuvable." }
+        }
+        return { ok: true }
+      },
+    }),
+
+    def({
+      name: "updatePersonnel",
+      description: "Modifie un membre du personnel (personnelId + champs).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_PERSONNEL_WRITE],
+      riskLevel: 3,
+      toolFlag: "updatePersonnel",
+      inputSchema: schemas.updatePersonnelSchema,
+      execute: (input, ctx) =>
+        runAction("updatePersonnel", input as unknown as Record<string, unknown>, ctx),
+      verify: async (input) => {
+        const row = await prisma.admin.findUnique({ where: { id: input.personnelId }, select: { id: true } })
+        return row ? { ok: true } : { ok: false, message: "Vérification échouée : personnel introuvable." }
+      },
+    }),
+
+    def({
+      name: "deletePersonnel",
+      description: "Désactive un membre du personnel (confirmation serveur obligatoire).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_PERSONNEL_WRITE],
+      riskLevel: 4,
+      toolFlag: "deletePersonnel",
+      inputSchema: schemas.deletePersonnelSchema,
+      execute: async (input, ctx) => {
+        if (input.confirm !== true) {
+          throw new Error("Confirmation serveur requise (confirm=true via /api/agent/confirm).")
+        }
+        return runAction("deletePersonnel", { personnelId: input.personnelId, confirm: true }, ctx)
+      },
+      verify: async (input) => {
+        const row = await prisma.admin.findUnique({
+          where: { id: input.personnelId },
+          select: { isActive: true },
+        })
+        return row?.isActive === false
+          ? { ok: true }
+          : { ok: false, message: "Vérification échouée : le personnel est encore actif." }
       },
     }),
 
@@ -416,7 +591,7 @@ export function registerAdminActionTools(): void {
   }
 }
 
-/** Liste canonique des 23 outils admin (20 actions + 3 guides). */
+/** Liste canonique des outils admin (actions + 3 guides). */
 export const ADMIN_AGENT_TOOL_NAMES = [
   "createStudent",
   "updateStudent",
@@ -425,18 +600,27 @@ export const ADMIN_AGENT_TOOL_NAMES = [
   "getStudent",
   "listUnpaidStudents",
   "recordPayment",
+  "deletePayment",
   "listPendingEnrollments",
   "approveEnrollment",
   "rejectEnrollment",
   "listClasses",
   "createClass",
+  "updateClass",
+  "deleteClass",
   "listAbsences",
   "justifyAbsence",
+  "deleteAbsence",
   "listAttestations",
   "updateAttestationStatus",
   "listCalendarEvents",
   "createCalendarEvent",
+  "updateCalendarEvent",
+  "deleteCalendarEvent",
   "listPersonnel",
+  "createPersonnel",
+  "updatePersonnel",
+  "deletePersonnel",
   "getAdminStatsSummary",
   "explainAdminFeature",
   "getAdminPortalOverview",

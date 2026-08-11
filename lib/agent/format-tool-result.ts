@@ -50,6 +50,25 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
       .filter(Boolean)
       .join("\n")
   }
+  if (toolName === "createPersonnel") {
+    const p = data.personnel as {
+      id?: number
+      firstName?: string
+      lastName?: string
+      email?: string
+      role?: string
+    }
+    const pwd = data.temporaryPassword as string | undefined
+    return [
+      `Personnel créé : ${p?.firstName} ${p?.lastName}.`,
+      `Identifiant : ${p?.id}`,
+      `E-mail : ${p?.email}`,
+      p?.role ? `Rôle : ${p.role}` : null,
+      pwd ? `Mot de passe temporaire : ${pwd}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n")
+  }
   if (toolName === "recordPayment") {
     const entry = data.entry as { id?: number; studentId?: number; yearMonth?: string; amount?: number }
     return `Paiement enregistré : ${entry?.amount} MAD — ${entry?.yearMonth} — élève #${entry?.studentId}. Référence : ${entry?.id}.`

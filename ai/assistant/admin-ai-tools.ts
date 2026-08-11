@@ -176,7 +176,7 @@ export function getLocalAdminAssistantAnswer(question: string): string {
   if (key) return formatAdminGuideForAssistant(getAdminGuideForFeature(key))
 
   return [
-    "Assistant admin BotoSchool — **tâches → actions réelles** (avec OpenAI + outils).",
-    "Exemples : créer élève, paiement, approuver inscription, classes, absences, attestations, calendrier.",
+    "Agent IA BotoSchool — **tâches → actions réelles** (ajouter, modifier, supprimer).",
+    "Exemples : créer/modifier/supprimer élève, paiement, classe, inscription, absences, attestations, calendrier, personnel.",
   ].join("\n")
 }

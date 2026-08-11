@@ -42,9 +42,9 @@ export const agentConfig = {
 
   /** Feature flags outils d’écriture (tous off en Phase 1) */
   flags: {
-    adminPayments: envBool("AGENT_ENABLE_ADMIN_PAYMENTS", false),
-    registrationDecisions: envBool("AGENT_ENABLE_REGISTRATION_DECISIONS", false),
-    accountCreation: envBool("AGENT_ENABLE_ACCOUNT_CREATION", false),
+    adminPayments: envBool("AGENT_ENABLE_ADMIN_PAYMENTS", true),
+    registrationDecisions: envBool("AGENT_ENABLE_REGISTRATION_DECISIONS", true),
+    accountCreation: envBool("AGENT_ENABLE_ACCOUNT_CREATION", true),
     professorAbsenceWrite: envBool("AGENT_ENABLE_PROFESSOR_ABSENCE_WRITE", false),
     professorGradeDraft: envBool("AGENT_ENABLE_PROFESSOR_GRADE_DRAFT", false),
     writesEnabled: envBool("AGENT_WRITES_ENABLED", true),
@@ -54,19 +54,28 @@ export const agentConfig = {
 
   /**
    * Flags par outil (écriture). Lectures toujours actives si AGENT_ADMIN_ENABLED.
-   * Sensibles (delete / payment / enroll) : off jusqu’aux tests E2E.
+   * Toutes les actions admin sont on par défaut (confirmation UI pour les suppressions).
    */
   toolFlags: {
     createStudent: envBool("AGENT_TOOL_CREATE_STUDENT", true),
     updateStudent: envBool("AGENT_TOOL_UPDATE_STUDENT", true),
-    deleteStudent: envBool("AGENT_TOOL_DELETE_STUDENT", false),
-    recordPayment: envBool("AGENT_TOOL_RECORD_PAYMENT", false),
-    approveEnrollment: envBool("AGENT_TOOL_APPROVE_ENROLLMENT", false),
-    rejectEnrollment: envBool("AGENT_TOOL_REJECT_ENROLLMENT", false),
+    deleteStudent: envBool("AGENT_TOOL_DELETE_STUDENT", true),
+    recordPayment: envBool("AGENT_TOOL_RECORD_PAYMENT", true),
+    deletePayment: envBool("AGENT_TOOL_DELETE_PAYMENT", true),
+    approveEnrollment: envBool("AGENT_TOOL_APPROVE_ENROLLMENT", true),
+    rejectEnrollment: envBool("AGENT_TOOL_REJECT_ENROLLMENT", true),
     createClass: envBool("AGENT_TOOL_CREATE_CLASS", true),
+    updateClass: envBool("AGENT_TOOL_UPDATE_CLASS", true),
+    deleteClass: envBool("AGENT_TOOL_DELETE_CLASS", true),
     justifyAbsence: envBool("AGENT_TOOL_JUSTIFY_ABSENCE", true),
+    deleteAbsence: envBool("AGENT_TOOL_DELETE_ABSENCE", true),
     updateAttestation: envBool("AGENT_TOOL_UPDATE_ATTESTATION", true),
     createCalendarEvent: envBool("AGENT_TOOL_CREATE_CALENDAR_EVENT", true),
+    updateCalendarEvent: envBool("AGENT_TOOL_UPDATE_CALENDAR_EVENT", true),
+    deleteCalendarEvent: envBool("AGENT_TOOL_DELETE_CALENDAR_EVENT", true),
+    createPersonnel: envBool("AGENT_TOOL_CREATE_PERSONNEL", true),
+    updatePersonnel: envBool("AGENT_TOOL_UPDATE_PERSONNEL", true),
+    deletePersonnel: envBool("AGENT_TOOL_DELETE_PERSONNEL", true),
   },
 
   /**

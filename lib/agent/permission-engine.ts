@@ -19,6 +19,7 @@ export const AGENT_PERMISSIONS = {
   ADMIN_CALENDAR_WRITE: "admin:calendar:write",
   ADMIN_CLASSES_WRITE: "admin:classes:write",
   ADMIN_PERSONNEL_READ: "admin:personnel:read",
+  ADMIN_PERSONNEL_WRITE: "admin:personnel:write",
   PROF_READ: "professor:read",
   PROF_SCHEDULE: "professor:schedule",
   PROF_CLASSES: "professor:classes",
@@ -54,7 +55,11 @@ export function permissionsForRole(role: AgentRole, adminRole?: string): string[
   ]
   const ar = (adminRole || "").toUpperCase()
   if (ar !== "SCOLARITE") {
-    base.push(AGENT_PERMISSIONS.ADMIN_PERSONNEL_READ, AGENT_PERMISSIONS.ADMIN_STUDENTS_DELETE)
+    base.push(
+      AGENT_PERMISSIONS.ADMIN_PERSONNEL_READ,
+      AGENT_PERMISSIONS.ADMIN_PERSONNEL_WRITE,
+      AGENT_PERMISSIONS.ADMIN_STUDENTS_DELETE,
+    )
   }
   return base
 }
@@ -64,12 +69,21 @@ const TOOL_FLAG_BY_NAME: Record<string, keyof typeof agentConfig.toolFlags> = {
   updateStudent: "updateStudent",
   deleteStudent: "deleteStudent",
   recordPayment: "recordPayment",
+  deletePayment: "deletePayment",
   approveEnrollment: "approveEnrollment",
   rejectEnrollment: "rejectEnrollment",
   createClass: "createClass",
+  updateClass: "updateClass",
+  deleteClass: "deleteClass",
   justifyAbsence: "justifyAbsence",
+  deleteAbsence: "deleteAbsence",
   updateAttestationStatus: "updateAttestation",
   createCalendarEvent: "createCalendarEvent",
+  updateCalendarEvent: "updateCalendarEvent",
+  deleteCalendarEvent: "deleteCalendarEvent",
+  createPersonnel: "createPersonnel",
+  updatePersonnel: "updatePersonnel",
+  deletePersonnel: "deletePersonnel",
 }
 
 export function canUseTool(
@@ -104,10 +118,7 @@ export function canUseTool(
   if (flagKey && !agentConfig.toolFlags[flagKey]) {
     return { ok: false, reason: `Outil désactivé (AGENT_TOOL_* / ${flagKey}).` }
   }
-  // risk 4 = suppression : autorisé uniquement si flag + confirmation (pas d’interdiction globale)
-  if (tool.riskLevel >= 4 && tool.name !== "deleteStudent") {
-    return { ok: false, reason: "Action interdite (niveau de risque 4)." }
-  }
+  // risk 4 = suppression : autorisé si l’outil est un delete* flagué + confirmation UI
   if (tool.enabledFlag) {
     const v = process.env[tool.enabledFlag]
     if (v !== undefined && v !== "" && v !== "true" && v !== "1") {

@@ -1,6 +1,6 @@
-# Assistant admin BotoSchool — fonctions disponibles
+# Agent IA admin BotoSchool — fonctions disponibles
 
-L’assistant (icône dashboard **et** bouton flottant) appelle ces outils pour **lire et écrire** en base.  
+L’**Agent IA** (icône dashboard **et** bouton flottant) appelle ces outils pour **lire et écrire** en base.  
 Source code : `ai/assistant/admin-action-tools.ts` + guides dans `ai/assistant/admin-ai-tools.ts`.
 
 ---
@@ -150,15 +150,16 @@ Utilisés seulement si on demande **comment** / **où cliquer**.
 | Élèves | `listStudents`, `getStudent` | `createStudent`, `updateStudent`, `deleteStudent` |
 | Paiements | `listUnpaidStudents` | `recordPayment` |
 | Inscriptions | `listPendingEnrollments` | `approveEnrollment`, `rejectEnrollment` |
-| Classes | `listClasses` | `createClass` |
-| Absences | `listAbsences` | `justifyAbsence` |
+| Classes | `listClasses` | `createClass`, `updateClass`, `deleteClass` |
+| Absences | `listAbsences` | `justifyAbsence`, `deleteAbsence` |
 | Attestations | `listAttestations` | `updateAttestationStatus` |
-| Calendrier | `listCalendarEvents` | `createCalendarEvent` |
-| Personnel | `listPersonnel` | — |
+| Calendrier | `listCalendarEvents` | `createCalendarEvent`, `updateCalendarEvent`, `deleteCalendarEvent` |
+| Personnel | `listPersonnel` | `createPersonnel`, `updatePersonnel`, `deletePersonnel` |
+| Paiements | `listUnpaidStudents` | `recordPayment`, `deletePayment` |
 | Stats | `getAdminStatsSummary` | — |
 | Guides | `explainAdminFeature`, `getAdminPortalOverview`, `listAdminSections` | — |
 
-**Total : 22 outils** (19 actions métier + 3 guides).
+**Total : 32 outils** (29 actions métier + 3 guides).
 
 ---
 

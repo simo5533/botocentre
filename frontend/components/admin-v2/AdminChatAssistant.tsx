@@ -108,7 +108,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
         {
           id: "welcome",
           sender: "assistant",
-          text: "Bonjour ! Donnez-moi une **tâche** : créer un élève, enregistrer un paiement, approuver une inscription, lister les impayés, gérer absences / attestations / calendrier… Je l’exécute vraiment.",
+          text: "Bonjour ! Je suis l’**Agent IA**. Donnez-moi une **tâche** : ajouter, modifier ou supprimer (élève, classe, paiement, inscription, absence, attestation, calendrier, personnel). Je l’exécute vraiment.",
         },
       ])
     }
@@ -340,7 +340,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
           exit={{ opacity: 0, height: 0 }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className={cn("overflow-hidden", className)}
-          aria-label="Assistant IA guide admin"
+          aria-label="Agent IA admin"
         >
           <audio
             ref={audioRef}
@@ -356,9 +356,9 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                   <Bot className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">Assistant admin IA</p>
+                  <p className="text-sm font-semibold text-slate-900">Agent IA</p>
                   <p className="text-xs text-slate-500">
-                    Agent local — tâches → actions (confirmation pour les écritures)
+                    Tâches → actions (confirmation pour les écritures)
                   </p>
                 </div>
               </div>
@@ -498,7 +498,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
                   ref={textareaRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={isListening ? "Écoute en cours…" : "Ex. : Comment créer une classe ?"}
+                  placeholder={isListening ? "Écoute en cours…" : "Ex. : Ajoute l’élève Sara Benali, email sara@test.com"}
                   rows={2}
                   className="admin-filter-input min-h-[44px] flex-1 resize-none py-2.5"
                   disabled={loading || isListening}

@@ -22,7 +22,7 @@ import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
 
-const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "role", "permissions", "adminId"])
+const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
 
 function pageModuleFromPath(pathname: string): string | null {
   if (!pathname) return null

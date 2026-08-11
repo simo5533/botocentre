@@ -136,6 +136,18 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
     },
   },
   {
+    name: "deletePayment",
+    description: "Supprime un paiement mensuel (paymentId).",
+    parameters: {
+      type: "object",
+      properties: {
+        paymentId: { type: "number", description: "ID paiement" },
+        confirm: { type: "boolean", description: "Doit être true pour confirmer" },
+      },
+      required: ["paymentId"],
+    },
+  },
+  {
     name: "listPendingEnrollments",
     description: "Demandes d’inscription en attente.",
     parameters: {
@@ -183,14 +195,42 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "createClass",
-    description: "Crée une classe (filiere/annee/capacity).",
+    description: "Crée une classe (filiere/annee/capacity/name). Tous les champs optionnels.",
     parameters: {
       type: "object",
       properties: {
         annee: { type: "string", description: "Année scolaire libellé" },
         filiere: { type: "string", description: "Primaire|Collège|Lycée" },
         capacity: { type: "number", description: "Capacité (défaut 30)" },
+        name: { type: "string", description: "Nom de classe (optionnel)" },
       },
+    },
+  },
+  {
+    name: "updateClass",
+    description: "Modifie une classe (classId + champs).",
+    parameters: {
+      type: "object",
+      properties: {
+        classId: { type: "number", description: "ID classe" },
+        name: { type: "string", description: "Nom" },
+        filiere: { type: "string", description: "Primaire|Collège|Lycée" },
+        annee: { type: "string", description: "Année scolaire" },
+        capacity: { type: "number", description: "Capacité" },
+      },
+      required: ["classId"],
+    },
+  },
+  {
+    name: "deleteClass",
+    description: "Supprime une classe (classId). Les élèves sont détachés.",
+    parameters: {
+      type: "object",
+      properties: {
+        classId: { type: "number", description: "ID classe" },
+        confirm: { type: "boolean", description: "Doit être true pour confirmer" },
+      },
+      required: ["classId"],
     },
   },
   {
@@ -214,6 +254,18 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
         justified: { type: "boolean", description: "true = justifiée" },
       },
       required: ["absenceId", "justified"],
+    },
+  },
+  {
+    name: "deleteAbsence",
+    description: "Supprime une absence (absenceId).",
+    parameters: {
+      type: "object",
+      properties: {
+        absenceId: { type: "number", description: "ID absence" },
+        confirm: { type: "boolean", description: "Doit être true pour confirmer" },
+      },
+      required: ["absenceId"],
     },
   },
   {
@@ -277,6 +329,38 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
     },
   },
   {
+    name: "updateCalendarEvent",
+    description: "Modifie un événement calendrier (eventId + champs).",
+    parameters: {
+      type: "object",
+      properties: {
+        eventId: { type: "number", description: "ID événement" },
+        title: { type: "string", description: "Titre" },
+        date: { type: "string", description: "Date affichée" },
+        type: {
+          type: "string",
+          description: "event|exam|inscription|holiday|semester|excursion",
+          enum: ["event", "exam", "inscription", "holiday", "semester", "excursion"],
+        },
+        category: { type: "string", description: "Catégorie" },
+        description: { type: "string", description: "Description" },
+      },
+      required: ["eventId"],
+    },
+  },
+  {
+    name: "deleteCalendarEvent",
+    description: "Supprime un événement calendrier (eventId).",
+    parameters: {
+      type: "object",
+      properties: {
+        eventId: { type: "number", description: "ID événement" },
+        confirm: { type: "boolean", description: "Doit être true pour confirmer" },
+      },
+      required: ["eventId"],
+    },
+  },
+  {
     name: "listPersonnel",
     description: "Liste le personnel (admins/profs/secrétariat/chauffeurs).",
     parameters: {
@@ -288,6 +372,61 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
         },
         take: { type: "number", description: "Max" },
       },
+    },
+  },
+  {
+    name: "createPersonnel",
+    description:
+      "Crée un membre du personnel. Requis: firstName, lastName, email. role optionnel (PROFESSEUR par défaut). password généré sinon.",
+    parameters: {
+      type: "object",
+      properties: {
+        firstName: { type: "string", description: "Prénom" },
+        lastName: { type: "string", description: "Nom" },
+        email: { type: "string", description: "Email unique" },
+        role: {
+          type: "string",
+          description: "SCOLARITE|PROFESSEUR|DRIVER",
+          enum: ["SCOLARITE", "PROFESSEUR", "DRIVER"],
+        },
+        password: { type: "string", description: "Mot de passe ≥6 (optionnel)" },
+        phone: { type: "string", description: "Téléphone" },
+      },
+      required: ["firstName", "lastName", "email"],
+    },
+  },
+  {
+    name: "updatePersonnel",
+    description: "Modifie un membre du personnel (personnelId + champs).",
+    parameters: {
+      type: "object",
+      properties: {
+        personnelId: { type: "number", description: "ID personnel" },
+        firstName: { type: "string", description: "Prénom" },
+        lastName: { type: "string", description: "Nom" },
+        email: { type: "string", description: "Email" },
+        phone: { type: "string", description: "Téléphone" },
+        role: {
+          type: "string",
+          description: "SCOLARITE|PROFESSEUR|DRIVER",
+          enum: ["SCOLARITE", "PROFESSEUR", "DRIVER"],
+        },
+        isActive: { type: "boolean", description: "Actif" },
+        password: { type: "string", description: "Nouveau mot de passe ≥6" },
+      },
+      required: ["personnelId"],
+    },
+  },
+  {
+    name: "deletePersonnel",
+    description: "Désactive un membre du personnel (personnelId).",
+    parameters: {
+      type: "object",
+      properties: {
+        personnelId: { type: "number", description: "ID personnel" },
+        confirm: { type: "boolean", description: "Doit être true pour confirmer" },
+      },
+      required: ["personnelId"],
     },
   },
   {
@@ -513,6 +652,18 @@ async function execRecordPayment(args: Record<string, unknown>): Promise<AdminTo
   }
 }
 
+async function execDeletePayment(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const paymentId = num(args.paymentId)
+  if (!paymentId) return { success: false, error: "paymentId requis" }
+  if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
+  try {
+    await prisma.studentMonthlyPaymentEntry.delete({ where: { id: paymentId } })
+    return { success: true, data: { deleted: true, paymentId, message: `Paiement #${paymentId} supprimé.` } }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Suppression impossible" }
+  }
+}
+
 async function execListPendingEnrollments(args: Record<string, unknown>): Promise<AdminToolResult> {
   const take = Math.min(50, Math.max(1, num(args.take) || 20))
   const items = await prisma.studentEnrollmentRequest.findMany({
@@ -663,7 +814,7 @@ async function execCreateClass(args: Record<string, unknown>): Promise<AdminTool
       ...(anneeVal ? { annee: anneeVal } : {}),
     },
   })
-  const name = `${filiereTrim} ${count + 1}`
+  const name = str(args.name) || `${filiereTrim} ${count + 1}`
   const classe = await prisma.classe.create({
     data: {
       name,
@@ -673,6 +824,49 @@ async function execCreateClass(args: Record<string, unknown>): Promise<AdminTool
     },
   })
   return { success: true, data: { classe, message: `Classe « ${name} » créée.` } }
+}
+
+async function execUpdateClass(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const classId = num(args.classId)
+  if (!classId) return { success: false, error: "classId requis" }
+  const data: Record<string, unknown> = {}
+  if (args.name != null) data.name = str(args.name)
+  if (args.capacity != null) data.capacity = Math.min(200, Math.max(1, num(args.capacity) || 30))
+  if (args.annee != null) {
+    const anneeVal = str(args.annee) || null
+    data.annee = anneeVal
+    const levelFromAnnee = anneeVal ? getNiveauForAnnee(anneeVal) : null
+    if (levelFromAnnee) data.filiere = levelFromAnnee
+  } else if (args.filiere != null) {
+    data.filiere = str(args.filiere)
+  }
+  if (Object.keys(data).length === 0) return { success: false, error: "Aucun champ à mettre à jour" }
+  try {
+    const classe = await prisma.classe.update({
+      where: { id: classId },
+      data,
+      select: { id: true, name: true, filiere: true, annee: true, capacity: true },
+    })
+    return { success: true, data: { classe, message: "Classe mise à jour." } }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Mise à jour impossible" }
+  }
+}
+
+async function execDeleteClass(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const classId = num(args.classId)
+  if (!classId) return { success: false, error: "classId requis" }
+  if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
+  try {
+    await prisma.$transaction([
+      prisma.moduleGradeConfig.deleteMany({ where: { classId } }),
+      prisma.student.updateMany({ where: { classId }, data: { classId: null } }),
+      prisma.classe.delete({ where: { id: classId } }),
+    ])
+    return { success: true, data: { deleted: true, classId, message: `Classe #${classId} supprimée.` } }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Suppression impossible" }
+  }
 }
 
 async function execListAbsences(args: Record<string, unknown>): Promise<AdminToolResult> {
@@ -717,6 +911,18 @@ async function execJustifyAbsence(args: Record<string, unknown>): Promise<AdminT
     select: { id: true, justified: true, date: true, studentId: true },
   })
   return { success: true, data: { absence: updated, message: "Absence mise à jour." } }
+}
+
+async function execDeleteAbsence(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const absenceId = num(args.absenceId)
+  if (!absenceId) return { success: false, error: "absenceId requis" }
+  if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
+  try {
+    await prisma.classAbsence.delete({ where: { id: absenceId } })
+    return { success: true, data: { deleted: true, absenceId, message: `Absence #${absenceId} supprimée.` } }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Suppression impossible" }
+  }
 }
 
 async function execListAttestations(args: Record<string, unknown>): Promise<AdminToolResult> {
@@ -790,6 +996,40 @@ async function execCreateCalendar(args: Record<string, unknown>): Promise<AdminT
   return { success: true, data: { event, message: `Événement « ${title} » créé.` } }
 }
 
+async function execUpdateCalendar(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const eventId = num(args.eventId)
+  if (!eventId) return { success: false, error: "eventId requis" }
+  const data: Record<string, unknown> = {}
+  if (args.title != null) data.title = str(args.title)
+  if (args.date != null) data.date = str(args.date)
+  if (args.type != null) data.type = str(args.type)
+  if (args.category != null) data.category = str(args.category)
+  if (args.description != null) data.description = str(args.description) || null
+  if (Object.keys(data).length === 0) return { success: false, error: "Aucun champ à mettre à jour" }
+  try {
+    const event = await prisma.calendarEvent.update({
+      where: { id: eventId },
+      data,
+      select: { id: true, title: true, date: true, type: true, category: true },
+    })
+    return { success: true, data: { event, message: "Événement mis à jour." } }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Mise à jour impossible" }
+  }
+}
+
+async function execDeleteCalendar(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const eventId = num(args.eventId)
+  if (!eventId) return { success: false, error: "eventId requis" }
+  if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
+  try {
+    await prisma.calendarEvent.delete({ where: { id: eventId } })
+    return { success: true, data: { deleted: true, eventId, message: `Événement #${eventId} supprimé.` } }
+  } catch (e) {
+    return { success: false, error: e instanceof Error ? e.message : "Suppression impossible" }
+  }
+}
+
 async function execListPersonnel(args: Record<string, unknown>): Promise<AdminToolResult> {
   const take = Math.min(50, Math.max(1, num(args.take) || 30))
   const role = str(args.role) || undefined
@@ -808,6 +1048,102 @@ async function execListPersonnel(args: Record<string, unknown>): Promise<AdminTo
     },
   })
   return { success: true, data: { items } }
+}
+
+const PERSONNEL_ROLES = ["SCOLARITE", "PROFESSEUR", "DRIVER"] as const
+
+async function execCreatePersonnel(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const firstName = str(args.firstName)
+  const lastName = str(args.lastName)
+  const email = str(args.email).toLowerCase()
+  if (!firstName || !lastName || !email) {
+    return { success: false, error: "firstName, lastName et email requis" }
+  }
+  const roleRaw = str(args.role).toUpperCase() || "PROFESSEUR"
+  const role = PERSONNEL_ROLES.includes(roleRaw as (typeof PERSONNEL_ROLES)[number])
+    ? roleRaw
+    : "PROFESSEUR"
+  const passwordWasGenerated = !str(args.password)
+  const temporaryPassword = str(args.password) || `Perso${Math.floor(100000 + Math.random() * 900000)}`
+  const existing = await prisma.admin.findUnique({ where: { email } })
+  if (existing) return { success: false, error: "Un compte avec cet email existe déjà" }
+  const hashedPassword = await bcrypt.hash(temporaryPassword, 10)
+  const admin = await prisma.admin.create({
+    data: {
+      firstName,
+      lastName,
+      email,
+      password: hashedPassword,
+      role,
+      isActive: true,
+      ...(str(args.phone) && { phone: str(args.phone) }),
+    },
+    select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true },
+  })
+  return {
+    success: true,
+    data: {
+      personnel: admin,
+      temporaryPassword,
+      passwordWasGenerated,
+      message: passwordWasGenerated
+        ? `Personnel créé. Mot de passe temporaire : ${temporaryPassword}`
+        : "Personnel créé.",
+    },
+  }
+}
+
+async function execUpdatePersonnel(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const personnelId = num(args.personnelId)
+  if (!personnelId) return { success: false, error: "personnelId requis" }
+  const existing = await prisma.admin.findUnique({ where: { id: personnelId }, select: { id: true, role: true } })
+  if (!existing) return { success: false, error: "Personnel introuvable" }
+  const data: Record<string, unknown> = {}
+  if (args.firstName != null) data.firstName = str(args.firstName)
+  if (args.lastName != null) data.lastName = str(args.lastName)
+  if (args.email != null) data.email = str(args.email).toLowerCase()
+  if (args.phone != null) data.phone = str(args.phone) || null
+  if (typeof args.isActive === "boolean") data.isActive = args.isActive
+  if (args.role != null) {
+    const roleRaw = str(args.role).toUpperCase()
+    if (!PERSONNEL_ROLES.includes(roleRaw as (typeof PERSONNEL_ROLES)[number])) {
+      return { success: false, error: "Rôle invalide (SCOLARITE|PROFESSEUR|DRIVER)" }
+    }
+    data.role = roleRaw
+  }
+  if (str(args.password).length >= 6) {
+    data.password = await bcrypt.hash(str(args.password), 10)
+  }
+  if (Object.keys(data).length === 0) return { success: false, error: "Aucun champ à mettre à jour" }
+  const personnel = await prisma.admin.update({
+    where: { id: personnelId },
+    data,
+    select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true },
+  })
+  return { success: true, data: { personnel, message: "Personnel mis à jour." } }
+}
+
+async function execDeletePersonnel(args: Record<string, unknown>): Promise<AdminToolResult> {
+  const personnelId = num(args.personnelId)
+  if (!personnelId) return { success: false, error: "personnelId requis" }
+  if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
+  const existing = await prisma.admin.findUnique({
+    where: { id: personnelId },
+    select: { id: true, role: true, email: true, firstName: true, lastName: true },
+  })
+  if (!existing) return { success: false, error: "Personnel introuvable" }
+  if (existing.role === "SUPER_ADMIN" || existing.role === "ADMIN") {
+    return { success: false, error: "Impossible de supprimer un compte administrateur." }
+  }
+  const personnel = await prisma.admin.update({
+    where: { id: personnelId },
+    data: { isActive: false },
+    select: { id: true, email: true, firstName: true, lastName: true, role: true, isActive: true },
+  })
+  return {
+    success: true,
+    data: { personnel, message: `Personnel #${personnelId} désactivé.` },
+  }
 }
 
 async function execStats(): Promise<AdminToolResult> {
@@ -853,6 +1189,8 @@ export async function executeActionTool(
         return await execListUnpaid(args)
       case "recordPayment":
         return await execRecordPayment(args)
+      case "deletePayment":
+        return await execDeletePayment(args)
       case "listPendingEnrollments":
         return await execListPendingEnrollments(args)
       case "approveEnrollment":
@@ -863,10 +1201,16 @@ export async function executeActionTool(
         return await execListClasses(args)
       case "createClass":
         return await execCreateClass(args)
+      case "updateClass":
+        return await execUpdateClass(args)
+      case "deleteClass":
+        return await execDeleteClass(args)
       case "listAbsences":
         return await execListAbsences(args)
       case "justifyAbsence":
         return await execJustifyAbsence(args)
+      case "deleteAbsence":
+        return await execDeleteAbsence(args)
       case "listAttestations":
         return await execListAttestations(args)
       case "updateAttestationStatus":
@@ -875,8 +1219,18 @@ export async function executeActionTool(
         return await execListCalendar(args)
       case "createCalendarEvent":
         return await execCreateCalendar(args)
+      case "updateCalendarEvent":
+        return await execUpdateCalendar(args)
+      case "deleteCalendarEvent":
+        return await execDeleteCalendar(args)
       case "listPersonnel":
         return await execListPersonnel(args)
+      case "createPersonnel":
+        return await execCreatePersonnel(args)
+      case "updatePersonnel":
+        return await execUpdatePersonnel(args)
+      case "deletePersonnel":
+        return await execDeletePersonnel(args)
       case "getAdminStatsSummary":
         return await execStats()
       default:

@@ -112,7 +112,7 @@ export async function POST(req: Request) {
 
     let execArgs = { ...claimed.arguments }
     // Le LLM ne doit jamais poser confirm=true — injection serveur uniquement
-    if (claimed.toolName === "deleteStudent") {
+    if (claimed.toolName.startsWith("delete")) {
       execArgs = { ...execArgs, confirm: true }
     }
     // Ne jamais réinjecter un mot de passe dans les logs d’audit

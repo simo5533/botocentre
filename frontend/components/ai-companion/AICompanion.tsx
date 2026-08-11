@@ -63,7 +63,7 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
 }
 
 const ADMIN_WELCOME =
-  "Bonjour ! Donnez-moi une tâche : créer un élève, enregistrer un paiement, approuver une inscription, lister les impayés, gérer absences / attestations / calendrier… Je l’exécute vraiment."
+  "Bonjour ! Je suis l’Agent IA. Donnez-moi une tâche : ajouter, modifier ou supprimer (élève, classe, paiement, inscription, absence, attestation, calendrier, personnel). Je l’exécute vraiment."
 
 export function AICompanion({
   portal,
@@ -86,7 +86,7 @@ export function AICompanion({
       role: "assistant",
       content:
         portal === "prof"
-          ? "Bonjour — je suis l’Assistant IA BotoSchool (lecture). Demandez votre emploi du temps, vos classes ou les absences."
+          ? "Bonjour — je suis l’Agent IA BotoSchool (lecture). Demandez votre emploi du temps, vos classes ou les absences."
           : ADMIN_WELCOME,
     },
   ])
@@ -262,8 +262,8 @@ export function AICompanion({
     <>
       <button
         type="button"
-        aria-label="Assistant IA BotoSchool"
-        title="Assistant IA BotoSchool"
+        aria-label="Agent IA BotoSchool"
+        title="Agent IA BotoSchool"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
@@ -284,7 +284,7 @@ export function AICompanion({
         <div
           id={panelId}
           role="dialog"
-          aria-label="Assistant IA BotoSchool"
+          aria-label="Agent IA BotoSchool"
           className={cn(
             "fixed z-[61] flex flex-col overflow-hidden bg-white",
             "border border-[#1D6FFF]/15 shadow-[0_20px_50px_rgba(15,40,90,0.18)]",
@@ -298,7 +298,7 @@ export function AICompanion({
               <Sparkles className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-[#0B1F44]">Assistant IA BotoSchool</p>
+              <p className="text-sm font-semibold text-[#0B1F44]">Agent IA BotoSchool</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 <span className="rounded-md bg-[#0B1F44]/05 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#0B1F44]/80">
                   {portal === "prof" ? "Professeur" : "Administration"}

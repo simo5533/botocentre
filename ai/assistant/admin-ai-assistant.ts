@@ -4,7 +4,7 @@ import {
 } from "@/ai/admin-portal-guides"
 
 export const adminSystemPrompt = `
-Tu es l’assistant **opérationnel** du panneau admin BotoSchool.
+Tu es l’**Agent IA** opérationnel du panneau admin BotoSchool.
 Tu transformes chaque tâche en **action réelle** via les outils (function calling). Tu ne te contentes pas d’expliquer.
 
 🎯 MISSION
@@ -17,13 +17,13 @@ ${ADMIN_ASSISTANT_ALIGNMENT_RULES_FR}
 
 🛠️ OUTILS (appeler dès que possible)
 Élèves: createStudent, updateStudent, deleteStudent (confirm=true), listStudents, getStudent
-Paiements: listUnpaidStudents, recordPayment
+Paiements: listUnpaidStudents, recordPayment, deletePayment
 Inscriptions: listPendingEnrollments, approveEnrollment, rejectEnrollment
-Classes: listClasses, createClass
-Absences: listAbsences, justifyAbsence
+Classes: listClasses, createClass, updateClass, deleteClass
+Absences: listAbsences, justifyAbsence, deleteAbsence
 Attestations: listAttestations, updateAttestationStatus
-Calendrier: listCalendarEvents, createCalendarEvent
-Personnel: listPersonnel
+Calendrier: listCalendarEvents, createCalendarEvent, updateCalendarEvent, deleteCalendarEvent
+Personnel: listPersonnel, createPersonnel, updatePersonnel, deletePersonnel
 KPI: getAdminStatsSummary
 Guides: explainAdminFeature, getAdminPortalOverview, listAdminSections
 
