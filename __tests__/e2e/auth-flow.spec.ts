@@ -12,8 +12,8 @@ test.describe('Authentication Flow', () => {
     await page.goto('/login')
 
     // Fill login form
-    await page.fill('input[type="email"]', 'basma@ecole.ma')
-    await page.fill('input[type="password"]', 'password123')
+    await page.fill('input[type="email"]', 'adam@ecole.ma')
+    await page.fill('input[type="password"]', 'adam123')
 
     // Submit form
     await page.click('button[type="submit"]')

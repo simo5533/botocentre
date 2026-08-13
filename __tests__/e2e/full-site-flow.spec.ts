@@ -21,8 +21,8 @@ test.describe("Déroulement complet du site", () => {
 
   test("2. Parcours étudiant : login → dashboard", async ({ page }) => {
     await page.goto("/login")
-    await page.fill('input[type="email"]', "basma@ecole.ma")
-    await page.fill('input[type="password"]', "password123")
+    await page.fill('input[type="email"]', "adam@ecole.ma")
+    await page.fill('input[type="password"]', "adam123")
     await page.click('button[type="submit"]')
     await page.waitForURL(/\/dashboard/, { timeout: 15000 })
     await expect(page.locator("text=Tableau de bord").first()).toBeVisible({ timeout: 8000 })
@@ -74,7 +74,7 @@ test.describe("Déroulement complet du site", () => {
 
   test("5. Parcours parent : login → dashboard", async ({ page }) => {
     await page.goto("/parent/login")
-    await page.fill('input[type="email"]', "parent.ouarid@ecole.ma")
+    await page.fill('input[type="email"]', "parent.alami@ecole.ma")
     await page.fill('input[type="password"]', "parent123")
     await page.click('button[type="submit"]')
     await page.waitForURL(/\/parent\/dashboard/, { timeout: 15000 })

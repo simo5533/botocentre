@@ -125,12 +125,12 @@ async function main() {
     await visit(page, "/admin/students", 4000)
 
     // Étudiant — dashboard, galerie (~12 s)
-    await login(page, "/login", "basma@ecole.ma", "password123", /\/dashboard/)
+    await login(page, "/login", "adam@ecole.ma", "adam123", /\/dashboard/)
     await visit(page, "/dashboard", 3500)
     await visit(page, "/dashboard/gallery", 4000)
 
     // Parent — dashboard (~8 s)
-    await login(page, "/parent/login", "parent.ouarid@ecole.ma", "parent123", /\/parent\/dashboard/)
+    await login(page, "/parent/login", "parent.alami@ecole.ma", "parent123", /\/parent\/dashboard/)
     await visit(page, "/parent/dashboard", 4000)
     await visit(page, "/parent/gallery", 3500)
   } catch (err) {

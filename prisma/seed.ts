@@ -2,7 +2,7 @@
  * Prisma Seed Script
  *
  * Idempotent seed function that creates:
- * - Demo student account
+ * - Demo student + parent + professor (same class)
  * - Admin account
  * - Sample attestations
  * - Sample knowledge base documents
@@ -17,31 +17,12 @@ async function main() {
   console.log('🌱 Starting database seed...')
 
   // ============================================================================
-  // 1. CREATE DEMO STUDENT
+  // 1. MOTS DE PASSE DÉMO
   // ============================================================================
 
   const studentPassword = await bcrypt.hash('password123', 10)
-
-  const student = await prisma.student.upsert({
-    where: { email: 'basma@ecole.ma' },
-    update: {
-      password: studentPassword,
-      firstName: 'Basma',
-      lastName: 'Ouarid',
-      filiere: 'Collège',
-      annee: '2ème année collège',
-    },
-    create: {
-      email: 'basma@ecole.ma',
-      password: studentPassword,
-      firstName: 'Basma',
-      lastName: 'Ouarid',
-      filiere: 'Collège',
-      annee: '2ème année collège',
-    },
-  })
-
-  console.log('✅ Created/updated student:', student.email)
+  const demoStudentPassword = await bcrypt.hash('adam123', 10)
+  const demoParentPassword = await bcrypt.hash('parent123', 10)
 
   // ============================================================================
   // 2. CREATE ADMIN ACCOUNT
@@ -130,10 +111,6 @@ async function main() {
     })
     console.log('✅ Created class:', classe.name)
   }
-  await prisma.student.updateMany({
-    where: { id: student.id },
-    data: { classId: classe.id },
-  })
   const existingSlot = await prisma.classScheduleSlot.findFirst({
     where: { classId: classe.id, professorId: prof.id },
   })
@@ -162,6 +139,47 @@ async function main() {
     })
     console.log('✅ Created schedule slots for prof', prof.email, 'in class', classe.name)
   }
+
+  const demoParent = await prisma.parent.upsert({
+    where: { email: 'parent.alami@ecole.ma' },
+    update: {
+      password: demoParentPassword,
+      firstName: 'Said',
+      lastName: 'Alami',
+    },
+    create: {
+      email: 'parent.alami@ecole.ma',
+      password: demoParentPassword,
+      firstName: 'Said',
+      lastName: 'Alami',
+    },
+  })
+  const demoStudent = await prisma.student.upsert({
+    where: { email: 'adam@ecole.ma' },
+    update: {
+      password: demoStudentPassword,
+      firstName: 'Adam',
+      lastName: 'Alami',
+      filiere: 'Collège',
+      annee: '2ème année collège',
+      classId: classe.id,
+      parentId: demoParent.id,
+      financialStatus: 'PAID',
+      isLoginBlocked: false,
+    },
+    create: {
+      email: 'adam@ecole.ma',
+      password: demoStudentPassword,
+      firstName: 'Adam',
+      lastName: 'Alami',
+      filiere: 'Collège',
+      annee: '2ème année collège',
+      classId: classe.id,
+      parentId: demoParent.id,
+      financialStatus: 'PAID',
+    },
+  })
+  console.log('✅ Famille démo', demoStudent.email, '+', demoParent.email, '(classe', classe.name + ')')
 
   // ============================================================================
   // 2d. CLASSES ET ÉTUDIANTS POUR TESTS (remplir les classes)
@@ -383,77 +401,6 @@ async function main() {
   }
 
   // ============================================================================
-  // 2j. COMPTE PARENT + LIAISON À BASMA
-  // ============================================================================
-  const parentPassword = await bcrypt.hash('parent123', 10)
-  const parentUser = await prisma.parent.upsert({
-    where: { email: 'parent.ouarid@ecole.ma' },
-    update: {
-      password: parentPassword,
-      firstName: 'Rachid',
-      lastName: 'Ouarid',
-    },
-    create: {
-      email: 'parent.ouarid@ecole.ma',
-      password: parentPassword,
-      firstName: 'Rachid',
-      lastName: 'Ouarid',
-    },
-  })
-  await prisma.student.updateMany({
-    where: { id: student.id },
-    data: { parentId: parentUser.id },
-  })
-  console.log('✅ Compte parent parent.ouarid@ecole.ma / parent123 (lié à Basma)')
-
-  // ============================================================================
-  // 2j-bis. FAMILLE DÉMO ADAM + PARENT (même classe que le prof)
-  // ============================================================================
-  const demoParentPassword = await bcrypt.hash('parent123', 10)
-  const demoParent = await prisma.parent.upsert({
-    where: { email: 'parent.alami@ecole.ma' },
-    update: {
-      password: demoParentPassword,
-      firstName: 'Said',
-      lastName: 'Alami',
-    },
-    create: {
-      email: 'parent.alami@ecole.ma',
-      password: demoParentPassword,
-      firstName: 'Said',
-      lastName: 'Alami',
-    },
-  })
-  const demoStudentPassword = await bcrypt.hash('adam123', 10)
-  const demoStudent = await prisma.student.upsert({
-    where: { email: 'adam@ecole.ma' },
-    update: {
-      password: demoStudentPassword,
-      firstName: 'Adam',
-      lastName: 'Alami',
-      filiere: 'Collège',
-      annee: '2ème année collège',
-      classId: classe.id,
-      parentId: demoParent.id,
-      financialStatus: 'PAID',
-      isLoginBlocked: false,
-    },
-    create: {
-      email: 'adam@ecole.ma',
-      password: demoStudentPassword,
-      firstName: 'Adam',
-      lastName: 'Alami',
-      filiere: 'Collège',
-      annee: '2ème année collège',
-      classId: classe.id,
-      parentId: demoParent.id,
-      financialStatus: 'PAID',
-    },
-  })
-  console.log('✅ Famille démo adam@ecole.ma + parent.alami@ecole.ma (classe', classe.name + ')')
-  void demoStudent
-
-  // ============================================================================
   // 2k. QUELQUES ABSENCES (pour tester la liste absences)
   // ============================================================================
   if (classe2Col) {
@@ -513,23 +460,23 @@ async function main() {
   console.log('✅ Attestations de test pour plusieurs étudiants')
 
   // ============================================================================
-  // 3. CREATE SAMPLE ATTESTATIONS (legacy – Basma garde 2 attestations si déjà là)
+  // 3. ATTESTATIONS DÉMO (Adam Alami)
   // ============================================================================
 
   const existingAttestations = await prisma.attestationRequest.findMany({
-    where: { studentId: student.id },
+    where: { studentId: demoStudent.id },
   })
 
   if (existingAttestations.length === 0) {
     await prisma.attestationRequest.createMany({
       data: [
         {
-          studentId: student.id,
+          studentId: demoStudent.id,
           status: 'TERMINEE',
           downloadUrl: '/attestations/1/download',
         },
         {
-          studentId: student.id,
+          studentId: demoStudent.id,
           status: 'EN_COURS',
         },
       ],
@@ -598,13 +545,13 @@ R: Le secrétariat est ouvert du lundi au vendredi de 8h à 17h.`,
   // ============================================================================
 
   const existingMessages = await prisma.chatMessage.findMany({
-    where: { studentId: student.id },
+    where: { studentId: demoStudent.id },
   })
 
   if (existingMessages.length === 0) {
     await prisma.chatMessage.create({
       data: {
-        studentId: student.id,
+        studentId: demoStudent.id,
         sender: 'ASSISTANT',
         text: "Bonjour ! Je suis votre assistant virtuel. Comment puis-je vous aider aujourd'hui ?",
       },

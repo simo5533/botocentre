@@ -1,5 +1,5 @@
 /**
- * Famille démo (hors Basma) : élève + parent + prof dans la même classe.
+ * Famille démo : élève + parent + prof dans la même classe.
  * Usage: npx tsx scripts/ensure-demo-family.ts
  */
 import { PrismaClient } from "@prisma/client"
