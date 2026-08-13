@@ -24,7 +24,13 @@ async function main() {
 
   const student = await prisma.student.upsert({
     where: { email: 'basma@ecole.ma' },
-    update: {},
+    update: {
+      password: studentPassword,
+      firstName: 'Basma',
+      lastName: 'Ouarid',
+      filiere: 'Collège',
+      annee: '2ème année collège',
+    },
     create: {
       email: 'basma@ecole.ma',
       password: studentPassword,
@@ -382,7 +388,11 @@ async function main() {
   const parentPassword = await bcrypt.hash('parent123', 10)
   const parentUser = await prisma.parent.upsert({
     where: { email: 'parent.ouarid@ecole.ma' },
-    update: {},
+    update: {
+      password: parentPassword,
+      firstName: 'Rachid',
+      lastName: 'Ouarid',
+    },
     create: {
       email: 'parent.ouarid@ecole.ma',
       password: parentPassword,
