@@ -6,7 +6,7 @@
 
 "use client"
 
-import { memo, useEffect, useRef } from 'react'
+import { memo } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { MessageBubble } from './MessageBubble'
@@ -42,13 +42,6 @@ export const MessageList = memo(function MessageList({
   retryingMessageId,
   className,
 }: MessageListProps) {
-  const messagesEndRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    // Auto-scroll to bottom when new messages arrive
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, isThinking])
-
   if (messages.length === 0 && !isThinking) {
     return (
       <div className={cn('flex-1 flex items-center justify-center p-8', className)}>
@@ -101,8 +94,6 @@ export const MessageList = memo(function MessageList({
       </AnimatePresence>
 
       {isThinking && <ThinkingIndicator />}
-
-      <div ref={messagesEndRef} />
     </div>
   )
 })

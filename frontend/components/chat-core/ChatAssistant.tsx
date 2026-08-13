@@ -48,7 +48,6 @@ export function ChatAssistant({
     recognition: false,
     synthesis: false,
   })
-  const messagesEndRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   // Check speech support on mount
@@ -158,19 +157,6 @@ export function ChatAssistant({
     loadInitialData()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [student])
-
-  // Auto-scroll to latest message
-  const prevMessagesLengthRef = useRef(messages.length)
-  useEffect(() => {
-    if (messages.length > prevMessagesLengthRef.current || (isLoading && messagesEndRef.current)) {
-      if (messagesEndRef.current) {
-        requestAnimationFrame(() => {
-          messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-        })
-      }
-      prevMessagesLengthRef.current = messages.length
-    }
-  }, [messages.length, isLoading])
 
   // Handle sending a message (memoized to prevent unnecessary re-renders)
   const handleSend = useCallback(async (forcedQuestion?: string) => {
