@@ -46,7 +46,7 @@ export function AdminAIAssistantCard({ onOpenGuide, guideOpen }: AdminAIAssistan
           aria-expanded={guideOpen}
         >
           <Sparkles className="admin-sparkle-icon h-4 w-4 shrink-0" />
-          <span>{guideOpen ? "Masquer" : "Analyser"}</span>
+          <span>{guideOpen ? "Masquer" : "Ask BotoSchool"}</span>
           <ChevronRight className={cn("h-4 w-4 shrink-0 transition-transform", guideOpen && "rotate-90")} />
         </button>
       </PortalCardFeatherPanel>

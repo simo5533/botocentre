@@ -36,14 +36,14 @@ export function AdminHeroBanner({
         {showAnalyzeButton && onAnalyze && (
           <button type="button" onClick={onAnalyze} className="admin-hero-cta bs-shine bs-press md:hidden">
             <Sparkles className="h-4 w-4" />
-            Analyser avec l&apos;IA
+            Ask BotoSchool
           </button>
         )}
       </div>
       {showAnalyzeButton && onAnalyze && (
         <button type="button" onClick={onAnalyze} className="admin-hero-cta bs-shine bs-press hidden md:inline-flex">
           <Sparkles className="h-4 w-4" />
-          Analyser avec l&apos;IA
+          Ask BotoSchool
         </button>
       )}
     </header>
