@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
     for (const c of choices) {
       const raw = (c.address ?? "").trim() || (c.student.address ?? "").trim()
       const norm = raw ? normalizeAddress(raw) : ""
-      const display = raw || "Sans ville"
+      const display = raw || "Sans secteur"
       if (!normalizedToDisplay.has(norm || "\0")) {
         normalizedToDisplay.set(norm || "\0", display)
         normalizedOrder.push(norm || "\0")
@@ -205,7 +205,7 @@ export async function POST(req: NextRequest) {
     const groupKeys = Object.keys(byGroup).map(Number).sort((a, b) => a - b)
     const byGroupList = groupKeys.map((g) => {
       const rows = byGroup[g]
-      const firstAddress = rows[0]?.address?.trim() || "Sans ville"
+      const firstAddress = rows[0]?.address?.trim() || "Sans secteur"
       return {
         group: g,
         address: firstAddress,

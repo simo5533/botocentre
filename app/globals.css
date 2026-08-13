@@ -1303,14 +1303,15 @@
 
   /** Safe area iPhone + bouton flottant « Retour en haut » */
   /**
-   * Coin bas-droit, hors docks / FAB / safe-area.
-   * Mobile : un cran plus haut pour éviter FAB (ex. + garde-déjeuner) et bannière PWA.
+   * À gauche du FAB Agent IA (même coin bas-droit) pour éviter le chevauchement.
+   * Mobile : aligné sur le dock agent ; desktop : bas de page à gauche du FAB.
    */
   .scroll-to-top-btn {
     position: fixed;
     z-index: 55;
-    right: max(1rem, env(safe-area-inset-right, 0px));
-    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    /* 1rem + FAB 3rem + gap 0.5rem */
+    right: max(4.5rem, calc(4.5rem + env(safe-area-inset-right, 0px)));
+    bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1400,14 +1401,15 @@
 
   @media (min-width: 640px) {
     .scroll-to-top-btn {
-      bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      /* Agent FAB reste à 4.25rem jusqu’à lg */
+      bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     }
   }
 
   @media (min-width: 1024px) {
     .scroll-to-top-btn {
-      right: max(1.25rem, env(safe-area-inset-right, 0px));
-      bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+      right: max(5rem, calc(5rem + env(safe-area-inset-right, 0px)));
+      bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
       width: 3rem;
       height: 3rem;
     }

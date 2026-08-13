@@ -917,7 +917,7 @@ export default function AdminSettingsPage() {
             Localisation
           </CardTitle>
           <CardDescription>
-            Pays utilisé pour le transport et le regroupement par ville (élèves)
+            Pays utilisé pour le transport et le regroupement par secteur (élèves)
           </CardDescription>
         </CardHeader>
         <CardContent>

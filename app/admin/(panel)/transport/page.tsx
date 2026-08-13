@@ -280,10 +280,10 @@ export default function AdminTransportPage() {
         <CardHeader className="px-4 pt-4 pb-3 sm:px-6">
           <CardTitle className="text-base sm:text-lg flex items-center gap-2">
             <MapPin className="w-5 h-5 shrink-0" />
-            Grouper par ville
+            Grouper par secteur
           </CardTitle>
           <CardDescription className="text-xs sm:text-sm">
-            Les élèves ayant choisi la même ville seront acceptés et mis dans un même groupe. L&apos;adresse acceptée
+            Les élèves ayant choisi le même secteur seront acceptés et mis dans un même groupe. L&apos;adresse acceptée
             apparaît ensuite dans le tableau et sur l&apos;espace élève.
           </CardDescription>
         </CardHeader>
@@ -295,7 +295,7 @@ export default function AdminTransportPage() {
                 Répartition…
               </>
             ) : (
-              "Accepter et grouper par ville"
+              "Accepter et grouper par secteur"
             )}
           </Button>
           {assignMessage && (
@@ -409,7 +409,7 @@ export default function AdminTransportPage() {
                       <th>Nom</th>
                       <th>Email</th>
                       <th>Filière / Année</th>
-                      <th>Ville demandée</th>
+                      <th>Secteur demandé</th>
                       <th>Adresse acceptée</th>
                       <th>Ligne live</th>
                       <th>Statut</th>
@@ -476,7 +476,7 @@ export default function AdminTransportPage() {
                     <p className="portal-table-mobile-card-meta">
                       {row.filiere || "—"} / {row.annee || "—"}
                       {" · "}
-                      Ville : {row.address?.trim() ? row.address : "—"}
+                      Secteur : {row.address?.trim() ? row.address : "—"}
                     </p>
                     <p className="portal-table-mobile-card-meta">
                       Adresse acceptée :{" "}
