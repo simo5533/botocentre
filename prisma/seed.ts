@@ -407,6 +407,53 @@ async function main() {
   console.log('✅ Compte parent parent.ouarid@ecole.ma / parent123 (lié à Basma)')
 
   // ============================================================================
+  // 2j-bis. FAMILLE DÉMO ADAM + PARENT (même classe que le prof)
+  // ============================================================================
+  const demoParentPassword = await bcrypt.hash('parent123', 10)
+  const demoParent = await prisma.parent.upsert({
+    where: { email: 'parent.alami@ecole.ma' },
+    update: {
+      password: demoParentPassword,
+      firstName: 'Said',
+      lastName: 'Alami',
+    },
+    create: {
+      email: 'parent.alami@ecole.ma',
+      password: demoParentPassword,
+      firstName: 'Said',
+      lastName: 'Alami',
+    },
+  })
+  const demoStudentPassword = await bcrypt.hash('adam123', 10)
+  const demoStudent = await prisma.student.upsert({
+    where: { email: 'adam@ecole.ma' },
+    update: {
+      password: demoStudentPassword,
+      firstName: 'Adam',
+      lastName: 'Alami',
+      filiere: 'Collège',
+      annee: '2ème année collège',
+      classId: classe.id,
+      parentId: demoParent.id,
+      financialStatus: 'PAID',
+      isLoginBlocked: false,
+    },
+    create: {
+      email: 'adam@ecole.ma',
+      password: demoStudentPassword,
+      firstName: 'Adam',
+      lastName: 'Alami',
+      filiere: 'Collège',
+      annee: '2ème année collège',
+      classId: classe.id,
+      parentId: demoParent.id,
+      financialStatus: 'PAID',
+    },
+  })
+  console.log('✅ Famille démo adam@ecole.ma + parent.alami@ecole.ma (classe', classe.name + ')')
+  void demoStudent
+
+  // ============================================================================
   // 2k. QUELQUES ABSENCES (pour tester la liste absences)
   // ============================================================================
   if (classe2Col) {
@@ -717,12 +764,12 @@ R: Le secrétariat est ouvert du lundi au vendredi de 8h à 17h.`,
   console.log('✅ AppConfig absenceRules = 5→Avertissement, 15→Conseil de discipline')
 
   console.log('✨ Seed completed successfully!')
-  console.log('\n📋 Comptes de test :')
+  console.log('\n📋 Comptes de test (même classe 2ème collège A) :')
   console.log('  Admin: admin@ecole.ma / admin123')
-  console.log('  Prof: prof@ecole.ma / prof123  (Espace prof → /prof/login, enseigne 2ème collège A)')
-  console.log('  Étudiant: basma@ecole.ma / password123')
-  console.log('  Parent: parent.ouarid@ecole.ma / parent123  (lié à Basma)')
-  console.log('  Tous les autres étudiants de test : password123')
+  console.log('  Prof: prof@ecole.ma / prof123  → /login (Professeur)')
+  console.log('  Élève: adam@ecole.ma / adam123  → /login (Élève)')
+  console.log('  Parent: parent.alami@ecole.ma / parent123  → /login (Parents)')
+  console.log('  Chauffeur: chauffeur@ecole.ma / chauffeur123  → /driver/login')
   console.log('\n📋 Données remplies : classes, salles, modules/coefficients, notes validées (Maths 2ème collège A),')
   console.log('  messages aux classes, calendrier, attestations, absences du jour, transport, config (pays, année).')
 }

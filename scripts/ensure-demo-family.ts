@@ -1,5 +1,5 @@
 /**
- * Crée / réinitialise la famille démo : élève + parent + prof (même classe).
+ * Famille démo (hors Basma) : élève + parent + prof dans la même classe.
  * Usage: npx tsx scripts/ensure-demo-family.ts
  */
 import { PrismaClient } from "@prisma/client"
@@ -7,9 +7,24 @@ import bcrypt from "bcryptjs"
 
 const prisma = new PrismaClient()
 
-const STUDENT = { email: "basma@ecole.ma", password: "password123", firstName: "Basma", lastName: "Ouarid" }
-const PARENT = { email: "parent.ouarid@ecole.ma", password: "parent123", firstName: "Rachid", lastName: "Ouarid" }
-const PROF = { email: "prof@ecole.ma", password: "prof123", firstName: "Karim", lastName: "Benjelloun" }
+const STUDENT = {
+  email: "adam@ecole.ma",
+  password: "adam123",
+  firstName: "Adam",
+  lastName: "Alami",
+}
+const PARENT = {
+  email: "parent.alami@ecole.ma",
+  password: "parent123",
+  firstName: "Said",
+  lastName: "Alami",
+}
+const PROF = {
+  email: "prof@ecole.ma",
+  password: "prof123",
+  firstName: "Karim",
+  lastName: "Benjelloun",
+}
 
 async function main() {
   const studentHash = await bcrypt.hash(STUDENT.password, 10)
@@ -81,6 +96,8 @@ async function main() {
       annee: "2ème année collège",
       classId: classe.id,
       parentId: parent.id,
+      financialStatus: "PAID",
+      isLoginBlocked: false,
     },
     create: {
       email: STUDENT.email,
@@ -91,6 +108,7 @@ async function main() {
       annee: "2ème année collège",
       classId: classe.id,
       parentId: parent.id,
+      financialStatus: "PAID",
     },
   })
 
@@ -111,13 +129,59 @@ async function main() {
     })
   }
 
-  console.log("OK famille démo — même classe:", classe.name)
+  await prisma.moduleGradeConfig.upsert({
+    where: {
+      professorId_classId_moduleName: {
+        professorId: prof.id,
+        classId: classe.id,
+        moduleName: "Mathématiques",
+      },
+    },
+    create: {
+      professorId: prof.id,
+      classId: classe.id,
+      moduleName: "Mathématiques",
+      numGrades: 3,
+    },
+    update: { numGrades: 3 },
+  })
+
+  const now = new Date()
+  for (const semester of [1, 2] as const) {
+    for (const g of [
+      { gradeIndex: 1, value: 14 },
+      { gradeIndex: 2, value: 12.5 },
+      { gradeIndex: 3, value: 15 },
+    ]) {
+      await prisma.studentGrade.upsert({
+        where: {
+          studentId_professorId_moduleName_semester_gradeIndex: {
+            studentId: student.id,
+            professorId: prof.id,
+            moduleName: "Mathématiques",
+            semester,
+            gradeIndex: g.gradeIndex,
+          },
+        },
+        create: {
+          studentId: student.id,
+          professorId: prof.id,
+          moduleName: "Mathématiques",
+          semester,
+          gradeIndex: g.gradeIndex,
+          value: g.value,
+          validatedAt: now,
+        },
+        update: { value: g.value, validatedAt: now },
+      })
+    }
+  }
+
+  console.log("OK famille démo — classe:", classe.name)
   console.log("")
   console.log("Élève   ", STUDENT.email, "/", STUDENT.password, " → /login (Élève)")
-  console.log("Parent  ", PARENT.email, "/", PARENT.password, " → /login (Parents) ou /parent/login")
-  console.log("Prof    ", PROF.email, "/", PROF.password, " → /login (Professeur) ou /prof/login")
-  console.log("")
-  console.log(`Liens: élève classId=${student.classId} parentId=${student.parentId} | prof id=${prof.id}`)
+  console.log("Parent  ", PARENT.email, "/", PARENT.password, " → /login (Parents)")
+  console.log("Prof    ", PROF.email, "/", PROF.password, " → /login (Professeur)")
 }
 
 main()
