@@ -21,7 +21,7 @@ async function main() {
   // ============================================================================
 
   const studentPassword = await bcrypt.hash('password123', 10)
-  const demoStudentPassword = await bcrypt.hash('adam123', 10)
+  const demoStudentPassword = await bcrypt.hash('adam1234', 10)
   const demoParentPassword = await bcrypt.hash('parent123', 10)
 
   // ============================================================================
@@ -714,7 +714,7 @@ R: Le secrétariat est ouvert du lundi au vendredi de 8h à 17h.`,
   console.log('\n📋 Comptes de test (même classe 2ème collège A) :')
   console.log('  Admin: admin@ecole.ma / admin123')
   console.log('  Prof: prof@ecole.ma / prof123  → /login (Professeur)')
-  console.log('  Élève: adam@ecole.ma / adam123  → /login (Élève)')
+  console.log('  Élève: adam@ecole.ma / adam1234  → /login (Élève)')
   console.log('  Parent: parent.alami@ecole.ma / parent123  → /login (Parents)')
   console.log('  Chauffeur: chauffeur@ecole.ma / chauffeur123  → /driver/login')
   console.log('\n📋 Données remplies : classes, salles, modules/coefficients, notes validées (Maths 2ème collège A),')

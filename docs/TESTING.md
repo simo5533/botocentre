@@ -153,7 +153,7 @@ Test data is seeded via `__tests__/setup/test-db.ts`:
 
 E2E tests use data from `prisma/seed.ts`:
 
-- **Student**: `adam@ecole.ma` / `adam123`
+- **Student**: `adam@ecole.ma` / `adam1234`
 - **Parent**: `parent.alami@ecole.ma` / `parent123`
 - **Admin**: `admin@ecole.ma` / `admin123`
 

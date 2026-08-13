@@ -9,7 +9,7 @@ const prisma = new PrismaClient()
 
 const STUDENT = {
   email: "adam@ecole.ma",
-  password: "adam123",
+  password: "adam1234",
   firstName: "Adam",
   lastName: "Alami",
 }

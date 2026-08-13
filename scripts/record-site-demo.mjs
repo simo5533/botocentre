@@ -125,7 +125,7 @@ async function main() {
     await visit(page, "/admin/students", 4000)
 
     // Étudiant — dashboard, galerie (~12 s)
-    await login(page, "/login", "adam@ecole.ma", "adam123", /\/dashboard/)
+    await login(page, "/login", "adam@ecole.ma", "adam1234", /\/dashboard/)
     await visit(page, "/dashboard", 3500)
     await visit(page, "/dashboard/gallery", 4000)
 
