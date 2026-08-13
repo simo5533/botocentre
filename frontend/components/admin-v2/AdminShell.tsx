@@ -345,7 +345,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         {/* Navigation groupée par domaine métier */}
         <nav
           ref={navScrollRef}
-          className="service-menu-nav portal-scroll-y relative z-10 flex-1 px-3 py-3 safe-bottom sm:px-4"
+          className="service-menu-nav portal-scroll-y relative z-10 flex-1 px-3 py-2 safe-bottom sm:px-4"
           aria-label="Navigation administration"
         >
           {navSections.map((section) => {
