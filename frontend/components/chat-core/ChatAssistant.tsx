@@ -503,7 +503,6 @@ export function ChatAssistant({
                 </div>
               </motion.div>
             )}
-            <div ref={messagesEndRef} />
           </CardContent>
 
           {/* Suggestions — uniquement à l'accueil, pour ne pas masquer les réponses */}
@@ -697,7 +696,6 @@ export function ChatAssistant({
                   </div>
                 </motion.div>
               )}
-              <div ref={messagesEndRef} />
             </div>
 
             {/* Suggestions */}
