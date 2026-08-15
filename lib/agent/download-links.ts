@@ -1,6 +1,25 @@
 /** Liens de téléchargement exposés par l’agent IA. */
 
+import {
+  ATTEST_DOC,
+  BULLETIN_DOC,
+  DOC_GENERIC,
+  DOC_TRIGGER,
+  DOWNLOAD_VERB,
+  NAV_ONLY_VERB,
+  PAYMENT_DOC,
+  SCHEDULE_NOUN,
+  STUDENT_FICHE_DOC,
+  ARCHIVE_DOC,
+} from "@/lib/agent/multilingual-patterns"
+import {
+  downloadLinksAuthNote,
+  downloadLinksEmpty,
+  downloadLinksPendingTitle,
+  downloadLinksSectionTitle,
+} from "@/lib/agent/download-links-i18n"
 import { isDirectDownloadPath, toAbsoluteAppUrl } from "@/lib/app-base-url"
+import type { AgentLocale } from "./types"
 
 export type DownloadLinkItem = {
   label: string
@@ -22,33 +41,27 @@ export type DownloadDocumentKind =
 
 export function detectDownloadDocumentKind(message: string): DownloadDocumentKind | null {
   const t = message.toLowerCase()
-  const wantsDownload =
-    /\b(t[ée]l[ée]charger|t[ée]l[ée]chargement|download|lien|export|pdf|r[ée]cup[ée]rer|fichier)\b/i.test(
-      t,
-    )
+  const wantsDownload = DOWNLOAD_VERB.test(t)
 
-  if (!wantsDownload && /\b(o[uù]|comment|acc[èe]der|voir|consulter)\b/i.test(t)) {
+  if (!wantsDownload && NAV_ONLY_VERB.test(t)) {
     return null
   }
 
-  if (
-    !wantsDownload &&
-    !/\b(bulletin|attestation|emploi|edt|relev[ée]|document|archive|fiche|paiement|tr[ée]sorerie)\b/i.test(
-      t,
-    )
-  ) {
+  if (!wantsDownload && !DOC_TRIGGER.test(t) && !SCHEDULE_NOUN.test(t)) {
     return null
   }
 
-  if (/\b(bulletin|relev[ée]|notes?\s*pdf)\b/i.test(t)) return "bulletin"
-  if (/\b(attestation|certificat)\b/i.test(t)) return "attestation"
-  if (/\b(emploi\s*(?:du\s*)?temps|edt|planning|horaire)\b/i.test(t)) return "emploi"
-  if (/\b(archive|archives|promotion pass[ée]e)\b/i.test(t)) return "archive_pdf"
-  if (/\b(fiche|dossier)\s*(élève|eleve|student)\b/i.test(t)) return "student_pdf"
-  if (/\b(paiement|tr[ée]sorerie|re[çc]u|facture|analytics)\b/i.test(t) && wantsDownload) {
-    return "payment_pdf"
+  if (BULLETIN_DOC.test(t)) return "bulletin"
+  if (ATTEST_DOC.test(t)) return "attestation"
+  if (SCHEDULE_NOUN.test(t)) {
+    const personalView = /mon\s+emploi|mes\s+cours|my\s+schedule|today'?s\s+schedule|جدولي|حصصي/i.test(t)
+    if (personalView && !wantsDownload) return null
+    return "emploi"
   }
-  if (/\b(document|documents|mes fichiers)\b/i.test(t) && wantsDownload) return "all"
+  if (ARCHIVE_DOC.test(t)) return "archive_pdf"
+  if (STUDENT_FICHE_DOC.test(t)) return "student_pdf"
+  if (PAYMENT_DOC.test(t) && wantsDownload) return "payment_pdf"
+  if (DOC_GENERIC.test(t) && wantsDownload) return "all"
   if (wantsDownload) return "all"
   return null
 }
@@ -57,18 +70,19 @@ export function formatDownloadLinksForUser(
   links: DownloadLinkItem[],
   intro?: string,
   baseUrl?: string | null,
+  locale: AgentLocale = "fr",
 ): string {
   const available = links.filter((l) => l.available)
   const pending = links.filter((l) => !l.available)
 
   if (available.length === 0 && pending.length === 0) {
-    return intro || "Aucun lien de téléchargement disponible pour le moment."
+    return intro || downloadLinksEmpty(locale)
   }
 
   const lines: string[] = []
   if (intro) lines.push(intro)
   if (available.length > 0) {
-    lines.push("**Liens de téléchargement :**")
+    lines.push(downloadLinksSectionTitle(locale))
     let hasDirectFile = false
     for (const l of available) {
       const abs = toAbsoluteAppUrl(l.url, baseUrl)
@@ -79,12 +93,12 @@ export function formatDownloadLinksForUser(
       if (l.note) lines.push(`  ${l.note}`)
     }
     if (hasDirectFile) {
-      lines.push("(Ouvrez le lien dans le navigateur pour télécharger — connexion requise.)")
+      lines.push(downloadLinksAuthNote(locale))
     }
   }
   if (pending.length > 0) {
     lines.push("")
-    lines.push("**Indisponible pour le moment :**")
+    lines.push(downloadLinksPendingTitle(locale))
     for (const l of pending) {
       lines.push(`• ${l.label}${l.note ? ` — ${l.note}` : ""}`)
     }

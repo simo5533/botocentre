@@ -23,9 +23,9 @@ export function detectLocale(message: string, hint?: AgentLocale): AgentLocale {
 
   const lower = text.toLowerCase()
   const enHints =
-    /\b(show|list|create|mark|absent|grade|schedule|payment|students|class|please|how many)\b/i
+    /\b(show|list|create|add|mark|absent|grade|schedule|payment|students|class|please|how many|download|unpaid|display|give)\b/i
   const frHints =
-    /\b(montre|affiche|créer|crée|élève|classe|paiement|absence|inscription|combien|aujourd)\b/i
+    /\b(montre|affiche|créer|crée|élève|classe|paiement|absence|inscription|combien|aujourd|donne|télécharg)\b/i
   const darijaLatin =
     /\b(zid|wach|bghit|smiyt|tilmid|ghayb|sjl|classe|note)\b/i
 

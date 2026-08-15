@@ -4,6 +4,30 @@
  */
 import { extractEmail, extractStudentNameQuery } from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
+import {
+  ABSENCE_NOUN,
+  ADD_VERB,
+  APPROVE_ENROLL,
+  ATTEST_NOUN,
+  CAL_NOUN,
+  CLASS_NOUN,
+  DEL_VERB,
+  ENROLL_NOUN,
+  LIST_VERB,
+  MOD_VERB,
+  PAY_NOUN,
+  PERSONNEL_NOUN,
+  RANDOM_GRADES,
+  REJECT_ENROLL,
+  SCHEDULE_NOUN,
+  STATS_NOUN,
+  STUDENT_NOUN,
+  TODAY_WORD,
+  UNPAID_NOUN,
+  YESTERDAY_WORD,
+  JUSTIFIED_ABSENCE,
+  DOWNLOAD_VERB,
+} from "@/lib/agent/multilingual-patterns"
 import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
 
@@ -15,21 +39,20 @@ export type KeywordCommand = {
   ask?: string
 }
 
-const ADD = /(?:ajoute|ajouter|ajoutez|crée|creer|créer|create|zid|nouveau|new)\b/i
-const DEL = /(?:supprime|supprimer|supprimez|delete|efface|effacer|mhi|enlever|enlève|retire)\b/i
-const LIST = /(?:liste|lister|affiche|afficher|montre|montrer|voir|cherche|recherch|donne)\b/i
-const MOD = /(?:modifie|modifier|update|change|bloque|débloque|debloque)\b/i
-
-const STUDENT = /(?:élève|eleve|étudiants?|etudiants?|student)/i
-const CLASS_ = /(?:classes?)\b/i
-const PAY = /(?:montant|paiement|paiment|paye|payé|impay|\b(?:dh|mad|dhs|dirhams?)\b)/i
-const UNPAID = /(?:impay|sans paiement|non pay|pas pay)/i
-const ENROLL = /(?:inscriptions?|demandes?)/i
-const ABSENCE = /(?:absences?)/i
-const STATS = /(?:stats?|statistiques?|kpi|dashboard|résumé|resume|priorit)/i
-const CAL = /(?:calendrier|événements?|evenements?)/i
-const PERSONNEL = /(?:personnel|profs?|professeurs?|secrétariats?|secretaires?)/i
-const ATTEST = /(?:attestations?)/i
+const ADD = ADD_VERB
+const DEL = DEL_VERB
+const LIST = LIST_VERB
+const MOD = MOD_VERB
+const STUDENT = STUDENT_NOUN
+const CLASS_ = CLASS_NOUN
+const PAY = PAY_NOUN
+const UNPAID = UNPAID_NOUN
+const ENROLL = ENROLL_NOUN
+const ABSENCE = ABSENCE_NOUN
+const STATS = STATS_NOUN
+const CAL = CAL_NOUN
+const PERSONNEL = PERSONNEL_NOUN
+const ATTEST = ATTEST_NOUN
 
 function splitName(raw: string): { firstName: string; lastName: string } | null {
   const q = extractStudentNameQuery(raw)
@@ -51,8 +74,8 @@ function todayISO(): string {
 }
 
 function parseDateInMessage(message: string): string {
-  if (/\baujourd['’]?hui\b|\btoday\b/i.test(message)) return todayISO()
-  if (/\bhier\b|\byesterday\b/i.test(message)) {
+  if (TODAY_WORD.test(message)) return todayISO()
+  if (YESTERDAY_WORD.test(message)) {
     const d = new Date(`${todayISO()}T12:00:00`)
     d.setDate(d.getDate() - 1)
     return d.toLocaleDateString("en-CA", { timeZone: "Africa/Casablanca" })
@@ -69,8 +92,9 @@ function parseDateInMessage(message: string): string {
 function isAddAbsence(text: string): boolean {
   if (LIST.test(text) || DEL.test(text)) return false
   if (ADD.test(text) && (ABSENCE.test(text) || /absent/i.test(text))) return true
-  if (/(?:marque[rz]?|signale[rz]?|note[rz]?).{0,40}absent/i.test(text)) return true
+  if (/(?:marque[rz]?|signale[rz]?|note[rz]?|mark|record).{0,40}absent/i.test(text)) return true
   if (/\babsent[es]?\b/i.test(text)) return true
+  if (/(?:سجل|اضف).{0,20}(?:غياب|غائب)/i.test(text)) return true
   if (ABSENCE.test(text) && (extractEmail(text) || extractStudentNameQuery(text))) return true
   return false
 }
@@ -84,9 +108,11 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     const args: Record<string, unknown> = { documentType: downloadKind, queryHint: text }
     const classMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
     if (classMatch?.[1]) args.classId = Number(classMatch[1])
-    const studentMatch = text.match(/#\s*(\d+)/) || text.match(/\b(?:élève|eleve)\s*#?\s*(\d+)/i)
+    const studentMatch =
+      text.match(/#\s*(\d+)/) ||
+      text.match(/\b(?:élève|eleve|student|تلميذ|طالب)\s*#?\s*(\d+)/i)
     if (studentMatch?.[1]) args.studentId = Number(studentMatch[1])
-    const sem2 = /\b(s2|semestre\s*2|2(?:e|ème)\s*semestre)\b/i.test(text)
+    const sem2 = /\b(s2|semestre\s*2|2(?:e|ème)\s*semestre|second\s*semester|الفصل\s*2)\b/i.test(text)
     if (sem2) args.semester = 2
     return {
       toolName: "getDownloadLinks",
@@ -112,7 +138,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
       args.lastName = name.lastName
       args.name = `${name.firstName} ${name.lastName}`.trim()
     }
-    if (/justifi/i.test(text)) args.justified = true
+    if (JUSTIFIED_ABSENCE.test(text)) args.justified = true
     if (!args.studentId && !args.email && !args.name) {
       return {
         toolName: "createAbsence",
@@ -223,7 +249,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     }
   }
 
-  if ((LIST.test(text) && ENROLL.test(text)) || /en attente/i.test(text)) {
+  if ((LIST.test(text) && ENROLL.test(text)) || /en attente|pending/i.test(text)) {
     return { toolName: "listPendingEnrollments", args: {}, summary: "Demandes d’inscription" }
   }
 
@@ -284,7 +310,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     }
   }
 
-  if (/(?:approuve|approuver|accepte|valide)/i.test(text) && (ENROLL.test(text) || numericId)) {
+  if (APPROVE_ENROLL.test(text) && (ENROLL.test(text) || numericId)) {
     if (!numericId) {
       return {
         toolName: "approveEnrollment",
@@ -301,7 +327,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     }
   }
 
-  if (/(?:refuse|refuser|rejette)/i.test(text) && (ENROLL.test(text) || numericId)) {
+  if (REJECT_ENROLL.test(text) && (ENROLL.test(text) || numericId)) {
     if (!numericId) {
       return {
         toolName: "rejectEnrollment",
@@ -330,22 +356,28 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
   }
 
   // Phrase très courte : un seul mot-clé
-  if (/^(élèves?|eleves?|students?)$/i.test(text)) {
+  if (/^(élèves?|eleves?|students?|pupils?|تلاميذ|تلميذ|طلاب)$/i.test(text)) {
     return { toolName: "listStudents", args: {}, summary: "Lister les élèves" }
   }
-  if (/^(impayés?|impayes?)$/i.test(text)) {
+  if (/^(impayés?|impayes?|unpaid|غير\s*مدفouع|ما\s*خلص)$/i.test(text)) {
     return { toolName: "listUnpaidStudents", args: {}, summary: "Lister les impayés" }
   }
-  if (/^(classes?)$/i.test(text)) {
+  if (/^(classes?|class|أقسام|قسم|فصول)$/i.test(text)) {
     return { toolName: "listClasses", args: {}, summary: "Lister les classes" }
   }
 
   return null
 }
 
+function scheduleQueryHasClassFilter(text: string): boolean {
+  const spec = parseClassSpec(text)
+  if (spec.annee || spec.filiere || spec.name) return true
+  return /\b(?:classe|class|قسم|أقسام|année|year|collège|college|إعدادي|ابتدائي|ثانوي)\b/i.test(text)
+}
+
 export function isRandomGradesTask(text: string): boolean {
-  if (!/\bnotes?\b/i.test(text)) return false
-  return /al[eé]atoir|random|hasard|fictiv|dummy/i.test(text)
+  if (!/\bnotes?\b|grades?|نقط/i.test(text)) return false
+  return RANDOM_GRADES.test(text)
 }
 
 function parseProfessorGrade(text: string): { name: string; value: number; moduleName?: string } | null {
@@ -423,12 +455,26 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
     return { toolName: "professor_get_own_class_students", args: {}, summary: "Mes élèves" }
   }
 
-  if ((LIST.test(text) && CLASS_.test(text)) || /mes classes/i.test(text) || /^(classes?)$/i.test(text)) {
+  if (
+    (LIST.test(text) && CLASS_.test(text)) ||
+    /mes classes|my classes|classes?\s*dyal/i.test(text) ||
+    /^(classes?|class|أقسام|قسم)$/i.test(text)
+  ) {
     return { toolName: "professor_list_own_classes", args: {}, summary: "Mes classes" }
   }
 
-  if (/emploi|edt|\bmes cours\b|mon emploi/i.test(text)) {
-    return { toolName: "professor_get_today_schedule", args: {}, summary: "Emploi du temps du jour" }
+  if (SCHEDULE_NOUN.test(text)) {
+    if (DOWNLOAD_VERB.test(text) || scheduleQueryHasClassFilter(text)) {
+      if (detectDownloadDocumentKind(text)) {
+        return {
+          toolName: "professor_get_download_links",
+          args: {},
+          summary: "Liens de téléchargement",
+        }
+      }
+    } else {
+      return { toolName: "professor_get_today_schedule", args: {}, summary: "Emploi du temps du jour" }
+    }
   }
 
   if (detectDownloadDocumentKind(text)) {

@@ -23,6 +23,13 @@ import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
 import { parseKeywordCommand, parseProfessorKeywordCommand } from "./keyword-commands"
 import { detectDownloadDocumentKind } from "./download-links"
+import {
+  ABSENCE_NOUN,
+  DOWNLOAD_VERB,
+  SCHEDULE_NOUN,
+  STATS_NOUN,
+  UNPAID_NOUN,
+} from "./multilingual-patterns"
 import { executeActionTool } from "@/ai/assistant/admin-action-tools"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
@@ -48,30 +55,40 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
   const tools = listToolsForRole(role)
 
   const rules: Array<{ re: RegExp; tool: string; intent: IntentResult["intent"]; conf: number }> = [
-    { re: /impay|sans paiement|non pay|unpaid|ما خلص|ma khlles/i, tool: "listUnpaidStudents", intent: "READ_DATA", conf: 0.9 },
-    { re: /demande.*inscription|inscription.*attente|en attente/i, tool: "listPendingEnrollments", intent: "READ_DATA", conf: 0.88 },
-    { re: /\b(dashboard|priorit[ée]s?|r[ée]sumer?|kpi|stats?|statistiques)\b/i, tool: "getAdminStatsSummary", intent: "ANALYZE", conf: 0.86 },
-    { re: /cherche(r)?\s+(l[’']?élève|eleve|student)|liste?\s+(les\s+)?élèves|listStudents/i, tool: "listStudents", intent: "SEARCH", conf: 0.86 },
-    { re: /(?:ajoute|ajouter|ajout|crée|creer|créer|marque|marquer).{0,40}(?:absenc|absent)|(?:^|\s)absent[es]?\b/i, tool: role === "PROFESSOR" ? "professor_create_absence" : "createAbsence", intent: "CREATE", conf: 0.92 },
-    { re: /\bnotes?\b.{0,40}\d|\d.{0,20}\bnotes?\b/i, tool: "professor_record_grade", intent: "CREATE", conf: 0.88 },
-    { re: /\bnotes?\b.*al[eé]atoir|al[eé]atoir.*\bnotes?\b/i, tool: role === "PROFESSOR" ? "professor_fill_random_grades" : "fillRandomGrades", intent: "CREATE", conf: 0.93 },
-    { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
-    { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
-    { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
-    { re: /t[ée]l[ée]charg|download|lien.*pdf|export.*pdf/i, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.92 },
+    { re: UNPAID_NOUN, tool: "listUnpaidStudents", intent: "READ_DATA", conf: 0.9 },
+    { re: /demande.*inscription|inscription.*attente|en attente|pending/i, tool: "listPendingEnrollments", intent: "READ_DATA", conf: 0.88 },
+    { re: STATS_NOUN, tool: "getAdminStatsSummary", intent: "ANALYZE", conf: 0.86 },
     {
-      re: /emploi\s*(?:du\s*)?temps|edt|planning|horaire|mon emploi|today'?s schedule|my schedule/i,
+      re: /cherche(r)?\s+(l[’']?élève|eleve|student)|liste?\s+(les\s+)?élèves|listStudents|list\s+students|show\s+students|قائمة\s*التلاميذ|اعرض\s*التلاميذ/i,
+      tool: "listStudents",
+      intent: "SEARCH",
+      conf: 0.86,
+    },
+    {
+      re: /(?:ajoute|ajouter|add|create|zid|سجل|أضف).{0,40}(?:absenc|absent|غياب|غائب)|(?:^|\s)absent[es]?\b|mark.{0,20}absent/i,
+      tool: role === "PROFESSOR" ? "professor_create_absence" : "createAbsence",
+      intent: "CREATE",
+      conf: 0.92,
+    },
+    { re: /\bnotes?\b|grades?\b.{0,40}\d|\d.{0,20}\b(?:notes?|grades?)\b/i, tool: "professor_record_grade", intent: "CREATE", conf: 0.88 },
+    { re: /\bnotes?\b.*al[eé]atoir|random.*\bgrades?\b|notes?\s*random/i, tool: role === "PROFESSOR" ? "professor_fill_random_grades" : "fillRandomGrades", intent: "CREATE", conf: 0.93 },
+    { re: ABSENCE_NOUN, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
+    { re: /calendrier|r[ée]union|calendar|events?|تقويم/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
+    { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
+    { re: DOWNLOAD_VERB, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.92 },
+    {
+      re: SCHEDULE_NOUN,
       tool:
         role === "PROFESSOR"
-          ? /t[ée]l[ée]charg|pdf|lien/i.test(m)
+          ? DOWNLOAD_VERB.test(m)
             ? "professor_get_download_links"
             : "professor_get_today_schedule"
           : "getDownloadLinks",
       intent: role === "ADMIN" ? "EXPORT" : "READ_DATA",
       conf: 0.9,
     },
-    { re: /mes classes|my classes|classes affect|show me my classes/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
-    { re: /liste?\s+(les\s+)?classes|listClasses/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
+    { re: /mes classes|my classes|classes affect|show me my classes|classes?\s*dyal/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
+    { re: /liste?\s+(les\s+)?classes|listClasses|list\s+classes|show\s+classes|قائمة\s*الاقسام|اعرض\s*الاقسام/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
   ]
 
   for (const r of rules) {

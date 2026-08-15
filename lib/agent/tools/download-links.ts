@@ -5,6 +5,7 @@ import {
   type DownloadDocumentKind,
   type DownloadLinkItem,
 } from "@/lib/agent/download-links"
+import { downloadLinksIntro } from "@/lib/agent/download-links-i18n"
 import { classesForDownloadLinks } from "@/lib/agent/resolve-classes-for-query"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
@@ -232,11 +233,11 @@ async function buildAdminDownloadLinks(
     }
   }
 
-  const intro =
-    links.filter((l) => l.available).length > 0
-      ? "Voici les liens PDF directs (toutes les classes / documents concernés) :"
-      : undefined
-  return { links, message: formatDownloadLinksForUser(links, intro, context.appOrigin) }
+  const intro = downloadLinksIntro(
+    context.locale,
+    links.filter((l) => l.available).length > 0,
+  )
+  return { links, message: formatDownloadLinksForUser(links, intro, context.appOrigin, context.locale) }
 }
 
 async function buildProfessorDownloadLinks(

@@ -13,6 +13,7 @@ describe("download-links", () => {
   it("detects emploi without du and informal phrasing", () => {
     expect(detectDownloadDocumentKind("donne emploi temps des classes de 2eme annee college")).toBe("emploi")
     expect(detectDownloadDocumentKind("donne moi leur emploi du temps")).toBe("emploi")
+    expect(detectDownloadDocumentKind("download class schedules")).toBe("emploi")
   })
 
   it("ignores navigation-only questions", () => {
