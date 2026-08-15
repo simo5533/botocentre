@@ -55,6 +55,8 @@ export interface AgentContext {
   selectedEntityType: string | null
   selectedEntityId: string | null
   currentDateTime: string
+  /** Origin public (https://…) pour liens PDF absolus. */
+  appOrigin?: string | null
 }
 
 export interface IntentResult {
@@ -114,6 +116,7 @@ export interface AgentChatRequest {
   selectedEntityType?: string | null
   selectedEntityId?: string | null
   localeHint?: AgentLocale
+  appOrigin?: string | null
 }
 
 export interface AgentTimelineStep {

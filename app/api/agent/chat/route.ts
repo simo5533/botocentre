@@ -4,6 +4,7 @@ import { requireProfessor } from "@/lib/prof-auth"
 import { errorResponse, successResponse } from "@/lib/api-response"
 import { runAgentChat } from "@/lib/agent/orchestrator"
 import type { AgentRole } from "@/lib/agent/types"
+import { originFromRequest } from "@/lib/app-base-url"
 import { logger } from "@/lib/logger"
 
 const bodySchema = z
@@ -71,6 +72,7 @@ export async function POST(req: Request) {
         selectedEntityType: parsed.data.selectedEntityType,
         selectedEntityId: parsed.data.selectedEntityId,
         localeHint: parsed.data.localeHint,
+        appOrigin: originFromRequest(req),
       },
     })
 

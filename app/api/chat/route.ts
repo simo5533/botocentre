@@ -24,6 +24,7 @@ import { recordChatRequest } from '@/lib/metrics/prometheus'
 import { getCached, setCached } from '@/lib/redis'
 import { logger } from '@/lib/logger'
 import { answerStudentDownloadQuestion } from '@/lib/student-download-links'
+import { originFromRequest } from '@/lib/app-base-url'
 
 // Type helper for Prisma enum compatibility (SQLite uses String)
 type MessageSender = 'USER' | 'ASSISTANT'
@@ -184,7 +185,11 @@ export async function POST(req: NextRequest) {
     const ragCitations = finalRagResult.citations
 
     // Liens de téléchargement (bulletin, attestation, emploi du temps) — réponse directe
-    const downloadAnswer = await answerStudentDownloadQuestion(studentId, question)
+    const downloadAnswer = await answerStudentDownloadQuestion(
+      studentId,
+      question,
+      originFromRequest(req),
+    )
     if (downloadAnswer) {
       void prisma.chatMessage
         .createMany({

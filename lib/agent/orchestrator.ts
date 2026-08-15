@@ -399,6 +399,7 @@ export async function runAgentChat(input: {
     selectedEntityType: input.request.selectedEntityType ?? null,
     selectedEntityId: input.request.selectedEntityId ?? null,
     currentDateTime: new Date().toISOString(),
+    appOrigin: input.request.appOrigin ?? null,
   }
 
   await appendAgentMessage({

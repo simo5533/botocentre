@@ -13,7 +13,7 @@ import type { AgentContext, AgentToolDefinition } from "../types"
 
 const getDownloadLinksSchema = z
   .object({
-    documentType: z.enum(["bulletin", "attestation", "emploi", "student_pdf", "payment_pdf", "all"]).optional(),
+    documentType: z.enum(["bulletin", "attestation", "emploi", "student_pdf", "payment_pdf", "archive_pdf", "all"]).optional(),
     classId: z.coerce.number().int().positive().optional(),
     studentId: z.coerce.number().int().positive().optional(),
     semester: z.union([z.literal(1), z.literal(2)]).optional(),
@@ -46,13 +46,13 @@ async function resolveClassId(
 async function buildAdminDownloadLinks(
   kind: DownloadDocumentKind,
   input: z.infer<typeof getDownloadLinksSchema>,
-  _context: AgentContext,
+  context: AgentContext,
 ): Promise<{ links: DownloadLinkItem[]; message: string }> {
   const links: DownloadLinkItem[] = []
   const semester = input.semester ?? 1
 
   if (kind === "bulletin" || kind === "all") {
-    const classId = await resolveClassId(input, _context)
+    const classId = await resolveClassId(input, context)
     if (classId) {
       const classe = await prisma.classe.findUnique({
         where: { id: classId },
@@ -62,6 +62,7 @@ async function buildAdminDownloadLinks(
         label: `Bulletin PDF — ${classe?.name ?? `classe #${classId}`} (S${semester})`,
         url: `/api/admin/bulletin/pdf?classId=${classId}&semester=${semester}`,
         available: true,
+        directFile: true,
       })
     } else {
       const classes = await prisma.classe.findMany({
@@ -74,6 +75,7 @@ async function buildAdminDownloadLinks(
           label: `Bulletin PDF — ${c.name} (S${semester})`,
           url: `/api/admin/bulletin/pdf?classId=${c.id}&semester=${semester}`,
           available: true,
+          directFile: true,
         })
       }
       if (classes.length === 0) {
@@ -111,13 +113,14 @@ async function buildAdminDownloadLinks(
           label: `Attestation #${a.id} — ${who}`,
           url: `/api/admin/attestations/${a.id}/download`,
           available: true,
+          directFile: true,
         })
       }
     }
   }
 
   if (kind === "emploi" || kind === "all") {
-    const classId = await resolveClassId(input, _context)
+    const classId = await resolveClassId(input, context)
     links.push({
       label: classId ? `Emploi du temps — classe #${classId}` : "Emploi du temps (export PDF)",
       url: classId ? `/admin/classes` : "/admin/classes",
@@ -136,6 +139,7 @@ async function buildAdminDownloadLinks(
         label: s ? `Fiche élève — ${s.firstName} ${s.lastName}` : `Fiche élève #${input.studentId}`,
         url: `/api/admin/students/${input.studentId}/export-pdf`,
         available: !!s,
+        directFile: true,
       })
     } else {
       links.push({
@@ -152,25 +156,61 @@ async function buildAdminDownloadLinks(
       label: "Export paiements (PDF)",
       url: "/api/admin/payments/export-pdf",
       available: true,
+      directFile: true,
       note: "Filtres appliqués selon la page Trésorerie.",
+    })
+    links.push({
+      label: "Analytics trésorerie (PDF)",
+      url: "/api/admin/payments/analytics-pdf",
+      available: true,
+      directFile: true,
     })
     if (input.studentId) {
       links.push({
         label: `Reçu paiement élève #${input.studentId}`,
         url: `/api/admin/students/${input.studentId}/export-payment-pdf`,
         available: true,
+        directFile: true,
       })
+    }
+  }
+
+  if (kind === "archive_pdf" || kind === "all") {
+    const archives = await prisma.classRosterArchive.findMany({
+      orderBy: { archivedAt: "desc" },
+      take: 10,
+      select: { id: true, className: true, schoolYear: true },
+    })
+    if (archives.length === 0) {
+      links.push({
+        label: "Archives promotion (PDF)",
+        url: "/admin/archives",
+        available: false,
+        note: "Aucune archive disponible.",
+      })
+    } else {
+      for (const ar of archives) {
+        const title = `${ar.className} — ${ar.schoolYear}`
+        links.push({
+          label: `Archive — ${title}`,
+          url: `/api/admin/archive/class-rosters/${ar.id}/export-pdf`,
+          available: true,
+          directFile: true,
+        })
+      }
     }
   }
 
   const intro =
     links.filter((l) => l.available).length > 0
-      ? "Voici les liens demandés (cliquez pour télécharger) :"
+      ? "Voici les liens de téléchargement (copiez ou ouvrez dans le navigateur) :"
       : undefined
-  return { links, message: formatDownloadLinksForUser(links, intro) }
+  return { links, message: formatDownloadLinksForUser(links, intro, context.appOrigin) }
 }
 
-async function buildProfessorDownloadLinks(): Promise<{ links: DownloadLinkItem[]; message: string }> {
+async function buildProfessorDownloadLinks(
+  baseUrl?: string | null,
+): Promise<{ links: DownloadLinkItem[]; message: string }> {
   const links: DownloadLinkItem[] = [
     {
       label: "Mon emploi du temps",
@@ -184,6 +224,7 @@ async function buildProfessorDownloadLinks(): Promise<{ links: DownloadLinkItem[
     message: formatDownloadLinksForUser(
       links,
       "Voici où accéder à votre emploi du temps :",
+      baseUrl,
     ),
   }
 }
@@ -215,8 +256,8 @@ export function registerDownloadLinkTools(): void {
     requiredPermissions: [AGENT_PERMISSIONS.PROF_SCHEDULE],
     riskLevel: 1,
     inputSchema: z.object({}).strict(),
-    async execute() {
-      const { links, message } = await buildProfessorDownloadLinks()
+    async execute(_input, context) {
+      const { links, message } = await buildProfessorDownloadLinks(context.appOrigin)
       return { links, message }
     },
   }

@@ -9,6 +9,7 @@ import {
 export async function buildStudentDownloadLinks(
   studentId: number,
   kind: DownloadDocumentKind = "all",
+  baseUrl?: string | null,
 ): Promise<{ links: DownloadLinkItem[]; message: string }> {
   const links: DownloadLinkItem[] = []
 
@@ -20,6 +21,7 @@ export async function buildStudentDownloadLinks(
       label: "Bulletin scolaire (PDF)",
       url: "/api/student/bulletin/pdf",
       available: grades > 0,
+      directFile: true,
       note: grades > 0 ? undefined : "Aucune note validée pour le moment.",
     })
   }
@@ -49,6 +51,7 @@ export async function buildStudentDownloadLinks(
           label: `Attestation du ${date}`,
           url: `/api/attestations/${a.id}/download`,
           available: true,
+          directFile: true,
         })
       }
     }
@@ -60,11 +63,11 @@ export async function buildStudentDownloadLinks(
       select: { classId: true },
     })
     links.push({
-      label: "Emploi du temps",
+      label: "Emploi du temps (consultation)",
       url: "/dashboard",
       available: !!student?.classId,
       note: student?.classId
-        ? "Section Calendrier → bloc « Emploi du temps »."
+        ? "Section Calendrier → bloc « Emploi du temps » (affichage à l’écran)."
         : "Aucune classe assignée.",
     })
   }
@@ -73,15 +76,16 @@ export async function buildStudentDownloadLinks(
     links.some((l) => l.available)
       ? "Voici vos liens de téléchargement :"
       : "Voici ce qui est disponible :"
-  return { links, message: formatDownloadLinksForUser(links, intro) }
+  return { links, message: formatDownloadLinksForUser(links, intro, baseUrl) }
 }
 
 export async function answerStudentDownloadQuestion(
   studentId: number,
   question: string,
+  baseUrl?: string | null,
 ): Promise<string | null> {
   const kind = detectDownloadDocumentKind(question)
   if (!kind) return null
-  const { message } = await buildStudentDownloadLinks(studentId, kind)
+  const { message } = await buildStudentDownloadLinks(studentId, kind, baseUrl)
   return message
 }

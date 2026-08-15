@@ -619,8 +619,13 @@ export async function executeGetStudentDownloadLinks(
   }
   try {
     const { buildStudentDownloadLinks } = await import('@/lib/student-download-links')
+    const { resolveAppBaseUrl } = await import('@/lib/app-base-url')
     const kind = (documentType as 'bulletin' | 'attestation' | 'emploi' | 'all') || 'all'
-    const { links, message } = await buildStudentDownloadLinks(studentId, kind)
+    const { links, message } = await buildStudentDownloadLinks(
+      studentId,
+      kind,
+      resolveAppBaseUrl(),
+    )
     return { success: true, data: { links, message } }
   } catch (error) {
     logger.error('[AI Tools] getStudentDownloadLinks', error)
