@@ -48,5 +48,8 @@ describe("download-links", () => {
     expect(toAbsoluteAppUrl("/api/admin/payments/export-pdf", "https://botoschool.ma")).toBe(
       "https://botoschool.ma/api/admin/payments/export-pdf",
     )
+    expect(toAbsoluteAppUrl("/api/admin/classes/3/schedule/export-pdf", "https://botoschool.ma")).toBe(
+      "https://botoschool.ma/api/admin/classes/3/schedule/export-pdf",
+    )
   })
 })

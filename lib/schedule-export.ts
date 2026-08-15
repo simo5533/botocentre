@@ -81,6 +81,21 @@ function exportFileName(className: string, ext: string): string {
 }
 
 export async function downloadSchedulePdf(className: string, slots: ScheduleExportSlot[]): Promise<void> {
+  const bytes = await buildSchedulePdfBytes(className, slots)
+  const blob = new Blob([bytes.buffer as ArrayBuffer], { type: "application/pdf" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = schedulePdfFilename(className)
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+/** Génère le PDF emploi du temps côté serveur (API de téléchargement direct). */
+export async function buildSchedulePdfBytes(
+  className: string,
+  slots: ScheduleExportSlot[],
+): Promise<Uint8Array> {
   const { jsPDF } = await import('jspdf')
   const autoTable = (await import('jspdf-autotable')).default
   const { days, rows } = buildScheduleExportGrid(slots)
@@ -130,7 +145,12 @@ export async function downloadSchedulePdf(className: string, slots: ScheduleExpo
     },
   })
 
-  doc.save(exportFileName(className, 'pdf'))
+  const buf = doc.output('arraybuffer')
+  return new Uint8Array(buf)
+}
+
+export function schedulePdfFilename(className: string): string {
+  return exportFileName(className, 'pdf')
 }
 
 export function downloadScheduleExcel(className: string, slots: ScheduleExportSlot[]): void {

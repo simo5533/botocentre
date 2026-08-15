@@ -60,16 +60,27 @@ export async function buildStudentDownloadLinks(
   if (kind === "emploi" || kind === "all") {
     const student = await prisma.student.findUnique({
       where: { id: studentId },
-      select: { classId: true },
+      select: { classId: true, classe: { select: { name: true } } },
     })
-    links.push({
-      label: "Emploi du temps (consultation)",
-      url: "/dashboard",
-      available: !!student?.classId,
-      note: student?.classId
-        ? "Section Calendrier → bloc « Emploi du temps » (affichage à l’écran)."
-        : "Aucune classe assignée.",
-    })
+    if (!student?.classId) {
+      links.push({
+        label: "Emploi du temps (PDF)",
+        url: "/dashboard",
+        available: false,
+        note: "Aucune classe assignée.",
+      })
+    } else {
+      const slotCount = await prisma.classScheduleSlot.count({
+        where: { classId: student.classId },
+      })
+      links.push({
+        label: `Emploi du temps PDF — ${student.classe?.name ?? "ma classe"}`,
+        url: "/api/student/schedule/export-pdf",
+        available: slotCount > 0,
+        directFile: true,
+        note: slotCount > 0 ? undefined : "Emploi du temps non publié pour votre classe.",
+      })
+    }
   }
 
   const intro =

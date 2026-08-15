@@ -367,14 +367,6 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
   const text = message.trim()
   if (!text) return null
 
-  if (detectDownloadDocumentKind(text)) {
-    return {
-      toolName: "professor_get_download_links",
-      args: {},
-      summary: "Liens de téléchargement",
-    }
-  }
-
   const email = extractEmail(text)
   const name = splitName(text)
 
@@ -437,6 +429,14 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
 
   if (/emploi|edt|\bmes cours\b|mon emploi/i.test(text)) {
     return { toolName: "professor_get_today_schedule", args: {}, summary: "Emploi du temps du jour" }
+  }
+
+  if (detectDownloadDocumentKind(text)) {
+    return {
+      toolName: "professor_get_download_links",
+      args: {},
+      summary: "Liens de téléchargement",
+    }
   }
 
   return null

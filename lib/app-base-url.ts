@@ -49,7 +49,8 @@ export function isDirectDownloadPath(path: string): boolean {
   return (
     /\/(pdf|download|export-pdf|export-payment-pdf|analytics-pdf|export-xlsx)(?:\?|$|\/)/i.test(path) ||
     /\/bulletin\/pdf/i.test(path) ||
-    /\/attestations\/\d+\/download/i.test(path)
+    /\/attestations\/\d+\/download/i.test(path) ||
+    /\/schedule\/export-pdf/i.test(path)
   )
 }
 

@@ -242,8 +242,8 @@ describe("entity dates / paiement", () => {
 })
 
 describe("registry catalog", () => {
-  it("expose 33 outils canoniques", () => {
-    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(33)
+  it("expose 34 outils canoniques", () => {
+    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(34)
     expect(ADMIN_AGENT_TOOL_NAMES).toContain("createAbsence")
   })
 
