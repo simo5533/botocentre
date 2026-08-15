@@ -59,7 +59,17 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
     { re: /t[ée]l[ée]charg|download|lien.*pdf|export.*pdf/i, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.92 },
-    { re: /emploi du temps|mon emploi|today'?s schedule|my schedule/i, tool: role === "PROFESSOR" && /t[ée]l[ée]charg|pdf|lien/i.test(m) ? "professor_get_download_links" : "professor_get_today_schedule", intent: "READ_DATA", conf: 0.9 },
+    {
+      re: /emploi\s*(?:du\s*)?temps|edt|planning|horaire|mon emploi|today'?s schedule|my schedule/i,
+      tool:
+        role === "PROFESSOR"
+          ? /t[ée]l[ée]charg|pdf|lien/i.test(m)
+            ? "professor_get_download_links"
+            : "professor_get_today_schedule"
+          : "getDownloadLinks",
+      intent: role === "ADMIN" ? "EXPORT" : "READ_DATA",
+      conf: 0.9,
+    },
     { re: /mes classes|my classes|classes affect|show me my classes/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
     { re: /liste?\s+(les\s+)?classes|listClasses/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
   ]
@@ -191,6 +201,15 @@ async function tryKeywordCommandPath(
   }
 
   const execArgs = isDelete ? { ...cmd.args, confirm: true } : cmd.args
+  const adminArgs =
+    cmd.toolName === "getDownloadLinks"
+      ? {
+          ...execArgs,
+          queryHint: (execArgs.queryHint as string) || message,
+          documentType:
+            (execArgs.documentType as string) || detectDownloadDocumentKind(message) || "all",
+        }
+      : execArgs
 
   if (context.role === "PROFESSOR") {
     const profTool = getTool(cmd.toolName)
@@ -246,25 +265,100 @@ async function tryKeywordCommandPath(
     }
   }
 
-  const result = await executeActionTool(cmd.toolName, execArgs, { adminId: context.userId })
-  if (!result) return null
-  const answer = result.success
-    ? formatToolResultForUser(cmd.toolName, result.data, locale)
-    : result.error || `Échec : ${cmd.toolName}`
-  await appendAgentMessage({ conversationId, role: "assistant", content: answer }).catch(() => undefined)
-  return {
-    requestId,
-    conversationId,
-    state: result.success ? "COMPLETED" : "FAILED",
-    locale,
-    message: answer,
-    toolName: cmd.toolName,
-    timeline: keywordTimeline(result.success ? "done" : "error"),
-    usedLocalModel: false,
-    usedFallback: true,
-    localModelAvailable: false,
-    suggestions: ["liste élèves", "impayés", "ajoute élève"],
+  const result = await executeActionTool(cmd.toolName, adminArgs, { adminId: context.userId })
+  if (result) {
+    const answer = result.success
+      ? formatToolResultForUser(cmd.toolName, result.data, locale)
+      : result.error || `Échec : ${cmd.toolName}`
+    await appendAgentMessage({ conversationId, role: "assistant", content: answer }).catch(() => undefined)
+    return {
+      requestId,
+      conversationId,
+      state: result.success ? "COMPLETED" : "FAILED",
+      locale,
+      message: answer,
+      toolName: cmd.toolName,
+      timeline: keywordTimeline(result.success ? "done" : "error"),
+      usedLocalModel: false,
+      usedFallback: true,
+      localModelAvailable: false,
+      suggestions: ["liste élèves", "impayés", "ajoute élève"],
+    }
   }
+
+  const agentTool = getTool(cmd.toolName)
+  if (agentTool) {
+    const allowed = canUseTool(agentTool, context)
+    if (allowed.ok === false) {
+      await appendAgentMessage({ conversationId, role: "assistant", content: allowed.reason }).catch(
+        () => undefined,
+      )
+      return {
+        requestId,
+        conversationId,
+        state: "FAILED",
+        locale,
+        message: allowed.reason,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("error"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+      }
+    }
+    const parsed = agentTool.inputSchema.safeParse(adminArgs)
+    if (!parsed.success) {
+      const ask = `Arguments invalides : ${parsed.error.issues.map((e) => e.message).join("; ")}`
+      await appendAgentMessage({ conversationId, role: "assistant", content: ask }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: "MISSING_INFORMATION",
+        locale,
+        message: ask,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("error"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+      }
+    }
+    try {
+      const data = await agentTool.execute(parsed.data, context)
+      const answer = formatToolResultForUser(cmd.toolName, data, locale)
+      await appendAgentMessage({ conversationId, role: "assistant", content: answer }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: "COMPLETED",
+        locale,
+        message: answer,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("done"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+        suggestions: ["emploi du temps 2ème année collège", "télécharger bulletins", "liste élèves"],
+      }
+    } catch (e) {
+      const err = e instanceof Error ? e.message : `Échec : ${cmd.toolName}`
+      await appendAgentMessage({ conversationId, role: "assistant", content: err }).catch(() => undefined)
+      return {
+        requestId,
+        conversationId,
+        state: "FAILED",
+        locale,
+        message: err,
+        toolName: cmd.toolName,
+        timeline: keywordTimeline("error"),
+        usedLocalModel: false,
+        usedFallback: true,
+        localModelAvailable: false,
+      }
+    }
+  }
+
+  return null
 }
 
 async function tryOpenAiWritePath(

@@ -187,6 +187,12 @@ describe("mots-clés agent", () => {
     expect(c?.toolName).toBe("listClasses")
     expect(c?.args.filiere).toBe("Collège")
   })
+
+  it("emploi du temps → liens PDF (sans LLM)", () => {
+    const c = parseKeywordCommand("donne emploi temps des classe de deuxieme anne colege")
+    expect(c?.toolName).toBe("getDownloadLinks")
+    expect(c?.args.documentType).toBe("emploi")
+  })
 })
 
 describe("mots-clés agent professeur", () => {

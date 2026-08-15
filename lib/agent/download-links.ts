@@ -42,7 +42,7 @@ export function detectDownloadDocumentKind(message: string): DownloadDocumentKin
 
   if (/\b(bulletin|relev[ée]|notes?\s*pdf)\b/i.test(t)) return "bulletin"
   if (/\b(attestation|certificat)\b/i.test(t)) return "attestation"
-  if (/\b(emploi du temps|edt|planning|horaire)\b/i.test(t)) return "emploi"
+  if (/\b(emploi\s*(?:du\s*)?temps|edt|planning|horaire)\b/i.test(t)) return "emploi"
   if (/\b(archive|archives|promotion pass[ée]e)\b/i.test(t)) return "archive_pdf"
   if (/\b(fiche|dossier)\s*(élève|eleve|student)\b/i.test(t)) return "student_pdf"
   if (/\b(paiement|tr[ée]sorerie|re[çc]u|facture|analytics)\b/i.test(t) && wantsDownload) {

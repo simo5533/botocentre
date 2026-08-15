@@ -10,6 +10,11 @@ describe("download-links", () => {
     expect(detectDownloadDocumentKind("lien reçu paiement")).toBe("payment_pdf")
   })
 
+  it("detects emploi without du and informal phrasing", () => {
+    expect(detectDownloadDocumentKind("donne emploi temps des classes de 2eme annee college")).toBe("emploi")
+    expect(detectDownloadDocumentKind("donne moi leur emploi du temps")).toBe("emploi")
+  })
+
   it("ignores navigation-only questions", () => {
     expect(detectDownloadDocumentKind("où voir mon bulletin")).toBeNull()
     expect(detectDownloadDocumentKind("comment consulter mes notes")).toBeNull()

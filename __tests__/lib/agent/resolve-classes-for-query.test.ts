@@ -9,7 +9,9 @@ describe("parseClassSpec for schedule download", () => {
     expect(spec.annee).toBe("2ème année collège")
   })
 
-  it("folds french text", () => {
-    expect(foldFr("2ème année collège")).toContain("2eme")
+  it("parses deuxieme annee colege (typos)", () => {
+    const spec = completeClassSpec(parseClassSpec("donne emploi temps des classe de deuxieme anne colege"))
+    expect(spec.filiere).toBe("Collège")
+    expect(spec.annee).toBe("2ème année collège")
   })
 })

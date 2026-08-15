@@ -27,7 +27,7 @@ export function normalizeNiveau(raw: string | null | undefined): Niveau | null {
   if ((NIVEAUX as readonly string[]).includes(t)) return t as Niveau
   const f = foldFr(t)
   if (/\bprimair|\bprimary\b/.test(f)) return "Primaire"
-  if (/\bcoll[e]?ge|\bcollegial\b/.test(f)) return "Collège"
+  if (/\bcoll[e]?ge|\bcolege\b|\bcollegial\b/.test(f)) return "Collège"
   if (/\blycee|\bqualifiant\b/.test(f)) return "Lycée"
   return null
 }
@@ -50,6 +50,38 @@ export function resolveAnneeLabel(raw: string | null | undefined, filiereHint?: 
     if (/techno/.test(f)) return "Tronc commun Technologique"
     if (/pro/.test(f)) return "Tronc commun Professionnel"
     return "Tronc commun Sciences"
+  }
+
+  const ordinalWords: Record<string, number> = {
+    premier: 1,
+    premiere: 1,
+    "1er": 1,
+    "1ere": 1,
+    "1eme": 1,
+    deuxieme: 2,
+    second: 2,
+    seconde: 2,
+    "2eme": 2,
+    troisieme: 3,
+    "3eme": 3,
+    quatrieme: 4,
+    "4eme": 4,
+    cinquieme: 5,
+    "5eme": 5,
+    sixieme: 6,
+    "6eme": 6,
+  }
+  for (const [word, n] of Object.entries(ordinalWords)) {
+    if (!new RegExp(`\\b${word}\\b`).test(f)) continue
+    const cycle =
+      normalizeNiveau(raw) ||
+      filiereHint ||
+      (/\b(primaire|college|lycee)\b/.test(f)
+        ? normalizeNiveau(f.match(/\b(primaire|college|lycee)\b/)?.[1] ?? "")
+        : null)
+    if (cycle === "Primaire" && n >= 1 && n <= 6) return ANNEE_PAR_NIVEAU.Primaire[n - 1] ?? null
+    if (cycle === "Collège" && n >= 1 && n <= 3) return ANNEE_PAR_NIVEAU.Collège[n - 1] ?? null
+    break
   }
 
   const m = f.match(/\b(\d)\s*(?:e|er|ere|eme)?\s*(?:annee)?\s*(primaire|college|lycee)?/)
