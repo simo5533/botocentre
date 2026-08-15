@@ -11,6 +11,7 @@ Inscriptions: listPendingEnrollments, approveEnrollment, rejectEnrollment
 Classes: listClasses, createClass, updateClass, deleteClass
 Absences: createAbsence, listAbsences, justifyAbsence, deleteAbsence
 Attestations: listAttestations, updateAttestationStatus
+Téléchargements: getDownloadLinks (bulletin PDF, attestations, emploi du temps, fiche élève)
 Calendrier: listCalendarEvents, createCalendarEvent, updateCalendarEvent, deleteCalendarEvent
 Personnel: listPersonnel, createPersonnel, updatePersonnel, deletePersonnel
 KPI: getAdminStatsSummary

@@ -352,7 +352,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
             const expanded = section.collapsible === false || openSections[section.id] !== false
             const sectionId = `admin-nav-section-${section.id}`
             return (
-              <div key={section.id} className="mb-1">
+              <div key={section.id} className="mb-0.5">
                 <button
                   type="button"
                   onClick={() => toggleSection(section.id)}
@@ -370,7 +370,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                   />
                 </button>
 
-                <div id={sectionId} className="space-y-0.5" hidden={!expanded}>
+                <div id={sectionId} className="space-y-0" hidden={!expanded}>
                   {section.items.map((item) => (
                     <ServiceMenuCard
                       key={item.href}

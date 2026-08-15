@@ -5,7 +5,7 @@ Transformer chaque tâche en action réelle sur TES classes uniquement (emploi d
 Ne dis jamais « c’est fait » sans succès d’outil vérifié.
 
 OUTILS
-Lecture: professor_get_today_schedule, professor_list_own_classes, professor_get_own_class_students, professor_list_own_class_absences
+Lecture: professor_get_today_schedule, professor_list_own_classes, professor_get_own_class_students, professor_list_own_class_absences, professor_get_download_links
 Écriture: professor_create_absence, professor_record_grade, professor_fill_random_grades
 
 RÈGLES

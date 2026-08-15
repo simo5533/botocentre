@@ -2,8 +2,23 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { Bot, Loader2, Send, X, Sparkles } from "lucide-react"
+import { Bot, Loader2, Mic, MicOff, Send, Volume2, VolumeX, X, Sparkles } from "lucide-react"
 import type { AgentChatResponse, AgentLocale, AgentTimelineStep } from "@/lib/agent/types"
+import { ChatTextContent } from "@/frontend/components/chat-core/ChatTextContent"
+import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
+import {
+  isSpeechRecognitionSupported,
+  isSpeechSynthesisSupported,
+  listenToSpeech,
+  stopSpeechRecognition,
+  stopSpeechSynthesis,
+} from "@/lib/voice-utils"
+import {
+  isMobileDevice,
+  registerMobileAudioElement,
+  speakAssistantText,
+  unlockMobileAudio,
+} from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
 export type AICompanionPortal = "admin" | "prof"
@@ -51,7 +66,7 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
   if (portal === "prof") {
-    return ["Mon emploi du temps", "Mes classes", "ajoute absence", "ajoute notes aléatoires"]
+    return ["Mon emploi du temps", "télécharger emploi du temps", "ajoute absence", "ajoute notes aléatoires"]
   }
   if (pathname.includes("tresorerie")) {
     return ["Afficher les impayés", "Enregistrer un paiement"]
@@ -59,7 +74,7 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
   if (pathname.includes("inscription")) {
     return ["Demandes en attente", "Approuver une inscription"]
   }
-  return ["Afficher les impayés", "Demandes en attente", "Lister les élèves"]
+  return ["Afficher les impayés", "télécharger bulletin", "Demandes en attente", "Lister les élèves"]
 }
 
 const ADMIN_WELCOME =
@@ -91,8 +106,15 @@ export function AICompanion({
     },
   ])
   const [adminSuggestions, setAdminSuggestions] = useState<string[]>([])
+  const [isListening, setIsListening] = useState(false)
+  const [voiceEnabled, setVoiceEnabled] = useState(true)
+  const [hasUserInteracted, setHasUserInteracted] = useState(false)
+  const [speechSupported, setSpeechSupported] = useState({ recognition: false, synthesis: false })
+  const [voiceError, setVoiceError] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const audioRef = useRef<HTMLAudioElement>(null)
+  const lastSpokenIdRef = useRef<string | null>(null)
 
   const pageModule = pageContext?.pageModule ?? pathname.split("/").filter(Boolean)[1] ?? null
   const contextBadge =
@@ -107,6 +129,73 @@ export function AICompanion({
       inputRef.current?.focus()
     }
   }, [open, messages, busy])
+
+  useEffect(() => {
+    registerMobileAudioElement(audioRef.current)
+    return () => registerMobileAudioElement(null)
+  }, [open])
+
+  useEffect(() => {
+    setSpeechSupported({
+      recognition: isSpeechRecognitionSupported(),
+      synthesis: isSpeechSynthesisSupported() || isMobileDevice(),
+    })
+  }, [])
+
+  useEffect(() => {
+    const handleUserInteraction = () => {
+      setHasUserInteracted(true)
+      void unlockMobileAudio()
+    }
+    window.addEventListener("click", handleUserInteraction, { once: true })
+    window.addEventListener("keydown", handleUserInteraction, { once: true })
+    window.addEventListener("touchstart", handleUserInteraction, { once: true, passive: true })
+    return () => {
+      window.removeEventListener("click", handleUserInteraction)
+      window.removeEventListener("keydown", handleUserInteraction)
+      window.removeEventListener("touchstart", handleUserInteraction)
+    }
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      stopSpeechRecognition()
+      stopSpeechSynthesis()
+    }
+  }, [])
+
+  const speakAnswer = useCallback(
+    async (text: string) => {
+      if (!voiceEnabled) return
+      const plain = stripMarkdownForSpeech(text)
+      if (!plain) return
+      try {
+        stopSpeechSynthesis()
+        if (isMobileDevice()) await unlockMobileAudio()
+        await speakAssistantText(plain)
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        if (!msg.includes("interrupted") && !msg.includes("not-allowed")) {
+          if (isMobileDevice()) {
+            setVoiceError("Impossible de lire la réponse. Vérifiez le volume et réessayez.")
+          }
+        }
+      }
+    },
+    [voiceEnabled],
+  )
+
+  useEffect(() => {
+    if (!open || busy || !voiceEnabled || !hasUserInteracted) return
+    const last = messages[messages.length - 1]
+    if (!last || last.role !== "assistant" || last.id === "welcome") return
+    if (lastSpokenIdRef.current === last.id) return
+    lastSpokenIdRef.current = last.id
+    const timer = setTimeout(() => {
+      void speakAnswer(last.content)
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [messages, busy, open, voiceEnabled, hasUserInteracted, speakAnswer])
 
   useEffect(() => {
     if (!open || portal !== "admin") return
@@ -124,6 +213,9 @@ export function AICompanion({
     async (raw: string) => {
       const text = raw.trim()
       if (!text) return
+      await unlockMobileAudio()
+      setHasUserInteracted(true)
+      setVoiceError(null)
       const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text }
       setMessages((m) => [...m, userMsg])
       setBusy(true)
@@ -164,12 +256,15 @@ export function AICompanion({
         } else if (data.localModelAvailable) {
           setModelHint(null)
         }
+        const answerId = data.requestId
+        const answerText = data.message
+        lastSpokenIdRef.current = answerId
         setMessages((m) => [
           ...m,
           {
-            id: data.requestId,
+            id: answerId,
             role: "assistant",
-            content: data.message,
+            content: answerText,
             timeline: data.timeline,
             pendingActionId: data.pendingActionId,
             confirmationSummary: data.confirmationSummary,
@@ -179,6 +274,7 @@ export function AICompanion({
             localModelError: data.localModelError,
           },
         ])
+        if (voiceEnabled) void speakAnswer(answerText)
       } catch {
         setMessages((m) => [
           ...m,
@@ -192,7 +288,7 @@ export function AICompanion({
         setBusy(false)
       }
     },
-    [conversationId, pathname, pageModule, pageContext, portal],
+    [conversationId, pathname, pageModule, pageContext, portal, voiceEnabled, speakAnswer],
   )
 
   const sendMessage = useCallback(
@@ -215,16 +311,13 @@ export function AICompanion({
       })
       const json = await res.json()
       setPendingBadge(false)
-      setMessages((m) => [
-        ...m,
-        {
-          id: `c-${Date.now()}`,
-          role: "assistant",
-          content: json?.success
-            ? json.data?.message || "Action confirmée."
-            : json?.error || "Confirmation refusée.",
-        },
-      ])
+      const msgText = json?.success
+        ? json.data?.message || "Action confirmée."
+        : json?.error || "Confirmation refusée."
+      const msgId = `c-${Date.now()}`
+      lastSpokenIdRef.current = msgId
+      setMessages((m) => [...m, { id: msgId, role: "assistant", content: msgText }])
+      if (voiceEnabled) void speakAnswer(msgText)
     } finally {
       setBusy(false)
     }
@@ -248,6 +341,44 @@ export function AICompanion({
       setBusy(false)
     }
   }
+
+  const handleVoiceInput = useCallback(async () => {
+    if (!speechSupported.recognition) {
+      setVoiceError("La reconnaissance vocale n'est pas supportée par votre navigateur.")
+      return
+    }
+    if (isListening) {
+      stopSpeechRecognition()
+      setIsListening(false)
+      return
+    }
+    setIsListening(true)
+    setVoiceError(null)
+    await unlockMobileAudio()
+    setHasUserInteracted(true)
+    try {
+      const result = await listenToSpeech("fr-FR", (interim) => setInput(interim))
+      setInput(result.transcript)
+      setIsListening(false)
+      if (result.transcript.trim() && result.confidence > 0.5) {
+        await sendAgentMessage(result.transcript)
+      }
+    } catch (err) {
+      setIsListening(false)
+      setVoiceError(err instanceof Error ? err.message : "Erreur reconnaissance vocale")
+    }
+  }, [speechSupported.recognition, isListening, sendAgentMessage])
+
+  const handleToggleVoice = useCallback(() => {
+    const next = !voiceEnabled
+    setVoiceEnabled(next)
+    if (next) {
+      setHasUserInteracted(true)
+      void unlockMobileAudio()
+    } else {
+      stopSpeechSynthesis()
+    }
+  }, [voiceEnabled])
 
   const suggestions =
     messages[messages.length - 1]?.suggestions ??
@@ -293,6 +424,13 @@ export function AICompanion({
             portal === "prof" ? "sm:bottom-24" : "sm:bottom-24",
           )}
         >
+          <audio
+            ref={audioRef}
+            preload="auto"
+            playsInline
+            className="pointer-events-none fixed h-0 w-0 opacity-0"
+            aria-hidden
+          />
           <header className="flex items-start gap-3 border-b border-slate-100 bg-gradient-to-b from-[#F5F9FF] to-white px-4 py-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1D6FFF]/10 text-[#1D6FFF]">
               <Sparkles className="h-5 w-5" />
@@ -313,14 +451,27 @@ export function AICompanion({
                 )}
               </div>
             </div>
-            <button
-              type="button"
-              aria-label="Fermer"
-              onClick={() => setOpen(false)}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-0.5">
+              {speechSupported.synthesis && (
+                <button
+                  type="button"
+                  aria-label={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
+                  title={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
+                  onClick={handleToggleVoice}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                >
+                  {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Fermer"
+                onClick={() => setOpen(false)}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </header>
 
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
@@ -334,7 +485,11 @@ export function AICompanion({
                     : "bg-slate-50 text-slate-800 ring-1 ring-slate-100",
                 )}
               >
-                <p className="whitespace-pre-wrap">{msg.content}</p>
+                <ChatTextContent
+                  text={msg.content}
+                  className="text-sm"
+                  linkClassName={msg.role === "user" ? "text-white/95 hover:text-white" : "text-[#1D6FFF] hover:text-[#1558CC]"}
+                />
                 {msg.usedFallback && (
                   <p className="mt-1 text-[10px] text-slate-400">Mode hors modèle local (écritures toujours possibles)</p>
                 )}
@@ -368,6 +523,20 @@ export function AICompanion({
                     </button>
                   </div>
                 )}
+                {msg.role === "assistant" && msg.id !== "welcome" && voiceEnabled && speechSupported.synthesis && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void unlockMobileAudio()
+                      setHasUserInteracted(true)
+                      void speakAnswer(msg.content)
+                    }}
+                    className="mt-2 flex items-center gap-1 rounded-lg border border-[#1D6FFF]/25 bg-white px-2 py-1 text-[11px] font-medium text-[#1D6FFF] hover:bg-[#F5F9FF]"
+                  >
+                    <Volume2 className="h-3 w-3" />
+                    {isMobileDevice() ? "Écouter" : "Relire à voix haute"}
+                  </button>
+                )}
               </div>
             ))}
             {busy && (
@@ -394,6 +563,12 @@ export function AICompanion({
             </div>
           )}
 
+          {voiceError && (
+            <p className="border-t border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+              {voiceError}
+            </p>
+          )}
+
           <form
             className="flex items-end gap-2 border-t border-slate-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             onSubmit={(e) => {
@@ -401,6 +576,23 @@ export function AICompanion({
               void sendMessage(input)
             }}
           >
+            {speechSupported.recognition && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleVoiceInput()}
+                aria-label={isListening ? "Arrêter l'écoute" : "Parler"}
+                title={isListening ? "Arrêter l'écoute" : "Parler"}
+                className={cn(
+                  "flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border",
+                  isListening
+                    ? "border-red-300 bg-red-50 text-red-600"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                )}
+              >
+                {isListening ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
+              </button>
+            )}
             <textarea
               ref={inputRef}
               rows={1}
@@ -412,19 +604,25 @@ export function AICompanion({
                   void sendMessage(input)
                 }
               }}
-              placeholder="Écrire en français, darija, arabe ou anglais…"
+              placeholder={isListening ? "Écoute en cours… parlez" : "Écrire ou parler (fr, darija, arabe…)"}
               className="max-h-28 min-h-[42px] flex-1 resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1D6FFF]/50 focus:ring-2 focus:ring-[#1D6FFF]/15"
-              disabled={busy}
+              disabled={busy || isListening}
             />
             <button
               type="submit"
-              disabled={busy || !input.trim()}
+              disabled={busy || isListening || !input.trim()}
               aria-label="Envoyer"
               className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#1D6FFF] text-white disabled:opacity-40"
             >
               <Send className="h-4 w-4" />
             </button>
           </form>
+          {isListening && (
+            <p className="flex items-center gap-2 border-t border-blue-50 bg-blue-50/50 px-4 py-2 text-xs text-[#1D6FFF]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#1D6FFF]" />
+              Écoute en cours… parlez maintenant
+            </p>
+          )}
         </div>
       )}
     </>

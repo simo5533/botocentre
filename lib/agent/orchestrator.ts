@@ -22,6 +22,7 @@ import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
 import { parseKeywordCommand, parseProfessorKeywordCommand } from "./keyword-commands"
+import { detectDownloadDocumentKind } from "./download-links"
 import { executeActionTool } from "@/ai/assistant/admin-action-tools"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
@@ -57,7 +58,8 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: /\babsences?\b|غائب/i, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
     { re: /calendrier|r[ée]union|event/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
-    { re: /emploi du temps|mon emploi|today'?s schedule|my schedule/i, tool: "professor_get_today_schedule", intent: "READ_DATA", conf: 0.9 },
+    { re: /t[ée]l[ée]charg|download|lien.*pdf|export.*pdf/i, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.92 },
+    { re: /emploi du temps|mon emploi|today'?s schedule|my schedule/i, tool: role === "PROFESSOR" && /t[ée]l[ée]charg|pdf|lien/i.test(m) ? "professor_get_download_links" : "professor_get_today_schedule", intent: "READ_DATA", conf: 0.9 },
     { re: /mes classes|my classes|classes affect|show me my classes/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
     { re: /liste?\s+(les\s+)?classes|listClasses/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
   ]
@@ -583,6 +585,16 @@ export async function runAgentChat(input: {
   if (toolName === "professor_get_own_class_students" && args.classId == null) {
     const classId = extractClassId(input.request.message, context.selectedEntityId)
     if (classId) args = { ...args, classId }
+  }
+  if (toolName === "getDownloadLinks") {
+    args = {
+      ...args,
+      queryHint: (args.queryHint as string) || input.request.message,
+      documentType:
+        (args.documentType as string) ||
+        detectDownloadDocumentKind(input.request.message) ||
+        "all",
+    }
   }
 
   timeline[2].status = "done"

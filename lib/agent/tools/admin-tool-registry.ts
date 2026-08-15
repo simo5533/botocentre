@@ -647,6 +647,7 @@ export const ADMIN_AGENT_TOOL_NAMES = [
   "explainAdminFeature",
   "getAdminPortalOverview",
   "listAdminSections",
+  "getDownloadLinks",
 ] as const
 
 export type { ToolVerification }

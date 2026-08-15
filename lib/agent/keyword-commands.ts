@@ -3,6 +3,7 @@
  * Verbe + objet + infos (email, montant, nom) → outil.
  */
 import { extractEmail, extractStudentNameQuery } from "@/lib/agent/entity-resolution/admin-entity-resolver"
+import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
 import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 import { parseRecordPaymentTask } from "@/lib/agent/write-routing"
 
@@ -77,6 +78,22 @@ function isAddAbsence(text: string): boolean {
 export function parseKeywordCommand(message: string): KeywordCommand | null {
   const text = message.trim()
   if (!text) return null
+
+  const downloadKind = detectDownloadDocumentKind(text)
+  if (downloadKind) {
+    const args: Record<string, unknown> = { documentType: downloadKind, queryHint: text }
+    const classMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
+    if (classMatch?.[1]) args.classId = Number(classMatch[1])
+    const studentMatch = text.match(/#\s*(\d+)/) || text.match(/\b(?:élève|eleve)\s*#?\s*(\d+)/i)
+    if (studentMatch?.[1]) args.studentId = Number(studentMatch[1])
+    const sem2 = /\b(s2|semestre\s*2|2(?:e|ème)\s*semestre)\b/i.test(text)
+    if (sem2) args.semester = 2
+    return {
+      toolName: "getDownloadLinks",
+      args,
+      summary: "Liens de téléchargement",
+    }
+  }
 
   const email = extractEmail(text)
   const name = splitName(text)
@@ -349,6 +366,14 @@ function parseProfessorGrade(text: string): { name: string; value: number; modul
 export function parseProfessorKeywordCommand(message: string): KeywordCommand | null {
   const text = message.trim()
   if (!text) return null
+
+  if (detectDownloadDocumentKind(text)) {
+    return {
+      toolName: "professor_get_download_links",
+      args: {},
+      summary: "Liens de téléchargement",
+    }
+  }
 
   const email = extractEmail(text)
   const name = splitName(text)

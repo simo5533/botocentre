@@ -103,6 +103,9 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
     const who = typeof data.studentName === "string" ? data.studentName : `élève #${entry?.studentId}`
     return `Paiement enregistré : ${entry?.amount} MAD pour ${who} (${entry?.yearMonth}). Référence : ${entry?.id}.`
   }
+  if (toolName === "getDownloadLinks" || toolName === "professor_get_download_links") {
+    if (typeof data.message === "string" && data.message) return data.message
+  }
   if (toolName === "professor_get_today_schedule") {
     const slots = (data.slots as Array<{ className: string; module: string; startTime: string; endTime: string }>) || []
     return `Emploi du temps aujourd’hui (${data.date}) :\n${slots.map((s) => `• ${s.startTime}–${s.endTime} — ${s.className} (${s.module})`).join("\n") || "Aucun cours aujourd’hui."}`

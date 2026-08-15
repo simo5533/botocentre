@@ -23,6 +23,7 @@ import { getRequestMetadata } from '@/lib/api/request-helpers'
 import { recordChatRequest } from '@/lib/metrics/prometheus'
 import { getCached, setCached } from '@/lib/redis'
 import { logger } from '@/lib/logger'
+import { answerStudentDownloadQuestion } from '@/lib/student-download-links'
 
 // Type helper for Prisma enum compatibility (SQLite uses String)
 type MessageSender = 'USER' | 'ASSISTANT'
@@ -181,6 +182,21 @@ export async function POST(req: NextRequest) {
 
     const ragContext = finalRagResult.context
     const ragCitations = finalRagResult.citations
+
+    // Liens de téléchargement (bulletin, attestation, emploi du temps) — réponse directe
+    const downloadAnswer = await answerStudentDownloadQuestion(studentId, question)
+    if (downloadAnswer) {
+      void prisma.chatMessage
+        .createMany({
+          data: [
+            { studentId, sender: 'USER' as MessageSender, text: question },
+            { studentId, sender: 'ASSISTANT' as MessageSender, text: downloadAnswer },
+          ],
+        })
+        .catch((err: unknown) => logger.error('[chat] Error saving download messages', err))
+      recordChatRequest('fallback')
+      return successResponse({ answer: downloadAnswer })
+    }
 
     // Construction du contexte étudiant pour OpenAI
     const context = buildStudentContext(student)

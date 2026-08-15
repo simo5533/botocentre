@@ -591,6 +591,43 @@ export async function executeGetStudentGradesSummary(
   }
 }
 
+export const getStudentDownloadLinksTool: ToolDefinition = {
+  name: 'getStudentDownloadLinks',
+  description:
+    "Retourne les liens de téléchargement de l'élève (bulletin PDF, attestations, emploi du temps). À utiliser quand l'utilisateur demande un téléchargement ou un lien.",
+  parameters: {
+    type: 'object',
+    properties: {
+      studentId: { type: 'number', description: "ID de l'étudiant" },
+      documentType: {
+        type: 'string',
+        description: 'bulletin|attestation|emploi|all',
+        enum: ['bulletin', 'attestation', 'emploi', 'all'],
+      },
+    },
+    required: ['studentId'],
+  },
+}
+
+export async function executeGetStudentDownloadLinks(
+  studentId: number,
+  requestingStudentId: number,
+  documentType?: string,
+): Promise<ToolResult> {
+  if (studentId !== requestingStudentId) {
+    return { success: false, error: "Vous ne pouvez accéder qu'à vos propres documents" }
+  }
+  try {
+    const { buildStudentDownloadLinks } = await import('@/lib/student-download-links')
+    const kind = (documentType as 'bulletin' | 'attestation' | 'emploi' | 'all') || 'all'
+    const { links, message } = await buildStudentDownloadLinks(studentId, kind)
+    return { success: true, data: { links, message } }
+  } catch (error) {
+    logger.error('[AI Tools] getStudentDownloadLinks', error)
+    return { success: false, error: 'Impossible de récupérer les liens' }
+  }
+}
+
 /**
  * All available tools
  */
@@ -604,6 +641,7 @@ export const availableTools: ToolDefinition[] = [
   listPortalSectionsTool,
   getStudentAbsencesSummaryTool,
   getStudentGradesSummaryTool,
+  getStudentDownloadLinksTool,
 ]
 
 /**
@@ -647,6 +685,13 @@ export async function executeTool(
 
       case 'getStudentGradesSummary':
         return await executeGetStudentGradesSummary(args.studentId, requestingStudentId)
+
+      case 'getStudentDownloadLinks':
+        return await executeGetStudentDownloadLinks(
+          args.studentId,
+          requestingStudentId,
+          args.documentType,
+        )
 
       default:
         return {

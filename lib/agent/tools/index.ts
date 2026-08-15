@@ -1,5 +1,6 @@
 import { registerAdminReadTools } from "./admin-read"
 import { registerAdminActionTools } from "./admin-tool-registry"
+import { registerDownloadLinkTools } from "./download-links"
 import { registerProfessorReadTools } from "./professor-read"
 import { registerProfessorActionTools } from "./professor-actions"
 
@@ -14,6 +15,7 @@ export function ensureAgentToolsRegistered(): void {
   if (registered) return
   registerAdminActionTools()
   registerAdminReadTools()
+  registerDownloadLinkTools()
   registerProfessorReadTools()
   registerProfessorActionTools()
   registered = true

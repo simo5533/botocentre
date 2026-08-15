@@ -3,6 +3,7 @@
  */
 import { memo } from "react"
 import { motion } from "framer-motion"
+import { ChatTextContent } from "./ChatTextContent"
 
 type LocalMessage = {
   id: string
@@ -34,7 +35,11 @@ export const ChatMessageItem = memo(function ChatMessageItem({ message, index }:
         role="article"
         aria-label={message.sender === "user" ? "Votre message" : "Message de l'assistant"}
       >
-        <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">{message.text}</p>
+        <ChatTextContent
+          text={message.text}
+          className="text-sm"
+          linkClassName={message.sender === "user" ? "text-white/95 hover:text-white" : undefined}
+        />
       </motion.div>
     </motion.div>
   )
