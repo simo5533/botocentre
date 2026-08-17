@@ -27,45 +27,71 @@ export const AGENT_PERMISSIONS = {
   PROF_ABSENCES_WRITE: "professor:absences:write",
   PROF_GRADES_READ: "professor:grades:read",
   PROF_GRADES_WRITE: "professor:grades:write",
+  STUDENT_READ: "student:read",
+  STUDENT_GRADES: "student:grades",
+  STUDENT_ABSENCES: "student:absences",
+  STUDENT_SCHEDULE: "student:schedule",
+  STUDENT_ATTESTATIONS_READ: "student:attestations:read",
+  STUDENT_ATTESTATIONS_WRITE: "student:attestations:write",
+  STUDENT_DOWNLOADS: "student:downloads",
+  STUDENT_PAYMENTS: "student:payments",
 } as const
 
 export function permissionsForRole(role: AgentRole, adminRole?: string): string[] {
-  if (role === "PROFESSOR") {
-    return [
-      AGENT_PERMISSIONS.PROF_READ,
-      AGENT_PERMISSIONS.PROF_SCHEDULE,
-      AGENT_PERMISSIONS.PROF_CLASSES,
-      AGENT_PERMISSIONS.PROF_ABSENCES_READ,
-      AGENT_PERMISSIONS.PROF_ABSENCES_WRITE,
-      AGENT_PERMISSIONS.PROF_GRADES_READ,
-      AGENT_PERMISSIONS.PROF_GRADES_WRITE,
-    ]
+  switch (role) {
+    case "STUDENT":
+      return [
+        AGENT_PERMISSIONS.STUDENT_READ,
+        AGENT_PERMISSIONS.STUDENT_GRADES,
+        AGENT_PERMISSIONS.STUDENT_ABSENCES,
+        AGENT_PERMISSIONS.STUDENT_SCHEDULE,
+        AGENT_PERMISSIONS.STUDENT_ATTESTATIONS_READ,
+        AGENT_PERMISSIONS.STUDENT_ATTESTATIONS_WRITE,
+        AGENT_PERMISSIONS.STUDENT_DOWNLOADS,
+        AGENT_PERMISSIONS.STUDENT_PAYMENTS,
+      ]
+    case "PROFESSOR":
+      return [
+        AGENT_PERMISSIONS.PROF_READ,
+        AGENT_PERMISSIONS.PROF_SCHEDULE,
+        AGENT_PERMISSIONS.PROF_CLASSES,
+        AGENT_PERMISSIONS.PROF_ABSENCES_READ,
+        AGENT_PERMISSIONS.PROF_ABSENCES_WRITE,
+        AGENT_PERMISSIONS.PROF_GRADES_READ,
+        AGENT_PERMISSIONS.PROF_GRADES_WRITE,
+      ]
+    case "ADMIN": {
+      const base: string[] = [
+        AGENT_PERMISSIONS.ADMIN_READ,
+        AGENT_PERMISSIONS.ADMIN_STATS,
+        AGENT_PERMISSIONS.ADMIN_STUDENTS_READ,
+        AGENT_PERMISSIONS.ADMIN_STUDENTS_WRITE,
+        AGENT_PERMISSIONS.ADMIN_ENROLLMENT_READ,
+        AGENT_PERMISSIONS.ADMIN_ENROLLMENT_WRITE,
+        AGENT_PERMISSIONS.ADMIN_PAYMENTS_READ,
+        AGENT_PERMISSIONS.ADMIN_PAYMENTS_WRITE,
+        AGENT_PERMISSIONS.ADMIN_ABSENCES_READ,
+        AGENT_PERMISSIONS.ADMIN_ABSENCES_WRITE,
+        AGENT_PERMISSIONS.ADMIN_ATTESTATIONS_WRITE,
+        AGENT_PERMISSIONS.ADMIN_CALENDAR_READ,
+        AGENT_PERMISSIONS.ADMIN_CALENDAR_WRITE,
+        AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE,
+      ]
+      const ar = (adminRole || "").toUpperCase()
+      if (ar !== "SCOLARITE") {
+        base.push(
+          AGENT_PERMISSIONS.ADMIN_PERSONNEL_READ,
+          AGENT_PERMISSIONS.ADMIN_PERSONNEL_WRITE,
+          AGENT_PERMISSIONS.ADMIN_STUDENTS_DELETE,
+        )
+      }
+      return base
+    }
+    default: {
+      const _exhaustive: never = role
+      return _exhaustive
+    }
   }
-  const base: string[] = [
-    AGENT_PERMISSIONS.ADMIN_READ,
-    AGENT_PERMISSIONS.ADMIN_STATS,
-    AGENT_PERMISSIONS.ADMIN_STUDENTS_READ,
-    AGENT_PERMISSIONS.ADMIN_STUDENTS_WRITE,
-    AGENT_PERMISSIONS.ADMIN_ENROLLMENT_READ,
-    AGENT_PERMISSIONS.ADMIN_ENROLLMENT_WRITE,
-    AGENT_PERMISSIONS.ADMIN_PAYMENTS_READ,
-    AGENT_PERMISSIONS.ADMIN_PAYMENTS_WRITE,
-    AGENT_PERMISSIONS.ADMIN_ABSENCES_READ,
-    AGENT_PERMISSIONS.ADMIN_ABSENCES_WRITE,
-    AGENT_PERMISSIONS.ADMIN_ATTESTATIONS_WRITE,
-    AGENT_PERMISSIONS.ADMIN_CALENDAR_READ,
-    AGENT_PERMISSIONS.ADMIN_CALENDAR_WRITE,
-    AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE,
-  ]
-  const ar = (adminRole || "").toUpperCase()
-  if (ar !== "SCOLARITE") {
-    base.push(
-      AGENT_PERMISSIONS.ADMIN_PERSONNEL_READ,
-      AGENT_PERMISSIONS.ADMIN_PERSONNEL_WRITE,
-      AGENT_PERMISSIONS.ADMIN_STUDENTS_DELETE,
-    )
-  }
-  return base
 }
 
 const TOOL_FLAG_BY_NAME: Record<string, keyof typeof agentConfig.toolFlags> = {
@@ -103,6 +129,9 @@ export function canUseTool(
   }
   if (context.role === "PROFESSOR" && !agentConfig.professorEnabled) {
     return { ok: false, reason: "L’agent Professeur est désactivé." }
+  }
+  if (context.role === "STUDENT" && !agentConfig.studentEnabled) {
+    return { ok: false, reason: "L’agent Élève est désactivé." }
   }
   if (!tool.allowedRoles.includes(context.role)) {
     return { ok: false, reason: "Cet outil n’est pas autorisé pour votre rôle." }

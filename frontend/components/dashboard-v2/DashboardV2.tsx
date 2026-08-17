@@ -15,7 +15,7 @@ import { ActivityFeed } from './ActivityFeed'
 import { WidgetsPanel } from './WidgetsPanel'
 import { quickActions } from '@/lib/dashboard/mockData'
 import { useKpis, useActivities } from '@/lib/dashboard/hooks'
-import { ChatAssistant } from '@/components/chat-core'
+import { StudentAIAssistantCard } from './StudentAIAssistantCard'
 import { AttestationsSection, AbsencesSection, GradesSection, CanteenSection } from '@/components/dashboard'
 
 export const DashboardV2 = memo(function DashboardV2() {
@@ -48,15 +48,14 @@ export const DashboardV2 = memo(function DashboardV2() {
       case 'chat':
         return (
           <div className="max-w-4xl mx-auto">
-            <div className="portal-feather-card-no-feather">
-              <ChatAssistant />
-            </div>
+            <StudentAIAssistantCard />
           </div>
         )
       case 'overview':
       default:
         return (
           <div className="space-y-8">
+            <StudentAIAssistantCard />
             {/* KPI Cards */}
             <section>
               <h2 className="portal-title-invert mb-6">

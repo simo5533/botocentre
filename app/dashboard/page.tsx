@@ -7,9 +7,7 @@ import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
 import { Navbar } from "@/frontend/components/navbar"
 import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
 import { HeroCard, StatsRow, AttestationPanel, OrientationCard } from "@/frontend/components/dashboard"
-import { ChatAssistant } from "@/frontend/components/chat-core"
-import { isChatProUIEnabled } from "@/lib/chat-pro/featureFlags"
-import { ChatProShell } from "@/frontend/components/chat-pro/ChatProShell"
+import { StudentAIAssistantCard } from "@/frontend/components/dashboard-v2/StudentAIAssistantCard"
 import { motion, AnimatePresence } from "framer-motion"
 import dynamic from "next/dynamic"
 import type { DashboardSection } from "@/lib/types"
@@ -74,7 +72,8 @@ function DashboardPageInner() {
   const searchParams = useSearchParams()
 
   const [activeSection, setActiveSection] = useState<DashboardSection>("overview")
-  const [isChatFullscreen, setIsChatFullscreen] = useState(false)
+
+  const openAgent = () => window.dispatchEvent(new Event("botoschool:open-agent"))
 
   useEffect(() => {
     const section = searchParams.get("section")
@@ -100,19 +99,6 @@ function DashboardPageInner() {
     }
   }, [searchParams, router])
 
-  useEffect(() => {
-    if (!isChatFullscreen) return
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsChatFullscreen(false)
-      }
-    }
-    window.addEventListener("keydown", handleEscape)
-    return () => window.removeEventListener("keydown", handleEscape)
-  }, [isChatFullscreen])
-
-  const handleOpenFullscreen = () => setIsChatFullscreen(true)
-  const handleCloseFullscreen = () => setIsChatFullscreen(false)
   // Render V2 dashboard if enabled (mobile + desktop)
   if (useV2) {
     return (
@@ -150,7 +136,7 @@ function DashboardPageInner() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4 }}
                 >
-                  <HeroCard onStartChat={handleOpenFullscreen} />
+                  <HeroCard onStartChat={openAgent} />
                 </motion.div>
               )}
 
@@ -178,17 +164,7 @@ function DashboardPageInner() {
                   >
                     {/* Center: Main Content (8 columns) */}
                     <div className="lg:col-span-8 space-y-6">
-                      {isChatProUIEnabled() ? (
-                        <div className="portal-feather-card-no-feather h-[600px] overflow-hidden rounded-xl border border-blue-500/20 bg-white/70 backdrop-blur-xl dark:bg-slate-900/70">
-                          <ChatProShell />
-                        </div>
-                      ) : (
-                        <ChatAssistant
-                          isFullscreen={isChatFullscreen}
-                          onOpenFullscreen={handleOpenFullscreen}
-                          onCloseFullscreen={handleCloseFullscreen}
-                        />
-                      )}
+                      <StudentAIAssistantCard />
                     </div>
 
                     {/* Right: Summary Panel (4 columns) */}
@@ -255,7 +231,7 @@ function DashboardPageInner() {
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <InscriptionsSectionLazy onOpenChat={handleOpenFullscreen} />
+                    <InscriptionsSectionLazy onOpenChat={openAgent} />
                   </motion.div>
                 )}
 
@@ -291,7 +267,7 @@ function DashboardPageInner() {
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <SupportSectionLazy onOpenChat={handleOpenFullscreen} />
+                    <SupportSectionLazy onOpenChat={openAgent} />
                   </motion.div>
                 )}
 
@@ -312,23 +288,6 @@ function DashboardPageInner() {
 
           <PortalConnectedFooter />
         </div>
-
-        {/* Fullscreen Chat Modal */}
-        {isChatFullscreen && (
-          <>
-            {isChatProUIEnabled() ? (
-              <div className="fixed inset-0 z-50">
-                <ChatProShell onClose={handleCloseFullscreen} />
-              </div>
-            ) : (
-              <ChatAssistant
-                isFullscreen={isChatFullscreen}
-                onOpenFullscreen={handleOpenFullscreen}
-                onCloseFullscreen={handleCloseFullscreen}
-              />
-            )}
-          </>
-        )}
       </div>
     </ProtectedRoute>
   )

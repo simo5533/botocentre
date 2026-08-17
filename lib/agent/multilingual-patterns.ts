@@ -45,11 +45,14 @@ export const ATTEST_NOUN = /(?:attestations?|attestation|certificate|certificat|
 export const SCHEDULE_NOUN =
   /(?:emploi\s*(?:du\s*)?temps|edt|planning|horaire|schedule|timetable|time\s*table|today'?s\s*schedule|my\s*schedule|جدول|استعمال\s*الزمن|مواعيد\s*الحصص|mon\s*emploi|mes\s*cours)/i
 
+export const WANT_DOC =
+  /(?:je\s+veux|je\s+voudrais|j['’]aimerais|donne[- ]?moi|envoie[- ]?moi|i\s+want|give\s+me|send\s+me|بغيت|عطيني)/i
+
 export const DOWNLOAD_VERB =
   /(?:t[ée]l[ée]charger|t[ée]l[ée]chargement|download|lien|export|pdf|r[ée]cup[ée]rer|fichier|get\s*link|تحميل|تنزيل|نزل|رابط|ملف)/i
 
 export const NAV_ONLY_VERB =
-  /(?:o[uù]|comment|acc[èe]der|where|how\s*to|view|consult|أين|كيف|فين|kifash)/i
+  /(?:(?:^|\s)(?:où|ou)(?:\s|[?.!]|$)|comment|acc[èe]der|where|how\s*to|\bview\b|\bconsult\b|أين|كيف|فين|kifash)/i
 
 export const BULLETIN_DOC =
   /(?:bulletin|relev[ée]|report\s*card|grades?\s*pdf|transcript|كشف\s*النقط|النقط|نقط)/i

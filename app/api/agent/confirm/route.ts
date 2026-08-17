@@ -1,6 +1,4 @@
 import { z } from "zod"
-import { requireAdmin } from "@/lib/admin-auth"
-import { requireProfessor } from "@/lib/prof-auth"
 import { errorResponse, successResponse } from "@/lib/api-response"
 import {
   claimPendingForExecution,
@@ -11,37 +9,20 @@ import {
 import { getTool } from "@/lib/agent/tool-registry"
 import { ensureAgentToolsRegistered } from "@/lib/agent/tools"
 import { canUseTool, permissionsForRole } from "@/lib/agent/permission-engine"
-import { resolveSchoolFromAdminId } from "@/lib/agent/school-context"
+import { resolveSchoolFromAdminId, resolveSchoolForStudent } from "@/lib/agent/school-context"
 import { logAgentAudit } from "@/lib/agent/audit"
-import type { AgentContext, AgentRole } from "@/lib/agent/types"
+import type { AgentContext } from "@/lib/agent/types"
 import { formatToolResultForUser } from "@/lib/agent/format-tool-result"
 import { randomUUID } from "crypto"
 import { logger } from "@/lib/logger"
+import { resolveAgentSession } from "@/lib/agent/session"
 
 const bodySchema = z
   .object({
     pendingActionId: z.string().min(1).max(80),
-    portal: z.enum(["admin", "prof"]).optional(),
+    portal: z.enum(["admin", "prof", "student"]).optional(),
   })
   .strict()
-
-async function resolveSession(portal?: "admin" | "prof"): Promise<{
-  role: AgentRole
-  userId: number
-  adminRole?: string
-}> {
-  if (portal === "prof") {
-    const p = await requireProfessor()
-    return { role: "PROFESSOR", userId: p.adminId, adminRole: p.role }
-  }
-  try {
-    const a = await requireAdmin()
-    return { role: "ADMIN", userId: a.adminId, adminRole: a.role }
-  } catch {
-    const p = await requireProfessor()
-    return { role: "PROFESSOR", userId: p.adminId, adminRole: p.role }
-  }
-}
 
 export async function POST(req: Request) {
   try {
@@ -51,8 +32,11 @@ export async function POST(req: Request) {
       return errorResponse("Confirmation invalide", 400, "VALIDATION_ERROR")
     }
 
-    const session = await resolveSession(parsed.data.portal)
-    const school = await resolveSchoolFromAdminId(session.userId)
+    const session = await resolveAgentSession(parsed.data.portal)
+    const school =
+      session.role === "STUDENT"
+        ? await resolveSchoolForStudent()
+        : await resolveSchoolFromAdminId(session.userId)
 
     const claimed = await claimPendingForExecution(
       parsed.data.pendingActionId,

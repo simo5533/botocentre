@@ -13,9 +13,8 @@ import {
   isSpeechSynthesisSupported,
   listenToSpeech,
   stopSpeechRecognition,
-  stopSpeechSynthesis,
 } from "@/lib/voice-utils"
-import { unlockMobileAudio, speakAssistantText } from "@/lib/mobile-tts"
+import { unlockMobileAudio, speakAssistantText, stopAssistantAudio } from "@/lib/mobile-tts"
 
 type LocalMessage = {
   id: string
@@ -163,6 +162,7 @@ export function ChatAssistant({
     const question = (forcedQuestion ?? input).trim()
     if (!question) return
 
+    stopAssistantAudio()
     void unlockMobileAudio()
 
     if (!student) {
@@ -309,6 +309,7 @@ export function ChatAssistant({
 
     setIsListening(true)
     setError(null)
+    stopAssistantAudio()
     void unlockMobileAudio()
 
     try {
@@ -333,7 +334,7 @@ export function ChatAssistant({
   // Voice output handler
   const handleVoiceOutput = useCallback(async (text: string) => {
     if (!voiceEnabled) {
-      stopSpeechSynthesis()
+      stopAssistantAudio()
       return
     }
 
@@ -355,7 +356,7 @@ export function ChatAssistant({
     if (newVoiceEnabled) {
       void unlockMobileAudio()
     } else {
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
   }, [voiceEnabled])
 
@@ -395,13 +396,13 @@ export function ChatAssistant({
           clearTimeout(timer)
           // Arrêter la synthèse si le composant se démonte ou si voiceEnabled change
           if (!voiceEnabled) {
-            stopSpeechSynthesis()
+            stopAssistantAudio()
           }
         }
       }
     } else if (!voiceEnabled) {
       // Si la voix est désactivée, arrêter toute lecture en cours
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
     return undefined
   }, [messages, voiceEnabled, isLoading, hasUserInteracted, handleVoiceOutput])
@@ -410,7 +411,7 @@ export function ChatAssistant({
   useEffect(() => {
     return () => {
       stopSpeechRecognition()
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
   }, [])
 

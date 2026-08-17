@@ -21,6 +21,7 @@ export const agentConfig = {
   readOnly: envBool("AGENT_READ_ONLY", false),
   adminEnabled: envBool("AGENT_ADMIN_ENABLED", true),
   professorEnabled: envBool("AGENT_PROFESSOR_ENABLED", true),
+  studentEnabled: envBool("AGENT_STUDENT_ENABLED", true),
 
   llm: {
     provider: (process.env.LOCAL_LLM_PROVIDER || "ollama") as "ollama" | "vllm",

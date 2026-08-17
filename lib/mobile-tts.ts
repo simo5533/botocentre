@@ -6,7 +6,12 @@
 "use client"
 
 import { unlockAudio } from "@/ai/voice/tts"
-import { cleanTextForSpeech, speakText, stopSpeechSynthesis } from "@/lib/voice-utils"
+import {
+  cleanTextForSpeech,
+  registerExtraSpeechStopHandler,
+  speakText,
+  stopSpeechSynthesis,
+} from "@/lib/voice-utils"
 
 export function isMobileDevice(): boolean {
   if (typeof window === "undefined") return false
@@ -20,6 +25,36 @@ export function isMobileDevice(): boolean {
 let audioUnlockVerified = false
 let sharedAudio: HTMLAudioElement | null = null
 let externalAudioRef: HTMLAudioElement | null = null
+let playbackGeneration = 0
+let ttsAbort: AbortController | null = null
+
+function haltHtmlAudio(audio: HTMLAudioElement | null): void {
+  if (!audio) return
+  try {
+    audio.pause()
+    audio.removeAttribute("src")
+    audio.load()
+  } catch {
+    // ignore
+  }
+}
+
+function interruptAssistantPlayback(): void {
+  playbackGeneration += 1
+  ttsAbort?.abort()
+  ttsAbort = null
+  haltHtmlAudio(sharedAudio)
+  haltHtmlAudio(externalAudioRef)
+}
+
+if (typeof window !== "undefined") {
+  registerExtraSpeechStopHandler(interruptAssistantPlayback)
+}
+
+/** Coupe immédiatement la voix (speechSynthesis + <audio> serveur). */
+export function stopAssistantAudio(): void {
+  stopSpeechSynthesis()
+}
 
 export function registerMobileAudioElement(el: HTMLAudioElement | null): void {
   externalAudioRef = el
@@ -128,16 +163,32 @@ export async function speakViaServerTTS(text: string): Promise<void> {
   const cleaned = truncateForTTS(cleanTextForSpeech(text))
   if (!cleaned) return
 
+  interruptAssistantPlayback()
+  const myGen = playbackGeneration
+  ttsAbort = new AbortController()
+  const { signal } = ttsAbort
+
   if (isMobileDevice()) {
     await unlockMobileAudio()
   }
 
-  const response = await fetch("/api/tts", {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: cleaned, voice: "shimmer", speed: 0.9 }),
-  })
+  if (myGen !== playbackGeneration || signal.aborted) return
+
+  let response: Response
+  try {
+    response = await fetch("/api/tts", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: cleaned, voice: "shimmer", speed: 0.9 }),
+      signal,
+    })
+  } catch {
+    if (myGen !== playbackGeneration || signal.aborted) return
+    throw new Error("TTS_NETWORK_ERROR")
+  }
+
+  if (myGen !== playbackGeneration || signal.aborted) return
 
   if (!response.ok) {
     let detail = ""
@@ -155,15 +206,21 @@ export async function speakViaServerTTS(text: string): Promise<void> {
     throw new Error("TTS_EMPTY_AUDIO")
   }
 
+  if (myGen !== playbackGeneration || signal.aborted) return
+
   const url = URL.createObjectURL(blob)
   const audio = getSharedAudioElement()
-
-  stopSpeechSynthesis()
 
   try {
     audio.src = url
     audio.load()
-    await waitForAudioReady(audio)
+    try {
+      await waitForAudioReady(audio)
+    } catch {
+      if (myGen !== playbackGeneration || signal.aborted) return
+      throw new Error("AUDIO_LOAD_ERROR")
+    }
+    if (myGen !== playbackGeneration || signal.aborted) return
     await audio.play()
 
     await new Promise<void>((resolve, reject) => {
@@ -175,12 +232,22 @@ export async function speakViaServerTTS(text: string): Promise<void> {
         cleanup()
         reject(new Error("AUDIO_PLAYBACK_ERROR"))
       }
+      const onAbort = () => {
+        cleanup()
+        resolve()
+      }
       const cleanup = () => {
         audio.removeEventListener("ended", onEnded)
         audio.removeEventListener("error", onError)
+        signal.removeEventListener("abort", onAbort)
       }
       audio.addEventListener("ended", onEnded, { once: true })
       audio.addEventListener("error", onError, { once: true })
+      signal.addEventListener("abort", onAbort, { once: true })
+      if (signal.aborted) {
+        cleanup()
+        resolve()
+      }
     })
   } finally {
     URL.revokeObjectURL(url)
@@ -190,6 +257,8 @@ export async function speakViaServerTTS(text: string): Promise<void> {
 /** Mobile → API serveur ; desktop → speechSynthesis avec repli API. */
 export async function speakAssistantText(text: string): Promise<void> {
   if (!text.trim()) return
+
+  stopAssistantAudio()
 
   if (isMobileDevice()) {
     try {

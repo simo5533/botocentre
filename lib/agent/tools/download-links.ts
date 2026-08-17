@@ -128,10 +128,12 @@ async function buildAdminDownloadLinks(
   context: AgentContext,
 ): Promise<{ links: DownloadLinkItem[]; message: string }> {
   const links: DownloadLinkItem[] = []
-  const semester = input.semester ?? 1
 
   if (kind === "bulletin" || kind === "all") {
-    await appendBulletinPdfLinks(links, input, semester)
+    const semesters = input.semester ? [input.semester] : [1, 2]
+    for (const sem of semesters) {
+      await appendBulletinPdfLinks(links, input, sem)
+    }
   }
 
   if (kind === "attestation" || kind === "all") {

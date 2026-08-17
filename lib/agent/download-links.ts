@@ -11,6 +11,7 @@ import {
   SCHEDULE_NOUN,
   STUDENT_FICHE_DOC,
   ARCHIVE_DOC,
+  WANT_DOC,
 } from "@/lib/agent/multilingual-patterns"
 import {
   downloadLinksAuthNote,
@@ -41,13 +42,14 @@ export type DownloadDocumentKind =
 
 export function detectDownloadDocumentKind(message: string): DownloadDocumentKind | null {
   const t = message.toLowerCase()
-  const wantsDownload = DOWNLOAD_VERB.test(t)
+  const wantsFile = DOWNLOAD_VERB.test(t)
+  const wantsDoc = WANT_DOC.test(t)
 
-  if (!wantsDownload && NAV_ONLY_VERB.test(t)) {
+  if (!wantsFile && !wantsDoc && NAV_ONLY_VERB.test(t)) {
     return null
   }
 
-  if (!wantsDownload && !DOC_TRIGGER.test(t) && !SCHEDULE_NOUN.test(t)) {
+  if (!wantsFile && !wantsDoc && !DOC_TRIGGER.test(t) && !SCHEDULE_NOUN.test(t)) {
     return null
   }
 
@@ -55,15 +57,31 @@ export function detectDownloadDocumentKind(message: string): DownloadDocumentKin
   if (ATTEST_DOC.test(t)) return "attestation"
   if (SCHEDULE_NOUN.test(t)) {
     const personalView = /mon\s+emploi|mes\s+cours|my\s+schedule|today'?s\s+schedule|جدولي|حصصي/i.test(t)
-    if (personalView && !wantsDownload) return null
+    if (personalView && !wantsFile) return null
     return "emploi"
   }
   if (ARCHIVE_DOC.test(t)) return "archive_pdf"
   if (STUDENT_FICHE_DOC.test(t)) return "student_pdf"
-  if (PAYMENT_DOC.test(t) && wantsDownload) return "payment_pdf"
-  if (DOC_GENERIC.test(t) && wantsDownload) return "all"
-  if (wantsDownload) return "all"
+  if (PAYMENT_DOC.test(t) && wantsFile) return "payment_pdf"
+  if (DOC_GENERIC.test(t) && wantsFile) return "all"
+  if (wantsFile) return "all"
   return null
+}
+
+function downloadCta(locale: AgentLocale): string {
+  switch (locale) {
+    case "ar":
+      return "تحميل"
+    case "en":
+      return "Download"
+    case "darija":
+    case "fr":
+      return "Télécharger"
+    default: {
+      const _exhaustive: never = locale
+      return _exhaustive
+    }
+  }
 }
 
 export function formatDownloadLinksForUser(
@@ -84,12 +102,13 @@ export function formatDownloadLinksForUser(
   if (available.length > 0) {
     lines.push(downloadLinksSectionTitle(locale))
     let hasDirectFile = false
+    const cta = downloadCta(locale)
     for (const l of available) {
       const abs = toAbsoluteAppUrl(l.url, baseUrl)
       const direct = l.directFile ?? isDirectDownloadPath(l.url)
       if (direct) hasDirectFile = true
-      lines.push(`• **${l.label}**`)
-      lines.push(abs)
+      const text = direct ? `${cta} ${l.label}` : l.label
+      lines.push(`• [${text}](${abs})`)
       if (l.note) lines.push(`  ${l.note}`)
     }
     if (hasDirectFile) {

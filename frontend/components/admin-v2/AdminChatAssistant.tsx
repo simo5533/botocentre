@@ -10,9 +10,8 @@ import {
   isSpeechSynthesisSupported,
   listenToSpeech,
   stopSpeechRecognition,
-  stopSpeechSynthesis,
 } from "@/lib/voice-utils"
-import { unlockMobileAudio, speakAssistantText, isMobileDevice, registerMobileAudioElement } from "@/lib/mobile-tts"
+import { unlockMobileAudio, speakAssistantText, stopAssistantAudio, isMobileDevice, registerMobileAudioElement } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
 type ChatMessage = {
@@ -121,7 +120,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       if (!plain) return
 
       try {
-        stopSpeechSynthesis()
+        stopAssistantAudio()
         if (isMobileDevice()) {
           await unlockMobileAudio()
         }
@@ -161,6 +160,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       const q = text.trim()
       if (!q || loading) return
 
+      stopAssistantAudio()
       await unlockMobileAudio()
       setHasUserInteracted(true)
       setError(null)
@@ -287,6 +287,7 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
 
     setIsListening(true)
     setError(null)
+    stopAssistantAudio()
     await unlockMobileAudio()
     setHasUserInteracted(true)
 
@@ -315,14 +316,14 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
       setHasUserInteracted(true)
       void unlockMobileAudio()
     } else {
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
   }, [voiceEnabled])
 
   useEffect(() => {
     return () => {
       stopSpeechRecognition()
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
   }, [])
 

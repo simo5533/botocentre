@@ -1,6 +1,6 @@
 import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
 import { detectLocale } from "@/lib/agent/language"
-import { parseKeywordCommand, parseProfessorKeywordCommand } from "@/lib/agent/keyword-commands"
+import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand } from "@/lib/agent/keyword-commands"
 import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 
 describe("multilingual agent keywords", () => {
@@ -35,6 +35,15 @@ describe("multilingual agent keywords", () => {
   it("keeps professor personal schedule in English", () => {
     expect(detectDownloadDocumentKind("my schedule today")).toBeNull()
     expect(parseProfessorKeywordCommand("my schedule")?.toolName).toBe("professor_get_today_schedule")
+  })
+
+  it("routes student keywords to student tools", () => {
+    expect(parseStudentKeywordCommand("mes notes")?.toolName).toBe("student_get_grades")
+    expect(parseStudentKeywordCommand("je veux un bulletin")?.toolName).toBe("student_get_download_links")
+    expect(parseStudentKeywordCommand("télécharger attestation")?.toolName).toBe("student_get_download_links")
+    expect(parseStudentKeywordCommand("génère une attestation")?.toolName).toBe("student_create_attestation")
+    expect(parseStudentKeywordCommand("mon emploi du temps")?.toolName).toBe("student_get_schedule")
+    expect(parseStudentKeywordCommand("mes absences")?.toolName).toBe("student_get_absences")
   })
 
   it("detects locale from Arabic and English", () => {

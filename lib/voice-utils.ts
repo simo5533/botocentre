@@ -372,10 +372,19 @@ export function speakText(
   })
 }
 
+type ExtraSpeechStopHandler = () => void
+let extraSpeechStopHandler: ExtraSpeechStopHandler | null = null
+
+/** Enregistre un arrêt complémentaire (ex. élément <audio> TTS serveur). */
+export function registerExtraSpeechStopHandler(handler: ExtraSpeechStopHandler): void {
+  extraSpeechStopHandler = handler
+}
+
 /**
- * Arrête la synthèse vocale en cours
+ * Arrête la synthèse vocale en cours (navigateur + audio serveur si enregistré).
  */
 export function stopSpeechSynthesis(): void {
+  extraSpeechStopHandler?.()
   if (isSpeechSynthesisSupported()) {
     window.speechSynthesis.cancel()
   }

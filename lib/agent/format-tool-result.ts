@@ -1,4 +1,15 @@
 /** Messages utilisateur après exécution d’un outil agent. */
+import { formatDownloadLinksForUser, type DownloadLinkItem } from "./download-links"
+import { downloadLinksIntro } from "./download-links-i18n"
+import type { AgentLocale } from "./types"
+
+function toAgentLocale(locale: string): AgentLocale {
+  if (locale.startsWith("ar")) return "ar"
+  if (locale === "darija") return "darija"
+  if (locale.startsWith("en")) return "en"
+  return "fr"
+}
+
 export function formatToolResultForUser(toolName: string, result: unknown, locale: string): string {
   const data = (result || {}) as Record<string, unknown>
   if (toolName === "getAdminStatsSummary" || toolName === "admin_get_dashboard_summary") {
@@ -103,7 +114,24 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
     const who = typeof data.studentName === "string" ? data.studentName : `élève #${entry?.studentId}`
     return `Paiement enregistré : ${entry?.amount} MAD pour ${who} (${entry?.yearMonth}). Référence : ${entry?.id}.`
   }
-  if (toolName === "getDownloadLinks" || toolName === "professor_get_download_links") {
+  if (
+    toolName === "getDownloadLinks" ||
+    toolName === "professor_get_download_links" ||
+    toolName === "student_get_download_links"
+  ) {
+    const links = data.links as DownloadLinkItem[] | undefined
+    if (
+      typeof data.message === "string" &&
+      data.message &&
+      (data.message.includes("](") || /https?:\/\//i.test(data.message))
+    ) {
+      return data.message
+    }
+    if (Array.isArray(links) && links.length > 0) {
+      const loc = toAgentLocale(locale)
+      const hasAvailable = links.some((l) => l.available)
+      return formatDownloadLinksForUser(links, downloadLinksIntro(loc, hasAvailable), null, loc)
+    }
     if (typeof data.message === "string" && data.message) return data.message
   }
   if (toolName === "professor_get_today_schedule") {

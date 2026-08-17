@@ -11,17 +11,17 @@ import {
   isSpeechSynthesisSupported,
   listenToSpeech,
   stopSpeechRecognition,
-  stopSpeechSynthesis,
 } from "@/lib/voice-utils"
 import {
   isMobileDevice,
   registerMobileAudioElement,
   speakAssistantText,
+  stopAssistantAudio,
   unlockMobileAudio,
 } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
-export type AICompanionPortal = "admin" | "prof"
+export type AICompanionPortal = "admin" | "prof" | "student"
 
 export interface AIPageContext {
   pageModule?: string | null
@@ -65,6 +65,9 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 }
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
+  if (portal === "student") {
+    return ["Mes notes", "télécharger bulletin", "Mon emploi du temps", "Mes absences"]
+  }
   if (portal === "prof") {
     return ["Mon emploi du temps", "télécharger emploi du temps", "ajoute absence", "ajoute notes aléatoires"]
   }
@@ -76,6 +79,9 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
   }
   return ["Afficher les impayés", "télécharger bulletin", "Demandes en attente", "Lister les élèves"]
 }
+
+const STUDENT_WELCOME =
+  "Bonjour ! Je suis l’Agent IA BotoSchool. Ex. « mes notes », « télécharger bulletin », « mon emploi du temps », « génère une attestation », « mes absences »."
 
 const ADMIN_WELCOME =
   "Bonjour ! Je suis l’Agent IA. Mots-clés simples : « ajoute Sara Benali sara@test.com », « supprime Omar Laasri », « montant Omar 2000 dh », « liste élèves », « impayés »."
@@ -100,7 +106,9 @@ export function AICompanion({
       id: "welcome",
       role: "assistant",
       content:
-        portal === "prof"
+        portal === "student"
+          ? STUDENT_WELCOME
+          : portal === "prof"
           ? "Bonjour ! Je suis l’Agent IA professeur. Ex. « mes classes », « emploi du temps », « ajoute absence Omar Laasri », « note Omar 15 », « mes élèves »."
           : ADMIN_WELCOME,
     },
@@ -160,7 +168,7 @@ export function AICompanion({
   useEffect(() => {
     return () => {
       stopSpeechRecognition()
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
   }, [])
 
@@ -170,7 +178,7 @@ export function AICompanion({
       const plain = stripMarkdownForSpeech(text)
       if (!plain) return
       try {
-        stopSpeechSynthesis()
+        stopAssistantAudio()
         if (isMobileDevice()) await unlockMobileAudio()
         await speakAssistantText(plain)
       } catch (err) {
@@ -198,6 +206,12 @@ export function AICompanion({
   }, [messages, busy, open, voiceEnabled, hasUserInteracted, speakAnswer])
 
   useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener("botoschool:open-agent", onOpen)
+    return () => window.removeEventListener("botoschool:open-agent", onOpen)
+  }, [])
+
+  useEffect(() => {
     if (!open || portal !== "admin") return
     fetch("/api/admin/chat/suggestions", { credentials: "include" })
       .then((r) => r.json())
@@ -213,6 +227,7 @@ export function AICompanion({
     async (raw: string) => {
       const text = raw.trim()
       if (!text) return
+      stopAssistantAudio()
       await unlockMobileAudio()
       setHasUserInteracted(true)
       setVoiceError(null)
@@ -354,6 +369,7 @@ export function AICompanion({
     }
     setIsListening(true)
     setVoiceError(null)
+    stopAssistantAudio()
     await unlockMobileAudio()
     setHasUserInteracted(true)
     try {
@@ -376,7 +392,7 @@ export function AICompanion({
       setHasUserInteracted(true)
       void unlockMobileAudio()
     } else {
-      stopSpeechSynthesis()
+      stopAssistantAudio()
     }
   }, [voiceEnabled])
 
@@ -385,9 +401,9 @@ export function AICompanion({
     (adminSuggestions.length > 0 ? adminSuggestions : defaultSuggestions(portal, pathname))
 
   const dockOffset =
-    portal === "prof"
-      ? "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6"
-      : "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-6"
+    portal === "admin"
+      ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-6"
+      : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6"
 
   return (
     <>
@@ -439,7 +455,7 @@ export function AICompanion({
               <p className="text-sm font-semibold text-[#0B1F44]">Agent IA BotoSchool</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 <span className="rounded-md bg-[#0B1F44]/05 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#0B1F44]/80">
-                  {portal === "prof" ? "Professeur" : "Administration"}
+                  {portal === "student" ? "Élève" : portal === "prof" ? "Professeur" : "Administration"}
                 </span>
                 <span className="rounded-md bg-[#1D6FFF]/08 px-1.5 py-0.5 text-[10px] font-medium text-[#1D6FFF]">
                   {contextBadge}

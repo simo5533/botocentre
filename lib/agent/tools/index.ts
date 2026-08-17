@@ -4,6 +4,8 @@ import { registerDownloadLinkTools } from "./download-links"
 import { registerProfessorReadTools } from "./professor-read"
 import { registerProfessorActionTools } from "./professor-actions"
 
+import { registerStudentTools } from "./student-actions"
+
 let registered = false
 
 /**
@@ -18,5 +20,6 @@ export function ensureAgentToolsRegistered(): void {
   registerDownloadLinkTools()
   registerProfessorReadTools()
   registerProfessorActionTools()
+  registerStudentTools()
   registered = true
 }

@@ -487,3 +487,64 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
 
   return null
 }
+
+/** Mots-clés Agent IA élève (sans LLM). */
+export function parseStudentKeywordCommand(message: string): KeywordCommand | null {
+  const text = message.trim()
+  if (!text) return null
+
+  const wantsCreateAttestation =
+    ATTEST.test(text) &&
+    (ADD.test(text) || /g[ée]n[èe]r|demand/i.test(text)) &&
+    !DOWNLOAD_VERB.test(text)
+  if (wantsCreateAttestation) {
+    return {
+      toolName: "student_create_attestation",
+      args: {},
+      summary: "Demander une attestation",
+    }
+  }
+
+  const downloadKind = detectDownloadDocumentKind(text)
+  if (downloadKind) {
+    const documentType =
+      downloadKind === "bulletin" || downloadKind === "attestation" || downloadKind === "emploi"
+        ? downloadKind
+        : "all"
+    return {
+      toolName: "student_get_download_links",
+      args: { documentType, queryHint: text },
+      summary: "Liens de téléchargement",
+    }
+  }
+
+  if (ATTEST.test(text)) {
+    return { toolName: "student_get_attestations", args: {}, summary: "Mes attestations" }
+  }
+
+  if (/\b(notes?|moyenne|relev[ée])\b/i.test(text)) {
+    return { toolName: "student_get_grades", args: {}, summary: "Mes notes" }
+  }
+
+  if (ABSENCE.test(text)) {
+    return { toolName: "student_get_absences", args: {}, summary: "Mes absences" }
+  }
+
+  if (SCHEDULE_NOUN.test(text)) {
+    return {
+      toolName: "student_get_schedule",
+      args: { todayOnly: TODAY_WORD.test(text) },
+      summary: "Mon emploi du temps",
+    }
+  }
+
+  if (PAY.test(text)) {
+    return { toolName: "student_get_payments", args: {}, summary: "Mes paiements" }
+  }
+
+  if (/profil|mes infos|mon compte|who am i/i.test(text)) {
+    return { toolName: "student_get_profile", args: {}, summary: "Mon profil" }
+  }
+
+  return null
+}

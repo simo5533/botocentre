@@ -74,3 +74,15 @@ export async function resolveSchoolFromAdminId(adminId: number): Promise<Resolve
     source: "default_school_ensured",
   }
 }
+
+/** Élève : pas de schoolId métier — école défaut (même fondation que l’admin). */
+export async function resolveSchoolForStudent(): Promise<ResolvedSchoolContext> {
+  const school = await ensureDefaultSchool()
+  return {
+    schoolId: school.id,
+    schoolSlug: school.slug,
+    schoolName: school.name,
+    tenantMode: "single_deployment",
+    source: "default_school_ensured",
+  }
+}

@@ -13,18 +13,20 @@ import {
   createPendingAction,
   ensureConversation,
 } from "./persistence"
-import { resolveSchoolFromAdminId } from "./school-context"
+import { resolveSchoolFromAdminId, resolveSchoolForStudent } from "./school-context"
 import { checkLocalLLMHealth, isLocalLLMReady } from "./health"
 import { GLOBAL_SYSTEM_PROMPT } from "./prompts/global-system"
 import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
-import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
+import { STUDENT_SYSTEM_PROMPT } from "./prompts/student-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
-import { parseKeywordCommand, parseProfessorKeywordCommand } from "./keyword-commands"
+import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand } from "./keyword-commands"
 import { detectDownloadDocumentKind } from "./download-links"
 import {
   ABSENCE_NOUN,
+  ATTEST_DOC,
+  BULLETIN_DOC,
   DOWNLOAD_VERB,
   SCHEDULE_NOUN,
   STATS_NOUN,
@@ -51,6 +53,9 @@ function stripForbiddenArgs(args: Record<string, unknown>): Record<string, unkno
 
 /** Heuristique : proposition uniquement. Ne propose rien sous faible confiance. */
 function heuristicIntent(message: string, role: AgentRole): IntentResult {
+  if (role === "STUDENT") {
+    return heuristicStudentIntent(message)
+  }
   const m = message.toLowerCase()
   const tools = listToolsForRole(role)
 
@@ -76,6 +81,8 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: /calendrier|r[ée]union|calendar|events?|تقويم/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
     { re: DOWNLOAD_VERB, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.92 },
+    { re: BULLETIN_DOC, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.9 },
+    { re: ATTEST_DOC, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.9 },
     {
       re: SCHEDULE_NOUN,
       tool:
@@ -114,6 +121,59 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     confidence: 0.2,
     missingFields: [],
     proposedTool: null,
+  }
+}
+
+function heuristicStudentIntent(message: string): IntentResult {
+  const m = message.toLowerCase()
+  const tools = listToolsForRole("STUDENT")
+  const rules: Array<{ re: RegExp; tool: string; intent: IntentResult["intent"]; conf: number }> = [
+    { re: DOWNLOAD_VERB, tool: "student_get_download_links", intent: "EXPORT", conf: 0.92 },
+    { re: BULLETIN_DOC, tool: "student_get_download_links", intent: "EXPORT", conf: 0.9 },
+    { re: ATTEST_DOC, tool: "student_get_download_links", intent: "EXPORT", conf: 0.88 },
+    { re: SCHEDULE_NOUN, tool: "student_get_schedule", intent: "READ_DATA", conf: 0.9 },
+    { re: ABSENCE_NOUN, tool: "student_get_absences", intent: "READ_DATA", conf: 0.9 },
+    { re: /\b(notes?|moyenne|relev[ée])\b/i, tool: "student_get_grades", intent: "READ_DATA", conf: 0.9 },
+    { re: /paiement|pay[ée]/i, tool: "student_get_payments", intent: "READ_DATA", conf: 0.86 },
+    { re: /profil|mes infos|mon compte/i, tool: "student_get_profile", intent: "READ_DATA", conf: 0.86 },
+  ]
+  for (const r of rules) {
+    if (!r.re.test(m)) continue
+    const tool = tools.find((t) => t.name === r.tool)
+    if (!tool) continue
+    return {
+      intent: r.intent,
+      module: null,
+      entityType: null,
+      riskLevel: tool.riskLevel,
+      confidence: r.conf,
+      missingFields: [],
+      proposedTool: tool.name,
+    }
+  }
+  return {
+    intent: "UNKNOWN",
+    module: null,
+    entityType: null,
+    riskLevel: 0,
+    confidence: 0.2,
+    missingFields: [],
+    proposedTool: null,
+  }
+}
+
+function suggestionsForRole(role: AgentRole): string[] {
+  switch (role) {
+    case "ADMIN":
+      return ["Afficher les impayés", "Demandes en attente", "Liste les élèves"]
+    case "PROFESSOR":
+      return ["Mon emploi du temps", "Mes classes"]
+    case "STUDENT":
+      return ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
+    default: {
+      const _exhaustive: never = role
+      return _exhaustive
+    }
   }
 }
 
@@ -165,7 +225,9 @@ async function tryKeywordCommandPath(
       ? parseKeywordCommand(message)
       : context.role === "PROFESSOR"
         ? parseProfessorKeywordCommand(message)
-        : null
+        : context.role === "STUDENT"
+          ? parseStudentKeywordCommand(message)
+          : null
   if (!cmd) return null
 
   if (cmd.missing?.length) {
@@ -228,7 +290,7 @@ async function tryKeywordCommandPath(
         }
       : execArgs
 
-  if (context.role === "PROFESSOR") {
+  if (context.role === "PROFESSOR" || context.role === "STUDENT") {
     const profTool = getTool(cmd.toolName)
     if (!profTool) return null
     const allowed = canUseTool(profTool, context)
@@ -262,7 +324,10 @@ async function tryKeywordCommandPath(
         usedLocalModel: false,
         usedFallback: true,
         localModelAvailable: false,
-        suggestions: ["mes classes", "emploi du temps", "ajoute absence"],
+        suggestions:
+          context.role === "STUDENT"
+            ? ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
+            : ["mes classes", "emploi du temps", "ajoute absence"],
       }
     } catch (e) {
       const err = e instanceof Error ? e.message : `Échec : ${cmd.toolName}`
@@ -430,7 +495,12 @@ async function planWithLocalModel(
     return { decision: null, usedLocalModel: false, parseError: health.error || "LLM indisponible" }
   }
 
-  const rolePrompt = context.role === "PROFESSOR" ? PROFESSOR_SYSTEM_PROMPT : ADMIN_SYSTEM_PROMPT
+  const rolePrompt =
+    context.role === "PROFESSOR"
+      ? PROFESSOR_SYSTEM_PROMPT
+      : context.role === "STUDENT"
+        ? STUDENT_SYSTEM_PROMPT
+        : ADMIN_SYSTEM_PROMPT
   const catalog = toolCatalogForPrompt(context.role)
   const allowedNames = new Set(listToolsForRole(context.role).map((t) => t.name))
 
@@ -484,7 +554,10 @@ export async function runAgentChat(input: {
   const requestId = randomUUID()
   const pathname = input.request.pathname || "/"
   const locale = detectLocale(input.request.message, input.request.localeHint)
-  const school = await resolveSchoolFromAdminId(input.userId)
+  const school =
+    input.role === "STUDENT"
+      ? await resolveSchoolForStudent()
+      : await resolveSchoolFromAdminId(input.userId)
 
   const conversationId = await ensureConversation({
     conversationId: input.request.conversationId,
@@ -652,7 +725,7 @@ export async function runAgentChat(input: {
             usedFallback: true,
             localModelAvailable: modelReady,
             localModelError: health.error ?? null,
-            suggestions: ["Afficher les impayés", "Demandes en attente", "Liste les élèves"],
+            suggestions: suggestionsForRole(context.role),
           }
         }
       }
@@ -681,13 +754,36 @@ export async function runAgentChat(input: {
         localModelAvailable: modelReady,
         localModelError: health.error ?? null,
         errorCode: modelReady ? "LOW_CONFIDENCE" : "LLM_UNAVAILABLE",
-        suggestions:
-          context.role === "ADMIN"
-            ? ["Afficher les impayés", "Demandes en attente", "Résumer les priorités"]
-            : ["Mon emploi du temps", "Mes classes"],
+        suggestions: suggestionsForRole(context.role),
       }
     }
     heuristicToolExecution = true
+  }
+
+  const downloadKind = detectDownloadDocumentKind(input.request.message)
+  const guideTools = new Set([
+    "explainAdminFeature",
+    "getAdminPortalOverview",
+    "listAdminSections",
+    "student_explain_feature",
+    "student_portal_overview",
+    "student_list_sections",
+  ])
+  if (downloadKind && (toolName == null || guideTools.has(toolName))) {
+    toolName =
+      context.role === "PROFESSOR"
+        ? "professor_get_download_links"
+        : context.role === "STUDENT"
+          ? "student_get_download_links"
+          : "getDownloadLinks"
+    args = {
+      ...args,
+      documentType: downloadKind,
+      queryHint: input.request.message,
+    }
+  }
+  if (context.role === "STUDENT" && (toolName === "getDownloadLinks" || toolName === "professor_get_download_links")) {
+    toolName = "student_get_download_links"
   }
 
   if (toolName === "admin_list_students" && !args.q) {
@@ -698,7 +794,7 @@ export async function runAgentChat(input: {
     const classId = extractClassId(input.request.message, context.selectedEntityId)
     if (classId) args = { ...args, classId }
   }
-  if (toolName === "getDownloadLinks") {
+  if (toolName === "getDownloadLinks" || toolName === "student_get_download_links") {
     args = {
       ...args,
       queryHint: (args.queryHint as string) || input.request.message,
@@ -729,10 +825,7 @@ export async function runAgentChat(input: {
       usedLocalModel,
       usedFallback,
       localModelAvailable: modelReady,
-      suggestions:
-        context.role === "ADMIN"
-          ? ["Résumer les priorités", "Afficher les impayés", "Demandes en attente"]
-          : ["Mon emploi du temps", "Mes classes"],
+      suggestions: suggestionsForRole(context.role),
     }
   }
 
@@ -913,10 +1006,7 @@ export async function runAgentChat(input: {
       usedFallback,
       heuristicToolExecution,
       localModelAvailable: modelReady,
-      suggestions:
-        context.role === "ADMIN"
-          ? ["Afficher les impayés", "Demandes en attente", "Résumer le dashboard"]
-          : ["Mon emploi du temps", "Mes classes", "Absences récentes"],
+      suggestions: suggestionsForRole(context.role),
     }
   } catch (e) {
     timeline[4].status = "error"

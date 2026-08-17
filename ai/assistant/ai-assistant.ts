@@ -1623,7 +1623,7 @@ export class AIAssistant {
 
     const recent = context.attestations[0]
     const statusText =
-      recent.status === "Terminée"
+      recent.status === "TERMINEE" || recent.status === "Terminée"
         ? "terminée et prête à être téléchargée"
         : "en cours de préparation"
 
@@ -1656,7 +1656,9 @@ export class AIAssistant {
       }
     }
 
-    const available = context.attestations.filter((a) => a.status === "Terminée")
+    const available = context.attestations.filter(
+      (a) => a.status === "TERMINEE" || a.status === "Terminée",
+    )
 
     if (available.length === 0) {
       return {
@@ -1664,10 +1666,13 @@ export class AIAssistant {
       }
     }
 
+    const lines = available.map((a) => {
+      const date = new Date(a.createdAt).toLocaleDateString("fr-FR")
+      return `• [Télécharger attestation du ${date}](/api/attestations/${a.id}/download)`
+    })
+
     return {
-      answer: `Vous avez ${available.length} attestation(s) disponible(s) au téléchargement. Vous pouvez les télécharger depuis le panneau "Mes Documents" sur votre tableau de bord. La plus récente date du ${new Date(
-        available[0].createdAt
-      ).toLocaleDateString("fr-FR")}.`,
+      answer: `Vous avez ${available.length} attestation(s) disponible(s) au téléchargement :\n${lines.join("\n")}`,
       suggestedActions: ["Télécharger mes attestations"],
     }
   }
