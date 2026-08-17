@@ -17,6 +17,7 @@ import { resolveSchoolFromAdminId, resolveSchoolForStudent } from "./school-cont
 import { checkLocalLLMHealth, isLocalLLMReady } from "./health"
 import { GLOBAL_SYSTEM_PROMPT } from "./prompts/global-system"
 import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
+import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
 import { STUDENT_SYSTEM_PROMPT } from "./prompts/student-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
