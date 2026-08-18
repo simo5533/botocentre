@@ -5,6 +5,7 @@ import { registerProfessorReadTools } from "./professor-read"
 import { registerProfessorActionTools } from "./professor-actions"
 
 import { registerStudentTools } from "./student-actions"
+import { registerParentTools } from "./parent-actions"
 
 let registered = false
 
@@ -21,5 +22,6 @@ export function ensureAgentToolsRegistered(): void {
   registerProfessorReadTools()
   registerProfessorActionTools()
   registerStudentTools()
+  registerParentTools()
   registered = true
 }

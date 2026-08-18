@@ -21,7 +21,7 @@ import {
 } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
 
-export type AICompanionPortal = "admin" | "prof" | "student"
+export type AICompanionPortal = "admin" | "prof" | "student" | "parent"
 
 export interface AIPageContext {
   pageModule?: string | null
@@ -65,6 +65,9 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 }
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
+  if (portal === "parent") {
+    return ["Notes de l’enfant", "télécharger bulletin", "Absences", "Emploi du temps"]
+  }
   if (portal === "student") {
     return ["Mes notes", "télécharger bulletin", "Mon emploi du temps", "Mes absences"]
   }
@@ -79,6 +82,19 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
   }
   return ["Afficher les impayés", "télécharger bulletin", "Demandes en attente", "Lister les élèves"]
 }
+
+function portalAuthHeaders(portal: AICompanionPortal): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" }
+  if (typeof window === "undefined") return headers
+  if (portal === "parent") {
+    const token = sessionStorage.getItem("parent-token")
+    if (token) headers.Authorization = `Bearer ${token}`
+  }
+  return headers
+}
+
+const PARENT_WELCOME =
+  "Bonjour ! Je suis l’Agent IA BotoSchool. Ex. « notes de l’enfant », « télécharger bulletin », « absences », « emploi du temps », « transport »."
 
 const STUDENT_WELCOME =
   "Bonjour ! Je suis l’Agent IA BotoSchool. Ex. « mes notes », « télécharger bulletin », « mon emploi du temps », « génère une attestation », « mes absences »."
@@ -106,7 +122,9 @@ export function AICompanion({
       id: "welcome",
       role: "assistant",
       content:
-        portal === "student"
+        portal === "parent"
+          ? PARENT_WELCOME
+          : portal === "student"
           ? STUDENT_WELCOME
           : portal === "prof"
           ? "Bonjour ! Je suis l’Agent IA professeur. Ex. « mes classes », « emploi du temps », « ajoute absence Omar Laasri », « note Omar 15 », « mes élèves »."
@@ -240,7 +258,7 @@ export function AICompanion({
         const res = await fetch("/api/agent/chat", {
           method: "POST",
           credentials: "include",
-          headers: { "Content-Type": "application/json" },
+          headers: portalAuthHeaders(portal),
           body: JSON.stringify({
             message: text,
             conversationId,
@@ -321,7 +339,7 @@ export function AICompanion({
       const res = await fetch("/api/agent/confirm", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: portalAuthHeaders(portal),
         body: JSON.stringify({ pendingActionId, portal }),
       })
       const json = await res.json()
@@ -344,7 +362,7 @@ export function AICompanion({
       await fetch("/api/agent/cancel", {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: portalAuthHeaders(portal),
         body: JSON.stringify({ pendingActionId, portal }),
       })
       setPendingBadge(false)
@@ -455,7 +473,13 @@ export function AICompanion({
               <p className="text-sm font-semibold text-[#0B1F44]">Agent IA BotoSchool</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 <span className="rounded-md bg-[#0B1F44]/05 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#0B1F44]/80">
-                  {portal === "student" ? "Élève" : portal === "prof" ? "Professeur" : "Administration"}
+                  {portal === "parent"
+                    ? "Parent"
+                    : portal === "student"
+                    ? "Élève"
+                    : portal === "prof"
+                    ? "Professeur"
+                    : "Administration"}
                 </span>
                 <span className="rounded-md bg-[#1D6FFF]/08 px-1.5 py-0.5 text-[10px] font-medium text-[#1D6FFF]">
                   {contextBadge}

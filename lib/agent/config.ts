@@ -22,6 +22,7 @@ export const agentConfig = {
   adminEnabled: envBool("AGENT_ADMIN_ENABLED", true),
   professorEnabled: envBool("AGENT_PROFESSOR_ENABLED", true),
   studentEnabled: envBool("AGENT_STUDENT_ENABLED", true),
+  parentEnabled: envBool("AGENT_PARENT_ENABLED", true),
 
   llm: {
     provider: (process.env.LOCAL_LLM_PROVIDER || "ollama") as "ollama" | "vllm",

@@ -1,0 +1,47 @@
+"use client"
+
+import { motion } from "framer-motion"
+import { Bot, Sparkles, ChevronRight } from "lucide-react"
+import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
+import { AI_FEATHER_PANEL_CLASS } from "@/lib/portal-feather"
+import { cn } from "@/lib/utils"
+
+export function ParentAIAssistantCard() {
+  const openAgent = () => window.dispatchEvent(new Event("botoschool:open-agent"))
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+      className={cn(
+        "portal-feather-card portal-card-split-layout admin-ai-glass-card admin-ai-card-split",
+        AI_FEATHER_PANEL_CLASS,
+      )}
+    >
+      <div className="admin-kpi-card-body admin-ai-card-body">
+        <div className="relative shrink-0">
+          <Sparkles className="admin-ai-sparkle admin-ai-sparkle-tl h-3.5 w-3.5 text-blue-400" />
+          <Sparkles className="admin-ai-sparkle admin-ai-sparkle-br h-3 w-3 text-indigo-400" />
+          <div className="admin-ai-robot-icon">
+            <Bot className="h-7 w-7 text-blue-600" strokeWidth={1.75} />
+          </div>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold text-[#1D6FFF] sm:text-base">Agent IA BotoSchool</p>
+          <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
+            Posez une question : notes, bulletin PDF, absences, emploi du temps, transport…
+          </p>
+        </div>
+      </div>
+
+      <PortalCardFeatherPanel tone="ai" size="ai">
+        <button type="button" onClick={openAgent} className="admin-analyser-btn whitespace-nowrap">
+          <Sparkles className="admin-sparkle-icon h-3.5 w-3.5 shrink-0" />
+          <span className="text-[11px] font-semibold tracking-tight sm:text-xs">Ask BotoSchool</span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+        </button>
+      </PortalCardFeatherPanel>
+    </motion.div>
+  )
+}

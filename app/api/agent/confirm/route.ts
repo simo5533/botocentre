@@ -20,7 +20,7 @@ import { resolveAgentSession } from "@/lib/agent/session"
 const bodySchema = z
   .object({
     pendingActionId: z.string().min(1).max(80),
-    portal: z.enum(["admin", "prof", "student"]).optional(),
+    portal: z.enum(["admin", "prof", "student", "parent"]).optional(),
   })
   .strict()
 
@@ -32,9 +32,9 @@ export async function POST(req: Request) {
       return errorResponse("Confirmation invalide", 400, "VALIDATION_ERROR")
     }
 
-    const session = await resolveAgentSession(parsed.data.portal)
+    const session = await resolveAgentSession(parsed.data.portal, req)
     const school =
-      session.role === "STUDENT"
+      session.role === "STUDENT" || session.role === "PARENT"
         ? await resolveSchoolForStudent()
         : await resolveSchoolFromAdminId(session.userId)
 

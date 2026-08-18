@@ -1,15 +1,23 @@
 import { requireAdmin } from "@/lib/admin-auth"
 import { requireAuth } from "@/lib/auth"
+import { requireParent } from "@/lib/parent-auth"
 import { requireProfessor } from "@/lib/prof-auth"
 import type { AgentRole } from "./types"
 
-export type AgentPortal = "admin" | "prof" | "student"
+export type AgentPortal = "admin" | "prof" | "student" | "parent"
 
-export async function resolveAgentSession(portalHint?: AgentPortal): Promise<{
+export async function resolveAgentSession(
+  portalHint?: AgentPortal,
+  req?: Request,
+): Promise<{
   role: AgentRole
   userId: number
   adminRole?: string
 }> {
+  if (portalHint === "parent") {
+    const parent = await requireParent(req)
+    return { role: "PARENT", userId: parent.parentId }
+  }
   if (portalHint === "student") {
     const payload = await requireAuth()
     if (!payload.studentId) {
@@ -34,11 +42,16 @@ export async function resolveAgentSession(portalHint?: AgentPortal): Promise<{
       const prof = await requireProfessor()
       return { role: "PROFESSOR", userId: prof.adminId, adminRole: prof.role }
     } catch {
-      const payload = await requireAuth()
-      if (!payload.studentId) {
-        throw new Error("Authentification requise")
+      try {
+        const payload = await requireAuth()
+        if (!payload.studentId) {
+          throw new Error("Authentification requise")
+        }
+        return { role: "STUDENT", userId: payload.studentId }
+      } catch {
+        const parent = await requireParent(req)
+        return { role: "PARENT", userId: parent.parentId }
       }
-      return { role: "STUDENT", userId: payload.studentId }
     }
   }
 }

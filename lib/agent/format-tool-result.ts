@@ -117,7 +117,8 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
   if (
     toolName === "getDownloadLinks" ||
     toolName === "professor_get_download_links" ||
-    toolName === "student_get_download_links"
+    toolName === "student_get_download_links" ||
+    toolName === "parent_get_download_links"
   ) {
     const links = data.links as DownloadLinkItem[] | undefined
     if (

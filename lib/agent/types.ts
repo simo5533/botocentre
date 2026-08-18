@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 /** Rôles supportés par l’agent. */
-export type AgentRole = "ADMIN" | "PROFESSOR" | "STUDENT"
+export type AgentRole = "ADMIN" | "PROFESSOR" | "STUDENT" | "PARENT"
 
 export type AgentLocale = "fr" | "ar" | "darija" | "en"
 

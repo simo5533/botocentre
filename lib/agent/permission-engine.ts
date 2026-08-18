@@ -35,10 +35,29 @@ export const AGENT_PERMISSIONS = {
   STUDENT_ATTESTATIONS_WRITE: "student:attestations:write",
   STUDENT_DOWNLOADS: "student:downloads",
   STUDENT_PAYMENTS: "student:payments",
+  PARENT_READ: "parent:read",
+  PARENT_GRADES: "parent:grades",
+  PARENT_ABSENCES: "parent:absences",
+  PARENT_SCHEDULE: "parent:schedule",
+  PARENT_DOWNLOADS: "parent:downloads",
+  PARENT_TRANSPORT: "parent:transport",
+  PARENT_MESSAGES: "parent:messages",
+  PARENT_WRITE: "parent:write",
 } as const
 
 export function permissionsForRole(role: AgentRole, adminRole?: string): string[] {
   switch (role) {
+    case "PARENT":
+      return [
+        AGENT_PERMISSIONS.PARENT_READ,
+        AGENT_PERMISSIONS.PARENT_GRADES,
+        AGENT_PERMISSIONS.PARENT_ABSENCES,
+        AGENT_PERMISSIONS.PARENT_SCHEDULE,
+        AGENT_PERMISSIONS.PARENT_DOWNLOADS,
+        AGENT_PERMISSIONS.PARENT_TRANSPORT,
+        AGENT_PERMISSIONS.PARENT_MESSAGES,
+        AGENT_PERMISSIONS.PARENT_WRITE,
+      ]
     case "STUDENT":
       return [
         AGENT_PERMISSIONS.STUDENT_READ,
@@ -132,6 +151,9 @@ export function canUseTool(
   }
   if (context.role === "STUDENT" && !agentConfig.studentEnabled) {
     return { ok: false, reason: "L’agent Élève est désactivé." }
+  }
+  if (context.role === "PARENT" && !agentConfig.parentEnabled) {
+    return { ok: false, reason: "L’agent Parent est désactivé." }
   }
   if (!tool.allowedRoles.includes(context.role)) {
     return { ok: false, reason: "Cet outil n’est pas autorisé pour votre rôle." }

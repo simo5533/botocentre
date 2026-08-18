@@ -1,6 +1,6 @@
 import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
 import { detectLocale } from "@/lib/agent/language"
-import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand } from "@/lib/agent/keyword-commands"
+import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand, parseParentKeywordCommand } from "@/lib/agent/keyword-commands"
 import { completeClassSpec, parseClassSpec } from "@/lib/agent/parse-class-spec"
 
 describe("multilingual agent keywords", () => {
@@ -44,6 +44,16 @@ describe("multilingual agent keywords", () => {
     expect(parseStudentKeywordCommand("génère une attestation")?.toolName).toBe("student_create_attestation")
     expect(parseStudentKeywordCommand("mon emploi du temps")?.toolName).toBe("student_get_schedule")
     expect(parseStudentKeywordCommand("mes absences")?.toolName).toBe("student_get_absences")
+  })
+
+  it("routes parent keywords to parent tools", () => {
+    expect(parseParentKeywordCommand("notes de l’enfant")?.toolName).toBe("parent_get_grades")
+    expect(parseParentKeywordCommand("je veux un bulletin")?.toolName).toBe("parent_get_download_links")
+    expect(parseParentKeywordCommand("télécharger bulletin")?.toolName).toBe("parent_get_download_links")
+    expect(parseParentKeywordCommand("absences")?.toolName).toBe("parent_get_absences")
+    expect(parseParentKeywordCommand("emploi du temps")?.toolName).toBe("parent_get_schedule")
+    expect(parseParentKeywordCommand("transport")?.toolName).toBe("parent_get_transport")
+    expect(parseParentKeywordCommand("réclamation")?.missing).toEqual(["subject", "message"])
   })
 
   it("detects locale from Arabic and English", () => {

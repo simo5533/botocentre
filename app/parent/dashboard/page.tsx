@@ -10,6 +10,7 @@ import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { PortalHorizontalServiceCard } from "@/frontend/components/portal/design/PortalHorizontalServiceCard"
+import { ParentAIAssistantCard } from "@/frontend/components/dashboard-v2/ParentAIAssistantCard"
 
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 
@@ -201,6 +202,7 @@ export default function ParentDashboardPage() {
               </CardDescription>
             </CardContent>
           </Card>
+          <ParentAIAssistantCard />
           <StaggerChildren className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <StaggerItem>
               <a href="#notes-enfants" className="block h-full">

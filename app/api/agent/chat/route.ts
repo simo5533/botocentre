@@ -14,7 +14,7 @@ const bodySchema = z
     selectedEntityType: z.string().max(80).nullable().optional(),
     selectedEntityId: z.string().max(80).nullable().optional(),
     localeHint: z.enum(["fr", "ar", "darija", "en"]).optional(),
-    portal: z.enum(["admin", "prof", "student"]).optional(),
+    portal: z.enum(["admin", "prof", "student", "parent"]).optional(),
   })
   .strict()
 
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       return errorResponse("Requête agent invalide", 400, "VALIDATION_ERROR")
     }
 
-    const session = await resolveAgentSession(parsed.data.portal as AgentPortal | undefined)
+    const session = await resolveAgentSession(parsed.data.portal as AgentPortal | undefined, req)
 
     if (session.role === "ADMIN" && session.adminRole === "PROFESSEUR") {
       return errorResponse("Utilisez l’espace professeur pour l’assistant.", 403, "WRONG_PORTAL")

@@ -548,3 +548,69 @@ export function parseStudentKeywordCommand(message: string): KeywordCommand | nu
 
   return null
 }
+
+/** Mots-clés Agent IA parent (sans LLM). */
+export function parseParentKeywordCommand(message: string): KeywordCommand | null {
+  const text = message.trim()
+  if (!text) return null
+
+  if (/r[ée]clamation|plainte|signaler|message (?:à|a) l[’'][ée]cole|contacter l[’'][ée]cole/i.test(text)) {
+    const subjectMatch = text.match(/(?:objet|sujet)\s*[:\-]\s*(.+?)(?:[.;\n]|$)/i)
+    const messageMatch = text.match(/(?:message|texte)\s*[:\-]\s*(.+)$/i)
+    const subject = subjectMatch?.[1]?.trim()
+    const body = messageMatch?.[1]?.trim()
+    if (!subject || !body) {
+      return {
+        toolName: "parent_create_reclamation",
+        args: {},
+        summary: "Envoyer une communication à l’école",
+        missing: ["subject", "message"],
+        ask: "Indiquez l’objet et le message, par ex. : objet : Absence — message : Merci de justifier l’absence de lundi.",
+      }
+    }
+    return {
+      toolName: "parent_create_reclamation",
+      args: { subject, message: body },
+      summary: "Envoyer une communication à l’école",
+    }
+  }
+
+  const downloadKind = detectDownloadDocumentKind(text)
+  if (downloadKind === "bulletin" || downloadKind === "all") {
+    return {
+      toolName: "parent_get_download_links",
+      args: { documentType: "bulletin", queryHint: text },
+      summary: "Bulletin PDF",
+    }
+  }
+
+  if (/\b(notes?|moyenne|relev[ée]|bulletin)\b/i.test(text) && !DOWNLOAD_VERB.test(text)) {
+    return { toolName: "parent_get_grades", args: {}, summary: "Notes des enfants" }
+  }
+
+  if (ABSENCE.test(text)) {
+    return { toolName: "parent_get_absences", args: {}, summary: "Absences des enfants" }
+  }
+
+  if (SCHEDULE_NOUN.test(text)) {
+    return {
+      toolName: "parent_get_schedule",
+      args: { todayOnly: TODAY_WORD.test(text) },
+      summary: "Emploi du temps",
+    }
+  }
+
+  if (/transport|bus|trajet|navette/i.test(text)) {
+    return { toolName: "parent_get_transport", args: {}, summary: "Transport scolaire" }
+  }
+
+  if (/messages?|communication/i.test(text)) {
+    return { toolName: "parent_get_messages", args: {}, summary: "Messages de classe" }
+  }
+
+  if (/enfants?|mes fils|mes filles|who am i|profil/i.test(text)) {
+    return { toolName: "parent_get_children", args: {}, summary: "Mes enfants" }
+  }
+
+  return null
+}

@@ -1,5 +1,4 @@
 import { cookies } from 'next/headers'
-import type { NextRequest } from 'next/server'
 import { verifyParentToken } from './parent/token'
 import { prisma } from './db'
 import { PARENT_AUTH_COOKIE } from './parent/auth-constants'
@@ -10,7 +9,7 @@ export interface ParentPayload {
 }
 
 /** Récupère le token depuis le cookie ou l'en-tête Authorization: Bearer (fallback si le cookie n'est pas envoyé). */
-export async function requireParent(req?: NextRequest): Promise<ParentPayload> {
+export async function requireParent(req?: Request): Promise<ParentPayload> {
   let token: string | undefined
   if (req) {
     const auth = req.headers.get('authorization')

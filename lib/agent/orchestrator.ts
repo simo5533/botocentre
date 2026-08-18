@@ -19,10 +19,11 @@ import { GLOBAL_SYSTEM_PROMPT } from "./prompts/global-system"
 import { ADMIN_SYSTEM_PROMPT } from "./prompts/admin-system"
 import { PROFESSOR_SYSTEM_PROMPT } from "./prompts/professor-system"
 import { STUDENT_SYSTEM_PROMPT } from "./prompts/student-system"
+import { PARENT_SYSTEM_PROMPT } from "./prompts/parent-system"
 import { runAdminOpenAiFallback } from "./openai-fallback"
 import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
-import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand } from "./keyword-commands"
+import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand, parseParentKeywordCommand } from "./keyword-commands"
 import { detectDownloadDocumentKind } from "./download-links"
 import {
   ABSENCE_NOUN,
@@ -56,6 +57,9 @@ function stripForbiddenArgs(args: Record<string, unknown>): Record<string, unkno
 function heuristicIntent(message: string, role: AgentRole): IntentResult {
   if (role === "STUDENT") {
     return heuristicStudentIntent(message)
+  }
+  if (role === "PARENT") {
+    return heuristicParentIntent(message)
   }
   const m = message.toLowerCase()
   const tools = listToolsForRole(role)
@@ -163,6 +167,44 @@ function heuristicStudentIntent(message: string): IntentResult {
   }
 }
 
+function heuristicParentIntent(message: string): IntentResult {
+  const m = message.toLowerCase()
+  const tools = listToolsForRole("PARENT")
+  const rules: Array<{ re: RegExp; tool: string; intent: IntentResult["intent"]; conf: number }> = [
+    { re: DOWNLOAD_VERB, tool: "parent_get_download_links", intent: "EXPORT", conf: 0.92 },
+    { re: BULLETIN_DOC, tool: "parent_get_download_links", intent: "EXPORT", conf: 0.9 },
+    { re: SCHEDULE_NOUN, tool: "parent_get_schedule", intent: "READ_DATA", conf: 0.9 },
+    { re: ABSENCE_NOUN, tool: "parent_get_absences", intent: "READ_DATA", conf: 0.9 },
+    { re: /\b(notes?|moyenne|relev[ée])\b/i, tool: "parent_get_grades", intent: "READ_DATA", conf: 0.9 },
+    { re: /transport|bus|trajet|navette/i, tool: "parent_get_transport", intent: "READ_DATA", conf: 0.9 },
+    { re: /messages?|communication/i, tool: "parent_get_messages", intent: "READ_DATA", conf: 0.86 },
+    { re: /enfants?|mes fils|mes filles|profil/i, tool: "parent_get_children", intent: "READ_DATA", conf: 0.86 },
+  ]
+  for (const r of rules) {
+    if (!r.re.test(m)) continue
+    const tool = tools.find((t) => t.name === r.tool)
+    if (!tool) continue
+    return {
+      intent: r.intent,
+      module: null,
+      entityType: null,
+      riskLevel: tool.riskLevel,
+      confidence: r.conf,
+      missingFields: [],
+      proposedTool: tool.name,
+    }
+  }
+  return {
+    intent: "UNKNOWN",
+    module: null,
+    entityType: null,
+    riskLevel: 0,
+    confidence: 0.2,
+    missingFields: [],
+    proposedTool: null,
+  }
+}
+
 function suggestionsForRole(role: AgentRole): string[] {
   switch (role) {
     case "ADMIN":
@@ -171,6 +213,8 @@ function suggestionsForRole(role: AgentRole): string[] {
       return ["Mon emploi du temps", "Mes classes"]
     case "STUDENT":
       return ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
+    case "PARENT":
+      return ["Notes de l’enfant", "télécharger bulletin", "Absences"]
     default: {
       const _exhaustive: never = role
       return _exhaustive
@@ -228,7 +272,9 @@ async function tryKeywordCommandPath(
         ? parseProfessorKeywordCommand(message)
         : context.role === "STUDENT"
           ? parseStudentKeywordCommand(message)
-          : null
+          : context.role === "PARENT"
+            ? parseParentKeywordCommand(message)
+            : null
   if (!cmd) return null
 
   if (cmd.missing?.length) {
@@ -291,7 +337,7 @@ async function tryKeywordCommandPath(
         }
       : execArgs
 
-  if (context.role === "PROFESSOR" || context.role === "STUDENT") {
+  if (context.role === "PROFESSOR" || context.role === "STUDENT" || context.role === "PARENT") {
     const profTool = getTool(cmd.toolName)
     if (!profTool) return null
     const allowed = canUseTool(profTool, context)
@@ -326,7 +372,9 @@ async function tryKeywordCommandPath(
         usedFallback: true,
         localModelAvailable: false,
         suggestions:
-          context.role === "STUDENT"
+          context.role === "PARENT"
+            ? ["Notes de l’enfant", "télécharger bulletin", "Absences"]
+            : context.role === "STUDENT"
             ? ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
             : ["mes classes", "emploi du temps", "ajoute absence"],
       }
@@ -501,7 +549,9 @@ async function planWithLocalModel(
       ? PROFESSOR_SYSTEM_PROMPT
       : context.role === "STUDENT"
         ? STUDENT_SYSTEM_PROMPT
-        : ADMIN_SYSTEM_PROMPT
+        : context.role === "PARENT"
+          ? PARENT_SYSTEM_PROMPT
+          : ADMIN_SYSTEM_PROMPT
   const catalog = toolCatalogForPrompt(context.role)
   const allowedNames = new Set(listToolsForRole(context.role).map((t) => t.name))
 
@@ -556,7 +606,7 @@ export async function runAgentChat(input: {
   const pathname = input.request.pathname || "/"
   const locale = detectLocale(input.request.message, input.request.localeHint)
   const school =
-    input.role === "STUDENT"
+    input.role === "STUDENT" || input.role === "PARENT"
       ? await resolveSchoolForStudent()
       : await resolveSchoolFromAdminId(input.userId)
 
@@ -769,6 +819,9 @@ export async function runAgentChat(input: {
     "student_explain_feature",
     "student_portal_overview",
     "student_list_sections",
+    "parent_explain_feature",
+    "parent_portal_overview",
+    "parent_list_sections",
   ])
   if (downloadKind && (toolName == null || guideTools.has(toolName))) {
     toolName =
@@ -776,7 +829,9 @@ export async function runAgentChat(input: {
         ? "professor_get_download_links"
         : context.role === "STUDENT"
           ? "student_get_download_links"
-          : "getDownloadLinks"
+          : context.role === "PARENT"
+            ? "parent_get_download_links"
+            : "getDownloadLinks"
     args = {
       ...args,
       documentType: downloadKind,
@@ -785,6 +840,14 @@ export async function runAgentChat(input: {
   }
   if (context.role === "STUDENT" && (toolName === "getDownloadLinks" || toolName === "professor_get_download_links")) {
     toolName = "student_get_download_links"
+  }
+  if (
+    context.role === "PARENT" &&
+    (toolName === "getDownloadLinks" ||
+      toolName === "student_get_download_links" ||
+      toolName === "professor_get_download_links")
+  ) {
+    toolName = "parent_get_download_links"
   }
 
   if (toolName === "admin_list_students" && !args.q) {
@@ -795,7 +858,7 @@ export async function runAgentChat(input: {
     const classId = extractClassId(input.request.message, context.selectedEntityId)
     if (classId) args = { ...args, classId }
   }
-  if (toolName === "getDownloadLinks" || toolName === "student_get_download_links") {
+  if (toolName === "getDownloadLinks" || toolName === "student_get_download_links" || toolName === "parent_get_download_links") {
     args = {
       ...args,
       queryHint: (args.queryHint as string) || input.request.message,

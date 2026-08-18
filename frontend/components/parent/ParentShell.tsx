@@ -8,6 +8,7 @@ import { PortalTopNavbar } from "@/frontend/components/portal/PortalTopNavbar"
 import { ParentMobileNav } from "@/frontend/components/parent/ParentMobileNav"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { PARENT_DASHBOARD_NAV } from "@/lib/parent-dashboard-nav"
+import { AICompanion } from "@/frontend/components/ai-companion/AICompanion"
 
 const HIDE_SHELL = ["/parent/login"]
 
@@ -68,6 +69,7 @@ export function ParentShell({ children }: { children: React.ReactNode }) {
         </main>
         <PortalConnectedFooter />
       </div>
+      <AICompanion portal="parent" />
     </div>
   )
 }
