@@ -460,7 +460,7 @@ export function AICompanion({
             dockOffset,
           )}
         >
-          <AgentIALogo size={44} className="rounded-full" priority />
+          <AgentIALogo size={44} variant="circle" priority />
           {pendingBadge && (
             <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
           )}
@@ -492,9 +492,7 @@ export function AICompanion({
             aria-hidden
           />
           <header className="flex items-start gap-3 border-b border-slate-100 bg-gradient-to-b from-[#F5F9FF] to-white px-4 py-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-[#1D6FFF]/15">
-              <AgentIALogo size={44} priority={isPageVariant} />
-            </div>
+            <AgentIALogo size={44} variant="rounded" priority={isPageVariant} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-[#0B1F44]">Agent IA BotoSchool</p>
               <div className="mt-1 flex flex-wrap gap-1.5">

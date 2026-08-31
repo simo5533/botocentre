@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { ChatLink } from "@/frontend/components/chat-core/ChatLink"
 import { cn } from "@/lib/utils"
 
 type ChatTextContentProps = {
@@ -26,7 +27,7 @@ export function ChatTextContent({ text, className, linkClassName }: ChatTextCont
 
 function renderInline(line: string, linkClassName?: string) {
   const parts: React.ReactNode[] = []
-  const re = /(\*\*(.+?)\*\*)|(\[([^\]]+)\]\(([^)]+)\))|(https?:\/\/[^\s]+)|(\/api\/[^\s)]+)/g
+  const re = /(\*\*(.+?)\*\*)|(\[([^\]]+)\]\(([^)]+)\))|(https?:\/\/[^\s]+)|(\/api\/[^\s)]+)|(\/admin\/[^\s)]+)/g
   let last = 0
   let m: RegExpExecArray | null
   let k = 0
@@ -38,37 +39,27 @@ function renderInline(line: string, linkClassName?: string) {
       parts.push(<strong key={k++}>{m[2]}</strong>)
     } else if (m[3] && m[4] && m[5]) {
       parts.push(
-        <a
-          key={k++}
-          href={m[5]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn("underline underline-offset-2 font-medium", linkClassName ?? "text-blue-600 hover:text-blue-800")}
-        >
+        <ChatLink key={k++} href={m[5]} className={linkClassName}>
           {m[4]}
-        </a>,
+        </ChatLink>,
       )
     } else if (m[6]) {
       parts.push(
-        <a
-          key={k++}
-          href={m[6]}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn("underline underline-offset-2 break-all font-medium", linkClassName ?? "text-blue-600 hover:text-blue-800")}
-        >
+        <ChatLink key={k++} href={m[6]} className={linkClassName}>
           {m[6]}
-        </a>,
+        </ChatLink>,
       )
     } else if (m[7]) {
       parts.push(
-        <a
-          key={k++}
-          href={m[7]}
-          className={cn("underline underline-offset-2 break-all font-medium", linkClassName ?? "text-blue-600 hover:text-blue-800")}
-        >
+        <ChatLink key={k++} href={m[7]} className={linkClassName}>
           {m[7]}
-        </a>,
+        </ChatLink>,
+      )
+    } else if (m[8]) {
+      parts.push(
+        <ChatLink key={k++} href={m[8]} className={linkClassName}>
+          {m[8]}
+        </ChatLink>,
       )
     }
     last = m.index + m[0].length

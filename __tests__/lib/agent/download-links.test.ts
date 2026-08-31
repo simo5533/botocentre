@@ -1,6 +1,6 @@
 import { detectDownloadDocumentKind, formatDownloadLinksForUser } from "@/lib/agent/download-links"
 import { parseKeywordCommand } from "@/lib/agent/keyword-commands"
-import { toAbsoluteAppUrl } from "@/lib/app-base-url"
+import { toAbsoluteAppUrl, isDirectDownloadUrl } from "@/lib/app-base-url"
 
 describe("download-links", () => {
   it("detects bulletin download intent", () => {
@@ -70,5 +70,13 @@ describe("download-links", () => {
     expect(toAbsoluteAppUrl("/api/admin/classes/3/schedule/export-pdf", "https://botoschool.ma")).toBe(
       "https://botoschool.ma/api/admin/classes/3/schedule/export-pdf",
     )
+  })
+
+  it("detects direct download URLs", () => {
+    expect(isDirectDownloadUrl("/api/admin/classes/25/schedule/export-pdf")).toBe(true)
+    expect(isDirectDownloadUrl("https://www.botoschool.app/api/admin/classes/25/schedule/export-pdf")).toBe(
+      true,
+    )
+    expect(isDirectDownloadUrl("/admin/classes?classId=25")).toBe(false)
   })
 })

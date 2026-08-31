@@ -54,6 +54,19 @@ export function isDirectDownloadPath(path: string): boolean {
   )
 }
 
+/** Détecte un lien PDF/export (chemin relatif ou URL absolue). */
+export function isDirectDownloadUrl(url: string): boolean {
+  const trimmed = url.trim()
+  if (!trimmed) return false
+  if (trimmed.startsWith("/")) return isDirectDownloadPath(trimmed)
+  try {
+    const { pathname } = new URL(trimmed)
+    return isDirectDownloadPath(pathname)
+  } catch {
+    return false
+  }
+}
+
 /** @deprecated use isDirectDownloadPath */
 export function isDirectPdfDownloadPath(path: string): boolean {
   return isDirectDownloadPath(path)

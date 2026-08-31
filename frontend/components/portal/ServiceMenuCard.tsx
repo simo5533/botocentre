@@ -70,7 +70,7 @@ export function ServiceMenuCard({
             alt=""
             width={20}
             height={20}
-            className="service-menu-card__glyph object-contain"
+            className="service-menu-card__glyph h-full w-full object-cover object-[50%_42%] scale-[1.12]"
             aria-hidden
           />
         ) : (

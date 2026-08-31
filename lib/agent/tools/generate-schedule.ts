@@ -1,5 +1,4 @@
 import { z } from "zod"
-import { toAbsoluteAppUrl } from "@/lib/app-base-url"
 import { classesForDownloadLinks, extractExplicitClassIdFromQuery } from "@/lib/agent/resolve-classes-for-query"
 import { autoGenerateClassSchedule, isAutoGenerateScheduleFailure, type AutoGenerateScheduleSuccess } from "@/lib/schedule-auto-generate"
 import { AGENT_PERMISSIONS } from "../permission-engine"
@@ -17,24 +16,17 @@ const generateClassScheduleSchema = z
 
 export function formatGeneratedScheduleMessage(
   result: AutoGenerateScheduleSuccess,
-  baseUrl?: string | null,
+  _baseUrl?: string | null,
 ): string {
-  const viewUrl = toAbsoluteAppUrl(`/admin/classes?classId=${result.classId}`, baseUrl)
-  const pdfUrl = toAbsoluteAppUrl(`/api/admin/classes/${result.classId}/schedule/export-pdf`, baseUrl)
-  const apiUrl = toAbsoluteAppUrl(`/api/admin/classes/${result.classId}/schedule`, baseUrl)
+  const viewPath = `/admin/classes?classId=${result.classId}`
+  const pdfPath = `/api/admin/classes/${result.classId}/schedule/export-pdf`
 
   const lines: string[] = [
     `Emploi du temps généré pour **${result.className}**${result.annee ? ` (${result.annee})` : ""}.`,
     `**${result.created}** créneau(x) créé(s).`,
     "",
-    "**Voir les créneaux :**",
-    viewUrl,
-    "",
-    "**PDF emploi du temps :**",
-    pdfUrl,
-    "",
-    "**API (JSON des créneaux) :**",
-    apiUrl,
+    `• [Voir la grille des créneaux](${viewPath})`,
+    `• [Télécharger le PDF emploi du temps](${pdfPath})`,
   ]
 
   if (result.slots.length > 0) {
