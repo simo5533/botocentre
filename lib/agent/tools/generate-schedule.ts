@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { toAbsoluteAppUrl } from "@/lib/app-base-url"
-import { classesForDownloadLinks } from "@/lib/agent/resolve-classes-for-query"
+import { classesForDownloadLinks, extractExplicitClassIdFromQuery } from "@/lib/agent/resolve-classes-for-query"
 import { autoGenerateClassSchedule, isAutoGenerateScheduleFailure, type AutoGenerateScheduleSuccess } from "@/lib/schedule-auto-generate"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
@@ -69,14 +69,20 @@ export function registerGenerateScheduleTool(): void {
     inputSchema: generateClassScheduleSchema,
     async execute(input, context) {
       const parsed = generateClassScheduleSchema.parse(input)
-      const classes = await classesForDownloadLinks(parsed.queryHint, parsed.classId)
+      const classId =
+        parsed.classId ??
+        (parsed.queryHint ? extractExplicitClassIdFromQuery(parsed.queryHint) : undefined)
+      const classes = await classesForDownloadLinks(parsed.queryHint, classId)
       if (classes.length === 0) {
+        if (classId) {
+          return { ok: false, message: `Classe #${classId} introuvable.` }
+        }
         return {
           ok: false,
           message: "Aucune classe trouvée. Précisez la classe ou l'année (ex. « génère emploi du temps 2ème année collège »).",
         }
       }
-      if (classes.length > 1 && !parsed.classId) {
+      if (classes.length > 1 && !classId) {
         const list = classes.map((c) => `• #${c.id} ${c.name}${c.annee ? ` (${c.annee})` : ""}`).join("\n")
         return {
           ok: false,

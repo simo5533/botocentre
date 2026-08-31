@@ -4,6 +4,7 @@
  */
 import { extractEmail, extractStudentNameQuery } from "@/lib/agent/entity-resolution/admin-entity-resolver"
 import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
+import { extractExplicitClassIdFromQuery } from "@/lib/agent/resolve-classes-for-query"
 import {
   ABSENCE_NOUN,
   ADD_VERB,
@@ -112,8 +113,8 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
 
   if (isGenerateScheduleTask(text)) {
     const args: Record<string, unknown> = { queryHint: text }
-    const classMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
-    if (classMatch?.[1]) args.classId = Number(classMatch[1])
+    const classId = extractExplicitClassIdFromQuery(text)
+    if (classId) args.classId = classId
     return {
       toolName: "generateClassSchedule",
       args,

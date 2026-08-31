@@ -5,9 +5,26 @@ export type ResolvedClass = { id: number; name: string; annee: string | null; fi
 
 const CLASS_SELECT = { id: true, name: true, annee: true, filiere: true } as const
 
+/** Extrait un id classe explicite (#25, classe #25, id 25…). */
+export function extractExplicitClassIdFromQuery(queryHint: string): number | undefined {
+  const text = queryHint.trim()
+  if (!text) return undefined
+
+  const classeMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
+  if (classeMatch?.[1]) return Number(classeMatch[1])
+
+  const hashMatch = text.match(/(?:^|\s)#(\d+)\b/)
+  if (hashMatch?.[1]) return Number(hashMatch[1])
+
+  const idMatch = text.match(/\bid\s*:?\s*(\d+)/i)
+  if (idMatch?.[1]) return Number(idMatch[1])
+
+  return undefined
+}
+
 function hasClassFilter(spec: ClassSpec, queryHint: string): boolean {
   if (spec.annee || spec.filiere || spec.name) return true
-  return /\bclasse\s*#?\s*\d+/i.test(queryHint)
+  return /\bclasse\s*#?\s*\d+/i.test(queryHint) || extractExplicitClassIdFromQuery(queryHint) != null
 }
 
 /** Toutes les classes (bulletin / EDT pour chaque classe). */
@@ -23,9 +40,12 @@ export async function resolveClassesFromQuery(
   queryHint?: string | null,
   explicitClassId?: number | null,
 ): Promise<ResolvedClass[]> {
-  if (explicitClassId) {
+  const classIdFromHint = queryHint ? extractExplicitClassIdFromQuery(queryHint) : undefined
+  const classId = explicitClassId ?? classIdFromHint
+
+  if (classId) {
     const c = await prisma.classe.findUnique({
-      where: { id: explicitClassId },
+      where: { id: classId },
       select: CLASS_SELECT,
     })
     return c ? [c] : []

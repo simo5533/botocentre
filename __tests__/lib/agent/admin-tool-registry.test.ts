@@ -194,6 +194,12 @@ describe("mots-clés agent", () => {
     expect(c?.args.queryHint).toMatch(/2/i)
   })
 
+  it("génère emploi du temps avec #25", () => {
+    const c = parseKeywordCommand("génère emploi du temps #25 2ème année collège")
+    expect(c?.toolName).toBe("generateClassSchedule")
+    expect(c?.args.classId).toBe(25)
+  })
+
   it("emploi du temps → liens PDF (sans LLM)", () => {
     const c = parseKeywordCommand("donne emploi temps des classe de deuxieme anne colege")
     expect(c?.toolName).toBe("getDownloadLinks")
