@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { Bot, Loader2, Mic, MicOff, Send, Volume2, VolumeX, X, Sparkles } from "lucide-react"
+import { Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react"
+import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import type { AgentChatResponse, AgentLocale, AgentTimelineStep } from "@/lib/agent/types"
 import { ChatTextContent } from "@/frontend/components/chat-core/ChatTextContent"
 import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
@@ -453,13 +454,13 @@ export function AICompanion({
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            "fixed right-4 z-[60] flex h-12 w-12 items-center justify-center rounded-full",
-            "bg-white text-[#1D6FFF] shadow-[0_8px_28px_rgba(29,111,255,0.28)]",
+            "fixed right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-full",
+            "bg-white shadow-[0_8px_28px_rgba(29,111,255,0.28)]",
             "ring-2 ring-[#1D6FFF]/25 transition hover:ring-[#1D6FFF]/45 focus-visible:outline-none focus-visible:ring-4",
             dockOffset,
           )}
         >
-          <Bot className="h-6 w-6" strokeWidth={1.75} />
+          <AgentIALogo size={44} className="rounded-full" priority />
           {pendingBadge && (
             <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
           )}
@@ -491,8 +492,8 @@ export function AICompanion({
             aria-hidden
           />
           <header className="flex items-start gap-3 border-b border-slate-100 bg-gradient-to-b from-[#F5F9FF] to-white px-4 py-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1D6FFF]/10 text-[#1D6FFF]">
-              <Sparkles className="h-5 w-5" />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-[#1D6FFF]/15">
+              <AgentIALogo size={44} priority={isPageVariant} />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-[#0B1F44]">Agent IA BotoSchool</p>

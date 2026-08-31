@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Bot, Loader2, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react"
+import { Loader2, Mic, MicOff, Send, Sparkles, Volume2, VolumeX, X } from "lucide-react"
+import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import { Button } from "@/frontend/components/ui/button"
 import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
 import {
@@ -353,8 +354,8 @@ export function AdminChatAssistant({ open, onClose, className }: AdminChatAssist
           <div className="admin-data-card portal-feather-card-no-feather mt-3 flex max-h-[min(70vh,520px)] flex-col overflow-hidden rounded-2xl border border-blue-100/60">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-3">
               <div className="flex items-center gap-2">
-                <div className="admin-ai-robot-icon scale-75">
-                  <Bot className="h-5 w-5 text-blue-600" />
+                <div className="admin-ai-robot-icon scale-75 overflow-hidden bg-white">
+                  <AgentIALogo size={36} />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-900">Agent IA</p>

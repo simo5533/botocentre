@@ -8,6 +8,7 @@ type AdminNavItem = {
   name: string
   href: string
   icon: LucideIcon
+  iconSrc?: string
 }
 
 type AdminNavSection = {
@@ -43,6 +44,7 @@ export function AdminMobileNav({
     label: entry.name,
     href: entry.href,
     icon: entry.icon,
+    iconSrc: entry.iconSrc,
     active: pathname === entry.href || pathname.startsWith(`${entry.href}/`),
   })
 

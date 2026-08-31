@@ -57,6 +57,7 @@ import { AdminHeaderToolbar } from "@/frontend/components/admin-v2/AdminHeaderTo
 import { AdminMobileNav } from "@/frontend/components/admin-v2/AdminMobileNav"
 import { AdminConstellationSvg } from "@/frontend/components/admin-v2/AdminFeatherDecor"
 import { AICompanion } from "@/frontend/components/ai-companion/AICompanion"
+import { AGENT_IA_LOGO_SRC } from "@/lib/agent-branding"
 import { cn } from "@/lib/utils"
 
 interface AdminShellProps {
@@ -71,7 +72,7 @@ interface AdminShellProps {
 
 const navigation = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Shield },
-  { name: "Agent IA", href: "/admin/agent", icon: Bot },
+  { name: "Agent IA", href: "/admin/agent", icon: Bot, iconSrc: AGENT_IA_LOGO_SRC },
   { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Élèves", href: "/admin/students", icon: Users },
   { name: "Demandes d'inscription", href: "/admin/inscriptions", icon: UserPlus },
@@ -378,6 +379,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                       key={item.href}
                       label={item.name}
                       icon={item.icon}
+                      iconSrc={item.iconSrc}
                       href={item.href}
                       active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
                       color={resolveServiceMenuColor(item.name)}

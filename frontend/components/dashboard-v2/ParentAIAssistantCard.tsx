@@ -1,7 +1,8 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Bot, Sparkles, ChevronRight } from "lucide-react"
+import { Sparkles, ChevronRight } from "lucide-react"
+import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import { PortalCardFeatherPanel } from "@/frontend/components/portal/design/PortalCardFeatherPanel"
 import { AI_FEATHER_PANEL_CLASS } from "@/lib/portal-feather"
 import { cn } from "@/lib/utils"
@@ -23,8 +24,8 @@ export function ParentAIAssistantCard() {
         <div className="relative shrink-0">
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-tl h-3.5 w-3.5 text-blue-400" />
           <Sparkles className="admin-ai-sparkle admin-ai-sparkle-br h-3 w-3 text-indigo-400" />
-          <div className="admin-ai-robot-icon">
-            <Bot className="h-7 w-7 text-blue-600" strokeWidth={1.75} />
+          <div className="admin-ai-robot-icon overflow-hidden bg-white">
+            <AgentIALogo size={44} />
           </div>
         </div>
         <div className="min-w-0 flex-1">

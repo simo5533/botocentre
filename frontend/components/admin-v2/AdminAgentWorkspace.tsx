@@ -2,15 +2,14 @@
 
 import { motion } from "framer-motion"
 import {
-  Bot,
   Download,
   Languages,
   Mic,
   Shield,
-  Sparkles,
   Zap,
 } from "lucide-react"
 import { PageHeader } from "@/frontend/components/admin-ui"
+import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import { AICompanion } from "@/frontend/components/ai-companion/AICompanion"
 import { cn } from "@/lib/utils"
 
@@ -55,8 +54,8 @@ export function AdminAgentWorkspace() {
       <PageHeader
         title={
           <span className="inline-flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1D6FFF]/10 text-[#1D6FFF]">
-              <Bot className="h-5 w-5" strokeWidth={1.75} />
+            <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-[#1D6FFF]/15">
+              <AgentIALogo size={40} priority />
             </span>
             Agent IA
           </span>
@@ -73,8 +72,8 @@ export function AdminAgentWorkspace() {
             className="portal-feather-card portal-feather-card-no-feather overflow-hidden rounded-2xl border border-[#1D6FFF]/10 bg-gradient-to-br from-[#F5F9FF] via-white to-[#EEF4FF] p-5"
           >
             <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1D6FFF] text-white shadow-[0_8px_24px_rgba(29,111,255,0.35)]">
-                <Sparkles className="h-5 w-5" />
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-[0_8px_24px_rgba(29,111,255,0.2)] ring-1 ring-[#1D6FFF]/15">
+                <AgentIALogo size={52} priority />
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#0B1F44]">Copilote intelligent</p>

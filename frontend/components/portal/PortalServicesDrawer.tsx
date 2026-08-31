@@ -17,6 +17,7 @@ export type PortalDrawerItem = {
   labelContent?: ReactNode
   href: string
   icon: LucideIcon
+  iconSrc?: string
   active: boolean
   /** Clé de couleur si le libellé affiché n'est pas représentatif */
   colorKey?: string
@@ -132,6 +133,7 @@ export function PortalServicesDrawer({
       label={entry.label}
       labelContent={entry.labelContent}
       icon={entry.icon}
+      iconSrc={entry.iconSrc}
       href={entry.href}
       active={entry.active}
       color={resolveServiceMenuColor(entry.colorKey ?? entry.label)}

@@ -6,6 +6,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import type { LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
@@ -28,6 +29,8 @@ export type ServiceMenuCardProps = {
   labelContent?: ReactNode
   description?: string
   icon: LucideIcon
+  /** Logo image (ex. Agent IA) — remplace le glyphe Lucide si présent. */
+  iconSrc?: string
   href?: string
   active?: boolean
   color?: ServiceMenuCardColor
@@ -42,6 +45,7 @@ export function ServiceMenuCard({
   labelContent,
   description,
   icon: Icon,
+  iconSrc,
   href,
   active = false,
   color = "blue",
@@ -60,7 +64,18 @@ export function ServiceMenuCard({
         )}
         aria-hidden
       >
-        <Icon className="service-menu-card__glyph" strokeWidth={active ? 2.25 : 2} />
+        {iconSrc ? (
+          <Image
+            src={iconSrc}
+            alt=""
+            width={20}
+            height={20}
+            className="service-menu-card__glyph object-contain"
+            aria-hidden
+          />
+        ) : (
+          <Icon className="service-menu-card__glyph" strokeWidth={active ? 2.25 : 2} />
+        )}
       </span>
       <span className="service-menu-card__text">
         <span className="service-menu-card__label">{labelContent ?? label}</span>
