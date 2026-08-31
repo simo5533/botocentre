@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { GraduationCap, Plus, Users, UserPlus, X, CalendarClock, Trash2, MessageSquare, Send, Building2, UserX, UserCheck, Sparkles, AlertTriangle, Upload, Loader2, FileSpreadsheet, FileText } from "lucide-react"
 import { Button } from "@/frontend/components/ui/button"
 import { Input } from "@/frontend/components/ui/input"
@@ -77,6 +78,7 @@ const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as co
 const FORM_TIME_OPTIONS = [...SCHEDULE_DISPLAY_TIME_OPTIONS] as string[]
 
 export default function AdminClassesPage() {
+  const searchParams = useSearchParams()
   const [classes, setClasses] = useState<Classe[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [createOpen, setCreateOpen] = useState(false)
@@ -130,6 +132,7 @@ export default function AdminClassesPage() {
   const [addRoomSaving, setAddRoomSaving] = useState(false)
 
   const scheduleFormRef = useRef<HTMLFormElement>(null)
+  const pendingClassIdFromUrl = useRef<number | null>(null)
   const scheduleDialogRef = useRef<HTMLDialogElement>(null)
   const createClassDialogRef = useRef<HTMLDialogElement>(null)
   const addRoomDialogRef = useRef<HTMLDialogElement>(null)
@@ -248,6 +251,51 @@ export default function AdminClassesPage() {
   useEffect(() => {
     fetchRooms()
   }, [])
+
+  const classIdParam = searchParams.get("classId")
+
+  useEffect(() => {
+    if (!classIdParam) return
+    const id = parseInt(classIdParam, 10)
+    if (isNaN(id)) return
+    pendingClassIdFromUrl.current = id
+
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(`/api/admin/classes/${id}`, { credentials: "include" })
+        const data = await res.json()
+        if (cancelled || !data.success || !data.data) return
+        const c = data.data
+        if (c.filiere && (NIVEAUX as readonly string[]).includes(c.filiere)) {
+          setFilterNiveau(c.filiere as Niveau)
+        }
+        if (c.annee) setFilterAnnee(c.annee)
+      } catch {
+        pendingClassIdFromUrl.current = null
+      }
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [classIdParam])
+
+  useEffect(() => {
+    const id = pendingClassIdFromUrl.current
+    if (!id) return
+    const found = classes.find((c) => c.id === id)
+    if (!found) return
+    pendingClassIdFromUrl.current = null
+    setSelectedClass(found)
+    setScheduleOpen(true)
+    fetch(`/api/admin/classes/${id}/schedule`, { credentials: "include" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.data)) setScheduleSlots(data.data)
+      })
+      .catch(() => undefined)
+  }, [classes, classIdParam])
 
   useEffect(() => {
     const f = async () => {

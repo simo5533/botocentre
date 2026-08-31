@@ -45,6 +45,10 @@ export const ATTEST_NOUN = /(?:attestations?|attestation|certificate|certificat|
 export const SCHEDULE_NOUN =
   /(?:emploi\s*(?:du\s*)?temps|edt|planning|horaire|schedule|timetable|time\s*table|today'?s\s*schedule|my\s*schedule|جدول|استعمال\s*الزمن|مواعيد\s*الحصص|mon\s*emploi|mes\s*cours)/i
 
+/** Génération automatique EDT (écriture). */
+export const GENERATE_SCHEDULE_VERB =
+  /(?:g[eé]n[eè]re|g[eé]n[eè]rer|g[eé]n[eè]ration|cr[eé]e|cr[eé]er|cr[eé]ation|create|generate|build|fabrique|انشئ|أنشئ|ولّد|ولد)/i
+
 export const WANT_DOC =
   /(?:je\s+veux|je\s+voudrais|j['’]aimerais|donne[- ]?moi|envoie[- ]?moi|i\s+want|give\s+me|send\s+me|بغيت|عطيني)/i
 

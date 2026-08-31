@@ -18,6 +18,7 @@ import {
   PAY_NOUN,
   PERSONNEL_NOUN,
   RANDOM_GRADES,
+  GENERATE_SCHEDULE_VERB,
   REJECT_ENROLL,
   SCHEDULE_NOUN,
   STATS_NOUN,
@@ -99,9 +100,26 @@ function isAddAbsence(text: string): boolean {
   return false
 }
 
+function isGenerateScheduleTask(text: string): boolean {
+  if (DOWNLOAD_VERB.test(text) && !GENERATE_SCHEDULE_VERB.test(text)) return false
+  if (GENERATE_SCHEDULE_VERB.test(text) && SCHEDULE_NOUN.test(text)) return true
+  return /(?:emploi|edt|planning|horaire|schedule|timetable|جدول).{0,30}(?:auto|automatique|automatic)/i.test(text)
+}
+
 export function parseKeywordCommand(message: string): KeywordCommand | null {
   const text = message.trim()
   if (!text) return null
+
+  if (isGenerateScheduleTask(text)) {
+    const args: Record<string, unknown> = { queryHint: text }
+    const classMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
+    if (classMatch?.[1]) args.classId = Number(classMatch[1])
+    return {
+      toolName: "generateClassSchedule",
+      args,
+      summary: "Générer l'emploi du temps",
+    }
+  }
 
   const downloadKind = detectDownloadDocumentKind(text)
   if (downloadKind) {

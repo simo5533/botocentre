@@ -163,6 +163,9 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
   ) {
     if (typeof data.message === "string" && data.message) return data.message
   }
+  if (toolName === "generateClassSchedule") {
+    if (typeof data.message === "string" && data.message) return data.message
+  }
   if (typeof data.message === "string" && data.message) return data.message
   return typeof result === "string" ? result : JSON.stringify(result, null, 2).slice(0, 1200)
 }

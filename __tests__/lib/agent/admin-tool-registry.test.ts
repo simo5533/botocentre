@@ -188,6 +188,12 @@ describe("mots-clés agent", () => {
     expect(c?.args.filiere).toBe("Collège")
   })
 
+  it("génère emploi du temps 2ème collège", () => {
+    const c = parseKeywordCommand("génère emploi du temps 2ème année collège")
+    expect(c?.toolName).toBe("generateClassSchedule")
+    expect(c?.args.queryHint).toMatch(/2/i)
+  })
+
   it("emploi du temps → liens PDF (sans LLM)", () => {
     const c = parseKeywordCommand("donne emploi temps des classe de deuxieme anne colege")
     expect(c?.toolName).toBe("getDownloadLinks")
@@ -248,9 +254,10 @@ describe("entity dates / paiement", () => {
 })
 
 describe("registry catalog", () => {
-  it("expose 34 outils canoniques", () => {
-    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(34)
+  it("expose 35 outils canoniques", () => {
+    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(35)
     expect(ADMIN_AGENT_TOOL_NAMES).toContain("createAbsence")
+    expect(ADMIN_AGENT_TOOL_NAMES).toContain("generateClassSchedule")
   })
 
   it("écritures risk≥2 demandent confirmation", () => {

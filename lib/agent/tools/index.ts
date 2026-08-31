@@ -1,6 +1,7 @@
 import { registerAdminReadTools } from "./admin-read"
 import { registerAdminActionTools } from "./admin-tool-registry"
 import { registerDownloadLinkTools } from "./download-links"
+import { registerGenerateScheduleTool } from "./generate-schedule"
 import { registerProfessorReadTools } from "./professor-read"
 import { registerProfessorActionTools } from "./professor-actions"
 
@@ -19,6 +20,7 @@ export function ensureAgentToolsRegistered(): void {
   registerAdminActionTools()
   registerAdminReadTools()
   registerDownloadLinkTools()
+  registerGenerateScheduleTool()
   registerProfessorReadTools()
   registerProfessorActionTools()
   registerStudentTools()

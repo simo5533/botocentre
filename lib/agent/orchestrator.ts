@@ -30,6 +30,7 @@ import {
   ATTEST_DOC,
   BULLETIN_DOC,
   DOWNLOAD_VERB,
+  GENERATE_SCHEDULE_VERB,
   SCHEDULE_NOUN,
   STATS_NOUN,
   UNPAID_NOUN,
@@ -85,6 +86,12 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
     { re: ABSENCE_NOUN, tool: role === "PROFESSOR" ? "professor_list_own_class_absences" : "listAbsences", intent: "READ_DATA", conf: 0.86 },
     { re: /calendrier|r[ée]union|calendar|events?|تقويم/i, tool: "listCalendarEvents", intent: "READ_DATA", conf: 0.86 },
     { re: /\bmassar\b/i, tool: "admin_get_massar_queue_summary", intent: "READ_DATA", conf: 0.9 },
+    {
+      re: new RegExp(`${GENERATE_SCHEDULE_VERB.source}.{0,40}${SCHEDULE_NOUN.source}|${SCHEDULE_NOUN.source}.{0,30}(?:auto|automatique)`, "i"),
+      tool: "generateClassSchedule",
+      intent: "CREATE",
+      conf: 0.93,
+    },
     { re: DOWNLOAD_VERB, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.92 },
     { re: BULLETIN_DOC, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.9 },
     { re: ATTEST_DOC, tool: role === "PROFESSOR" ? "professor_get_download_links" : "getDownloadLinks", intent: "EXPORT", conf: 0.9 },
@@ -335,7 +342,9 @@ async function tryKeywordCommandPath(
           documentType:
             (execArgs.documentType as string) || detectDownloadDocumentKind(message) || "all",
         }
-      : execArgs
+      : cmd.toolName === "generateClassSchedule"
+        ? { ...execArgs, queryHint: (execArgs.queryHint as string) || message }
+        : execArgs
 
   if (context.role === "PROFESSOR" || context.role === "STUDENT" || context.role === "PARENT") {
     const profTool = getTool(cmd.toolName)

@@ -648,6 +648,7 @@ export const ADMIN_AGENT_TOOL_NAMES = [
   "getAdminPortalOverview",
   "listAdminSections",
   "getDownloadLinks",
+  "generateClassSchedule",
 ] as const
 
 export type { ToolVerification }
