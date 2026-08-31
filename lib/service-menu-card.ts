@@ -5,6 +5,7 @@
 import type { ServiceMenuCardColor } from "@/frontend/components/portal/ServiceMenuCard"
 
 const RULES: Array<{ test: RegExp; color: ServiceMenuCardColor }> = [
+  { test: /agent|assistant ia|bot\b/i, color: "purple" },
   { test: /rapport|compte.?rendu/i, color: "purple" },
   { test: /retard/i, color: "orange" },
   { test: /note|bulletin|moyenne|grade/i, color: "orange" },

@@ -39,6 +39,7 @@ import {
   UserPlus,
   Compass,
   Images,
+  Bot,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -70,6 +71,7 @@ interface AdminShellProps {
 
 const navigation = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Shield },
+  { name: "Agent IA", href: "/admin/agent", icon: Bot },
   { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Élèves", href: "/admin/students", icon: Users },
   { name: "Demandes d'inscription", href: "/admin/inscriptions", icon: UserPlus },
@@ -116,7 +118,7 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
   {
     id: "pilotage",
     label: "Pilotage",
-    hrefs: ["/admin/dashboard", "/admin/payments"],
+    hrefs: ["/admin/dashboard", "/admin/agent", "/admin/payments"],
     collapsible: true,
   },
   {
@@ -506,7 +508,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
         </CommandList>
       </CommandDialog>
 
-      <AICompanion portal="admin" />
+      {!pathname.startsWith("/admin/agent") && <AICompanion portal="admin" />}
     </div>
   )
 }

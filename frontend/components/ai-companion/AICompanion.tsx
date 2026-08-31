@@ -57,6 +57,7 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
       emploi: "Emploi du temps",
       notes: "Notes",
       messages: "Messages",
+      agent: "Agent IA",
     }
     return map[pageModule] ?? pageModule
   }
@@ -80,6 +81,14 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
   if (pathname.includes("inscription")) {
     return ["Demandes en attente", "Approuver une inscription"]
   }
+  if (pathname.includes("/admin/agent")) {
+    return [
+      "télécharger emploi du temps 2ème année collège",
+      "Afficher les impayés",
+      "liste élèves",
+      "download schedule",
+    ]
+  }
   return ["Afficher les impayés", "télécharger bulletin", "Demandes en attente", "Lister les élèves"]
 }
 
@@ -102,16 +111,24 @@ const STUDENT_WELCOME =
 const ADMIN_WELCOME =
   "Bonjour ! Je suis l’Agent IA. Mots-clés simples : « ajoute Sara Benali sara@test.com », « supprime Omar Laasri », « montant Omar 2000 dh », « liste élèves », « impayés »."
 
+const ADMIN_PAGE_WELCOME =
+  "Bonjour ! Je suis l’Agent IA BotoSchool. Je peux exécuter des actions admin, générer des liens PDF (bulletin, emploi du temps, attestations) et répondre en français, anglais ou arabe. Ex. « télécharger emploi du temps 2ème année collège », « list students », « impayés »."
+
+export type AICompanionVariant = "fab" | "page"
+
 export function AICompanion({
   portal,
   pageContext,
+  variant = "fab",
 }: {
   portal: AICompanionPortal
   pageContext?: AIPageContext
+  variant?: AICompanionVariant
 }) {
   const pathname = usePathname() || "/"
   const panelId = useId()
-  const [open, setOpen] = useState(false)
+  const isPageVariant = variant === "page"
+  const [open, setOpen] = useState(isPageVariant)
   const [input, setInput] = useState("")
   const [busy, setBusy] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
@@ -128,7 +145,9 @@ export function AICompanion({
           ? STUDENT_WELCOME
           : portal === "prof"
           ? "Bonjour ! Je suis l’Agent IA professeur. Ex. « mes classes », « emploi du temps », « ajoute absence Omar Laasri », « note Omar 15 », « mes élèves »."
-          : ADMIN_WELCOME,
+          : isPageVariant
+            ? ADMIN_PAGE_WELCOME
+            : ADMIN_WELCOME,
     },
   ])
   const [adminSuggestions, setAdminSuggestions] = useState<string[]>([])
@@ -425,37 +444,43 @@ export function AICompanion({
 
   return (
     <>
-      <button
-        type="button"
-        aria-label="Agent IA BotoSchool"
-        title="Agent IA BotoSchool"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-        className={cn(
-          "fixed right-4 z-[60] flex h-12 w-12 items-center justify-center rounded-full",
-          "bg-white text-[#1D6FFF] shadow-[0_8px_28px_rgba(29,111,255,0.28)]",
-          "ring-2 ring-[#1D6FFF]/25 transition hover:ring-[#1D6FFF]/45 focus-visible:outline-none focus-visible:ring-4",
-          dockOffset,
-        )}
-      >
-        <Bot className="h-6 w-6" strokeWidth={1.75} />
-        {pendingBadge && (
-          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
-        )}
-      </button>
+      {!isPageVariant && (
+        <button
+          type="button"
+          aria-label="Agent IA BotoSchool"
+          title="Agent IA BotoSchool"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className={cn(
+            "fixed right-4 z-[60] flex h-12 w-12 items-center justify-center rounded-full",
+            "bg-white text-[#1D6FFF] shadow-[0_8px_28px_rgba(29,111,255,0.28)]",
+            "ring-2 ring-[#1D6FFF]/25 transition hover:ring-[#1D6FFF]/45 focus-visible:outline-none focus-visible:ring-4",
+            dockOffset,
+          )}
+        >
+          <Bot className="h-6 w-6" strokeWidth={1.75} />
+          {pendingBadge && (
+            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
+          )}
+        </button>
+      )}
 
-      {open && (
+      {(isPageVariant || open) && (
         <div
           id={panelId}
-          role="dialog"
+          role={isPageVariant ? undefined : "dialog"}
           aria-label="Agent IA BotoSchool"
           className={cn(
-            "fixed z-[61] flex flex-col overflow-hidden bg-white",
-            "border border-[#1D6FFF]/15 shadow-[0_20px_50px_rgba(15,40,90,0.18)]",
-            "inset-x-0 bottom-0 top-[8%] rounded-t-2xl",
-            "sm:inset-auto sm:bottom-24 sm:right-4 sm:top-auto sm:h-[min(640px,78dvh)] sm:w-[420px] sm:rounded-2xl",
-            portal === "prof" ? "sm:bottom-24" : "sm:bottom-24",
+            "flex flex-col overflow-hidden bg-white",
+            isPageVariant
+              ? "h-full min-h-[min(720px,calc(100dvh-14rem))] rounded-2xl border border-[#1D6FFF]/12 shadow-[0_12px_40px_rgba(15,40,90,0.08)]"
+              : cn(
+                  "fixed z-[61] border border-[#1D6FFF]/15 shadow-[0_20px_50px_rgba(15,40,90,0.18)]",
+                  "inset-x-0 bottom-0 top-[8%] rounded-t-2xl",
+                  "sm:inset-auto sm:bottom-24 sm:right-4 sm:top-auto sm:h-[min(640px,78dvh)] sm:w-[420px] sm:rounded-2xl",
+                  portal === "prof" ? "sm:bottom-24" : "sm:bottom-24",
+                ),
           )}
         >
           <audio
@@ -503,14 +528,16 @@ export function AICompanion({
                   {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
                 </button>
               )}
-              <button
-                type="button"
-                aria-label="Fermer"
-                onClick={() => setOpen(false)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {!isPageVariant && (
+                <button
+                  type="button"
+                  aria-label="Fermer"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
           </header>
 
@@ -589,7 +616,7 @@ export function AICompanion({
 
           {suggestions.length > 0 && (
             <div className="flex flex-wrap gap-1.5 border-t border-slate-100 px-3 py-2">
-              {suggestions.slice(0, 3).map((s) => (
+              {suggestions.slice(0, isPageVariant ? 5 : 3).map((s) => (
                 <button
                   key={s}
                   type="button"
