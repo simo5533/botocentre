@@ -31,16 +31,28 @@ export type GeneratedScheduleSlot = {
   professorDisplayName: string
 }
 
-export type AutoGenerateScheduleResult =
-  | {
-      ok: true
-      classId: number
-      className: string
-      annee: string | null
-      created: number
-      slots: GeneratedScheduleSlot[]
-    }
-  | { ok: false; error: string; status: number }
+export type AutoGenerateScheduleSuccess = {
+  ok: true
+  classId: number
+  className: string
+  annee: string | null
+  created: number
+  slots: GeneratedScheduleSlot[]
+}
+
+export type AutoGenerateScheduleFailure = {
+  ok: false
+  error: string
+  status: number
+}
+
+export type AutoGenerateScheduleResult = AutoGenerateScheduleSuccess | AutoGenerateScheduleFailure
+
+export function isAutoGenerateScheduleFailure(
+  result: AutoGenerateScheduleResult,
+): result is AutoGenerateScheduleFailure {
+  return result.ok === false
+}
 
 function isAnneeValide(annee: string | null): boolean {
   if (!annee) return false

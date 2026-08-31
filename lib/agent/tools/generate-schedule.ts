@@ -1,7 +1,7 @@
 import { z } from "zod"
 import { toAbsoluteAppUrl } from "@/lib/app-base-url"
 import { classesForDownloadLinks } from "@/lib/agent/resolve-classes-for-query"
-import { autoGenerateClassSchedule } from "@/lib/schedule-auto-generate"
+import { autoGenerateClassSchedule, isAutoGenerateScheduleFailure, type AutoGenerateScheduleSuccess } from "@/lib/schedule-auto-generate"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
 import type { AgentContext, AgentToolDefinition } from "../types"
@@ -16,7 +16,7 @@ const generateClassScheduleSchema = z
   .strict()
 
 export function formatGeneratedScheduleMessage(
-  result: Extract<Awaited<ReturnType<typeof autoGenerateClassSchedule>>, { ok: true }>,
+  result: AutoGenerateScheduleSuccess,
   baseUrl?: string | null,
 ): string {
   const viewUrl = toAbsoluteAppUrl(`/admin/classes?classId=${result.classId}`, baseUrl)
@@ -87,7 +87,7 @@ export function registerGenerateScheduleTool(): void {
 
       const target = classes[0]!
       const result = await autoGenerateClassSchedule(target.id, { adminId: context.userId })
-      if (!result.ok) {
+      if (isAutoGenerateScheduleFailure(result)) {
         return { ok: false, message: result.error }
       }
 

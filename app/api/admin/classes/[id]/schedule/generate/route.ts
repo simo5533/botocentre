@@ -5,7 +5,7 @@ import { type NextRequest } from "next/server"
 import { requireAdmin } from "@/lib/admin-auth"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
-import { autoGenerateClassSchedule } from "@/lib/schedule-auto-generate"
+import { autoGenerateClassSchedule, isAutoGenerateScheduleFailure } from "@/lib/schedule-auto-generate"
 
 export async function POST(
   _req: NextRequest,
@@ -18,7 +18,9 @@ export async function POST(
     if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
 
     const result = await autoGenerateClassSchedule(classId, { adminId: payload.adminId })
-    if (!result.ok) return errorResponse(result.error, result.status)
+    if (isAutoGenerateScheduleFailure(result)) {
+      return errorResponse(result.error, result.status)
+    }
     return successResponse({ created: result.created, slots: result.slots })
   } catch (e) {
     logger.error("[admin/classes/[id]/schedule/generate] POST Error", { error: e })
