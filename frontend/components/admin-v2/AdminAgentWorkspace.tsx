@@ -55,7 +55,7 @@ export function AdminAgentWorkspace() {
         title={
           <span className="inline-flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center">
-              <AgentIALogo size={40} variant="rounded" priority />
+              <AgentIALogo size={40} variant="circle" priority />
             </span>
             Agent IA
           </span>
@@ -72,7 +72,7 @@ export function AdminAgentWorkspace() {
             className="portal-feather-card portal-feather-card-no-feather overflow-hidden rounded-2xl border border-[#1D6FFF]/10 bg-gradient-to-br from-[#F5F9FF] via-white to-[#EEF4FF] p-5"
           >
             <div className="flex items-start gap-3">
-              <AgentIALogo size={52} variant="rounded" priority />
+              <AgentIALogo size={52} variant="circle" priority />
               <div>
                 <p className="text-sm font-semibold text-[#0B1F44]">Copilote intelligent</p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">

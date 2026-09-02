@@ -18,6 +18,7 @@ export type PortalDrawerItem = {
   href: string
   icon: LucideIcon
   iconSrc?: string
+  iconSrcRounded?: boolean
   active: boolean
   /** Clé de couleur si le libellé affiché n'est pas représentatif */
   colorKey?: string
@@ -134,6 +135,7 @@ export function PortalServicesDrawer({
       labelContent={entry.labelContent}
       icon={entry.icon}
       iconSrc={entry.iconSrc}
+      iconSrcRounded={entry.iconSrcRounded}
       href={entry.href}
       active={entry.active}
       color={resolveServiceMenuColor(entry.colorKey ?? entry.label)}
@@ -185,19 +187,25 @@ export function PortalServicesDrawer({
                         <div key={group.id} className="mb-1">
                           <button
                             type="button"
-                            onClick={() => toggleGroup(group.id)}
-                            className="admin-nav-section-label"
+                            onClick={() => group.collapsible !== false && toggleGroup(group.id)}
+                            className={cn(
+                              "admin-nav-section-label",
+                              group.collapsible === false && "admin-nav-section-label-static pointer-events-none",
+                            )}
                             aria-expanded={expanded}
                             aria-controls={groupId}
+                            disabled={group.collapsible === false}
                           >
                             <span>{group.label}</span>
-                            <ChevronDown
-                              className={cn(
-                                "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
-                                expanded ? "rotate-180" : "rotate-0",
-                              )}
-                              aria-hidden
-                            />
+                            {group.collapsible !== false && (
+                              <ChevronDown
+                                className={cn(
+                                  "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+                                  expanded ? "rotate-180" : "rotate-0",
+                                )}
+                                aria-hidden
+                              />
+                            )}
                           </button>
                           <div
                             id={groupId}

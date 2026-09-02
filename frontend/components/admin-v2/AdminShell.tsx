@@ -40,6 +40,7 @@ import {
   Compass,
   Images,
   Bot,
+  type LucideIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -70,9 +71,17 @@ interface AdminShellProps {
   }
 }
 
-const navigation = [
+type AdminNavItem = {
+  name: string
+  href: string
+  icon: LucideIcon
+  iconSrc?: string
+  iconSrcRounded?: boolean
+}
+
+const navigation: AdminNavItem[] = [
   { name: "Dashboard", href: "/admin/dashboard", icon: Shield },
-  { name: "Agent IA", href: "/admin/agent", icon: Bot, iconSrc: AGENT_IA_LOGO_SRC },
+  { name: "Agent IA", href: "/admin/agent", icon: Bot, iconSrc: AGENT_IA_LOGO_SRC, iconSrcRounded: true },
   { name: "Trésorerie", href: "/admin/payments", icon: Banknote },
   { name: "Élèves", href: "/admin/students", icon: Users },
   { name: "Demandes d'inscription", href: "/admin/inscriptions", icon: UserPlus },
@@ -117,9 +126,15 @@ function getNavigationForRole(role: string) {
  */
 const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: boolean }[] = [
   {
+    id: "execution",
+    label: "Exécution",
+    hrefs: ["/admin/agent"],
+    collapsible: false,
+  },
+  {
     id: "pilotage",
     label: "Pilotage",
-    hrefs: ["/admin/dashboard", "/admin/agent", "/admin/payments"],
+    hrefs: ["/admin/dashboard", "/admin/payments"],
     collapsible: true,
   },
   {
@@ -178,8 +193,6 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
     collapsible: true,
   },
 ]
-
-type AdminNavItem = (typeof navigation)[number]
 
 function buildSections(items: AdminNavItem[]) {
   const byHref = new Map(items.map((item) => [item.href, item]))
@@ -358,19 +371,25 @@ export function AdminShell({ children, admin }: AdminShellProps) {
               <div key={section.id} className="mb-0.5">
                 <button
                   type="button"
-                  onClick={() => toggleSection(section.id)}
-                  className="admin-nav-section-label"
+                  onClick={() => section.collapsible !== false && toggleSection(section.id)}
+                  className={cn(
+                    "admin-nav-section-label",
+                    section.collapsible === false && "admin-nav-section-label-static pointer-events-none",
+                  )}
                   aria-expanded={expanded}
                   aria-controls={sectionId}
+                  disabled={section.collapsible === false}
                 >
                   <span>{section.label}</span>
-                  <ChevronDown
-                    className={cn(
-                      "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
-                      expanded ? "rotate-180" : "rotate-0",
-                    )}
-                    aria-hidden
-                  />
+                  {section.collapsible !== false && (
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+                        expanded ? "rotate-180" : "rotate-0",
+                      )}
+                      aria-hidden
+                    />
+                  )}
                 </button>
 
                 <div id={sectionId} className="space-y-0" hidden={!expanded}>
@@ -380,6 +399,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
                       label={item.name}
                       icon={item.icon}
                       iconSrc={item.iconSrc}
+                      iconSrcRounded={item.iconSrcRounded}
                       href={item.href}
                       active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
                       color={resolveServiceMenuColor(item.name)}

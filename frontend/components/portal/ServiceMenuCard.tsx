@@ -31,6 +31,8 @@ export type ServiceMenuCardProps = {
   icon: LucideIcon
   /** Logo image (ex. Agent IA) — remplace le glyphe Lucide si présent. */
   iconSrc?: string
+  /** Icône image circulaire (logo Agent IA). */
+  iconSrcRounded?: boolean
   href?: string
   active?: boolean
   color?: ServiceMenuCardColor
@@ -46,6 +48,7 @@ export function ServiceMenuCard({
   description,
   icon: Icon,
   iconSrc,
+  iconSrcRounded = false,
   href,
   active = false,
   color = "blue",
@@ -61,6 +64,7 @@ export function ServiceMenuCard({
           "service-menu-card__icon",
           `service-menu-card__icon--${color}`,
           active && "service-menu-card__icon--active",
+          iconSrcRounded && "overflow-hidden !rounded-full",
         )}
         aria-hidden
       >
@@ -70,7 +74,10 @@ export function ServiceMenuCard({
             alt=""
             width={20}
             height={20}
-            className="service-menu-card__glyph h-full w-full object-cover object-[50%_42%] scale-[1.12]"
+            className={cn(
+              "service-menu-card__glyph h-full w-full object-cover object-[50%_42%] scale-[1.15]",
+              iconSrcRounded && "rounded-full",
+            )}
             aria-hidden
           />
         ) : (
