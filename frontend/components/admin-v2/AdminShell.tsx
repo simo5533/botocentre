@@ -368,7 +368,7 @@ export function AdminShell({ children, admin }: AdminShellProps) {
             const expanded = section.collapsible === false || openSections[section.id] !== false
             const sectionId = `admin-nav-section-${section.id}`
             return (
-              <div key={section.id} className="mb-0.5">
+              <div key={section.id} className="mb-0">
                 <button
                   type="button"
                   onClick={() => section.collapsible !== false && toggleSection(section.id)}

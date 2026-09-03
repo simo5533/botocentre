@@ -184,7 +184,7 @@ export function PortalServicesDrawer({
                       const expanded = group.collapsible === false || groupState[group.id] !== false
                       const groupId = `portal-drawer-group-${group.id}`
                       return (
-                        <div key={group.id} className="mb-1">
+                        <div key={group.id} className="mb-0">
                           <button
                             type="button"
                             onClick={() => group.collapsible !== false && toggleGroup(group.id)}
@@ -210,7 +210,7 @@ export function PortalServicesDrawer({
                           <div
                             id={groupId}
                             hidden={!expanded}
-                            className={cn("service-menu-nav space-y-0.5", !expanded && "hidden")}
+                            className={cn("service-menu-nav", !expanded && "hidden")}
                           >
                             {group.items.map((entry) => renderItem(entry))}
                           </div>

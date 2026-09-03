@@ -978,8 +978,8 @@
     --smc-radius: 12px;
     --smc-icon-size: 36px;
     --smc-icon-radius: 10px;
-    --smc-min-h: 48px;
-    --smc-gap: 0.625rem;
+    --smc-min-h: 44px;
+    --smc-gap: 0.5rem;
     --smc-shadow: none;
     --smc-shadow-hover: none;
 
@@ -990,7 +990,7 @@
     min-width: 0;
     align-items: center;
     gap: var(--smc-gap);
-    padding: 0.4rem 0.75rem;
+    padding: 0.28rem 0.75rem;
     border-radius: var(--smc-radius);
     border: 1px solid transparent;
     background: transparent;
@@ -1080,7 +1080,7 @@
     display: block;
     font-size: 15px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.2;
     color: var(--smc-text);
     word-break: break-word;
     overflow-wrap: anywhere;
@@ -1179,7 +1179,7 @@
   .service-menu-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.125rem;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1993,21 +1993,21 @@
 
   /** Sidebar admin — libellés et espacements plus compacts */
   .services-sidebar-admin .service-menu-nav {
-    gap: 0.12rem;
+    gap: 0.04rem;
   }
 
   .services-sidebar-admin .service-menu-card {
     --smc-icon-size: 32px;
     --smc-icon-radius: 9px;
-    --smc-min-h: 40px;
-    --smc-gap: 0.5rem;
+    --smc-min-h: 34px;
+    --smc-gap: 0.45rem;
     font-size: 13px;
-    padding: 0.28rem 0.6rem;
+    padding: 0.16rem 0.55rem;
   }
 
   .services-sidebar-admin .service-menu-card__label {
     font-size: 13px;
-    line-height: 1.25;
+    line-height: 1.15;
     font-weight: 600;
   }
 
@@ -2017,7 +2017,7 @@
   }
 
   .services-sidebar-admin .admin-nav-section-label {
-    padding: 0.2rem 0.55rem 0.05rem;
+    padding: 0.12rem 0.55rem 0;
     font-size: 10px;
     letter-spacing: 0.05em;
   }
