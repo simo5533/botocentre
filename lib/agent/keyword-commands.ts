@@ -104,7 +104,11 @@ function isAddAbsence(text: string): boolean {
 function isGenerateScheduleTask(text: string): boolean {
   if (DOWNLOAD_VERB.test(text) && !GENERATE_SCHEDULE_VERB.test(text)) return false
   if (GENERATE_SCHEDULE_VERB.test(text) && SCHEDULE_NOUN.test(text)) return true
-  return /(?:emploi|edt|planning|horaire|schedule|timetable|جدول).{0,30}(?:auto|automatique|automatic)/i.test(text)
+  if (/(?:emploi|edt|planning|horaire|schedule|timetable|جدول).{0,30}(?:auto|automatique|automatic)/i.test(text)) {
+    return true
+  }
+  if (/^(?:classe\s*)?#\s*\d+\s*$|^\d{1,6}\s*$/.test(text.trim())) return true
+  return false
 }
 
 export function parseKeywordCommand(message: string): KeywordCommand | null {
@@ -118,7 +122,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     return {
       toolName: "generateClassSchedule",
       args,
-      summary: "Générer l'emploi du temps",
+      summary: classId ? `Générer l'emploi du temps classe #${classId}` : "Générer l'emploi du temps",
     }
   }
 

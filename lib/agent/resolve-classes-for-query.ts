@@ -13,13 +13,57 @@ export function extractExplicitClassIdFromQuery(queryHint: string): number | und
   const classeMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
   if (classeMatch?.[1]) return Number(classeMatch[1])
 
-  const hashMatch = text.match(/(?:^|\s)#(\d+)\b/)
-  if (hashMatch?.[1]) return Number(hashMatch[1])
+  const hashMatches = [...text.matchAll(/#(\d+)/g)]
+  if (hashMatches.length === 1) return Number(hashMatches[0]![1])
+  if (hashMatches.length > 1) {
+    const afterClasse = text.match(/\bclasse\s*#(\d+)/i)
+    if (afterClasse?.[1]) return Number(afterClasse[1])
+    return Number(hashMatches[hashMatches.length - 1]![1])
+  }
+
+  const nMatch = text.match(/\bn[°o]?\s*(\d+)\b/i)
+  if (nMatch?.[1]) return Number(nMatch[1])
 
   const idMatch = text.match(/\bid\s*:?\s*(\d+)/i)
   if (idMatch?.[1]) return Number(idMatch[1])
 
+  const loneId = text.match(/^\s*(?:classe\s*)?(\d{1,6})\s*$/i)
+  if (loneId?.[1]) return Number(loneId[1])
+
   return undefined
+}
+
+/** Réduit une liste de classes quand le libellé ou le nom cible une seule classe. */
+export function pickUniqueClassFromCandidates(
+  queryHint: string,
+  rows: ResolvedClass[],
+): ResolvedClass[] {
+  if (rows.length <= 1) return rows
+
+  const idFromHint = extractExplicitClassIdFromQuery(queryHint)
+  if (idFromHint) {
+    const byId = rows.find((c) => c.id === idFromHint)
+    if (byId) return [byId]
+  }
+
+  const folded = foldFr(queryHint)
+
+  const byFullName = [...rows].sort((a, b) => foldFr(b.name).length - foldFr(a.name).length)
+  for (const c of byFullName) {
+    const fn = foldFr(c.name)
+    if (fn.length >= 4 && folded.includes(fn)) return [c]
+  }
+
+  for (const c of rows) {
+    const nameParts = foldFr(c.name).split(" ").filter((w) => w.length >= 2)
+    const uniquelyIdentifies = nameParts.some((part) => {
+      if (!folded.includes(part)) return false
+      return rows.filter((r) => foldFr(r.name).includes(part)).length === 1
+    })
+    if (uniquelyIdentifies) return [c]
+  }
+
+  return rows
 }
 
 function hasClassFilter(spec: ClassSpec, queryHint: string): boolean {
@@ -91,7 +135,7 @@ export async function resolveClassesFromQuery(
     rows = await listAllClasses()
   }
 
-  return rows
+  return pickUniqueClassFromCandidates(queryHint, rows)
 }
 
 /** Classes pour liens PDF — toutes si pas de filtre, sinon celles demandées. */

@@ -25,6 +25,7 @@ import { formatToolResultForUser } from "./format-tool-result"
 import { isAdminWriteMessage } from "./write-routing"
 import { parseKeywordCommand, parseProfessorKeywordCommand, parseStudentKeywordCommand, parseParentKeywordCommand } from "./keyword-commands"
 import { detectDownloadDocumentKind } from "./download-links"
+import { extractExplicitClassIdFromQuery } from "./resolve-classes-for-query"
 import {
   ABSENCE_NOUN,
   ATTEST_DOC,
@@ -875,6 +876,14 @@ export async function runAgentChat(input: {
         (args.documentType as string) ||
         detectDownloadDocumentKind(input.request.message) ||
         "all",
+    }
+  }
+  if (toolName === "generateClassSchedule") {
+    const fromMessage = extractExplicitClassIdFromQuery(input.request.message)
+    args = {
+      ...args,
+      queryHint: (args.queryHint as string) || input.request.message,
+      ...(args.classId == null && fromMessage ? { classId: fromMessage } : {}),
     }
   }
 

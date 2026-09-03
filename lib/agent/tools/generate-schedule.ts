@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { classesForDownloadLinks, extractExplicitClassIdFromQuery } from "@/lib/agent/resolve-classes-for-query"
+import { classesForDownloadLinks, extractExplicitClassIdFromQuery, pickUniqueClassFromCandidates } from "@/lib/agent/resolve-classes-for-query"
 import { autoGenerateClassSchedule, isAutoGenerateScheduleFailure, type AutoGenerateScheduleSuccess } from "@/lib/schedule-auto-generate"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
@@ -64,7 +64,10 @@ export function registerGenerateScheduleTool(): void {
       const classId =
         parsed.classId ??
         (parsed.queryHint ? extractExplicitClassIdFromQuery(parsed.queryHint) : undefined)
-      const classes = await classesForDownloadLinks(parsed.queryHint, classId)
+      let classes = await classesForDownloadLinks(parsed.queryHint, classId)
+      if (classes.length > 1 && parsed.queryHint) {
+        classes = pickUniqueClassFromCandidates(parsed.queryHint, classes)
+      }
       if (classes.length === 0) {
         if (classId) {
           return { ok: false, message: `Classe #${classId} introuvable.` }
@@ -78,12 +81,13 @@ export function registerGenerateScheduleTool(): void {
         const list = classes.map((c) => `• #${c.id} ${c.name}${c.annee ? ` (${c.annee})` : ""}`).join("\n")
         return {
           ok: false,
-          message: `Plusieurs classes correspondent. Précisez laquelle :\n${list}\n\nEx. « génère emploi du temps classe #${classes[0]!.id} ».`,
+          message: `Plusieurs classes correspondent. Précisez laquelle :\n${list}\n\nEx. « génère emploi du temps #${classes[0]!.id} » ou « génère emploi du temps 2ème collège A ».`,
           candidates: classes,
         }
       }
 
-      const target = classes[0]!
+      const target =
+        (classId ? classes.find((c) => c.id === classId) : undefined) ?? classes[0]!
       const result = await autoGenerateClassSchedule(target.id, { adminId: context.userId })
       if (isAutoGenerateScheduleFailure(result)) {
         return { ok: false, message: result.error }

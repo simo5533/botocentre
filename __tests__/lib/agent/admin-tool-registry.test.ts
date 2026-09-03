@@ -200,6 +200,12 @@ describe("mots-clés agent", () => {
     expect(c?.args.classId).toBe(25)
   })
 
+  it("génère emploi du temps avec seulement #25", () => {
+    const c = parseKeywordCommand("#25")
+    expect(c?.toolName).toBe("generateClassSchedule")
+    expect(c?.args.classId).toBe(25)
+  })
+
   it("emploi du temps → liens PDF (sans LLM)", () => {
     const c = parseKeywordCommand("donne emploi temps des classe de deuxieme anne colege")
     expect(c?.toolName).toBe("getDownloadLinks")
