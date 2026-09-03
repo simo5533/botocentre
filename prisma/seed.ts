@@ -155,10 +155,10 @@ async function main() {
     },
   })
   const demoStudent = await prisma.student.upsert({
-    where: { email: 'mohamed@ecole.ma' },
+    where: { email: 'adam@ecole.ma' },
     update: {
       password: demoStudentPassword,
-      firstName: 'Mohamed',
+      firstName: 'Adam',
       lastName: 'Alami',
       filiere: 'Collège',
       annee: '2ème année collège',
@@ -168,9 +168,9 @@ async function main() {
       isLoginBlocked: false,
     },
     create: {
-      email: 'mohamed@ecole.ma',
+      email: 'adam@ecole.ma',
       password: demoStudentPassword,
-      firstName: 'Mohamed',
+      firstName: 'Adam',
       lastName: 'Alami',
       filiere: 'Collège',
       annee: '2ème année collège',
@@ -179,15 +179,6 @@ async function main() {
       financialStatus: 'PAID',
     },
   })
-
-  // Anciens comptes démo (basma / adam) → un seul compte Mohamed
-  for (const legacyEmail of ['basma@ecole.ma', 'adam@ecole.ma'] as const) {
-    const legacy = await prisma.student.findUnique({ where: { email: legacyEmail } })
-    if (legacy && legacy.id !== demoStudent.id) {
-      await prisma.student.delete({ where: { id: legacy.id } }).catch(() => undefined)
-    }
-  }
-
   console.log('✅ Famille démo', demoStudent.email, '+', demoParent.email, '(classe', classe.name + ')')
 
   // ============================================================================
@@ -469,7 +460,7 @@ async function main() {
   console.log('✅ Attestations de test pour plusieurs étudiants')
 
   // ============================================================================
-  // 3. ATTESTATIONS DÉMO (Mohamed Alami)
+  // 3. ATTESTATIONS DÉMO (Adam Alami)
   // ============================================================================
 
   const existingAttestations = await prisma.attestationRequest.findMany({
@@ -723,7 +714,7 @@ R: Le secrétariat est ouvert du lundi au vendredi de 8h à 17h.`,
   console.log('\n📋 Comptes de test (même classe 2ème collège A) :')
   console.log('  Admin: admin@ecole.ma / admin123')
   console.log('  Prof: prof@ecole.ma / prof123  → /login (Professeur)')
-  console.log('  Élève: mohamed@ecole.ma / adam1234  → /login (Élève)')
+  console.log('  Élève: adam@ecole.ma / adam1234  → /login (Élève)')
   console.log('  Parent: parent.alami@ecole.ma / parent123  → /login (Parents)')
   console.log('  Chauffeur: chauffeur@ecole.ma / chauffeur123  → /driver/login')
   console.log('\n📋 Données remplies : classes, salles, modules/coefficients, notes validées (Maths 2ème collège A),')
