@@ -57,7 +57,7 @@ add(
   '/login',
   '1) Aller sur /login 2) Email eleve + mot de passe 3) Connexion',
   'Acceder au dashboard eleve',
-  'Compte test seed : basma@ecole.ma / password123 (si seed actif)',
+  'Compte test seed : mohamed@ecole.ma / password123 (si seed actif)',
 )
 add(
   'Parent',

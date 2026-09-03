@@ -23,17 +23,26 @@ async function main() {
   const studentPassword = await bcrypt.hash('password123', 10)
   
   const student = await prisma.student.upsert({
-    where: { email: 'basma@ecole.ma' },
-    update: {},
+    where: { email: 'mohamed@ecole.ma' },
+    update: {
+      firstName: 'Mohamed',
+      lastName: 'Alami',
+    },
     create: {
-      email: 'basma@ecole.ma',
+      email: 'mohamed@ecole.ma',
       password: studentPassword,
-      firstName: 'Basma',
-      lastName: 'Ouarid',
+      firstName: 'Mohamed',
+      lastName: 'Alami',
       filiere: 'Collège',
       annee: '2ème année collège',
     },
   })
+
+  // Ancien compte démo Basma → Mohamed (idempotent)
+  const legacyBasma = await prisma.student.findUnique({ where: { email: 'basma@ecole.ma' } })
+  if (legacyBasma && legacyBasma.id !== student.id) {
+    await prisma.student.delete({ where: { id: legacyBasma.id } }).catch(() => undefined)
+  }
 
   console.log('✅ Created/updated student:', student.email)
 
@@ -163,7 +172,7 @@ R: Le secrétariat est ouvert du lundi au vendredi de 8h à 17h.`,
 
   console.log('✨ Seed completed successfully!')
   console.log('\n📋 Demo credentials:')
-  console.log('  Student: basma@ecole.ma / password123')
+  console.log('  Student: mohamed@ecole.ma / password123')
   console.log('  Admin: admin@ecole.ma / admin123')
 }
 
