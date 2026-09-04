@@ -69,7 +69,7 @@ export function AgentComposer({
           placeholder={isListening ? "Écoute…" : "Écrire ou parler…"}
           disabled={busy || isListening}
           aria-label="Message à l'agent IA"
-          className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--agent-radius-lg)] border border-[var(--agent-border)] bg-white px-4 py-2.5 text-sm text-[var(--agent-text)] shadow-sm outline-none transition placeholder:text-[var(--agent-muted)] focus:border-[var(--agent-primary)]/40 focus:ring-2 focus:ring-[var(--agent-primary)]/15"
+          className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--agent-radius-lg)] border border-[var(--agent-border)] bg-[var(--agent-surface-elevated)] px-4 py-2.5 text-sm text-[var(--agent-text)] shadow-sm outline-none transition placeholder:text-[var(--agent-muted)] focus:border-[var(--agent-primary)]/40 focus:ring-2 focus:ring-[var(--agent-primary)]/15"
         />
         <button
           type="submit"

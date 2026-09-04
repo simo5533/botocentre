@@ -18,7 +18,7 @@ type AgentTimelineProps = {
 export function AgentTimeline({ steps }: AgentTimelineProps) {
   if (!steps.length) return null
   return (
-    <ul className="mt-2 space-y-1 rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] bg-white/90 px-2.5 py-2">
+    <ul className="mt-2 space-y-1 rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] bg-[var(--agent-surface-elevated)]/95 px-2.5 py-2">
       {steps.map((s) => (
         <li key={s.id} className="flex items-center justify-between gap-2 text-[11px] text-[var(--agent-muted)]">
           <span className="flex items-center gap-1.5">

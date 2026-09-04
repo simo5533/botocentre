@@ -26,7 +26,7 @@ export function AgentQuickActions({
               type="button"
               disabled={disabled}
               onClick={() => onSelect(s)}
-              className="shrink-0 rounded-full border border-[var(--agent-border)] bg-white px-3 py-1.5 text-[11px] font-medium text-[var(--agent-text)] transition hover:border-[var(--agent-primary)]/30 hover:bg-[var(--agent-primary-soft)]"
+              className="shrink-0 rounded-full border border-[var(--agent-border)] bg-[var(--agent-surface-elevated)] px-3 py-1.5 text-[11px] font-medium text-[var(--agent-text)] transition hover:border-[var(--agent-primary)]/30 hover:bg-[var(--agent-primary-soft)]"
             >
               {s}
             </button>

@@ -7,26 +7,26 @@
   --agent-header-text: #102a43;
   --agent-header-muted: #486581;
 
-  /* Intérieur clair — aligné portail BoToSchool */
-  --agent-bg: #f4f7fb;
-  --agent-surface: #ffffff;
-  --agent-surface-soft: #eef3f9;
+  /* Intérieur — gris-bleu doux (légèrement plus sombre) */
+  --agent-bg: #dfe8f2;
+  --agent-surface: #f2f6fa;
+  --agent-surface-soft: #d4e0ed;
   --agent-surface-elevated: #ffffff;
-  --agent-border: rgba(16, 42, 67, 0.1);
-  --agent-border-strong: rgba(16, 42, 67, 0.14);
+  --agent-border: rgba(16, 42, 67, 0.12);
+  --agent-border-strong: rgba(16, 42, 67, 0.17);
   --agent-primary: #1e63e9;
-  --agent-primary-soft: #e9f1ff;
+  --agent-primary-soft: #dce9ff;
   --agent-cyan: #1769aa;
   --agent-text: #102a43;
-  --agent-muted: #627d98;
+  --agent-muted: #5a7189;
   --agent-success: #16845b;
   --agent-warning: #b7791f;
   --agent-danger: #c83c4a;
-  --agent-user-bubble: #1e63e9;
+  --agent-user-bubble: #1a5ad4;
   --agent-radius-sm: 10px;
   --agent-radius-md: 14px;
   --agent-radius-lg: 20px;
-  --agent-shadow: 0 8px 28px rgba(15, 40, 90, 0.1);
+  --agent-shadow: 0 8px 28px rgba(15, 40, 90, 0.14);
   --agent-fab-z: 9998;
   --agent-panel-z: 9999;
 }
@@ -62,7 +62,7 @@
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(30, 99, 233, 0.06) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(30, 99, 233, 0.08) 0%, transparent 68%);
   z-index: 0;
 }
 
