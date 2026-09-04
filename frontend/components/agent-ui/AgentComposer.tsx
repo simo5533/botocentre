@@ -1,8 +1,9 @@
 "use client"
 
 import type { RefObject } from "react"
-import { Loader2, Mic, MicOff, Plus, Send } from "lucide-react"
+import { Loader2, Mic, MicOff, Send } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { AgentIconButton } from "./AgentIconButton"
 
 type AgentComposerProps = {
   input: string
@@ -31,8 +32,8 @@ export function AgentComposer({
     <div className="agent-composer-wrap px-3 pt-2 sm:px-4">
       {isListening && (
         <p className="mb-2 flex items-center gap-2 text-xs font-medium text-[var(--agent-primary)]" role="status">
-          <span className="agent-mic-pulse inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--agent-primary-soft)]">
-            <Mic className="h-4 w-4" aria-hidden />
+          <span className="agent-mic-pulse inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--agent-primary-soft)] ring-1 ring-[var(--agent-primary)]/30">
+            <Mic className="h-4 w-4" strokeWidth={2} aria-hidden />
           </span>
           Je vous écoute…
         </p>
@@ -44,30 +45,15 @@ export function AgentComposer({
           if (canSend) onSubmit()
         }}
       >
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden
-          className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--agent-border)] text-[var(--agent-muted)] sm:flex"
-          disabled
-        >
-          <Plus className="h-4 w-4" />
-        </button>
         {speechRecognitionSupported && (
-          <button
-            type="button"
-            disabled={busy}
+          <AgentIconButton
+            tone="dark"
+            icon={isListening ? MicOff : Mic}
+            label={isListening ? "Arrêter l'écoute" : "Parler"}
             onClick={onVoice}
-            aria-label={isListening ? "Arrêter l'écoute" : "Parler"}
-            className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition",
-              isListening
-                ? "agent-mic-pulse border-[var(--agent-primary)] bg-[var(--agent-primary-soft)] text-[var(--agent-primary)]"
-                : "border-[var(--agent-border)] bg-[var(--agent-surface)] text-[var(--agent-muted)] hover:bg-[var(--agent-surface-soft)]",
-            )}
-          >
-            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-          </button>
+            disabled={busy}
+            active={isListening}
+          />
         )}
         <textarea
           ref={inputRef}
@@ -83,15 +69,20 @@ export function AgentComposer({
           placeholder={isListening ? "Écoute…" : "Écrire ou parler…"}
           disabled={busy || isListening}
           aria-label="Message à l'agent IA"
-          className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--agent-radius-lg)] border border-[var(--agent-border)] bg-[var(--agent-surface-soft)] px-4 py-2.5 text-sm text-[var(--agent-text)] shadow-sm outline-none transition placeholder:text-[var(--agent-muted)] focus:border-[var(--agent-primary)]/40 focus:ring-2 focus:ring-[var(--agent-primary)]/15"
+          className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--agent-radius-lg)] border border-[var(--agent-border)] bg-[var(--agent-surface-soft)] px-4 py-2.5 text-sm text-[var(--agent-text)] shadow-inner outline-none transition placeholder:text-[var(--agent-muted)] focus:border-[var(--agent-primary)]/50 focus:ring-2 focus:ring-[var(--agent-primary)]/20"
         />
         <button
           type="submit"
           disabled={!canSend}
           aria-label="Envoyer"
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--agent-primary)] text-white transition hover:opacity-95 disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--agent-primary)]"
+          className={cn(
+            "agent-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0",
+            canSend
+              ? "bg-[var(--agent-primary)] text-white shadow-[0_4px_14px_rgba(77,141,255,0.35)] hover:brightness-110"
+              : "bg-[var(--agent-surface-elevated)] text-[var(--agent-muted)]",
+          )}
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          {busy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" strokeWidth={2} />}
         </button>
       </form>
     </div>

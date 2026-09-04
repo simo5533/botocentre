@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { usePathname } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import type { AgentChatResponse, AgentLocale, AgentTimelineStep } from "@/lib/agent/types"
@@ -157,6 +158,7 @@ export function AICompanion({
   const [hasUserInteracted, setHasUserInteracted] = useState(false)
   const [speechSupported, setSpeechSupported] = useState({ recognition: false, synthesis: false })
   const [voiceError, setVoiceError] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -171,6 +173,19 @@ export function AICompanion({
 
   const hasUserMessages = messages.some((m) => m.role === "user")
   const showEmptyState = !hasUserMessages && !busy
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (isPageVariant || !open || typeof document === "undefined") return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [open, isPageVariant])
 
   useEffect(() => {
     if (open) {
@@ -205,21 +220,6 @@ export function AICompanion({
       recognition: isSpeechRecognitionSupported(),
       synthesis: isSpeechSynthesisSupported() || isMobileDevice(),
     })
-  }, [])
-
-  useEffect(() => {
-    const handleUserInteraction = () => {
-      setHasUserInteracted(true)
-      void unlockMobileAudio()
-    }
-    window.addEventListener("click", handleUserInteraction, { once: true })
-    window.addEventListener("keydown", handleUserInteraction, { once: true })
-    window.addEventListener("touchstart", handleUserInteraction, { once: true, passive: true })
-    return () => {
-      window.removeEventListener("click", handleUserInteraction)
-      window.removeEventListener("keydown", handleUserInteraction)
-      window.removeEventListener("touchstart", handleUserInteraction)
-    }
   }, [])
 
   useEffect(() => {
@@ -469,11 +469,6 @@ export function AICompanion({
               { id: "4", icon: FileText, title: "Documents", subtitle: "Bulletins", prompt: "télécharger bulletin" },
             ]
 
-  const dockOffset =
-    portal === "admin"
-      ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-6"
-      : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6"
-
   const chatPanel = (
     <AgentShell
       id={panelId}
@@ -540,7 +535,7 @@ export function AICompanion({
       )}
 
       {voiceError && (
-        <p className="border-t border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+        <p className="border-t border-red-500/25 bg-red-950/35 px-3 py-2 text-xs text-red-300" role="alert">
           {voiceError}
         </p>
       )}
@@ -558,31 +553,41 @@ export function AICompanion({
     </AgentShell>
   )
 
+  const fabButton =
+    !isPageVariant && !open ? (
+      <button
+        type="button"
+        aria-label="Agent IA BotoSchool"
+        title="Agent IA BotoSchool"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => {
+          setOpen(true)
+          setHasUserInteracted(true)
+        }}
+        className={cn(
+          "agent-fab-trigger relative flex items-center justify-center rounded-full",
+          "bg-white shadow-[0_8px_28px_rgba(29,111,255,0.32)]",
+          "ring-2 ring-[#1D6FFF]/30 transition hover:ring-[#1D6FFF]/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1D6FFF]/40",
+        )}
+      >
+        <AgentIALogo size={40} variant="circle" priority tone="light" className="pointer-events-none" />
+        {pendingBadge && (
+          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
+        )}
+      </button>
+    ) : null
+
+  if (isPageVariant) {
+    return chatPanel
+  }
+
+  if (!mounted) return null
+
   return (
     <>
-      {!isPageVariant && (
-        <button
-          type="button"
-          aria-label="Agent IA BotoSchool"
-          title="Agent IA BotoSchool"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
-          className={cn(
-            "fixed right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-full",
-            "bg-white shadow-[0_8px_28px_rgba(29,111,255,0.28)]",
-            "ring-2 ring-[#1D6FFF]/25 transition hover:ring-[#1D6FFF]/45 focus-visible:outline-none focus-visible:ring-4",
-            dockOffset,
-          )}
-        >
-          <AgentIALogo size={44} variant="circle" priority />
-          {pendingBadge && (
-            <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
-          )}
-        </button>
-      )}
-
-      {(isPageVariant || open) && chatPanel}
+      {fabButton && createPortal(fabButton, document.body)}
+      {open && createPortal(chatPanel, document.body)}
     </>
   )
 }

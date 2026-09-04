@@ -26,7 +26,7 @@ export function AgentQuickActions({
               type="button"
               disabled={disabled}
               onClick={() => onSelect(s)}
-              className="shrink-0 rounded-full border border-[var(--agent-border)] bg-[var(--agent-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--agent-text)]"
+              className="shrink-0 rounded-full border border-[var(--agent-border)] bg-[var(--agent-surface-soft)] px-3 py-1.5 text-[11px] font-medium text-[var(--agent-text)] transition hover:border-[var(--agent-primary)]/35 hover:bg-[var(--agent-surface-elevated)]"
             >
               {s}
             </button>
@@ -44,7 +44,7 @@ export function AgentQuickActions({
           type="button"
           disabled={disabled}
           onClick={() => onSelect(s)}
-          className="rounded-full border border-[var(--agent-primary)]/20 bg-[var(--agent-primary-soft)]/60 px-2.5 py-1 text-[11px] font-medium text-[var(--agent-primary)] transition hover:bg-[var(--agent-primary-soft)] disabled:opacity-50"
+          className="rounded-full border border-[var(--agent-primary)]/25 bg-[var(--agent-primary-soft)] px-2.5 py-1 text-[11px] font-medium text-[var(--agent-primary)] transition hover:border-[var(--agent-primary)]/40 hover:bg-[var(--agent-primary-soft)] disabled:opacity-50"
         >
           {s}
         </button>

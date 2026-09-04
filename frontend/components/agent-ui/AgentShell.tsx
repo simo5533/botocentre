@@ -32,7 +32,7 @@ export function AgentShell({
       style={keyboardOffset > 0 ? { paddingBottom: keyboardOffset } : undefined}
       className={cn(
         "agent-shell",
-        isPage ? "agent-shell--page" : "agent-shell--fab-mobile sm:agent-shell--fab-desktop fixed z-[61] sm:inset-auto sm:bottom-24 sm:right-4 sm:top-auto sm:h-[min(640px,78dvh)] sm:w-[min(420px,100vw-2rem)] sm:rounded-[var(--agent-radius-lg)] sm:border sm:border-[var(--agent-border)] sm:shadow-[var(--agent-shadow)]",
+        isPage ? "agent-shell--page" : "agent-shell--fab-mobile agent-panel-portal fixed sm:inset-auto sm:bottom-24 sm:right-4 sm:top-auto sm:h-[min(640px,78dvh)] sm:w-[min(420px,100vw-2rem)] sm:rounded-[var(--agent-radius-lg)] sm:border sm:border-[var(--agent-border-strong)] sm:shadow-[var(--agent-shadow)]",
         !isPage && "inset-x-0 bottom-0 top-0 sm:top-auto",
         className,
       )}

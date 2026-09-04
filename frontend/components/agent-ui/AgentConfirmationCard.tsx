@@ -16,7 +16,7 @@ export function AgentConfirmationCard({
   onCancel,
 }: AgentConfirmationCardProps) {
   return (
-    <div className="mt-3 rounded-[var(--agent-radius-md)] border border-[var(--agent-warning)]/35 bg-[#fffbf0] p-3">
+    <div className="mt-3 rounded-[var(--agent-radius-md)] border border-[var(--agent-warning)]/35 bg-[#2a2418] p-3">
       <div className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--agent-warning)]" aria-hidden />
         <div className="min-w-0 flex-1">
@@ -32,7 +32,7 @@ export function AgentConfirmationCard({
           type="button"
           disabled={busy}
           onClick={onCancel}
-          className="min-h-[44px] flex-1 rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] px-4 py-2 text-sm font-medium text-[var(--agent-text)] hover:bg-white sm:flex-none"
+          className="min-h-[44px] flex-1 rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] px-4 py-2 text-sm font-medium text-[var(--agent-text)] hover:bg-[var(--agent-surface-elevated)] sm:flex-none"
         >
           Annuler
         </button>

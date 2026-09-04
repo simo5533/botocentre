@@ -59,7 +59,7 @@ export function AgentMessage({
     >
       {!isUser && (
         <div className="mt-0.5 shrink-0">
-          <AgentIALogo size={28} variant="circle" />
+          <AgentIALogo size={30} variant="circle" tone="dark" />
         </div>
       )}
       <div className={cn("max-w-[min(100%,520px)]", isUser && "ml-auto")}>
@@ -67,11 +67,11 @@ export function AgentMessage({
           className={cn(
             "rounded-[var(--agent-radius-md)] px-3.5 py-2.5 text-sm leading-relaxed",
             isUser
-              ? "bg-[var(--agent-primary)] text-white"
+              ? "bg-[var(--agent-user-bubble)] text-white shadow-sm"
               : cn(
                   "bg-[var(--agent-surface-soft)] text-[var(--agent-text)] ring-1 ring-[var(--agent-border)]",
-                  !isUser && isErrorLikeMessage(message.content) && "ring-[var(--agent-danger)]/25 bg-[#fef8f8]",
-                  !isUser && isSuccessActionMessage(message.content) && "ring-[var(--agent-success)]/20",
+                  !isUser && isErrorLikeMessage(message.content) && "ring-[var(--agent-danger)]/40 bg-[#2a1a1f]",
+                  !isUser && isSuccessActionMessage(message.content) && "ring-[var(--agent-success)]/30 bg-[#142820]",
                 ),
           )}
         >
@@ -79,7 +79,7 @@ export function AgentMessage({
             text={message.content}
             className="text-sm"
             linkClassName={
-              isUser ? "text-white/95 underline hover:text-white" : "text-[var(--agent-primary)] hover:underline"
+              isUser ? "text-white/95 underline hover:text-white" : "text-[var(--agent-cyan)] hover:underline"
             }
           />
 
@@ -118,9 +118,9 @@ export function AgentMessage({
             <button
               type="button"
               onClick={() => onSpeak(message.content)}
-              className="mt-1.5 flex min-h-[36px] items-center gap-1 rounded-[var(--agent-radius-sm)] px-1 text-[11px] font-medium text-[var(--agent-muted)] hover:text-[var(--agent-primary)]"
+              className="mt-1.5 inline-flex h-9 min-h-[36px] items-center gap-1.5 rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] bg-[var(--agent-surface-soft)] px-2.5 text-[11px] font-medium text-[var(--agent-muted)] transition hover:border-[var(--agent-primary)]/30 hover:bg-[var(--agent-surface-elevated)] hover:text-[var(--agent-primary)]"
             >
-              <Volume2 className="h-3 w-3" aria-hidden />
+              <Volume2 className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
               Relire
             </button>
           )}

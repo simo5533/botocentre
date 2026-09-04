@@ -4016,6 +4016,11 @@
   [role="button"]:not(:has(> :not(svg))) {
     min-width: 44px;
   }
+
+  .agent-fab-trigger,
+  .agent-icon-btn {
+    min-width: unset;
+  }
 }
 
 @layer components {

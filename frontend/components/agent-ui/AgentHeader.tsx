@@ -3,6 +3,7 @@
 import { Volume2, VolumeX, X } from "lucide-react"
 import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import type { AICompanionPortal } from "./types"
+import { AgentIconButton } from "./AgentIconButton"
 
 type AgentHeaderProps = {
   portal: AICompanionPortal
@@ -37,51 +38,43 @@ export function AgentHeader({
   onClose,
 }: AgentHeaderProps) {
   return (
-    <header className="flex shrink-0 items-center gap-2.5 border-b border-[var(--agent-border)] bg-gradient-to-b from-[var(--agent-surface-soft)] to-[var(--agent-surface)] px-3 py-2.5 sm:px-4 sm:py-3">
+    <header className="agent-header--light flex shrink-0 items-center gap-2.5 px-3 py-2.5 sm:px-4 sm:py-3">
       <div className="relative shrink-0">
-        <AgentIALogo size={isPageVariant ? 40 : 36} variant="rounded" priority={isPageVariant} />
+        <AgentIALogo size={isPageVariant ? 40 : 36} variant="rounded" priority={isPageVariant} tone="light" />
         {pendingBadge && (
-          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--agent-warning)] ring-2 ring-white" />
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-2 ring-white" />
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-[var(--agent-text)]">Agent IA BotoSchool</p>
-        <p className="truncate text-[11px] text-[var(--agent-muted)]">
+        <p className="truncate text-sm font-semibold text-[var(--agent-header-text)]">Agent IA BotoSchool</p>
+        <p className="truncate text-[11px] text-[var(--agent-header-muted)]">
           {PORTAL_LABEL[portal]}
           {contextBadge ? ` · ${contextBadge}` : ""}
           {ready && (
-            <span className="ml-1 inline-flex items-center gap-1 text-[var(--agent-success)]">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--agent-success)]" aria-hidden />
+            <span className="ml-1 inline-flex items-center gap-1 font-medium text-emerald-600">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
               Prêt
             </span>
           )}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-1">
         {modelHint && (
           <span className="mr-1 hidden rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 ring-1 ring-amber-200 sm:inline">
             Hors modèle local
           </span>
         )}
         {speechSynthesisSupported && (
-          <button
-            type="button"
-            aria-label={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
+          <AgentIconButton
+            tone="light"
+            icon={voiceEnabled ? Volume2 : VolumeX}
+            label={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
             onClick={onToggleVoice}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--agent-radius-sm)] text-[var(--agent-muted)] hover:bg-[var(--agent-surface-soft)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--agent-primary)]"
-          >
-            {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-          </button>
+            active={voiceEnabled}
+          />
         )}
         {!isPageVariant && onClose && (
-          <button
-            type="button"
-            aria-label="Fermer l'agent"
-            onClick={onClose}
-            className="flex h-11 w-11 items-center justify-center rounded-[var(--agent-radius-sm)] text-[var(--agent-muted)] hover:bg-[var(--agent-surface-soft)]"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <AgentIconButton tone="light" icon={X} label="Fermer l'agent" onClick={onClose} />
         )}
       </div>
     </header>
