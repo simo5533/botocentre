@@ -18,7 +18,7 @@ export function AgentEmptyState({ actions, onAction, disabled }: AgentEmptyState
           aria-hidden
         />
         <div className="agent-mascot-float relative">
-          <AgentIALogo size={72} variant="circle" priority tone="dark" />
+          <AgentIALogo size={72} variant="circle" priority tone="light" />
         </div>
       </div>
       <h2 className="mt-5 text-lg font-semibold text-[var(--agent-text)]">Que souhaitez-vous faire ?</h2>
@@ -32,7 +32,7 @@ export function AgentEmptyState({ actions, onAction, disabled }: AgentEmptyState
             type="button"
             disabled={disabled}
             onClick={() => onAction(prompt)}
-            className="flex min-h-[72px] flex-col items-start rounded-[var(--agent-radius-md)] border border-[var(--agent-border)] bg-[var(--agent-surface-soft)] p-3 text-left transition hover:border-[var(--agent-primary)]/40 hover:bg-[var(--agent-surface-elevated)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--agent-primary)] disabled:opacity-50"
+            className="flex min-h-[72px] flex-col items-start rounded-[var(--agent-radius-md)] border border-[var(--agent-border)] bg-white p-3 text-left transition hover:border-[var(--agent-primary)]/30 hover:bg-[var(--agent-primary-soft)]/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--agent-primary)] disabled:opacity-50"
           >
             <span className="mb-1.5 flex h-8 w-8 items-center justify-center rounded-[var(--agent-radius-sm)] bg-[var(--agent-primary-soft)] text-[var(--agent-primary)]">
               <Icon className="h-4 w-4" strokeWidth={2} aria-hidden />

@@ -28,7 +28,7 @@ export function AgentScheduleCard({ schedule }: AgentScheduleCardProps) {
         {schedule.viewHref && (
           <Link
             href={schedule.viewHref}
-            className="rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] px-3 py-1.5 text-xs font-medium text-[var(--agent-text)] hover:bg-[var(--agent-surface-elevated)]"
+            className="rounded-[var(--agent-radius-sm)] border border-[var(--agent-border)] px-3 py-1.5 text-xs font-medium text-[var(--agent-text)] hover:bg-[var(--agent-surface-soft)]"
           >
             Voir la grille
           </Link>

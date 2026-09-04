@@ -69,7 +69,7 @@ export function AgentComposer({
           placeholder={isListening ? "Écoute…" : "Écrire ou parler…"}
           disabled={busy || isListening}
           aria-label="Message à l'agent IA"
-          className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--agent-radius-lg)] border border-[var(--agent-border)] bg-[var(--agent-surface-soft)] px-4 py-2.5 text-sm text-[var(--agent-text)] shadow-inner outline-none transition placeholder:text-[var(--agent-muted)] focus:border-[var(--agent-primary)]/50 focus:ring-2 focus:ring-[var(--agent-primary)]/20"
+          className="max-h-28 min-h-[44px] flex-1 resize-none rounded-[var(--agent-radius-lg)] border border-[var(--agent-border)] bg-white px-4 py-2.5 text-sm text-[var(--agent-text)] shadow-sm outline-none transition placeholder:text-[var(--agent-muted)] focus:border-[var(--agent-primary)]/40 focus:ring-2 focus:ring-[var(--agent-primary)]/15"
         />
         <button
           type="submit"
@@ -79,7 +79,7 @@ export function AgentComposer({
             "agent-icon-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0",
             canSend
               ? "bg-[var(--agent-primary)] text-white shadow-[0_4px_14px_rgba(77,141,255,0.35)] hover:brightness-110"
-              : "bg-[var(--agent-surface-elevated)] text-[var(--agent-muted)]",
+              : "bg-[var(--agent-surface-soft)] text-[var(--agent-muted)]",
           )}
         >
           {busy ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <Send className="h-[18px] w-[18px]" strokeWidth={2} />}

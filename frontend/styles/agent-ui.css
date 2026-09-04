@@ -7,26 +7,26 @@
   --agent-header-text: #102a43;
   --agent-header-muted: #486581;
 
-  /* Intérieur — slate navy adouci (moins sombre) */
-  --agent-bg: #1a2d48;
-  --agent-surface: #213552;
-  --agent-surface-soft: #283f60;
-  --agent-surface-elevated: #314a6e;
-  --agent-border: rgba(148, 163, 184, 0.22);
-  --agent-border-strong: rgba(148, 163, 184, 0.3);
-  --agent-primary: #5b9aff;
-  --agent-primary-soft: rgba(91, 154, 255, 0.16);
-  --agent-cyan: #5ec8f7;
-  --agent-text: #eef3f9;
-  --agent-muted: #a8b8cc;
-  --agent-success: #3dd9a4;
-  --agent-warning: #fcd34d;
-  --agent-danger: #fb8a8a;
-  --agent-user-bubble: #3b82f6;
+  /* Intérieur clair — aligné portail BoToSchool */
+  --agent-bg: #f4f7fb;
+  --agent-surface: #ffffff;
+  --agent-surface-soft: #eef3f9;
+  --agent-surface-elevated: #ffffff;
+  --agent-border: rgba(16, 42, 67, 0.1);
+  --agent-border-strong: rgba(16, 42, 67, 0.14);
+  --agent-primary: #1e63e9;
+  --agent-primary-soft: #e9f1ff;
+  --agent-cyan: #1769aa;
+  --agent-text: #102a43;
+  --agent-muted: #627d98;
+  --agent-success: #16845b;
+  --agent-warning: #b7791f;
+  --agent-danger: #c83c4a;
+  --agent-user-bubble: #1e63e9;
   --agent-radius-sm: 10px;
   --agent-radius-md: 14px;
   --agent-radius-lg: 20px;
-  --agent-shadow: 0 12px 36px rgba(15, 30, 55, 0.28);
+  --agent-shadow: 0 8px 28px rgba(15, 40, 90, 0.1);
   --agent-fab-z: 9998;
   --agent-panel-z: 9999;
 }
@@ -62,7 +62,7 @@
   width: 160px;
   height: 160px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(91, 154, 255, 0.1) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(30, 99, 233, 0.06) 0%, transparent 68%);
   z-index: 0;
 }
 
@@ -157,13 +157,13 @@
 
 .agent-icon-btn--dark {
   color: var(--agent-muted);
-  background: var(--agent-surface-soft);
+  background: var(--agent-surface);
   border-color: var(--agent-border);
 }
 
 .agent-icon-btn--dark:hover {
-  color: var(--agent-text);
-  background: var(--agent-surface-elevated);
+  color: var(--agent-primary);
+  background: var(--agent-primary-soft);
 }
 
 @media (max-width: 639px) {
@@ -235,10 +235,10 @@
 @keyframes agent-mic-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(77, 141, 255, 0.45);
+    box-shadow: 0 0 0 0 rgba(30, 99, 233, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(77, 141, 255, 0);
+    box-shadow: 0 0 0 8px rgba(30, 99, 233, 0);
   }
 }
 

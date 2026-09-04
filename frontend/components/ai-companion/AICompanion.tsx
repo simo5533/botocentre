@@ -535,7 +535,7 @@ export function AICompanion({
       )}
 
       {voiceError && (
-        <p className="border-t border-red-400/25 bg-red-900/25 px-3 py-2 text-xs text-red-200" role="alert">
+        <p className="border-t border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
           {voiceError}
         </p>
       )}
