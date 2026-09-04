@@ -23,7 +23,7 @@ const VARIANT_CLASS: Record<AgentIALogoVariant, string> = {
 
 const TONE_CLASS: Record<AgentIALogoTone, string> = {
   light: "bg-gradient-to-br from-[#f5f9ff] via-white to-[#dceaff] ring-1 ring-[#1e63e9]/20 shadow-[0_2px_8px_rgba(30,99,233,0.12)]",
-  dark: "bg-gradient-to-br from-[#1a2840] via-[#152238] to-[#0f1a2e] ring-1 ring-white/10 shadow-[0_2px_10px_rgba(0,0,0,0.25)]",
+  dark: "bg-gradient-to-br from-[#2e4668] via-[#283f60] to-[#223552] ring-1 ring-white/12 shadow-[0_2px_10px_rgba(15,30,55,0.18)]",
 }
 
 export function AgentIALogo({

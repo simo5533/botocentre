@@ -70,8 +70,8 @@ export function AgentMessage({
               ? "bg-[var(--agent-user-bubble)] text-white shadow-sm"
               : cn(
                   "bg-[var(--agent-surface-soft)] text-[var(--agent-text)] ring-1 ring-[var(--agent-border)]",
-                  !isUser && isErrorLikeMessage(message.content) && "ring-[var(--agent-danger)]/40 bg-[#2a1a1f]",
-                  !isUser && isSuccessActionMessage(message.content) && "ring-[var(--agent-success)]/30 bg-[#142820]",
+                  !isUser && isErrorLikeMessage(message.content) && "ring-[var(--agent-danger)]/35 bg-[#3d2a32]",
+                  !isUser && isSuccessActionMessage(message.content) && "ring-[var(--agent-success)]/28 bg-[#1e3d34]",
                 ),
           )}
         >

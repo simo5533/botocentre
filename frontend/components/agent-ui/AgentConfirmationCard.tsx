@@ -16,7 +16,7 @@ export function AgentConfirmationCard({
   onCancel,
 }: AgentConfirmationCardProps) {
   return (
-    <div className="mt-3 rounded-[var(--agent-radius-md)] border border-[var(--agent-warning)]/35 bg-[#2a2418] p-3">
+    <div className="mt-3 rounded-[var(--agent-radius-md)] border border-[var(--agent-warning)]/35 bg-[#3a3428] p-3">
       <div className="flex items-start gap-2">
         <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--agent-warning)]" aria-hidden />
         <div className="min-w-0 flex-1">
