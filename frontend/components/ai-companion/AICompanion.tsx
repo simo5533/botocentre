@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { usePathname } from "next/navigation"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
 import { Loader2 } from "lucide-react"
 import type { AgentChatResponse, AgentLocale, AgentTimelineStep } from "@/lib/agent/types"
 import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
@@ -140,6 +141,7 @@ export function AICompanion({
   variant?: AICompanionVariant
 }) {
   const pathname = usePathname() || "/"
+  const router = useRouter()
   const panelId = useId()
   const isPageVariant = variant === "page"
   const [open, setOpen] = useState(isPageVariant)
@@ -258,11 +260,23 @@ export function AICompanion({
     return () => clearTimeout(timer)
   }, [messages, busy, open, voiceEnabled, hasUserInteracted, speakAnswer])
 
+  const openCompanion = useCallback(() => {
+    if (portal === "admin") {
+      router.push("/admin/agent")
+      return
+    }
+    setOpen(true)
+    setHasUserInteracted(true)
+  }, [portal, router])
+
   useEffect(() => {
-    const onOpen = () => setOpen(true)
-    window.addEventListener("botoschool:open-agent", onOpen)
-    return () => window.removeEventListener("botoschool:open-agent", onOpen)
-  }, [])
+    window.addEventListener("botoschool:open-agent", openCompanion)
+    return () => window.removeEventListener("botoschool:open-agent", openCompanion)
+  }, [openCompanion])
+
+  useEffect(() => {
+    if (!isPageVariant) setOpen(false)
+  }, [pathname, isPageVariant])
 
   useEffect(() => {
     if (!open || portal !== "admin") return
@@ -553,29 +567,58 @@ export function AICompanion({
     </AgentShell>
   )
 
+  const fabClassName = cn(
+    "agent-fab-trigger relative flex items-center justify-center rounded-full",
+    "bg-white shadow-[0_8px_28px_rgba(29,111,255,0.32)]",
+    "ring-2 ring-[#1D6FFF]/30 transition hover:ring-[#1D6FFF]/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1D6FFF]/40",
+  )
+
+  const fabContent = (
+    <>
+      <AgentIALogo size={40} variant="circle" priority tone="light" className="pointer-events-none" />
+      {pendingBadge && (
+        <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
+      )}
+    </>
+  )
+
   const fabButton =
     !isPageVariant && !open ? (
-      <button
-        type="button"
-        aria-label="Agent IA BotoSchool"
-        title="Agent IA BotoSchool"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          setOpen(true)
-          setHasUserInteracted(true)
-        }}
-        className={cn(
-          "agent-fab-trigger relative flex items-center justify-center rounded-full",
-          "bg-white shadow-[0_8px_28px_rgba(29,111,255,0.32)]",
-          "ring-2 ring-[#1D6FFF]/30 transition hover:ring-[#1D6FFF]/50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#1D6FFF]/40",
-        )}
-      >
-        <AgentIALogo size={40} variant="circle" priority tone="light" className="pointer-events-none" />
-        {pendingBadge && (
-          <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />
-        )}
-      </button>
+      portal === "admin" ? (
+        <Link
+          href="/admin/agent"
+          aria-label="Agent IA BotoSchool"
+          title="Agent IA BotoSchool"
+          className={fabClassName}
+        >
+          {fabContent}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          aria-label="Agent IA BotoSchool"
+          title="Agent IA BotoSchool"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={openCompanion}
+          className={fabClassName}
+        >
+          {fabContent}
+        </button>
+      )
+    ) : null
+
+  const fabPanel =
+    open && !isPageVariant ? (
+      <>
+        <button
+          type="button"
+          aria-label="Fermer l'agent"
+          className="agent-panel-backdrop"
+          onClick={() => setOpen(false)}
+        />
+        {chatPanel}
+      </>
     ) : null
 
   if (isPageVariant) {
@@ -587,7 +630,7 @@ export function AICompanion({
   return (
     <>
       {fabButton && createPortal(fabButton, document.body)}
-      {open && createPortal(chatPanel, document.body)}
+      {fabPanel && createPortal(fabPanel, document.body)}
     </>
   )
 }

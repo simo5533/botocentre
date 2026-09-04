@@ -130,6 +130,25 @@
   z-index: var(--agent-panel-z);
 }
 
+.agent-panel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--agent-fab-z) - 1);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background: rgba(16, 42, 67, 0.42);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+@media (min-width: 640px) {
+  .agent-panel-backdrop {
+    background: rgba(16, 42, 67, 0.18);
+  }
+}
+
 .agent-icon-btn {
   display: inline-flex;
   align-items: center;
