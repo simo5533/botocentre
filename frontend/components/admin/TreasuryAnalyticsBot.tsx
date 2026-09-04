@@ -20,9 +20,20 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { Bot, FileDown, Loader2, RefreshCw, Sparkles } from "lucide-react"
-import { Button } from "@/frontend/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
+import {
+  AlertCircle,
+  Bot,
+  CheckCircle2,
+  FileDown,
+  Landmark,
+  Loader2,
+  Percent,
+  RefreshCw,
+  Sparkles,
+  Users,
+  Wallet,
+} from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 type AnalyticsPayload = {
   yearMonth: string
@@ -56,6 +67,8 @@ type AnalyticsPayload = {
 }
 
 const PIE_COLORS = ["#1D6FFF", "#0D9F7A", "#E67A2E", "#7C4DFF", "#E04080", "#0891B2"]
+
+type KpiVariant = "neutral" | "success" | "warning" | "accent" | "finance" | "finance-secondary"
 
 function formatDh(n: number): string {
   return `${n.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} DH`
@@ -130,32 +143,57 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
     }
   }
 
+  const kpiItems: Array<{ label: string; value: string; variant: KpiVariant; icon: LucideIcon }> = data
+    ? [
+        { label: "Élèves", value: String(data.kpis.studentCount), variant: "neutral", icon: Users },
+        { label: "Payés", value: String(data.kpis.paidThisMonthCount), variant: "success", icon: CheckCircle2 },
+        { label: "Non payés", value: String(data.kpis.unpaidThisMonthCount), variant: "warning", icon: AlertCircle },
+        { label: "Taux", value: `${data.kpis.collectionRatePct.toFixed(1)}%`, variant: "accent", icon: Percent },
+        { label: "Net mois", value: formatDh(data.kpis.monthNetAmount), variant: "finance", icon: Wallet },
+        { label: "Cumul net", value: formatDh(data.kpis.lifetimeNetAmount), variant: "finance-secondary", icon: Landmark },
+      ]
+    : []
+
   return (
-    <Card className="admin-data-card overflow-hidden border-blue-100/80">
-      <CardHeader className="gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-md">
+    <section aria-label="Bot comptable trésorerie" className="admin-treasury-bot">
+      <header className="admin-treasury-bot__header">
+        <div className="min-w-0">
+          <div className="admin-treasury-bot__title-row">
+            <span className="admin-treasury-bot__icon" aria-hidden="true">
               <Bot className="h-5 w-5" />
             </span>
-            Bot comptable — tableau de bord
-          </CardTitle>
-          <CardDescription>
+            <div className="min-w-0">
+              <h2 className="admin-treasury-bot__title">Bot comptable</h2>
+              <p className="admin-treasury-bot__subtitle">Tableau de bord financier</p>
+            </div>
+          </div>
+          <p className="admin-treasury-bot__desc">
             Indicateurs, diagrammes et analyse automatiques des paiements (style Power BI / Tableau). Export PDF du rapport.
-          </CardDescription>
+          </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" size="sm" className="gap-2" onClick={load} disabled={loading}>
+        <div className="admin-treasury-bot__actions">
+          <button
+            type="button"
+            className="admin-treasury-btn admin-treasury-btn--secondary"
+            onClick={load}
+            disabled={loading}
+          >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             Actualiser
-          </Button>
-          <Button type="button" size="sm" className="gap-2" onClick={downloadPdf} disabled={pdfLoading || !data}>
+          </button>
+          <button
+            type="button"
+            className="admin-treasury-btn admin-treasury-btn--primary"
+            onClick={downloadPdf}
+            disabled={pdfLoading || !data}
+          >
             {pdfLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
             Rapport PDF
-          </Button>
+          </button>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
+      </header>
+
+      <div className="admin-treasury-bot__body">
         {error && <p className="text-sm text-red-600">{error}</p>}
         {loading && !data ? (
           <p className="flex items-center gap-2 text-sm text-slate-500">
@@ -163,43 +201,44 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
           </p>
         ) : data ? (
           <>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-              {[
-                { label: "Élèves", value: String(data.kpis.studentCount) },
-                { label: "Payés", value: String(data.kpis.paidThisMonthCount) },
-                { label: "Non payés", value: String(data.kpis.unpaidThisMonthCount) },
-                { label: "Taux", value: `${data.kpis.collectionRatePct.toFixed(1)}%` },
-                { label: "Net mois", value: formatDh(data.kpis.monthNetAmount) },
-                { label: "Cumul net", value: formatDh(data.kpis.lifetimeNetAmount) },
-              ].map((k) => (
-                <div
-                  key={k.label}
-                  className="rounded-2xl border border-white/80 bg-gradient-to-br from-white to-blue-50/90 px-3 py-3 shadow-sm"
-                >
-                  <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{k.label}</p>
-                  <p className="mt-1 text-sm font-bold text-[#102A63] tabular-nums">{k.value}</p>
-                </div>
-              ))}
+            <div className="admin-treasury-bot-kpi-grid">
+              {kpiItems.map((k) => {
+                const Icon = k.icon
+                return (
+                  <div
+                    key={k.label}
+                    className={`admin-treasury-bot-kpi admin-treasury-bot-kpi--${k.variant}`}
+                  >
+                    <div className="admin-treasury-bot-kpi__head">
+                      <span className="admin-treasury-bot-kpi__icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <p className="admin-treasury-bot-kpi__label">{k.label}</p>
+                    </div>
+                    <p className="admin-treasury-bot-kpi__value">{k.value}</p>
+                  </div>
+                )
+              })}
             </div>
 
-            <div className="rounded-2xl border border-violet-100 bg-gradient-to-br from-violet-50/80 to-white p-4 shadow-sm">
-              <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#102A63]">
-                <Sparkles className="h-4 w-4 text-violet-600" />
+            <div className="admin-treasury-bot-insight">
+              <p className="admin-treasury-bot-insight__title">
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 Analyse du bot
               </p>
-              <ul className="space-y-1.5 text-sm text-slate-700">
+              <ul className="admin-treasury-bot-insight__list">
                 {data.insights.map((line) => (
-                  <li key={line} className="flex gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-500" aria-hidden />
+                  <li key={line} className="admin-treasury-bot-insight__item">
+                    <span className="admin-treasury-bot-insight__bullet" aria-hidden="true" />
                     <span>{line}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="rounded-2xl border border-slate-100 bg-white/90 p-3 shadow-sm">
-                <p className="mb-2 text-sm font-semibold text-[#102A63]">Tendance 6 mois</p>
+            <div className="admin-treasury-bot-charts-grid">
+              <div className="admin-treasury-bot-chart">
+                <p className="admin-treasury-bot-chart__title">Tendance 6 mois</p>
                 <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={data.monthlyTrend.map((t) => ({ ...t, label: shortYm(t.yearMonth) }))}>
@@ -215,8 +254,8 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-white/90 p-3 shadow-sm">
-                <p className="mb-2 text-sm font-semibold text-[#102A63]">Modes de règlement</p>
+              <div className="admin-treasury-bot-chart">
+                <p className="admin-treasury-bot-chart__title">Modes de règlement</p>
                 <div className="h-56 w-full">
                   {data.byMethod.length === 0 ? (
                     <p className="flex h-full items-center justify-center text-sm text-slate-500">Aucune opération</p>
@@ -243,8 +282,8 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-white/90 p-3 shadow-sm lg:col-span-2">
-                <p className="mb-2 text-sm font-semibold text-[#102A63]">Encaissement par classe</p>
+              <div className="admin-treasury-bot-chart admin-treasury-bot-chart--wide">
+                <p className="admin-treasury-bot-chart__title">Encaissement par classe</p>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
@@ -270,7 +309,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
             </div>
 
             {data.topDebtors.length > 0 && (
-              <div className="-mx-5 w-[calc(100%+2.5rem)] space-y-1.5 sm:mx-0 sm:w-full">
+              <div className="-mx-4 w-[calc(100%+2rem)] space-y-1.5 sm:mx-0 sm:w-full">
                 <p className="px-4 text-[10px] font-medium leading-4 text-slate-500 sm:px-0.5">
                   Extrait de la liste
                 </p>
@@ -356,7 +395,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
             )}
           </>
         ) : null}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

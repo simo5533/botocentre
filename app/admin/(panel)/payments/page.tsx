@@ -5,7 +5,8 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ChevronDown, ChevronRight, FileDown, History, Loader2, RefreshCw, Save, Search, UserCircle2, Users, Wallet } from "lucide-react"
+import { Calendar, ChevronDown, ChevronRight, FileDown, History, Loader2, RefreshCw, Save, Search, UserCircle2, Users, Wallet } from "lucide-react"
+import "@/frontend/styles/admin-treasury.css"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { Input } from "@/frontend/components/ui/input"
@@ -443,26 +444,22 @@ export default function AdminPaymentsPage() {
   }
 
   return (
-    <div className="admin-treasury-page space-y-6">
+    <div className="admin-treasury-page space-y-5 sm:space-y-6">
       <PageHeader
+        className="admin-treasury-page__header"
         title="Trésorerie"
         subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif de référence de la classe."
       />
 
-      <section
-        aria-label="Filtres trésorerie"
-        className="overflow-hidden rounded-2xl border border-[rgba(16,42,67,0.10)] bg-white shadow-[0_8px_24px_rgba(16,42,67,0.06)]"
-      >
-        <div className="flex flex-col gap-4 p-4 sm:gap-4 sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+      <section aria-label="Filtres trésorerie" className="admin-treasury-toolbar">
+        <div className="admin-treasury-toolbar__inner">
+          <div className="admin-treasury-toolbar__row">
             <div className="min-w-0 flex-1 space-y-1.5">
-              <Label
-                htmlFor="yearMonth"
-                className="text-xs font-semibold tracking-wide text-[#466787]"
-              >
+              <Label htmlFor="yearMonth" className="admin-treasury-toolbar__label">
                 Mois à traiter
               </Label>
-              <div className="relative max-w-full sm:max-w-[220px]">
+              <div className="admin-treasury-toolbar__month-wrap">
+                <Calendar className="admin-treasury-toolbar__month-icon h-4 w-4" aria-hidden="true" />
                 <Input
                   id="yearMonth"
                   type="month"
@@ -471,7 +468,7 @@ export default function AdminPaymentsPage() {
                     setYearMonth(e.target.value)
                     setPage(1)
                   }}
-                  className="h-11 rounded-xl border-slate-200/90 bg-[#F8FAFC] px-3 text-sm font-medium text-[#102A43] shadow-none focus-visible:border-[#1E63E9] focus-visible:ring-[#1E63E9]/20"
+                  className="admin-treasury-toolbar__month-input shadow-none focus-visible:ring-0"
                 />
               </div>
             </div>
@@ -479,7 +476,7 @@ export default function AdminPaymentsPage() {
             <Button
               type="button"
               variant="outline"
-              className="h-11 w-full shrink-0 rounded-xl border-slate-200 bg-white px-5 text-sm font-semibold text-[#102A43] shadow-none transition-colors hover:border-[#1E63E9]/35 hover:bg-[#E9F1FF] hover:text-[#1854C7] sm:w-auto"
+              className="admin-treasury-toolbar__refresh shadow-none"
               onClick={() => {
                 loadMonth()
                 loadRecap()
@@ -495,11 +492,8 @@ export default function AdminPaymentsPage() {
             </Button>
           </div>
 
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
+          <div className="admin-treasury-toolbar__search-wrap">
+            <Search className="admin-treasury-toolbar__search-icon h-4 w-4" aria-hidden="true" />
             <Input
               type="search"
               value={search}
@@ -509,7 +503,7 @@ export default function AdminPaymentsPage() {
               }}
               placeholder="Nom, prénom ou email…"
               aria-label="Rechercher un élève"
-              className="h-11 rounded-xl border-slate-200/90 bg-[#F8FAFC] pl-10 text-sm text-[#102A43] shadow-none placeholder:text-slate-400 focus-visible:border-[#1E63E9] focus-visible:ring-[#1E63E9]/20"
+              className="admin-treasury-toolbar__search-input shadow-none focus-visible:ring-0"
             />
           </div>
         </div>

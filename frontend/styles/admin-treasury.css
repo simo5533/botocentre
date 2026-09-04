@@ -1,0 +1,602 @@
+/* Trésorerie BotoSchool — refonte visuelle (UI uniquement, scope page) */
+
+.admin-treasury-page {
+  position: relative;
+  isolation: isolate;
+  max-width: 88rem;
+  margin-inline: auto;
+}
+
+.admin-treasury-page::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.5rem 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(30, 99, 233, 0.07), transparent 58%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.65) 0%, rgba(238, 243, 248, 0.35) 100%);
+}
+
+/* ——— En-tête page ——— */
+.admin-treasury-page__header .admin-page-title {
+  font-size: clamp(1.625rem, 4.2vw, 2.125rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #102a43;
+  line-height: 1.15;
+}
+
+.admin-treasury-page__header .admin-page-subtitle {
+  margin-top: 0.5rem;
+  max-width: 42rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #627d98;
+}
+
+.admin-treasury-page__header {
+  margin-bottom: 1.25rem !important;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-page__header {
+    margin-bottom: 1.5rem !important;
+  }
+}
+
+/* ——— Toolbar filtres ——— */
+.admin-treasury-toolbar {
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(16, 42, 67, 0.09);
+  background: #ffffff;
+  box-shadow: 0 4px 20px rgba(16, 42, 67, 0.05);
+}
+
+.admin-treasury-toolbar__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-toolbar__inner {
+    padding: 1.25rem 1.5rem;
+    gap: 1rem;
+  }
+}
+
+.admin-treasury-toolbar__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-toolbar__row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+.admin-treasury-toolbar__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #486581;
+}
+
+.admin-treasury-toolbar__month-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-toolbar__month-wrap {
+    max-width: 13.75rem;
+  }
+}
+
+.admin-treasury-toolbar__month-icon {
+  pointer-events: none;
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+}
+
+.admin-treasury-toolbar__month-input {
+  height: 2.625rem;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 42, 67, 0.12);
+  background: #f4f7fb;
+  padding-left: 2.5rem;
+  padding-right: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #102a43;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-treasury-toolbar__month-input:focus-visible {
+  outline: none;
+  border-color: rgba(30, 99, 233, 0.45);
+  box-shadow: 0 0 0 3px rgba(30, 99, 233, 0.14);
+}
+
+.admin-treasury-toolbar__refresh {
+  height: 2.625rem;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 42, 67, 0.12);
+  background: #ffffff;
+  padding-inline: 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #102a43;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.admin-treasury-toolbar__refresh:hover:not(:disabled) {
+  border-color: rgba(30, 99, 233, 0.28);
+  background: #eef4ff;
+  color: #1854c7;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-toolbar__refresh {
+    width: auto;
+    flex-shrink: 0;
+  }
+}
+
+.admin-treasury-toolbar__search-wrap {
+  position: relative;
+}
+
+.admin-treasury-toolbar__search-icon {
+  pointer-events: none;
+  position: absolute;
+  left: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+}
+
+.admin-treasury-toolbar__search-input {
+  height: 2.75rem;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgba(16, 42, 67, 0.1);
+  background: #f4f7fb;
+  padding-left: 2.5rem;
+  font-size: 0.875rem;
+  color: #102a43;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-treasury-toolbar__search-input::placeholder {
+  color: #94a3b8;
+}
+
+.admin-treasury-toolbar__search-input:focus-visible {
+  outline: none;
+  border-color: rgba(30, 99, 233, 0.45);
+  box-shadow: 0 0 0 3px rgba(30, 99, 233, 0.14);
+}
+
+/* ——— Bot comptable ——— */
+.admin-treasury-bot {
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(16, 42, 67, 0.09);
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(16, 42, 67, 0.07);
+}
+
+.admin-treasury-bot__header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-bottom: 1px solid rgba(16, 42, 67, 0.07);
+  padding: 1.25rem 1rem 1rem;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-bot__header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
+}
+
+.admin-treasury-bot__title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.admin-treasury-bot__icon {
+  display: inline-flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1e63e9 0%, #38bdf8 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(30, 99, 233, 0.28);
+}
+
+.admin-treasury-bot__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #102a43;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-bot__title {
+    font-size: 1.25rem;
+  }
+}
+
+.admin-treasury-bot__subtitle {
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #627d98;
+}
+
+.admin-treasury-bot__desc {
+  margin-top: 0.5rem;
+  max-width: 36rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+.admin-treasury-bot__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-bot__actions {
+    width: auto;
+    flex-shrink: 0;
+    justify-content: flex-end;
+  }
+}
+
+.admin-treasury-btn {
+  display: inline-flex;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 12px;
+  padding-inline: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.admin-treasury-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-treasury-btn--secondary {
+  flex: 1;
+  border: 1px solid rgba(16, 42, 67, 0.12);
+  background: #ffffff;
+  color: #102a43;
+}
+
+.admin-treasury-btn--secondary:hover:not(:disabled) {
+  border-color: rgba(30, 99, 233, 0.28);
+  background: #f4f8ff;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-btn--secondary {
+    flex: none;
+  }
+}
+
+.admin-treasury-btn--primary {
+  flex: 1;
+  border: 1px solid transparent;
+  background: #1e63e9;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(30, 99, 233, 0.22);
+}
+
+.admin-treasury-btn--primary:hover:not(:disabled) {
+  background: #1854c7;
+  box-shadow: 0 6px 18px rgba(30, 99, 233, 0.28);
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-btn--primary {
+    flex: none;
+  }
+}
+
+.admin-treasury-bot__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-bot__body {
+    gap: 1.5rem;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+}
+
+/* ——— KPI Bot ——— */
+.admin-treasury-bot-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-bot-kpi-grid {
+    gap: 0.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .admin-treasury-bot-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .admin-treasury-bot-kpi-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.admin-treasury-bot-kpi {
+  border-radius: 16px;
+  border: 1px solid rgba(16, 42, 67, 0.09);
+  background: #ffffff;
+  padding: 0.875rem 0.875rem 0.75rem;
+  box-shadow: 0 2px 10px rgba(16, 42, 67, 0.04);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-treasury-bot-kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(16, 42, 67, 0.07);
+}
+
+.admin-treasury-bot-kpi__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-treasury-bot-kpi__icon {
+  display: inline-flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+}
+
+.admin-treasury-bot-kpi__icon svg {
+  height: 0.9375rem;
+  width: 0.9375rem;
+}
+
+.admin-treasury-bot-kpi__label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #627d98;
+  line-height: 1.2;
+}
+
+.admin-treasury-bot-kpi__value {
+  margin-top: 0.5rem;
+  font-size: clamp(1.125rem, 3.5vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #102a43;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-treasury-bot-kpi--neutral .admin-treasury-bot-kpi__icon {
+  background: #eef4ff;
+  color: #1e63e9;
+}
+
+.admin-treasury-bot-kpi--neutral {
+  border-color: rgba(30, 99, 233, 0.12);
+}
+
+.admin-treasury-bot-kpi--success .admin-treasury-bot-kpi__icon {
+  background: #e7f7f0;
+  color: #16845b;
+}
+
+.admin-treasury-bot-kpi--success {
+  border-color: rgba(22, 132, 91, 0.14);
+}
+
+.admin-treasury-bot-kpi--warning .admin-treasury-bot-kpi__icon {
+  background: #fff6dc;
+  color: #b7791f;
+}
+
+.admin-treasury-bot-kpi--warning {
+  border-color: rgba(183, 121, 31, 0.16);
+}
+
+.admin-treasury-bot-kpi--accent .admin-treasury-bot-kpi__icon {
+  background: #e9f1ff;
+  color: #1e63e9;
+}
+
+.admin-treasury-bot-kpi--accent .admin-treasury-bot-kpi__value {
+  color: #1e63e9;
+}
+
+.admin-treasury-bot-kpi--finance .admin-treasury-bot-kpi__icon {
+  background: #e6f2fc;
+  color: #1769aa;
+}
+
+.admin-treasury-bot-kpi--finance-secondary .admin-treasury-bot-kpi__icon {
+  background: #f0f5fb;
+  color: #486581;
+}
+
+/* ——— Analyse du bot ——— */
+.admin-treasury-bot-insight {
+  border-radius: 18px;
+  border: 1px solid rgba(124, 77, 255, 0.12);
+  background: linear-gradient(135deg, rgba(238, 244, 255, 0.95) 0%, rgba(245, 240, 255, 0.75) 100%);
+  padding: 1rem 1.125rem;
+}
+
+@media (min-width: 640px) {
+  .admin-treasury-bot-insight {
+    padding: 1.125rem 1.25rem;
+  }
+}
+
+.admin-treasury-bot-insight__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #102a43;
+}
+
+.admin-treasury-bot-insight__title svg {
+  color: #7c4dff;
+}
+
+.admin-treasury-bot-insight__list {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.admin-treasury-bot-insight__item {
+  display: flex;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #334e68;
+}
+
+.admin-treasury-bot-insight__bullet {
+  margin-top: 0.45rem;
+  height: 0.375rem;
+  width: 0.375rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: #7c4dff;
+}
+
+/* ——— Graphiques ——— */
+.admin-treasury-bot-chart {
+  border-radius: 18px;
+  border: 1px solid rgba(16, 42, 67, 0.08);
+  background: #ffffff;
+  padding: 0.875rem;
+  box-shadow: 0 2px 10px rgba(16, 42, 67, 0.04);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.admin-treasury-bot-chart:hover {
+  border-color: rgba(30, 99, 233, 0.14);
+}
+
+.admin-treasury-bot-chart__title {
+  margin-bottom: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #102a43;
+}
+
+.admin-treasury-bot-charts-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+  .admin-treasury-bot-charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-treasury-bot-chart--wide {
+    grid-column: span 2;
+  }
+}
+
+/* ——— KPI récap (section élèves) ——— */
+.admin-treasury-page .admin-treasury-kpi {
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(16, 42, 67, 0.04);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-treasury-page .admin-treasury-kpi:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(16, 42, 67, 0.06);
+}
+
+.admin-treasury-page .admin-treasury-kpi__label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-treasury-page .admin-treasury-kpi__value {
+  margin-top: 0.375rem;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-treasury-page .admin-treasury-bot-kpi:hover,
+  .admin-treasury-page .admin-treasury-kpi:hover,
+  .admin-treasury-btn,
+  .admin-treasury-toolbar__month-input,
+  .admin-treasury-toolbar__search-input,
+  .admin-treasury-toolbar__refresh {
+    transition: none !important;
+    transform: none !important;
+  }
+}
