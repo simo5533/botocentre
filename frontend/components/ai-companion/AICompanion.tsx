@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
-import { Loader2, Mic, MicOff, Send, Volume2, VolumeX, X } from "lucide-react"
-import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
+import { Loader2 } from "lucide-react"
 import type { AgentChatResponse, AgentLocale, AgentTimelineStep } from "@/lib/agent/types"
-import { ChatTextContent } from "@/frontend/components/chat-core/ChatTextContent"
 import { stripMarkdownForSpeech } from "@/lib/chat-voice-helpers"
 import {
   isSpeechRecognitionSupported,
@@ -21,8 +19,21 @@ import {
   unlockMobileAudio,
 } from "@/lib/mobile-tts"
 import { cn } from "@/lib/utils"
+import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
+import {
+  AgentShell,
+  AgentHeader,
+  AgentEmptyState,
+  AgentMessage,
+  AgentComposer,
+  AgentQuickActions,
+  ADMIN_EMPTY_ACTIONS,
+} from "@/frontend/components/agent-ui"
+import type { EmptyAction } from "@/frontend/components/agent-ui/AgentSidebar"
+import type { AICompanionPortal, AICompanionVariant } from "@/frontend/components/agent-ui/types"
+import { Users, Calendar, CreditCard, FileText } from "lucide-react"
 
-export type AICompanionPortal = "admin" | "prof" | "student" | "parent"
+export type { AICompanionPortal, AICompanionVariant }
 
 export interface AIPageContext {
   pageModule?: string | null
@@ -50,7 +61,7 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
       dashboard: "Tableau de bord",
       tresorerie: "Trésorerie",
       students: "Élèves",
-      inscriptions: "Demandes d’inscription",
+      inscriptions: "Inscriptions",
       "inscription-application": "Inscription application",
       absences: "Absences",
       calendrier: "Calendrier",
@@ -68,29 +79,33 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
   if (portal === "parent") {
-    return ["Notes de l’enfant", "télécharger bulletin", "Absences", "Emploi du temps"]
+    return ["Notes de l'enfant", "télécharger bulletin", "Absences", "Emploi du temps"]
   }
   if (portal === "student") {
     return ["Mes notes", "télécharger bulletin", "Mon emploi du temps", "Mes absences"]
   }
   if (portal === "prof") {
-    return ["Mon emploi du temps", "télécharger emploi du temps", "ajoute absence", "ajoute notes aléatoires"]
+    return ["Mon emploi du temps", "ajoute absence", "mes classes", "mes élèves"]
   }
-  if (pathname.includes("tresorerie")) {
-    return ["Afficher les impayés", "Enregistrer un paiement"]
+  if (pathname.includes("tresorerie") || pathname.includes("payments")) {
+    return ["Afficher les impayés", "Enregistrer un paiement", "liste élèves"]
   }
   if (pathname.includes("inscription")) {
-    return ["Demandes en attente", "Approuver une inscription"]
+    return ["Demandes en attente", "liste inscriptions en attente"]
+  }
+  if (pathname.includes("students")) {
+    return ["Ajouter un élève", "liste élèves", "Rechercher un élève"]
+  }
+  if (pathname.includes("absences")) {
+    return ["liste absences", "ajoute absence", "Absences aujourd'hui"]
   }
   if (pathname.includes("/admin/agent")) {
-    return [
-      "télécharger emploi du temps 2ème année collège",
-      "Afficher les impayés",
-      "liste élèves",
-      "download schedule",
-    ]
+    return ["liste élèves", "impayés", "génère emploi du temps #25", "liste classes"]
   }
-  return ["Afficher les impayés", "télécharger bulletin", "Demandes en attente", "Lister les élèves"]
+  if (pathname.includes("dashboard")) {
+    return ["stats", "impayés", "liste absences", "Demandes en attente"]
+  }
+  return ["impayés", "liste élèves", "liste classes", "télécharger bulletin"]
 }
 
 function portalAuthHeaders(portal: AICompanionPortal): Record<string, string> {
@@ -103,19 +118,16 @@ function portalAuthHeaders(portal: AICompanionPortal): Record<string, string> {
   return headers
 }
 
-const PARENT_WELCOME =
-  "Bonjour ! Je suis l’Agent IA BotoSchool. Ex. « notes de l’enfant », « télécharger bulletin », « absences », « emploi du temps », « transport »."
-
-const STUDENT_WELCOME =
-  "Bonjour ! Je suis l’Agent IA BotoSchool. Ex. « mes notes », « télécharger bulletin », « mon emploi du temps », « génère une attestation », « mes absences »."
-
-const ADMIN_WELCOME =
-  "Bonjour ! Je suis l’Agent IA. Mots-clés simples : « ajoute Sara Benali sara@test.com », « supprime Omar Laasri », « montant Omar 2000 dh », « liste élèves », « impayés »."
-
-const ADMIN_PAGE_WELCOME =
-  "Bonjour ! Je suis l’Agent IA BotoSchool. Je peux exécuter des actions admin, générer des liens PDF (bulletin, emploi du temps, attestations) et répondre en français, anglais ou arabe. Ex. « télécharger emploi du temps 2ème année collège », « list students », « impayés »."
-
-export type AICompanionVariant = "fab" | "page"
+const WELCOME_SHORT: Record<AICompanionPortal, string> = {
+  admin:
+    "Bonjour 👋\nJe suis l'Agent IA BotoSchool.\n\nJe peux gérer vos élèves, absences, paiements, inscriptions et documents.\n\nQue souhaitez-vous faire ?",
+  prof:
+    "Bonjour 👋\nJe suis l'Agent IA professeur.\n\nEmploi du temps, absences, notes et listes d'élèves.\n\nQue souhaitez-vous faire ?",
+  student:
+    "Bonjour 👋\nJe suis l'Agent IA BotoSchool.\n\nNotes, bulletins, emploi du temps et attestations.\n\nQue souhaitez-vous faire ?",
+  parent:
+    "Bonjour 👋\nJe suis l'Agent IA BotoSchool.\n\nNotes, absences, transport et documents de vos enfants.\n\nQue souhaitez-vous faire ?",
+}
 
 export function AICompanion({
   portal,
@@ -135,21 +147,9 @@ export function AICompanion({
   const [conversationId, setConversationId] = useState<string | undefined>()
   const [pendingBadge, setPendingBadge] = useState(false)
   const [modelHint, setModelHint] = useState<string | null>(null)
+  const [keyboardOffset, setKeyboardOffset] = useState(0)
   const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        portal === "parent"
-          ? PARENT_WELCOME
-          : portal === "student"
-          ? STUDENT_WELCOME
-          : portal === "prof"
-          ? "Bonjour ! Je suis l’Agent IA professeur. Ex. « mes classes », « emploi du temps », « ajoute absence Omar Laasri », « note Omar 15 », « mes élèves »."
-          : isPageVariant
-            ? ADMIN_PAGE_WELCOME
-            : ADMIN_WELCOME,
-    },
+    { id: "welcome", role: "assistant", content: WELCOME_SHORT[portal] },
   ])
   const [adminSuggestions, setAdminSuggestions] = useState<string[]>([])
   const [isListening, setIsListening] = useState(false)
@@ -167,14 +167,33 @@ export function AICompanion({
     pageContext?.contextLabel ||
     (pageContext?.selectedEntityType && pageContext?.selectedEntityId
       ? `${pageContext.selectedEntityType} #${pageContext.selectedEntityId}`
-      : `Contexte : ${moduleLabel(pathname, pageModule)}`)
+      : moduleLabel(pathname, pageModule))
+
+  const hasUserMessages = messages.some((m) => m.role === "user")
+  const showEmptyState = !hasUserMessages && !busy
 
   useEffect(() => {
     if (open) {
       listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" })
-      inputRef.current?.focus()
     }
   }, [open, messages, busy])
+
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return
+    const vv = window.visualViewport
+    if (!vv) return
+    const update = () => {
+      const offset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop)
+      setKeyboardOffset(offset > 50 ? offset : 0)
+    }
+    vv.addEventListener("resize", update)
+    vv.addEventListener("scroll", update)
+    update()
+    return () => {
+      vv.removeEventListener("resize", update)
+      vv.removeEventListener("scroll", update)
+    }
+  }, [open])
 
   useEffect(() => {
     registerMobileAudioElement(audioRef.current)
@@ -221,10 +240,8 @@ export function AICompanion({
         await speakAssistantText(plain)
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err)
-        if (!msg.includes("interrupted") && !msg.includes("not-allowed")) {
-          if (isMobileDevice()) {
-            setVoiceError("Impossible de lire la réponse. Vérifiez le volume et réessayez.")
-          }
+        if (!msg.includes("interrupted") && !msg.includes("not-allowed") && isMobileDevice()) {
+          setVoiceError("Impossible de lire la réponse. Vérifiez le volume.")
         }
       }
     },
@@ -237,9 +254,7 @@ export function AICompanion({
     if (!last || last.role !== "assistant" || last.id === "welcome") return
     if (lastSpokenIdRef.current === last.id) return
     lastSpokenIdRef.current = last.id
-    const timer = setTimeout(() => {
-      void speakAnswer(last.content)
-    }, 400)
+    const timer = setTimeout(() => void speakAnswer(last.content), 400)
     return () => clearTimeout(timer)
   }, [messages, busy, open, voiceEnabled, hasUserInteracted, speakAnswer])
 
@@ -296,7 +311,7 @@ export function AICompanion({
             {
               id: `e-${Date.now()}`,
               role: "assistant",
-              content: json?.error || "Impossible de joindre l’assistant.",
+              content: json?.error || "Impossible de joindre l'assistant.",
             },
           ])
           return
@@ -310,14 +325,13 @@ export function AICompanion({
           setModelHint(null)
         }
         const answerId = data.requestId
-        const answerText = data.message
         lastSpokenIdRef.current = answerId
         setMessages((m) => [
           ...m,
           {
             id: answerId,
             role: "assistant",
-            content: answerText,
+            content: data.message,
             timeline: data.timeline,
             pendingActionId: data.pendingActionId,
             confirmationSummary: data.confirmationSummary,
@@ -327,15 +341,11 @@ export function AICompanion({
             localModelError: data.localModelError,
           },
         ])
-        if (voiceEnabled) void speakAnswer(answerText)
+        if (voiceEnabled) void speakAnswer(data.message)
       } catch {
         setMessages((m) => [
           ...m,
-          {
-            id: `e-${Date.now()}`,
-            role: "assistant",
-            content: "Erreur réseau. Réessayez.",
-          },
+          { id: `e-${Date.now()}`, role: "assistant", content: "Erreur réseau. Réessayez." },
         ])
       } finally {
         setBusy(false)
@@ -386,10 +396,7 @@ export function AICompanion({
         body: JSON.stringify({ pendingActionId, portal }),
       })
       setPendingBadge(false)
-      setMessages((m) => [
-        ...m,
-        { id: `x-${Date.now()}`, role: "assistant", content: "Action annulée." },
-      ])
+      setMessages((m) => [...m, { id: `x-${Date.now()}`, role: "assistant", content: "Action annulée." }])
     } finally {
       setBusy(false)
     }
@@ -438,10 +445,118 @@ export function AICompanion({
     messages[messages.length - 1]?.suggestions ??
     (adminSuggestions.length > 0 ? adminSuggestions : defaultSuggestions(portal, pathname))
 
+  const emptyActions: EmptyAction[] =
+    portal === "admin"
+      ? ADMIN_EMPTY_ACTIONS
+      : portal === "prof"
+        ? [
+            { id: "1", icon: Calendar, title: "EDT", subtitle: "Mon emploi du temps", prompt: "emploi du temps" },
+            { id: "2", icon: Users, title: "Absences", subtitle: "Ajouter une absence", prompt: "ajoute absence" },
+            { id: "3", icon: Users, title: "Élèves", subtitle: "Mes élèves", prompt: "mes élèves" },
+            { id: "4", icon: FileText, title: "Notes", subtitle: "Saisir une note", prompt: "note omar 15" },
+          ]
+        : portal === "student"
+          ? [
+              { id: "1", icon: FileText, title: "Notes", subtitle: "Mes notes", prompt: "mes notes" },
+              { id: "2", icon: Calendar, title: "EDT", subtitle: "Mon emploi du temps", prompt: "mon emploi du temps" },
+              { id: "3", icon: FileText, title: "Bulletin", subtitle: "Télécharger", prompt: "télécharger bulletin" },
+              { id: "4", icon: CreditCard, title: "Paiements", subtitle: "Mes paiements", prompt: "mes paiements" },
+            ]
+          : [
+              { id: "1", icon: Users, title: "Enfants", subtitle: "Mes enfants", prompt: "mes enfants" },
+              { id: "2", icon: FileText, title: "Notes", subtitle: "Notes des enfants", prompt: "notes de l'enfant" },
+              { id: "3", icon: Calendar, title: "EDT", subtitle: "Emploi du temps", prompt: "emploi du temps" },
+              { id: "4", icon: FileText, title: "Documents", subtitle: "Bulletins", prompt: "télécharger bulletin" },
+            ]
+
   const dockOffset =
     portal === "admin"
       ? "bottom-[calc(4.25rem+env(safe-area-inset-bottom))] lg:bottom-6"
       : "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6"
+
+  const chatPanel = (
+    <AgentShell
+      id={panelId}
+      variant={isPageVariant ? "page" : "fab"}
+      role={isPageVariant ? undefined : "dialog"}
+      ariaLabel="Agent IA BotoSchool"
+      keyboardOffset={keyboardOffset}
+      className={isPageVariant ? "h-full min-h-0" : undefined}
+    >
+      <audio ref={audioRef} preload="auto" playsInline className="pointer-events-none fixed h-0 w-0 opacity-0" aria-hidden />
+
+      <AgentHeader
+        portal={portal}
+        contextBadge={contextBadge}
+        modelHint={modelHint}
+        voiceEnabled={voiceEnabled}
+        speechSynthesisSupported={speechSupported.synthesis}
+        isPageVariant={isPageVariant}
+        pendingBadge={pendingBadge}
+        onToggleVoice={handleToggleVoice}
+        onClose={!isPageVariant ? () => setOpen(false) : undefined}
+      />
+
+      <div ref={listRef} className="agent-messages space-y-3 px-3 py-3 sm:px-4">
+        {showEmptyState ? (
+          <AgentEmptyState
+            actions={emptyActions}
+            disabled={busy}
+            onAction={(p) => void sendMessage(p)}
+          />
+        ) : (
+          messages
+            .filter((m) => m.id !== "welcome" || hasUserMessages)
+            .map((msg) => (
+              <AgentMessage
+                key={msg.id}
+                message={msg}
+                busy={busy}
+                voiceEnabled={voiceEnabled}
+                speechSynthesisSupported={speechSupported.synthesis}
+                onConfirm={confirmAction}
+                onCancel={cancelAction}
+                onSpeak={(text) => {
+                  void unlockMobileAudio()
+                  setHasUserInteracted(true)
+                  void speakAnswer(text)
+                }}
+              />
+            ))
+        )}
+        {busy && (
+          <div className="flex items-center gap-2 px-1 text-xs text-[var(--agent-muted)]" role="status">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--agent-primary)]" aria-hidden />
+            Exécution en cours…
+          </div>
+        )}
+      </div>
+
+      {!showEmptyState && (
+        <>
+          <AgentQuickActions suggestions={suggestions} disabled={busy} onSelect={(s) => void sendMessage(s)} variant="scroll" />
+          <AgentQuickActions suggestions={suggestions} disabled={busy} onSelect={(s) => void sendMessage(s)} variant="chips" />
+        </>
+      )}
+
+      {voiceError && (
+        <p className="border-t border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
+          {voiceError}
+        </p>
+      )}
+
+      <AgentComposer
+        input={input}
+        busy={busy}
+        isListening={isListening}
+        speechRecognitionSupported={speechSupported.recognition}
+        onInputChange={setInput}
+        onSubmit={() => void sendMessage(input)}
+        onVoice={() => void handleVoiceInput()}
+        inputRef={inputRef}
+      />
+    </AgentShell>
+  )
 
   return (
     <>
@@ -467,233 +582,9 @@ export function AICompanion({
         </button>
       )}
 
-      {(isPageVariant || open) && (
-        <div
-          id={panelId}
-          role={isPageVariant ? undefined : "dialog"}
-          aria-label="Agent IA BotoSchool"
-          className={cn(
-            "flex flex-col overflow-hidden bg-white",
-            isPageVariant
-              ? "h-full min-h-[min(720px,calc(100dvh-14rem))] rounded-2xl border border-[#1D6FFF]/12 shadow-[0_12px_40px_rgba(15,40,90,0.08)]"
-              : cn(
-                  "fixed z-[61] border border-[#1D6FFF]/15 shadow-[0_20px_50px_rgba(15,40,90,0.18)]",
-                  "inset-x-0 bottom-0 top-[8%] rounded-t-2xl",
-                  "sm:inset-auto sm:bottom-24 sm:right-4 sm:top-auto sm:h-[min(640px,78dvh)] sm:w-[420px] sm:rounded-2xl",
-                  portal === "prof" ? "sm:bottom-24" : "sm:bottom-24",
-                ),
-          )}
-        >
-          <audio
-            ref={audioRef}
-            preload="auto"
-            playsInline
-            className="pointer-events-none fixed h-0 w-0 opacity-0"
-            aria-hidden
-          />
-          <header className="flex items-start gap-3 border-b border-slate-100 bg-gradient-to-b from-[#F5F9FF] to-white px-4 py-3">
-            <AgentIALogo size={44} variant="rounded" priority={isPageVariant} />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-[#0B1F44]">Agent IA BotoSchool</p>
-              <div className="mt-1 flex flex-wrap gap-1.5">
-                <span className="rounded-md bg-[#0B1F44]/05 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-[#0B1F44]/80">
-                  {portal === "parent"
-                    ? "Parent"
-                    : portal === "student"
-                    ? "Élève"
-                    : portal === "prof"
-                    ? "Professeur"
-                    : "Administration"}
-                </span>
-                <span className="rounded-md bg-[#1D6FFF]/08 px-1.5 py-0.5 text-[10px] font-medium text-[#1D6FFF]">
-                  {contextBadge}
-                </span>
-                {modelHint && (
-                  <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 ring-1 ring-amber-200">
-                    Modèle local indisponible
-                  </span>
-                )}
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-0.5">
-              {speechSupported.synthesis && (
-                <button
-                  type="button"
-                  aria-label={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
-                  title={voiceEnabled ? "Désactiver la voix" : "Activer la voix"}
-                  onClick={handleToggleVoice}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-                >
-                  {voiceEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                </button>
-              )}
-              {!isPageVariant && (
-                <button
-                  type="button"
-                  aria-label="Fermer"
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-          </header>
-
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={cn(
-                  "max-w-[92%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-                  msg.role === "user"
-                    ? "ml-auto bg-[#1D6FFF] text-white"
-                    : "bg-slate-50 text-slate-800 ring-1 ring-slate-100",
-                )}
-              >
-                <ChatTextContent
-                  text={msg.content}
-                  className="text-sm"
-                  linkClassName={msg.role === "user" ? "text-white/95 hover:text-white" : "text-[#1D6FFF] hover:text-[#1558CC]"}
-                />
-                {msg.usedFallback && (
-                  <p className="mt-1 text-[10px] text-slate-400">Mode hors modèle local (écritures toujours possibles)</p>
-                )}
-                {msg.timeline && msg.timeline.length > 0 && (
-                  <ul className="mt-2 space-y-0.5 border-t border-slate-200/80 pt-2 text-[11px] text-slate-500">
-                    {msg.timeline.map((s) => (
-                      <li key={s.id} className="flex justify-between gap-2">
-                        <span>{s.label}</span>
-                        <span className="capitalize">{s.status}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {msg.pendingActionId && (
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => cancelAction(msg.pendingActionId!)}
-                      className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600"
-                    >
-                      Annuler
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => confirmAction(msg.pendingActionId!)}
-                      className="rounded-lg bg-[#1D6FFF] px-3 py-1.5 text-xs font-medium text-white"
-                    >
-                      Confirmer
-                    </button>
-                  </div>
-                )}
-                {msg.role === "assistant" && msg.id !== "welcome" && voiceEnabled && speechSupported.synthesis && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void unlockMobileAudio()
-                      setHasUserInteracted(true)
-                      void speakAnswer(msg.content)
-                    }}
-                    className="mt-2 flex items-center gap-1 rounded-lg border border-[#1D6FFF]/25 bg-white px-2 py-1 text-[11px] font-medium text-[#1D6FFF] hover:bg-[#F5F9FF]"
-                  >
-                    <Volume2 className="h-3 w-3" />
-                    {isMobileDevice() ? "Écouter" : "Relire à voix haute"}
-                  </button>
-                )}
-              </div>
-            ))}
-            {busy && (
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Traitement…
-              </div>
-            )}
-          </div>
-
-          {suggestions.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 border-t border-slate-100 px-3 py-2">
-              {suggestions.slice(0, isPageVariant ? 5 : 3).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => sendMessage(s)}
-                  className="rounded-full border border-[#1D6FFF]/20 bg-[#F5F9FF] px-2.5 py-1 text-[11px] font-medium text-[#1D6FFF] hover:bg-[#E8F1FF]"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {voiceError && (
-            <p className="border-t border-red-100 bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
-              {voiceError}
-            </p>
-          )}
-
-          <form
-            className="flex items-end gap-2 border-t border-slate-100 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void sendMessage(input)
-            }}
-          >
-            {speechSupported.recognition && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleVoiceInput()}
-                aria-label={isListening ? "Arrêter l'écoute" : "Parler"}
-                title={isListening ? "Arrêter l'écoute" : "Parler"}
-                className={cn(
-                  "flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border",
-                  isListening
-                    ? "border-red-300 bg-red-50 text-red-600"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-                )}
-              >
-                {isListening ? <MicOff className="h-4 w-4 animate-pulse" /> : <Mic className="h-4 w-4" />}
-              </button>
-            )}
-            <textarea
-              ref={inputRef}
-              rows={1}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault()
-                  void sendMessage(input)
-                }
-              }}
-              placeholder={isListening ? "Écoute en cours… parlez" : "Écrire ou parler (fr, darija, arabe…)"}
-              className="max-h-28 min-h-[42px] flex-1 resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#1D6FFF]/50 focus:ring-2 focus:ring-[#1D6FFF]/15"
-              disabled={busy || isListening}
-            />
-            <button
-              type="submit"
-              disabled={busy || isListening || !input.trim()}
-              aria-label="Envoyer"
-              className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#1D6FFF] text-white disabled:opacity-40"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          </form>
-          {isListening && (
-            <p className="flex items-center gap-2 border-t border-blue-50 bg-blue-50/50 px-4 py-2 text-xs text-[#1D6FFF]">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#1D6FFF]" />
-              Écoute en cours… parlez maintenant
-            </p>
-          )}
-        </div>
-      )}
+      {(isPageVariant || open) && chatPanel}
     </>
   )
 }
 
-/** Export types for page-level context providers (future). */
 export type { AgentLocale }

@@ -1,0 +1,159 @@
+/* Agent IA BotoSchool — tokens & layout (UI only) */
+
+:root {
+  --agent-bg: #f7f9fc;
+  --agent-surface: #ffffff;
+  --agent-surface-soft: #f0f5fb;
+  --agent-border: rgba(16, 42, 67, 0.1);
+  --agent-primary: #1e63e9;
+  --agent-primary-soft: #e9f1ff;
+  --agent-cyan: #22b8d9;
+  --agent-text: #102a43;
+  --agent-muted: #627d98;
+  --agent-success: #16845b;
+  --agent-warning: #b7791f;
+  --agent-danger: #c83c4a;
+  --agent-radius-sm: 10px;
+  --agent-radius-md: 14px;
+  --agent-radius-lg: 20px;
+  --agent-shadow: 0 8px 28px rgba(15, 40, 90, 0.07);
+  --agent-composer-h: 56px;
+}
+
+.agent-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--agent-surface);
+  color: var(--agent-text);
+  min-height: 0;
+}
+
+.agent-shell--page {
+  height: min(780px, calc(100dvh - 7rem));
+  border-radius: var(--agent-radius-lg);
+  border: 1px solid rgba(30, 99, 233, 0.12);
+  box-shadow: var(--agent-shadow);
+  overflow: hidden;
+}
+
+.agent-shell--fab-mobile {
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: var(--agent-radius-lg) var(--agent-radius-lg) 0 0;
+}
+
+.agent-shell__feather {
+  pointer-events: none;
+  position: absolute;
+  right: -8%;
+  bottom: 22%;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(30, 99, 233, 0.06) 0%, transparent 70%);
+  opacity: 1;
+  z-index: 0;
+}
+
+.agent-shell__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.agent-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.agent-composer-wrap {
+  flex-shrink: 0;
+  border-top: 1px solid var(--agent-border);
+  background: var(--agent-surface);
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 639px) {
+  .agent-workspace-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: calc(100dvh - 5.5rem);
+  }
+
+  .agent-shell--page {
+    height: calc(100dvh - 5.5rem);
+    min-height: 420px;
+    border-radius: var(--agent-radius-md);
+  }
+
+  .agent-sidebar--desktop-only {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .agent-sidebar--mobile-only {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-msg-enter,
+  .agent-card-enter,
+  .agent-mascot-float,
+  .agent-mic-pulse {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes agent-msg-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes agent-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes agent-mic-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(30, 99, 233, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(30, 99, 233, 0);
+  }
+}
+
+.agent-msg-enter {
+  animation: agent-msg-enter 0.22s ease-out;
+}
+
+.agent-mascot-float {
+  animation: agent-mascot-float 5s ease-in-out infinite;
+}
+
+.agent-mic-pulse {
+  animation: agent-mic-pulse 1.4s ease-in-out infinite;
+}
