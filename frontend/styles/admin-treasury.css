@@ -228,16 +228,45 @@
 }
 
 .admin-treasury-bot__icon {
+  position: relative;
   display: inline-flex;
   height: 2.75rem;
   width: 2.75rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   border-radius: 14px;
-  background: linear-gradient(145deg, #1e63e9 0%, #38bdf8 100%);
+}
+
+.admin-treasury-bot__icon--comptable {
+  background: linear-gradient(155deg, #102a43 0%, #1a3d66 52%, #1e63e9 100%);
+  border: 1px solid rgba(233, 167, 47, 0.35);
+  box-shadow:
+    0 4px 14px rgba(16, 42, 67, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: #ffffff;
-  box-shadow: 0 4px 14px rgba(30, 99, 233, 0.28);
+}
+
+.admin-treasury-bot__icon-calculator {
+  height: 1.35rem;
+  width: 1.35rem;
+}
+
+.admin-treasury-bot__icon-automation {
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+  display: inline-flex;
+  height: 1.125rem;
+  width: 1.125rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(145deg, #e9a72f 0%, #d4922a 100%);
+  color: #102a43;
+  box-shadow: 0 2px 6px rgba(16, 42, 67, 0.18);
 }
 
 .admin-treasury-bot__title {

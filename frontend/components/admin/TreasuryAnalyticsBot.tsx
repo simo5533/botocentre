@@ -22,7 +22,6 @@ import {
 } from "recharts"
 import {
   AlertCircle,
-  Bot,
   CheckCircle2,
   FileDown,
   Landmark,
@@ -34,6 +33,7 @@ import {
   Wallet,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { TreasuryComptableBotIcon } from "@/frontend/components/admin/TreasuryComptableBotIcon"
 
 type AnalyticsPayload = {
   yearMonth: string
@@ -159,9 +159,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
       <header className="admin-treasury-bot__header">
         <div className="min-w-0">
           <div className="admin-treasury-bot__title-row">
-            <span className="admin-treasury-bot__icon" aria-hidden="true">
-              <Bot className="h-5 w-5" />
-            </span>
+            <TreasuryComptableBotIcon />
             <div className="min-w-0">
               <h2 className="admin-treasury-bot__title">Bot comptable</h2>
               <p className="admin-treasury-bot__subtitle">Tableau de bord financier</p>
