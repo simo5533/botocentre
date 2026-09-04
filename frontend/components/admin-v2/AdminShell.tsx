@@ -348,13 +348,14 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <aside className="admin-sidebar-panel services-sidebar portal-sidebar-dark services-sidebar-admin hidden lg:flex lg:w-[272px] lg:max-w-none lg:translate-x-0 lg:rounded-none">
         <AdminConstellationSvg className="admin-sidebar-constellation" />
 
-        <div className="portal-lateral-menu-logo relative z-10">
+        <div className="portal-lateral-menu-logo portal-sidebar-brand relative z-10">
           <Link
             href="/admin/dashboard"
-            className="block w-full"
+            className="portal-sidebar-brand-link"
             aria-label="BotoSchool — Tableau de bord administration"
           >
-            <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
+            <PortalBrandLogo className="portal-sidebar-brand-logo object-contain object-center" priority />
+            <span className="portal-sidebar-brand-name">BotoSchool</span>
           </Link>
         </div>
 
@@ -441,24 +442,30 @@ export function AdminShell({ children, admin }: AdminShellProps) {
       <div className="flex min-h-dvh min-w-0 flex-col lg:pl-[272px]">
         <PortalShellHeader
           logoHref="/admin/dashboard"
+          showLogo={false}
           showMenuButton={false}
-          center={
-            <nav className="portal-header-page-nav text-slate-600">
-              {navItems
-                .filter((item) => pathname.startsWith(item.href))
-                .map((item, idx, arr) => (
-                  <div key={item.href} className="flex items-center gap-2">
-                    {idx > 0 && <ChevronRight className="h-4 w-4 shrink-0" />}
-                    <span
-                      className={
-                        idx === arr.length - 1 ? "font-semibold text-slate-900" : "text-slate-600"
-                      }
-                    >
-                      {item.name}
-                    </span>
-                  </div>
-                ))}
-            </nav>
+          leading={
+            <div className="portal-header-context min-w-0">
+              <nav className="portal-header-page-nav portal-header-page-nav--leading" aria-label="Contexte de page">
+                {navItems
+                  .filter((item) => pathname.startsWith(item.href))
+                  .map((item, idx, arr) => (
+                    <div key={item.href} className="flex items-center gap-2">
+                      {idx > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />}
+                      <span
+                        className={
+                          idx === arr.length - 1
+                            ? "portal-header-context-title"
+                            : "portal-header-context-crumb"
+                        }
+                      >
+                        {item.name}
+                      </span>
+                    </div>
+                  ))}
+              </nav>
+              <p className="portal-header-context-subtitle">Administration</p>
+            </div>
           }
           actions={
             <AdminHeaderToolbar

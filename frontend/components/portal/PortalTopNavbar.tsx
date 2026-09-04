@@ -22,22 +22,25 @@ export function PortalTopNavbar({
   return (
     <PortalShellHeader
       logoHref={logoHref}
+      showLogo={false}
       envelopeBanner={envelopeBanner}
       showMenuButton={false}
+      leading={
+        <div className="portal-header-context min-w-0">
+          <p className="portal-header-context-title truncate">{displayName}</p>
+          {subtitle ? <p className="portal-header-context-subtitle">{subtitle}</p> : null}
+        </div>
+      }
       actions={
         <>
-          <div className="hidden text-right lg:block">
-            <p className="text-sm font-semibold text-slate-900">{displayName}</p>
-            {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
-          </div>
-          <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-blue-200 bg-blue-100 shadow-sm">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-blue-200/90 bg-blue-50 shadow-[0_1px_4px_rgba(16,42,67,0.08)]">
             <User className="h-5 w-5 text-blue-600" />
           </div>
           <Button
             onClick={onLogout}
             variant="ghost"
             size="sm"
-            className="text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+            className="portal-header-text-action min-h-10 text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
           >
             <LogOut className="mr-2 h-4 w-4" />
             <span className="hidden sm:inline">Déconnexion</span>

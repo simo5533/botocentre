@@ -118,11 +118,11 @@ export function AdminHeaderToolbar({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex items-center gap-0.5 rounded-full py-0.5 pl-0.5 pr-1 transition-colors hover:bg-blue-50/80"
+            className="portal-header-profile-trigger flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1 transition-colors hover:bg-blue-50/80"
             aria-label="Menu profil"
           >
             <div className="admin-avatar-ring h-9 w-9 text-[11px]">{adminInitials.slice(0, 2)}</div>
-            <ChevronDown className="h-4 w-4 text-[#0B3A67]/70" strokeWidth={2.25} />
+            <ChevronDown className="h-4 w-4 shrink-0 text-[#0B3A67]/70" strokeWidth={2.25} />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">

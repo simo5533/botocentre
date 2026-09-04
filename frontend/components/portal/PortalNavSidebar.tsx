@@ -71,10 +71,11 @@ export function PortalNavSidebar({
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="portal-lateral-menu-logo"
+        className="portal-lateral-menu-logo portal-sidebar-brand"
       >
-        <Link href={logoHref} className="block w-full" aria-label="BotoSchool">
-          <PortalBrandLogo className="w-full max-w-full object-contain object-left" priority />
+        <Link href={logoHref} className="portal-sidebar-brand-link" aria-label="BotoSchool">
+          <PortalBrandLogo className="portal-sidebar-brand-logo object-contain object-center" priority />
+          <span className="portal-sidebar-brand-name">BotoSchool</span>
         </Link>
       </motion.div>
 
