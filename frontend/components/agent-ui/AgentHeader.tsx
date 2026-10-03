@@ -1,6 +1,6 @@
 "use client"
 
-import { Volume2, VolumeX, X } from "lucide-react"
+import { BookOpen, Volume2, VolumeX, X } from "lucide-react"
 import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import type { AICompanionPortal } from "./types"
 import { AgentIconButton } from "./AgentIconButton"
@@ -14,6 +14,8 @@ type AgentHeaderProps = {
   isPageVariant: boolean
   pendingBadge: boolean
   ready?: boolean
+  bookOpen?: boolean
+  onToggleBook?: () => void
   onToggleVoice: () => void
   onClose?: () => void
 }
@@ -34,6 +36,8 @@ export function AgentHeader({
   isPageVariant,
   pendingBadge,
   ready = true,
+  bookOpen = false,
+  onToggleBook,
   onToggleVoice,
   onClose,
 }: AgentHeaderProps) {
@@ -63,6 +67,15 @@ export function AgentHeader({
           <span className="mr-1 hidden rounded-md bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800 ring-1 ring-amber-200 sm:inline">
             Hors modèle local
           </span>
+        )}
+        {onToggleBook && (
+          <AgentIconButton
+            tone="light"
+            icon={BookOpen}
+            label={bookOpen ? "Fermer le livre des prompts" : "Prompts disponibles"}
+            onClick={onToggleBook}
+            active={bookOpen}
+          />
         )}
         {speechSynthesisSupported && (
           <AgentIconButton

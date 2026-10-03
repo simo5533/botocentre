@@ -29,6 +29,7 @@ import {
   AgentMessage,
   AgentComposer,
   AgentQuickActions,
+  AgentPromptBook,
   ADMIN_EMPTY_ACTIONS,
 } from "@/frontend/components/agent-ui"
 import type { EmptyAction } from "@/frontend/components/agent-ui/AgentSidebar"
@@ -145,6 +146,7 @@ export function AICompanion({
   const panelId = useId()
   const isPageVariant = variant === "page"
   const [open, setOpen] = useState(isPageVariant)
+  const [bookOpen, setBookOpen] = useState(false)
   const [input, setInput] = useState("")
   const [busy, setBusy] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
@@ -372,6 +374,7 @@ export function AICompanion({
     async (raw: string) => {
       const text = raw.trim()
       if (!text || busy) return
+      setBookOpen(false)
       await sendAgentMessage(text)
     },
     [busy, sendAgentMessage],
@@ -503,45 +506,58 @@ export function AICompanion({
         isPageVariant={isPageVariant}
         pendingBadge={pendingBadge}
         onToggleVoice={handleToggleVoice}
+        onToggleBook={() => setBookOpen((v) => !v)}
+        bookOpen={bookOpen}
         onClose={!isPageVariant ? () => setOpen(false) : undefined}
       />
 
-      <div ref={listRef} className="agent-messages space-y-3 px-3 py-3 sm:px-4">
-        {showEmptyState ? (
-          <AgentEmptyState
-            actions={emptyActions}
-            disabled={busy}
-            onAction={(p) => void sendMessage(p)}
-          />
-        ) : (
-          messages
-            .filter((m) => m.id !== "welcome" || hasUserMessages)
-            .map((msg) => (
-              <AgentMessage
-                key={msg.id}
-                message={msg}
-                busy={busy}
-                voiceEnabled={voiceEnabled}
-                speechSynthesisSupported={speechSupported.synthesis}
-                onConfirm={confirmAction}
-                onCancel={cancelAction}
-                onSpeak={(text) => {
-                  void unlockMobileAudio()
-                  setHasUserInteracted(true)
-                  void speakAnswer(text)
-                }}
-              />
-            ))
-        )}
-        {busy && (
-          <div className="flex items-center gap-2 px-1 text-xs text-[var(--agent-muted)]" role="status">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--agent-primary)]" aria-hidden />
-            Exécution en cours…
-          </div>
-        )}
-      </div>
+      {bookOpen ? (
+        <AgentPromptBook
+          portal={portal}
+          onSelect={(text) => {
+            setInput(text)
+            setBookOpen(false)
+            requestAnimationFrame(() => inputRef.current?.focus())
+          }}
+        />
+      ) : (
+        <div ref={listRef} className="agent-messages space-y-3 px-3 py-3 sm:px-4">
+          {showEmptyState ? (
+            <AgentEmptyState
+              actions={emptyActions}
+              disabled={busy}
+              onAction={(p) => void sendMessage(p)}
+            />
+          ) : (
+            messages
+              .filter((m) => m.id !== "welcome" || hasUserMessages)
+              .map((msg) => (
+                <AgentMessage
+                  key={msg.id}
+                  message={msg}
+                  busy={busy}
+                  voiceEnabled={voiceEnabled}
+                  speechSynthesisSupported={speechSupported.synthesis}
+                  onConfirm={confirmAction}
+                  onCancel={cancelAction}
+                  onSpeak={(text) => {
+                    void unlockMobileAudio()
+                    setHasUserInteracted(true)
+                    void speakAnswer(text)
+                  }}
+                />
+              ))
+          )}
+          {busy && (
+            <div className="flex items-center gap-2 px-1 text-xs text-[var(--agent-muted)]" role="status">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--agent-primary)]" aria-hidden />
+              Exécution en cours…
+            </div>
+          )}
+        </div>
+      )}
 
-      {!showEmptyState && (
+      {!bookOpen && !showEmptyState && (
         <>
           <AgentQuickActions suggestions={suggestions} disabled={busy} onSelect={(s) => void sendMessage(s)} variant="scroll" />
           <AgentQuickActions suggestions={suggestions} disabled={busy} onSelect={(s) => void sendMessage(s)} variant="chips" />
@@ -615,7 +631,10 @@ export function AICompanion({
           type="button"
           aria-label="Fermer l'agent"
           className="agent-panel-backdrop"
-          onClick={() => setOpen(false)}
+          onClick={() => {
+            setBookOpen(false)
+            setOpen(false)
+          }}
         />
         {chatPanel}
       </>
