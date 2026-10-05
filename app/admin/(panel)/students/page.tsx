@@ -742,7 +742,7 @@ export default function AdminStudentsPage() {
               </div>
 
               <div className="admin-table-wrap hidden md:block">
-                <table className="admin-table">
+                <table className="admin-table min-w-[70rem]">
                   <thead>
                     <tr>
                       <th>Nom</th>
@@ -774,8 +774,8 @@ export default function AdminStudentsPage() {
                           }
                         }}
                       >
-                        <td>
-                          <div className="font-medium text-slate-900">
+                        <td className="whitespace-nowrap">
+                          <div className="font-medium text-slate-900 whitespace-nowrap">
                             {student.firstName} {student.lastName}
                           </div>
                         </td>
@@ -792,9 +792,9 @@ export default function AdminStudentsPage() {
                         <td className="portal-td-clip" title={student.email || undefined}>
                           {student.email?.trim() ? student.email : "—"}
                         </td>
-                        <td>{student.filiere?.trim() ? student.filiere : "—"}</td>
-                        <td>{student.annee?.trim() ? student.annee : "—"}</td>
-                        <td>{student.classe?.name ?? '—'}</td>
+                        <td className="whitespace-nowrap">{student.filiere?.trim() ? student.filiere : "—"}</td>
+                        <td className="whitespace-nowrap">{student.annee?.trim() ? student.annee : "—"}</td>
+                        <td className="whitespace-nowrap">{student.classe?.name ?? '—'}</td>
                         <td>
                           <div className="flex flex-wrap items-center gap-2">
                             <span
@@ -830,8 +830,8 @@ export default function AdminStudentsPage() {
                         <td className="text-slate-500">
                           {new Date(student.createdAt).toLocaleDateString('fr-FR')}
                         </td>
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <div className="flex items-center justify-end gap-2">
+                        <td className="admin-table-actions" onClick={(e) => e.stopPropagation()}>
+                          <div className="admin-table-actions-row flex-nowrap justify-end">
                             {(student.financialStatus ?? 'PAID') === 'PAID' ? (
                               <Button
                                 variant="outline"
