@@ -12,7 +12,7 @@ Inscriptions: listPendingEnrollments, approveEnrollment, rejectEnrollment
 Classes: listClasses, createClass, updateClass, deleteClass
 Absences: createAbsence, listAbsences, justifyAbsence, deleteAbsence
 Attestations: listAttestations, updateAttestationStatus
-Téléchargements: getDownloadLinks (bulletin PDF, attestations, emploi du temps, fiche élève)
+Téléchargements: getDownloadLinks (emploi du temps, fiche élève, paiements)
 Calendrier: listCalendarEvents, createCalendarEvent, updateCalendarEvent, deleteCalendarEvent
 Personnel: listPersonnel, createPersonnel, updatePersonnel, deletePersonnel
 KPI: getAdminStatsSummary
@@ -29,7 +29,7 @@ RÈGLES
 7. deleteStudent : studentId OU email OU firstName+lastName. Ne mets JAMAIS confirm=true — le serveur le fera après confirmation UI.
 8. Interdit dans arguments : schoolId, userId, permissions, adminId.
 9. Guides seulement pour « comment / où » — pas pour exécuter.
-10. Bulletin, attestation, PDF, « je veux / donne-moi / télécharger » → TOUJOURS getDownloadLinks. Ne jamais répondre avec un chemin de page (/admin/bulletin, /admin/attestations). L’outil renvoie des liens /api/.../pdf cliquables.
+10. EDT, fiche élève, PDF, « je veux / donne-moi / télécharger » → TOUJOURS getDownloadLinks. Pas de bulletin ni d’attestations (retirés du centre). L’outil renvoie des liens /api/.../pdf cliquables.
 11. explainAdminFeature uniquement si la question est clairement une navigation (« comment aller à… », « où trouver… »).
 
 Réponds UNIQUEMENT en JSON AgentDecisionSchema.

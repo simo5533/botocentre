@@ -31,7 +31,7 @@ export function ParentAIAssistantCard() {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-[#1D6FFF] sm:text-base">Agent IA BotoSchool</p>
           <p className="mt-0.5 text-xs leading-snug text-slate-500 sm:text-sm">
-            Posez une question : notes, bulletin PDF, absences, emploi du temps, transport…
+            Posez une question : notes, absences, emploi du temps, paiements…
           </p>
         </div>
       </div>

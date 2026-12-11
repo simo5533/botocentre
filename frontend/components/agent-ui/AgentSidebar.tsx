@@ -113,7 +113,7 @@ export const ADMIN_EMPTY_ACTIONS: EmptyAction[] = [
     id: "docs",
     icon: FileText,
     title: "Documents",
-    subtitle: "Bulletins & attestations",
+    subtitle: "Emploi du temps PDF",
     prompt: "télécharger emploi du temps 2ème année collège",
   },
 ]

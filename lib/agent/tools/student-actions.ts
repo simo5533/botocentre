@@ -212,69 +212,37 @@ export function registerStudentTools(): void {
 
   const attestations: AgentToolDefinition = {
     name: "student_get_attestations",
-    description: "Statut des demandes d’attestation de l’élève.",
+    description: "Attestations — service retiré du centre.",
     allowedRoles: ["STUDENT"],
     requiredPermissions: [AGENT_PERMISSIONS.STUDENT_ATTESTATIONS_READ],
     riskLevel: 1,
     inputSchema: emptySchema,
-    async execute(_input, context) {
-      const rows = await prisma.attestationRequest.findMany({
-        where: { studentId: context.userId },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-        select: { id: true, status: true, createdAt: true },
-      })
-      const lines = rows.map((a) => {
-        const date = new Date(a.createdAt).toLocaleDateString("fr-FR")
-        return `• #${a.id} — ${a.status} (${date})`
-      })
+    async execute() {
       return {
-        count: rows.length,
-        items: rows,
-        message:
-          rows.length === 0
-            ? "Vous n’avez pas encore d’attestation. Dites « génère une attestation » pour en demander une."
-            : `Vos attestations :\n${lines.join("\n")}`,
+        count: 0,
+        items: [],
+        message: "Les attestations ne sont pas proposées dans le centre de soutien.",
       }
     },
   }
 
   const createAttestation: AgentToolDefinition = {
     name: "student_create_attestation",
-    description: "Crée une demande d’attestation de scolarité pour l’élève connecté.",
+    description: "Attestations — service retiré du centre.",
     allowedRoles: ["STUDENT"],
     requiredPermissions: [AGENT_PERMISSIONS.STUDENT_ATTESTATIONS_WRITE],
     riskLevel: 1,
     inputSchema: emptySchema,
-    async execute(_input, context) {
-      const created = await prisma.attestationRequest.create({
-        data: { studentId: context.userId, status: "EN_COURS", downloadUrl: null },
-        select: { id: true, status: true, createdAt: true },
-      })
-      try {
-        const { notifyAllAdmins } = await import("@/lib/notifications/admin-notifications")
-        await notifyAllAdmins({
-          type: "attestation",
-          title: "Nouvelle demande d’attestation",
-          message: `Demande #${created.id} créée par un élève.`,
-          linkUrl: "/admin/attestations",
-          entityType: "attestation",
-          entityId: created.id,
-        })
-      } catch {
-        // non bloquant
-      }
+    async execute() {
       return {
-        id: created.id,
-        status: created.status,
-        message: `Demande d’attestation #${created.id} créée (en cours). Vous serez notifié quand le PDF sera prêt.`,
+        message: "Les attestations ne sont pas proposées dans le centre de soutien.",
       }
     },
   }
 
   const downloads: AgentToolDefinition = {
     name: "student_get_download_links",
-    description: "Liens PDF directs (bulletin, attestation, emploi du temps) de l’élève.",
+    description: "Liens PDF directs (emploi du temps) de l’élève. Pas de bulletin ni d’attestations.",
     allowedRoles: ["STUDENT"],
     requiredPermissions: [AGENT_PERMISSIONS.STUDENT_DOWNLOADS],
     riskLevel: 1,

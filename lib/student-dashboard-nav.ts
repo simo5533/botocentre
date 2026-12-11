@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react"
 import {
   LayoutDashboard,
-  FolderOpen,
   PenTool,
   Calendar,
   Users,
@@ -27,7 +26,6 @@ export const STUDENT_DASHBOARD_NAV: StudentDashboardNavEntry[] = [
   { id: "absences", label: "Absences", icon: ClipboardList, section: "absences" },
   { id: "class", label: "Messages du groupe", icon: Users, section: "class" },
   { id: "calendar", label: "Mon emploi du temps", icon: Calendar, section: "calendar" },
-  { id: "documents", label: "Documents", icon: FolderOpen, section: "documents" },
   {
     id: "inscriptions",
     label: "Matières et paiements",

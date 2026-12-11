@@ -12,8 +12,6 @@ import { ServiceMenuCard } from "@/frontend/components/portal/ServiceMenuCard"
 import { resolveServiceMenuColor } from "@/lib/service-menu-card"
 import {
   Users,
-  FileText,
-  BookOpen,
   Settings as ParametresIcon,
   LogOut,
   Shield,
@@ -24,12 +22,7 @@ import {
   GraduationCap,
   UserCog,
   ClipboardList,
-  ClipboardCheck,
-  Library,
   BookMarked,
-  FileCheck,
-  Database,
-  Archive,
   Banknote,
   Mail,
   UserPlus,
@@ -80,18 +73,11 @@ const navigation: AdminNavItem[] = [
   { name: "Élèves", href: "/admin/students", icon: Users },
   { name: "Inscriptions aux cours", href: "/admin/inscriptions", icon: UserPlus },
   { name: "Groupes de cours", href: "/admin/classes", icon: GraduationCap },
-  { name: "Archives effectifs", href: "/admin/archives", icon: Archive },
   { name: "Gestion des absences", href: "/admin/absences", icon: ClipboardList },
-  { name: "Base de données", href: "/admin/base-donnees", icon: Database },
-  { name: "Bulletin", href: "/admin/bulletin", icon: FileCheck },
   { name: "Communication & rapports", href: "/admin/parent-messages", icon: Mail },
-  { name: "Matières", href: "/admin/modules-par-annee", icon: Library },
   { name: "Catalogue des matières", href: "/admin/matieres", icon: BookMarked },
-  { name: "Décisions", href: "/admin/decisions", icon: ClipboardCheck },
-  { name: "Attestations", href: "/admin/attestations", icon: FileText },
   { name: "Calendrier", href: "/admin/calendar", icon: Calendar },
   { name: "Personnel", href: "/admin/personnel", icon: UserCog },
-  { name: "Knowledge Base", href: "/admin/kb", icon: BookOpen },
   { name: "Audit Logs", href: "/admin/audit-logs", icon: FileSearch },
   { name: "Paramètres", href: "/admin/settings", icon: ParametresIcon },
 ]
@@ -126,21 +112,13 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
   {
     id: "eleves",
     label: "Élèves et cours",
-    hrefs: ["/admin/students", "/admin/inscriptions", "/admin/classes", "/admin/archives"],
+    hrefs: ["/admin/students", "/admin/inscriptions", "/admin/classes"],
     collapsible: true,
   },
   {
     id: "pedagogie",
     label: "Pédagogie",
-    hrefs: [
-      "/admin/absences",
-      "/admin/base-donnees",
-      "/admin/bulletin",
-      "/admin/modules-par-annee",
-      "/admin/matieres",
-      "/admin/decisions",
-      "/admin/attestations",
-    ],
+    hrefs: ["/admin/absences", "/admin/matieres"],
     collapsible: true,
   },
   {
@@ -152,7 +130,7 @@ const NAV_SECTIONS: { id: string; label: string; hrefs: string[]; collapsible: b
   {
     id: "administration",
     label: "Administration",
-    hrefs: ["/admin/personnel", "/admin/kb", "/admin/audit-logs"],
+    hrefs: ["/admin/personnel", "/admin/audit-logs"],
     collapsible: true,
   },
   {

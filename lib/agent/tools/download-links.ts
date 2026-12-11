@@ -24,31 +24,6 @@ const getDownloadLinksSchema = z
   })
   .strict()
 
-async function appendBulletinPdfLinks(
-  links: DownloadLinkItem[],
-  input: z.infer<typeof getDownloadLinksSchema>,
-  semester: number,
-): Promise<void> {
-  const classes = await classesForDownloadLinks(input.queryHint, input.classId)
-  if (classes.length === 0) {
-    links.push({
-      label: "Bulletin PDF",
-      url: "/admin/bulletin",
-      available: false,
-      note: "Aucun groupe — créez un groupe d'abord.",
-    })
-    return
-  }
-  for (const c of classes) {
-    links.push({
-      label: `Bulletin PDF — ${c.name}${c.annee ? ` (${c.annee})` : ""} — S${semester}`,
-      url: `/api/admin/bulletin/pdf?classId=${c.id}&semester=${semester}`,
-      available: true,
-      directFile: true,
-    })
-  }
-}
-
 async function appendSchedulePdfLinks(
   links: DownloadLinkItem[],
   input: z.infer<typeof getDownloadLinksSchema>,
@@ -129,39 +104,11 @@ async function buildAdminDownloadLinks(
 ): Promise<{ links: DownloadLinkItem[]; message: string }> {
   const links: DownloadLinkItem[] = []
 
-  if (kind === "bulletin" || kind === "all") {
-    const semesters = input.semester ? [input.semester] : [1, 2]
-    for (const sem of semesters) {
-      await appendBulletinPdfLinks(links, input, sem)
-    }
-  }
-
-  if (kind === "attestation" || kind === "all") {
-    const items = await prisma.attestationRequest.findMany({
-      where: { status: "TERMINEE" },
-      orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        student: { select: { firstName: true, lastName: true } },
-      },
-    })
-    if (items.length === 0) {
-      links.push({
-        label: "Attestations PDF",
-        url: "/admin/attestations",
-        available: false,
-        note: "Aucune attestation terminée.",
-      })
-    } else {
-      for (const a of items) {
-        const who = `${a.student.firstName} ${a.student.lastName}`.trim()
-        links.push({
-          label: `Attestation #${a.id} — ${who}`,
-          url: `/api/admin/attestations/${a.id}/download`,
-          available: true,
-          directFile: true,
-        })
-      }
+  if (kind === "bulletin" || kind === "attestation" || kind === "archive_pdf") {
+    return {
+      links: [],
+      message:
+        "Ce document n’est pas proposé dans le centre de soutien. Utilisez emploi du temps, fiches élève ou exports paiements.",
     }
   }
 
@@ -210,31 +157,6 @@ async function buildAdminDownloadLinks(
     }
   }
 
-  if (kind === "archive_pdf" || kind === "all") {
-    const archives = await prisma.classRosterArchive.findMany({
-      orderBy: { archivedAt: "desc" },
-      select: { id: true, className: true, schoolYear: true },
-    })
-    if (archives.length === 0) {
-      links.push({
-        label: "Archives promotion (PDF)",
-        url: "/admin/archives",
-        available: false,
-        note: "Aucune archive disponible.",
-      })
-    } else {
-      for (const ar of archives) {
-        const title = `${ar.className} — ${ar.schoolYear}`
-        links.push({
-          label: `Archive — ${title}`,
-          url: `/api/admin/archive/class-rosters/${ar.id}/export-pdf`,
-          available: true,
-          directFile: true,
-        })
-      }
-    }
-  }
-
   const intro = downloadLinksIntro(
     context.locale,
     links.filter((l) => l.available).length > 0,
@@ -267,7 +189,7 @@ export function registerDownloadLinkTools(): void {
   const adminTool: AgentToolDefinition = {
     name: "getDownloadLinks",
     description:
-      "Retourne les liens PDF directs de téléchargement (bulletin, EDT, attestations, fiches élève, paiements, archives) pour tous les groupes ou ceux demandés.",
+      "Retourne les liens PDF directs (EDT, fiches élève, paiements). Pas de bulletin, attestations ni archives.",
     allowedRoles: ["ADMIN"],
     requiredPermissions: [AGENT_PERMISSIONS.ADMIN_READ],
     riskLevel: 1,

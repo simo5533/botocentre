@@ -5,11 +5,7 @@ import { z } from "zod"
 import { prisma } from "@/database/db"
 import { PARENT_DASHBOARD_NAV } from "@/lib/parent-dashboard-nav"
 import { notifyAllAdmins } from "@/lib/notifications/admin-notifications"
-import {
-  detectDownloadDocumentKind,
-  formatDownloadLinksForUser,
-  type DownloadLinkItem,
-} from "@/lib/agent/download-links"
+import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
 import { scheduleSlotsForStudent, scheduleClassIdsForStudents } from "@/lib/subjects/groups"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
@@ -249,7 +245,7 @@ export function registerParentTools(): void {
 
   const downloads: AgentToolDefinition = {
     name: "parent_get_download_links",
-    description: "Liens PDF bulletin des enfants du parent.",
+    description: "Documents téléchargeables du centre pour les enfants (pas de bulletin scolaire).",
     allowedRoles: ["PARENT"],
     requiredPermissions: [AGENT_PERMISSIONS.PARENT_DOWNLOADS],
     riskLevel: 1,
@@ -269,45 +265,36 @@ export function registerParentTools(): void {
       const kind =
         parsed.documentType ??
         (parsed.queryHint ? detectDownloadDocumentKind(parsed.queryHint) : null) ??
-        "bulletin"
+        "all"
       const kids = await childrenOfParent(context.userId, parsed.studentId)
       if (kids.length === 0) {
-        return { links: [], message: "Aucun enfant rattaché — pas de bulletin à télécharger." }
+        return { links: [], message: "Aucun enfant rattaché — pas de document à télécharger." }
+      }
+      if (kind === "bulletin") {
+        return {
+          links: [],
+          message:
+            "Le bulletin scolaire n’est pas proposé dans le centre de soutien. Demandez les notes ou l’emploi du temps de vos enfants.",
+        }
       }
       if (kind === "emploi") {
         return {
           links: [],
           message:
-            "Le PDF emploi du temps n’est pas disponible dans l’espace parent. Demandez « emploi du temps » pour le consulter.",
+            "Consultez l’emploi du temps depuis le tableau de bord parent (demande « emploi du temps »).",
         }
       }
       if (kind === "attestation") {
         return {
           links: [],
-          message:
-            "Les attestations se demandent depuis le compte élève. Vous pouvez télécharger le bulletin PDF ici.",
+          message: "Les attestations ne sont pas proposées dans le centre de soutien.",
         }
       }
-      const links: DownloadLinkItem[] = []
-      for (const s of kids) {
-        const grades = await prisma.studentGrade.count({
-          where: { studentId: s.id, validatedAt: { not: null } },
-        })
-        links.push({
-          label: `Bulletin PDF — ${childLabel(s)}`,
-          url: `/api/parent/bulletin/pdf?studentId=${s.id}`,
-          available: grades > 0,
-          directFile: true,
-          note: grades > 0 ? undefined : "Aucune note validée pour le moment.",
-        })
-      }
-      const intro = links.some((l) => l.available)
-        ? "Voici les bulletins PDF de vos enfants :"
-        : "Voici ce qui est disponible :"
       return {
-        documentType: "bulletin",
-        links,
-        message: formatDownloadLinksForUser(links, intro, context.appOrigin),
+        documentType: kind,
+        links: [],
+        message:
+          "Documents centre : notes, emploi du temps et paiements via le tableau de bord. Bulletin et attestations ne sont plus disponibles.",
       }
     },
   }
@@ -445,7 +432,7 @@ export function registerParentTools(): void {
     async execute() {
       return {
         message:
-          "Espace parent des cours de soutien : suivez notes, bulletin PDF, absences, emploi du temps et messages du groupe de vos enfants, et écrivez au centre depuis Communication.",
+          "Espace parent des cours de soutien : suivez notes, absences, emploi du temps, paiements et messages du groupe de vos enfants, et écrivez au centre depuis Communication.",
       }
     },
   }

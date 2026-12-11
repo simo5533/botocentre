@@ -11,6 +11,9 @@ describe('services désactivés dans la version centre', () => {
     '/dashboard/orientation/3', '/api/prof/orientation', '/api/parent/orientation/reunions',
     '/dashboard/objets-perdus', '/api/parent/lost-found', '/api/admin/lost-found',
     '/parent/association', '/admin/association-parents', '/api/admin/parent-association/members',
+    '/admin/bulletin', '/api/admin/bulletin/pdf', '/api/student/bulletin/pdf', '/api/parent/bulletin/pdf',
+    '/admin/kb', '/admin/archives', '/admin/base-donnees', '/admin/attestations',
+    '/api/admin/attestations/1/download', '/api/attestations/1/download', '/api/admin/archive/class-rosters',
   ])('désactive %s avant le traitement de la requête', async path => {
     expect(unstable_doesMiddlewareMatch({ config, url: path })).toBe(true)
     const req = new NextRequest('https://centre.test' + path, { method: path.startsWith('/api/') ? 'POST' : 'GET' })

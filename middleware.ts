@@ -15,6 +15,8 @@ import { PROF_AUTH_COOKIE } from './lib/prof/auth-constants'
 const retiredServices = new Set([
   'association', 'association-parents', 'parent-association', 'canteen', 'gallery',
   'objets-perdus', 'lost-found', 'orientation', 'transport', 'transport-live',
+  'bulletin',
+  'kb', 'archives', 'archive', 'base-donnees', 'attestations',
 ])
 const portalRoots = new Set(['admin', 'dashboard', 'student', 'parent', 'prof'])
 
@@ -106,7 +108,8 @@ export const config = {
     '/prof/:path*',
     '/driver/:path*',
     '/api/:service(driver|transport|canteen)/:path*',
-    '/api/:portal(admin|student|parent|prof)/:service(association|parent-association|canteen|gallery|lost-found|orientation|transport|transport-live)/:path*',
+    '/api/:portal(admin|student|parent|prof)/:service(association|parent-association|canteen|gallery|lost-found|orientation|transport|transport-live|bulletin|kb|archives|archive|base-donnees|attestations)/:path*',
+    '/api/attestations/:path*',
     '/parent/:path*',
     '/dashboard/:path*',
   ],

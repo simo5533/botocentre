@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { Users, CalendarClock, MessageSquare, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Sparkles } from "lucide-react"
+import { Users, CalendarClock, MessageSquare, ClipboardList, FileCheck, Bell, MailWarning, Sparkles } from "lucide-react"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
 import { PersonalSchedule } from "@/frontend/components/calendar/PersonalSchedule"
@@ -49,7 +49,6 @@ export default function ParentDashboardPage() {
       overallAverage?: number | null
     }>
   } | null>(null)
-  const [pdfDownloadingId, setPdfDownloadingId] = useState<number | null>(null)
   const [notifications, setNotifications] = useState<{ unreadCount: number; list: Array<{ id: number; type: string; title: string; message: string | null; readAt: string | null; createdAt: string }> }>({ unreadCount: 0, list: [] })
   const [loading, setLoading] = useState(true)
 
@@ -274,7 +273,7 @@ export default function ParentDashboardPage() {
               Notes de mes enfants
             </CardTitle>
             <CardDescription className="text-sm text-slate-500">
-              Les notes s&apos;affichent après validation par l&apos;administration (bulletin).
+              Notes des cours de soutien, après validation par le centre.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -283,7 +282,7 @@ export default function ParentDashboardPage() {
             ) : grades.children.length === 0 ? (
               <p className="text-sm text-slate-500 py-2">Aucun enfant rattaché.</p>
             ) : grades.children.every((c) => c.modules.length === 0) ? (
-              <p className="text-sm text-slate-500 py-2">Aucune note validée pour le moment. Les bulletins apparaîtront ici après validation par l&apos;administration.</p>
+              <p className="text-sm text-slate-500 py-2">Aucune note validée pour le moment. Elles apparaîtront ici après validation par le centre.</p>
             ) : (
               <div className="space-y-6">
                 {grades.children.map((child) => (
@@ -297,36 +296,6 @@ export default function ParentDashboardPage() {
                       </p>
                       {child.overallAverage != null && (
                         <span className="text-sm font-semibold text-slate-800">Moy. gén. {child.overallAverage.toFixed(2)} / 20</span>
-                      )}
-                      {child.modules.length > 0 && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="ml-auto"
-                          disabled={pdfDownloadingId === child.studentId}
-                          onClick={async () => {
-                            setPdfDownloadingId(child.studentId)
-                            try {
-                              const res = await fetch(`/api/parent/bulletin/pdf?studentId=${child.studentId}`, {
-                                credentials: "include",
-                                headers: parentAuthHeaders(),
-                              })
-                              if (!res.ok) throw new Error("Erreur")
-                              const blob = await res.blob()
-                              const url = URL.createObjectURL(blob)
-                              const a = document.createElement("a")
-                              a.href = url
-                              a.download = `bulletin-${child.firstName}-${child.lastName}-${new Date().toISOString().slice(0, 10)}.pdf`.replace(/\s+/g, "-")
-                              a.click()
-                              URL.revokeObjectURL(url)
-                            } finally {
-                              setPdfDownloadingId(null)
-                            }
-                          }}
-                        >
-                          {pdfDownloadingId === child.studentId ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <Download className="h-4 w-4 mr-1" />}
-                          Télécharger bulletin PDF
-                        </Button>
                       )}
                     </div>
                     {child.modules.length === 0 ? (

@@ -35,7 +35,7 @@ import {
 import type { AgentComposerAttachment } from "@/frontend/components/agent-ui/AgentComposer"
 import type { EmptyAction } from "@/frontend/components/agent-ui/AgentSidebar"
 import type { AICompanionPortal, AICompanionVariant } from "@/frontend/components/agent-ui/types"
-import { Users, Calendar, CreditCard, FileText } from "lucide-react"
+import { Users, Calendar, CreditCard, FileText, ClipboardList } from "lucide-react"
 
 const MAX_AGENT_ATTACHMENTS = 3
 const MAX_AGENT_FILE_BYTES = 4 * 1024 * 1024
@@ -108,10 +108,10 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
 
 function defaultSuggestions(portal: AICompanionPortal, pathname: string): string[] {
   if (portal === "parent") {
-    return ["Notes de l'enfant", "télécharger bulletin", "Absences", "Emploi du temps"]
+    return ["Notes de l'enfant", "Absences", "Emploi du temps", "Paiements"]
   }
   if (portal === "student") {
-    return ["Mes notes", "télécharger bulletin", "Mon emploi du temps", "Mes absences"]
+    return ["Mes notes", "Mon emploi du temps", "Mes absences", "Mes paiements"]
   }
   if (portal === "prof") {
     return ["Mon emploi du temps", "ajoute absence", "mes groupes", "mes élèves"]
@@ -134,7 +134,7 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
   if (pathname.includes("dashboard")) {
     return ["stats", "impayés", "liste absences", "Demandes en attente"]
   }
-  return ["impayés", "liste élèves", "liste groupes", "télécharger bulletin"]
+  return ["impayés", "liste élèves", "liste groupes", "emploi du temps"]
 }
 
 function portalAuthHeaders(portal: AICompanionPortal): Record<string, string> {
@@ -153,9 +153,9 @@ const WELCOME_SHORT: Record<AICompanionPortal, string> = {
   prof:
     "Bonjour 👋\nJe suis l'Agent IA professeur de Boto Center.\n\nEmploi du temps, absences, notes et listes d'élèves. Photos et documents acceptés.\n\nQue souhaitez-vous faire ?",
   student:
-    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nNotes, bulletins, emploi du temps et attestations. Vous pouvez m'envoyer une photo ou un document.\n\nQue souhaitez-vous faire ?",
+    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nNotes, emploi du temps, absences et paiements. Vous pouvez m'envoyer une photo ou un document.\n\nQue souhaitez-vous faire ?",
   parent:
-    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nNotes, absences, emploi du temps et documents de vos enfants. Photos et fichiers acceptés.\n\nQue souhaitez-vous faire ?",
+    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nNotes, absences, emploi du temps et paiements de vos enfants. Photos et fichiers acceptés.\n\nQue souhaitez-vous faire ?",
 }
 
 export function AICompanion({
@@ -547,14 +547,14 @@ export function AICompanion({
           ? [
               { id: "1", icon: FileText, title: "Notes", subtitle: "Mes notes", prompt: "mes notes" },
               { id: "2", icon: Calendar, title: "EDT", subtitle: "Mon emploi du temps", prompt: "mon emploi du temps" },
-              { id: "3", icon: FileText, title: "Bulletin", subtitle: "Télécharger", prompt: "télécharger bulletin" },
+              { id: "3", icon: ClipboardList, title: "Absences", subtitle: "Mes absences", prompt: "mes absences" },
               { id: "4", icon: CreditCard, title: "Paiements", subtitle: "Mes paiements", prompt: "mes paiements" },
             ]
           : [
               { id: "1", icon: Users, title: "Enfants", subtitle: "Mes enfants", prompt: "mes enfants" },
               { id: "2", icon: FileText, title: "Notes", subtitle: "Notes des enfants", prompt: "notes de l'enfant" },
               { id: "3", icon: Calendar, title: "EDT", subtitle: "Emploi du temps", prompt: "emploi du temps" },
-              { id: "4", icon: FileText, title: "Documents", subtitle: "Bulletins", prompt: "télécharger bulletin" },
+              { id: "4", icon: CreditCard, title: "Paiements", subtitle: "Factures", prompt: "paiements" },
             ]
 
   const chatPanel = (

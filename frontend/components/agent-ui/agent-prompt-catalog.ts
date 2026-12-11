@@ -63,11 +63,9 @@ const ADMIN_PROMPTS: AgentPromptGroup[] = [
   {
     title: "Documents",
     items: [
-      { template: "télécharger bulletin", needsFill: false },
-      { template: "télécharger attestation", needsFill: false },
       { template: "télécharger emploi du temps", needsFill: false },
       { template: "télécharger emploi du temps (année) (niveau)", example: "télécharger emploi du temps 2ème année collège", needsFill: true },
-      { template: "je veux un bulletin", needsFill: false },
+      { template: "fiche élève PDF", needsFill: false },
     ],
   },
   {
@@ -76,7 +74,6 @@ const ADMIN_PROMPTS: AgentPromptGroup[] = [
       { template: "liste calendrier", needsFill: false },
       { template: "ajoute un événement au calendrier", needsFill: false },
       { template: "liste personnel", needsFill: false },
-      { template: "liste attestations", needsFill: false },
       { template: "stats", needsFill: false },
       { template: "comment aller à (page)", example: "comment aller aux paiements", needsFill: true },
       { template: "où trouver (fonction)", example: "où trouver les absences", needsFill: true },
@@ -106,7 +103,6 @@ const PROF_PROMPTS: AgentPromptGroup[] = [
   {
     title: "Documents",
     items: [
-      { template: "télécharger bulletin", needsFill: false },
       { template: "télécharger emploi du temps", needsFill: false },
     ],
   },
@@ -122,16 +118,12 @@ const STUDENT_PROMPTS: AgentPromptGroup[] = [
       { template: "emploi du temps aujourd’hui", needsFill: false },
       { template: "mes paiements", needsFill: false },
       { template: "mon profil", needsFill: false },
-      { template: "mes attestations", needsFill: false },
     ],
   },
   {
     title: "Documents",
     items: [
-      { template: "télécharger bulletin", needsFill: false },
-      { template: "télécharger attestation", needsFill: false },
-      { template: "génère une attestation", needsFill: false },
-      { template: "je veux un bulletin", needsFill: false },
+      { template: "télécharger emploi du temps", needsFill: false },
     ],
   },
 ]
@@ -145,7 +137,7 @@ const PARENT_PROMPTS: AgentPromptGroup[] = [
       { template: "absences", needsFill: false },
       { template: "emploi du temps", needsFill: false },
       { template: "messages", needsFill: false },
-      { template: "télécharger bulletin", needsFill: false },
+      { template: "paiements", needsFill: false },
     ],
   },
   {

@@ -238,9 +238,9 @@ function suggestionsForRole(role: AgentRole): string[] {
     case "PROFESSOR":
       return ["Mon emploi du temps", "Mes groupes"]
     case "STUDENT":
-      return ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
+      return ["Mes notes", "Mon emploi du temps", "Mes absences"]
     case "PARENT":
-      return ["Notes de l’enfant", "télécharger bulletin", "Absences"]
+      return ["Notes de l’enfant", "Emploi du temps", "Absences"]
     default: {
       const _exhaustive: never = role
       return _exhaustive
@@ -401,9 +401,9 @@ async function tryKeywordCommandPath(
         localModelAvailable: false,
         suggestions:
           context.role === "PARENT"
-            ? ["Notes de l’enfant", "télécharger bulletin", "Absences"]
+            ? ["Notes de l’enfant", "Emploi du temps", "Absences"]
             : context.role === "STUDENT"
-            ? ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
+            ? ["Mes notes", "Mon emploi du temps", "Mes absences"]
             : ["mes groupes", "emploi du temps", "ajoute absence"],
       }
     } catch (e) {
@@ -497,7 +497,7 @@ async function tryKeywordCommandPath(
         usedLocalModel: false,
         usedFallback: true,
         localModelAvailable: false,
-        suggestions: ["emploi du temps 2ème année collège", "télécharger bulletins", "liste élèves"],
+        suggestions: ["emploi du temps 2ème année collège", "liste élèves", "impayés"],
       }
     } catch (e) {
       const err = e instanceof Error ? e.message : `Échec : ${cmd.toolName}`
