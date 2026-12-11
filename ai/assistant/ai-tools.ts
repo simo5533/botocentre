@@ -345,10 +345,6 @@ const PORTAL_FEATURE_KEYS = new Set([
   'inscriptions',
   'calendar',
   'class_messages',
-  'orientation',
-  'canteen',
-  'transport',
-  'objets_perdus',
   'support',
   'assistant',
   'settings',
@@ -364,10 +360,6 @@ const PORTAL_FEATURE_ENUM = [
   'inscriptions',
   'calendar',
   'class_messages',
-  'orientation',
-  'canteen',
-  'transport',
-  'objets_perdus',
   'support',
   'assistant',
   'settings',
@@ -377,7 +369,7 @@ const PORTAL_FEATURE_ENUM = [
 export const explainPortalFeatureTool: ToolDefinition = {
   name: 'explainPortalFeature',
   description:
-    "Explique pas à pas comment utiliser une rubrique du portail élève BotoSchool (menu, URL, étapes). À utiliser quand l'étudiant demande comment faire ou où aller sur le site.",
+    "Explique pas à pas comment utiliser une rubrique de l'espace élève des cours de soutien (menu, URL, étapes). À utiliser quand l'élève demande comment faire ou où aller.",
   parameters: {
     type: 'object',
     properties: {

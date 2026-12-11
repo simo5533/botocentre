@@ -11,12 +11,32 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { ADMIN_AUTH_COOKIE } from './lib/admin/auth-constants'
 import { PROF_AUTH_COOKIE } from './lib/prof/auth-constants'
-import { DRIVER_AUTH_COOKIE } from './lib/driver/auth-constants'
+// These route families belong to school services retired from the centre edition.
+const retiredServices = new Set([
+  'association', 'association-parents', 'parent-association', 'canteen', 'gallery',
+  'objets-perdus', 'lost-found', 'orientation', 'transport', 'transport-live',
+])
+const portalRoots = new Set(['admin', 'dashboard', 'student', 'parent', 'prof'])
+
+function isRetiredService(pathname: string) {
+  const parts = pathname.split('/').filter(Boolean)
+  if (parts[0] === 'api') parts.shift()
+  if (parts[0] === 'driver') return true
+  if (portalRoots.has(parts[0])) parts.shift()
+  return retiredServices.has(parts[0])
+}
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   
-  // Bypass ALL /api/* routes first
+  if (isRetiredService(pathname)) {
+    const message = 'Ce service est désactivé dans le centre de soutien.'
+    return pathname.startsWith('/api/')
+      ? NextResponse.json({ success: false, error: message }, { status: 410 })
+      : new NextResponse(message, { status: 410, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+  }
+
+  // Active APIs enforce authentication in their route handlers.
   if (pathname.startsWith('/api/')) {
     return NextResponse.next()
   }
@@ -27,19 +47,6 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith('/favicon.ico') ||
     pathname.match(/\.(ico|png|jpg|jpeg|svg|css|js|woff|woff2|ttf|eot)$/)
   ) {
-    return NextResponse.next()
-  }
-
-  // Driver routes: protect everything except /driver/login
-  if (pathname.startsWith('/driver')) {
-    const hasDriverCookie = request.cookies.has(DRIVER_AUTH_COOKIE)
-    if (pathname === '/driver/login' || pathname === '/driver/login/') {
-      if (hasDriverCookie) return NextResponse.redirect(new URL('/driver/transport', request.url))
-      return NextResponse.next()
-    }
-    if (!hasDriverCookie) {
-      return NextResponse.redirect(new URL('/driver/login', request.url))
-    }
     return NextResponse.next()
   }
 
@@ -70,12 +77,6 @@ export async function middleware(request: NextRequest) {
   // STEP B2: Admin login page - redirect to dashboard if cookie exists
   // NO JWT verification here - just check cookie exists
   if (pathname === '/admin/login') {
-    if (hasCookie) {
-      if (process.env.NODE_ENV !== 'production') {
-        console.log('[middleware] /admin/login - cookie exists, redirecting to dashboard')
-      }
-      return NextResponse.redirect(new URL('/admin/dashboard', request.url))
-    }
     if (process.env.NODE_ENV !== 'production') {
       console.log('[middleware] /admin/login - no cookie, allowing login')
     }
@@ -104,5 +105,9 @@ export const config = {
     '/admin/:path*',
     '/prof/:path*',
     '/driver/:path*',
+    '/api/:service(driver|transport|canteen)/:path*',
+    '/api/:portal(admin|student|parent|prof)/:service(association|parent-association|canteen|gallery|lost-found|orientation|transport|transport-live)/:path*',
+    '/parent/:path*',
+    '/dashboard/:path*',
   ],
 }

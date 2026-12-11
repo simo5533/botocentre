@@ -16,7 +16,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (Number.isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (Number.isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
 
     const body = await req.json().catch(() => ({}))
     let schoolYear = typeof body?.schoolYear === "string" ? body.schoolYear.trim() : ""
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     const summary = await prisma.$transaction((tx) => archiveClassRosterForYear(tx, { schoolYear, classId }))
 
     if (!summary) {
-      return errorResponse("Classe introuvable ou aucun élève affecté à cette classe.", 404)
+      return errorResponse("Groupe introuvable ou aucun élève affecté à ce groupe.", 404)
     }
 
     logger.info("[admin/classes/archive-roster] POST", { classId, schoolYear })

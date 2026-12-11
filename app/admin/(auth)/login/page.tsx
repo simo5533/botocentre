@@ -88,7 +88,7 @@ export default function AdminLoginPage() {
     <AuthPortalScreen
       spaceLabel="Administration"
       spaceIcon={Shield}
-      description="Connectez-vous au panneau d'administration BotoSchool pour piloter l'établissement."
+      description="Connectez-vous au panneau d'administration BotoSchool pour piloter les cours de soutien."
       footer={
         <p className="text-center text-sm text-slate-500">
           <Link href="/secretaire/login" className="font-medium text-blue-600 hover:underline">

@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
       })
       studentIds = students.map((s) => s.id)
       if (studentIds.length === 0) {
-        return successResponse({ updated: 0, message: "Aucun étudiant dans cette classe." })
+        return successResponse({ updated: 0, message: "Aucun élève dans ce groupe." })
       }
     } else {
       return errorResponse("classId ou annee requis", 400)
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       data: { validatedAt: new Date() },
     })
 
-    const scope = annee != null ? annee : `classe #${classId}`
+    const scope = annee != null ? annee : `groupe #${classId}`
     const semesterLabel = semester != null ? ` semestre ${semester}` : ""
     await notifyAllAdmins({
       type: "bulletin",

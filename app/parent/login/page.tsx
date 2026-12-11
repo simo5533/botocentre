@@ -57,7 +57,7 @@ export default function ParentLoginPage() {
     <AuthPortalScreen
       spaceLabel="Espace parent"
       spaceIcon={Users}
-      description="Consultez l'emploi du temps, les absences et les messages de la classe de votre enfant."
+      description="Consultez l'emploi du temps, les absences et les messages du groupe de votre enfant."
       footer={
         <p className="text-center text-sm text-slate-500">
           <Link href="/login" className="font-medium text-blue-600 underline-offset-2 hover:text-blue-700 hover:underline">

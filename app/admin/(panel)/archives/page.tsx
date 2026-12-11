@@ -372,8 +372,8 @@ export default function AdminArchivesPage() {
             Après une archive (Paramètres → Archivage, ou passage d&apos;année), les données sont enregistrées en base
             (tables <code className="rounded bg-slate-100 px-1 text-xs">class_roster_archives</code> et{" "}
             <code className="rounded bg-slate-100 px-1 text-xs">archived_student_snapshots</code>). Choisissez
-            l&apos;année scolaire puis chargez la liste, filtrez par <strong>nom de classe</strong> si besoin, puis
-            dépliez une classe pour voir l&apos;effectif.
+            l&apos;année scolaire puis chargez la liste, filtrez par <strong>nom de groupe</strong> si besoin, puis
+            dépliez un groupe pour voir l&apos;effectif.
           </>
         }
       />
@@ -389,7 +389,7 @@ export default function AdminArchivesPage() {
             />
             <p className="text-xs text-slate-500">Format : 2024-2025 (identique à l&apos;année archivée).</p>
           </AdminFilterField>
-          <AdminFilterField label="Recherche par nom de classe">
+          <AdminFilterField label="Recherche par nom de groupe">
             <Input
               id="classq"
               value={classNameQuery}
@@ -433,8 +433,8 @@ export default function AdminArchivesPage() {
             {classNameQuery.trim() && archives.length > 0 ? ` / ${archives.length}` : ""})
           </CardTitle>
           <CardDescription>
-            Dépliez une classe pour afficher les noms. L’Excel est une seule feuille effectif (élèves uniquement, sans
-            emploi du temps) ; le PDF reprend aussi la présentation classe + fiches élèves.
+            Dépliez un groupe pour afficher les noms. L’Excel est une seule feuille effectif (élèves uniquement, sans
+            emploi du temps) ; le PDF reprend aussi la présentation groupe + fiches élèves.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -445,7 +445,7 @@ export default function AdminArchivesPage() {
             </p>
           ) : filteredArchives.length === 0 ? (
             <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              Aucune classe ne correspond à « {classNameQuery.trim()} ». Modifiez la recherche ou rechargez la liste.
+              Aucun groupe ne correspond à « {classNameQuery.trim()} ». Modifiez la recherche ou rechargez la liste.
             </p>
           ) : (
             <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
@@ -475,7 +475,7 @@ export default function AdminArchivesPage() {
                             {a.classFiliere ?? "—"}
                             {a.classAnnee ? ` · ${a.classAnnee}` : ""} · {a.studentCount} élève(s) ·{" "}
                             {new Date(a.archivedAt).toLocaleString("fr-FR")}
-                            {a.hasClassContext ? " · contexte classe (EDT / notes modules)" : ""}
+                            {a.hasClassContext ? " · contexte du groupe (EDT / notes modules)" : ""}
                           </p>
                         </div>
                       </div>
@@ -570,7 +570,7 @@ export default function AdminArchivesPage() {
           ) : detailData ? (
             <div className="overflow-y-auto flex-1 pr-1 space-y-4 text-sm text-slate-800">
               <section className="rounded-lg border border-slate-200 bg-white p-4">
-                <h2 className="text-sm font-semibold text-slate-900">Classe (archive)</h2>
+                <h2 className="text-sm font-semibold text-slate-900">Groupe (archive)</h2>
                 <dl className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
                   <div>
                     <dt className="text-slate-500">Nom</dt>

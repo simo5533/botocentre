@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs"
 import { prisma } from "@/database/db"
 import { getNiveauForAnnee, ANNEES_VALIDES, NIVEAUX } from "@/lib/school-levels"
 import { logger } from "@/lib/logger"
+import { occupiedSeats, occupiedSeatsByClass } from "@/lib/subjects/groups"
 import { z } from "zod"
 
 /**
@@ -91,7 +92,7 @@ export async function createStudentRecord(
     return {
       ok: false,
       code: "INVALID_ANNEE",
-      error: `Année/classe invalide. Exemples : ${(ANNEES_VALIDES as readonly string[]).slice(0, 8).join(", ")}…`,
+      error: `Année invalide. Exemples : ${(ANNEES_VALIDES as readonly string[]).slice(0, 8).join(", ")}…`,
     }
   }
 
@@ -104,29 +105,18 @@ export async function createStudentRecord(
     }
   }
 
-  if (classId == null && !isUnassigned && filiere?.trim() && annee?.trim()) {
-    const candidates = await prisma.classe.findMany({
-      where: { filiere: filiere.trim(), annee: annee.trim() },
-      include: { _count: { select: { students: true } } },
-      orderBy: { name: "asc" },
-    })
-    const withRoom = candidates.filter((c) => (c._count?.students ?? 0) < (c.capacity ?? 30))
-    if (withRoom.length > 0) {
-      classId = withRoom[0].id
-    }
-  }
-
   if (classId != null) {
     const classe = await prisma.classe.findUnique({ where: { id: classId } })
     if (!classe) {
-      return { ok: false, code: "CLASS_NOT_FOUND", error: "Classe introuvable" }
+      return { ok: false, code: "CLASS_NOT_FOUND", error: "Groupe introuvable" }
     }
-    const count = await prisma.student.count({ where: { classId } })
+    if (classe.subjectId) return { ok: false, code: "SUBJECT_ENROLLMENT_REQUIRED", error: "Inscrivez cet élève à une matière pour choisir son groupe." }
+    const count = await occupiedSeats(classId)
     if (count >= classe.capacity) {
       return {
         ok: false,
         code: "CLASS_FULL",
-        error: `Cette classe est complète (${classe.capacity} étudiants maximum).`,
+        error: `Ce groupe est complet (${classe.capacity} étudiants maximum).`,
       }
     }
   }

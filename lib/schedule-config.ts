@@ -50,6 +50,9 @@ export const SCHEDULE_DISPLAY_TIME_OPTIONS = [
   "18:30",
   "19:00",
   "19:30",
+  "20:00",
+  "20:30",
+  "21:00",
 ] as const
 
 /** Pause déjeuner : la génération automatique ne place pas de cours sur cet intervalle */

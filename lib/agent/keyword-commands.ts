@@ -107,7 +107,7 @@ function isGenerateScheduleTask(text: string): boolean {
   if (/(?:emploi|edt|planning|horaire|schedule|timetable|جدول).{0,30}(?:auto|automatique|automatic)/i.test(text)) {
     return true
   }
-  if (/^(?:classe\s*)?#\s*\d+\s*$|^\d{1,6}\s*$/.test(text.trim())) return true
+  if (/^(?:(?:classe|groupe)\s*)?#\s*\d+\s*$|^\d{1,6}\s*$/.test(text.trim())) return true
   return false
 }
 
@@ -122,14 +122,14 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     return {
       toolName: "generateClassSchedule",
       args,
-      summary: classId ? `Générer l'emploi du temps classe #${classId}` : "Générer l'emploi du temps",
+      summary: classId ? `Générer l'emploi du temps du groupe #${classId}` : "Générer l'emploi du temps",
     }
   }
 
   const downloadKind = detectDownloadDocumentKind(text)
   if (downloadKind) {
     const args: Record<string, unknown> = { documentType: downloadKind, queryHint: text }
-    const classMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
+    const classMatch = text.match(/\b(?:classe|groupe)\s*#?\s*(\d+)/i)
     if (classMatch?.[1]) args.classId = Number(classMatch[1])
     const studentMatch =
       text.match(/#\s*(\d+)/) ||
@@ -268,7 +268,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     return {
       toolName: "listClasses",
       args,
-      summary: spec.filiere ? `Lister les classes ${spec.filiere}` : "Lister les classes",
+      summary: spec.filiere ? `Lister les groupes ${spec.filiere}` : "Lister les groupes",
     }
   }
 
@@ -308,9 +308,9 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
       return {
         toolName: "createClass",
         args: {},
-        summary: "Créer une classe",
+        summary: "Créer un groupe",
         missing: ["niveau/année"],
-        ask: "Quelle classe ? Ex. « crée classe 2ème année collège » ou « crée classe 5ème primaire ».",
+        ask: "Quel groupe ? Ex. « crée groupe 2ème année collège » ou « crée groupe 5ème primaire ».",
       }
     }
     const args: Record<string, unknown> = {}
@@ -329,7 +329,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
     return {
       toolName: "deleteClass",
       args: { classId: numericId },
-      summary: `Supprimer la classe #${numericId}`,
+      summary: `Supprimer le groupe #${numericId}`,
     }
   }
 
@@ -385,8 +385,8 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
   if (/^(impayés?|impayes?|unpaid|غير\s*مدفouع|ما\s*خلص)$/i.test(text)) {
     return { toolName: "listUnpaidStudents", args: {}, summary: "Lister les impayés" }
   }
-  if (/^(classes?|class|أقسام|قسم|فصول)$/i.test(text)) {
-    return { toolName: "listClasses", args: {}, summary: "Lister les classes" }
+  if (/^(classes?|groupes?|class|أقسام|قسم|فصول)$/i.test(text)) {
+    return { toolName: "listClasses", args: {}, summary: "Lister les groupes" }
   }
 
   return null
@@ -395,7 +395,7 @@ export function parseKeywordCommand(message: string): KeywordCommand | null {
 function scheduleQueryHasClassFilter(text: string): boolean {
   const spec = parseClassSpec(text)
   if (spec.annee || spec.filiere || spec.name) return true
-  return /\b(?:classe|class|قسم|أقسام|année|year|collège|college|إعدادي|ابتدائي|ثانوي)\b/i.test(text)
+  return /\b(?:classe|groupe|class|قسم|أقسام|année|year|collège|college|إعدادي|ابتدائي|ثانوي)\b/i.test(text)
 }
 
 export function isRandomGradesTask(text: string): boolean {
@@ -458,7 +458,7 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
   }
 
   if ((LIST.test(text) && ABSENCE.test(text)) || /^(absences?)$/i.test(text)) {
-    return { toolName: "professor_list_own_class_absences", args: {}, summary: "Absences de mes classes" }
+    return { toolName: "professor_list_own_class_absences", args: {}, summary: "Absences de mes groupes" }
   }
 
   const grade = parseProfessorGrade(text)
@@ -480,10 +480,10 @@ export function parseProfessorKeywordCommand(message: string): KeywordCommand | 
 
   if (
     (LIST.test(text) && CLASS_.test(text)) ||
-    /mes classes|my classes|classes?\s*dyal/i.test(text) ||
-    /^(classes?|class|أقسام|قسم)$/i.test(text)
+    /mes classes|mes groupes|my classes|classes?\s*dyal|groupes?\s*dyal/i.test(text) ||
+    /^(classes?|groupes?|class|أقسام|قسم)$/i.test(text)
   ) {
-    return { toolName: "professor_list_own_classes", args: {}, summary: "Mes classes" }
+    return { toolName: "professor_list_own_classes", args: {}, summary: "Mes groupes" }
   }
 
   if (SCHEDULE_NOUN.test(text)) {
@@ -623,12 +623,8 @@ export function parseParentKeywordCommand(message: string): KeywordCommand | nul
     }
   }
 
-  if (/transport|bus|trajet|navette/i.test(text)) {
-    return { toolName: "parent_get_transport", args: {}, summary: "Transport scolaire" }
-  }
-
   if (/messages?|communication/i.test(text)) {
-    return { toolName: "parent_get_messages", args: {}, summary: "Messages de classe" }
+    return { toolName: "parent_get_messages", args: {}, summary: "Messages du groupe" }
   }
 
   if (/enfants?|mes fils|mes filles|who am i|profil/i.test(text)) {

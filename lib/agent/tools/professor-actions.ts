@@ -9,10 +9,10 @@ import { registerTool } from "../tool-registry"
 import {
   extractEmail,
   extractStudentNameQuery,
-  studentLookupWhere,
 } from "../entity-resolution/admin-entity-resolver"
 import type { AgentContext, AgentToolDefinition } from "../types"
 import { fillRandomGrades } from "../fill-random-grades"
+import { rosterForClasses } from "@/lib/subjects/groups"
 
 function monday0FromDate(dateStr: string): number {
   const js = new Date(`${dateStr}T12:00:00`).getDay()
@@ -38,7 +38,7 @@ async function resolveStudentInOwnClasses(
 ): Promise<{ id: number; firstName: string; lastName: string; classId: number } > {
   const classIds = await professorClassIds(professorId)
   if (classIds.length === 0) {
-    throw new Error("Vous n’êtes affecté à aucune classe.")
+    throw new Error("Vous n’êtes affecté à aucun groupe.")
   }
 
   const studentId =
@@ -53,43 +53,49 @@ async function resolveStudentInOwnClasses(
     [input.firstName, input.lastName].filter((x) => typeof x === "string").join(" ").trim() ||
     null
 
-  const whereBase = { classId: { in: classIds } }
+  const roster = await rosterForClasses(classIds)
+  const preferredClassId = typeof input.classId === "number" ? input.classId : null
+
+  const pick = (matches: typeof roster) => {
+    const inPreferred = preferredClassId != null ? matches.filter((row) => row.classId === preferredClassId) : matches
+    const chosen = inPreferred.length > 0 ? inPreferred : matches
+    const uniqueStudents = [...new Map(chosen.map((row) => [row.id, row])).values()]
+    const distinctClasses = [...new Set(chosen.map((row) => row.classId))]
+    if (uniqueStudents.length === 1 && distinctClasses.length > 1) {
+      throw new Error("Cet élève est inscrit dans plusieurs de vos groupes. Précisez le groupe.")
+    }
+    if (uniqueStudents.length > 1) {
+      const lines = uniqueStudents.map((row) => `• #${row.id} ${row.firstName} ${row.lastName} <${row.email}>`)
+      throw new Error(`Plusieurs élèves correspondent :\n${lines.join("\n")}\nPrécisez l’e-mail ou #id.`)
+    }
+    const student = chosen[0]
+    if (!student) throw new Error("Cet élève n’est pas dans vos groupes.")
+    return { id: student.id, firstName: student.firstName, lastName: student.lastName, classId: student.classId }
+  }
 
   if (studentId) {
-    const s = await prisma.student.findFirst({
-      where: { id: studentId, ...whereBase },
-      select: { id: true, firstName: true, lastName: true, classId: true },
-    })
-    if (!s?.classId) throw new Error("Cet élève n’est pas dans vos classes.")
-    return { ...s, classId: s.classId }
+    const matches = roster.filter((row) => row.id === studentId)
+    if (matches.length === 0) throw new Error("Cet élève n’est pas dans vos groupes.")
+    return pick(matches)
   }
 
   if (email) {
-    const s = await prisma.student.findFirst({
-      where: { email: { equals: email, mode: "insensitive" }, ...whereBase },
-      select: { id: true, firstName: true, lastName: true, classId: true },
-    })
-    if (!s?.classId) throw new Error(`Aucun élève avec l’e-mail ${email} dans vos classes.`)
-    return { ...s, classId: s.classId }
+    const matches = roster.filter((row) => row.email.toLowerCase() === email.toLowerCase())
+    if (matches.length === 0) throw new Error(`Aucun élève avec l’e-mail ${email} dans vos groupes.`)
+    return pick(matches)
   }
 
   if (!nameQ) throw new Error("Indiquez le nom de l’élève (ex. « ajoute absence Omar Laasri »).")
 
-  const candidates = await prisma.student.findMany({
-    where: { AND: [whereBase, studentLookupWhere(nameQ)] },
-    take: 8,
-    select: { id: true, firstName: true, lastName: true, classId: true, email: true },
+  const needle = nameQ.toLowerCase()
+  const matches = roster.filter((row) => {
+    const full = `${row.firstName} ${row.lastName}`.toLowerCase()
+    return full.includes(needle) || row.email.toLowerCase().includes(needle)
   })
-  if (candidates.length === 0) {
-    throw new Error(`Aucun élève « ${nameQ} » dans vos classes.`)
+  if (matches.length === 0) {
+    throw new Error(`Aucun élève « ${nameQ} » dans vos groupes.`)
   }
-  if (candidates.length > 1) {
-    const lines = candidates.map((c) => `• #${c.id} ${c.firstName} ${c.lastName} <${c.email}>`)
-    throw new Error(`Plusieurs élèves correspondent :\n${lines.join("\n")}\nPrécisez l’e-mail ou #id.`)
-  }
-  const s = candidates[0]!
-  if (!s.classId) throw new Error("Cet élève n’a pas de classe.")
-  return { id: s.id, firstName: s.firstName, lastName: s.lastName, classId: s.classId }
+  return pick(matches)
 }
 
 async function resolveOwnSlot(professorId: number, classId: number, date: string) {
@@ -106,7 +112,7 @@ async function resolveOwnSlot(professorId: number, classId: number, date: string
     select: { id: true, subject: true, classId: true, classe: { select: { name: true } } },
   })
   if (!any) {
-    throw new Error("Vous n’avez pas de créneau dans la classe de cet élève.")
+    throw new Error("Vous n’avez pas de créneau dans le groupe de cet élève.")
   }
   return any
 }
@@ -114,7 +120,7 @@ async function resolveOwnSlot(professorId: number, classId: number, date: string
 export function registerProfessorActionTools(): void {
   const createAbsence: AgentToolDefinition = {
     name: "professor_create_absence",
-    description: "Marque un élève de vos classes absent (nom ou email, date optionnelle).",
+    description: "Marque un élève de vos groupes absent (nom ou email, date optionnelle).",
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_ABSENCES_WRITE],
     riskLevel: 2,
@@ -162,7 +168,7 @@ export function registerProfessorActionTools(): void {
 
   const recordGrade: AgentToolDefinition = {
     name: "professor_record_grade",
-    description: "Enregistre une note /20 pour un élève de vos classes.",
+    description: "Enregistre une note /20 pour un élève de vos groupes.",
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_GRADES_WRITE],
     riskLevel: 2,
@@ -211,7 +217,7 @@ export function registerProfessorActionTools(): void {
           where: { professorId: context.userId, classId: student.classId },
           select: { subject: true },
         })
-        if (!any) throw new Error("Vous n’enseignez pas dans la classe de cet élève.")
+        if (!any) throw new Error("Vous n’enseignez pas dans le groupe de cet élève.")
         moduleName = any.subject
       }
 
@@ -247,7 +253,7 @@ export function registerProfessorActionTools(): void {
 
   const fillRandom: AgentToolDefinition = {
     name: "professor_fill_random_grades",
-    description: "Remplit des notes aléatoires (0–20) pour tous les élèves de vos classes / matières.",
+    description: "Remplit des notes aléatoires (0–20) pour tous les élèves de vos groupes / matières.",
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_GRADES_WRITE],
     riskLevel: 2,
@@ -259,7 +265,7 @@ export function registerProfessorActionTools(): void {
       const r = await fillRandomGrades({ professorId: context.userId })
       return {
         ...r,
-        message: `Notes aléatoires enregistrées : ${r.saved} notes pour ${r.students} élève(s), ${r.classes} classe(s), ${r.modules} matière(s).`,
+        message: `Notes aléatoires enregistrées : ${r.saved} notes pour ${r.students} élève(s), ${r.classes} groupe(s), ${r.modules} matière(s).`,
       }
     },
   }

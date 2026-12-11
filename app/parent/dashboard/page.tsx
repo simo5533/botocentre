@@ -3,33 +3,24 @@
 import Link from "next/link"
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import { Users, CalendarClock, MessageSquare, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Bus, PackageSearch, Compass, Sparkles } from "lucide-react"
+import { Users, CalendarClock, MessageSquare, ClipboardList, FileCheck, Download, Loader2, Bell, MailWarning, Sparkles } from "lucide-react"
 import { StaggerChildren, StaggerItem } from "@/frontend/components/motion/StaggerChildren"
 import { PageEnter } from "@/frontend/components/motion/PageEnter"
-import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
+import { PersonalSchedule } from "@/frontend/components/calendar/PersonalSchedule"
+import type { PersonalScheduleSlot } from "@/lib/subjects/groups"
 import { Button } from "@/frontend/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/frontend/components/ui/card"
 import { PortalHorizontalServiceCard } from "@/frontend/components/portal/design/PortalHorizontalServiceCard"
 import { ParentAIAssistantCard } from "@/frontend/components/dashboard-v2/ParentAIAssistantCard"
-
-const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
 
 interface Child {
   id: number
   firstName: string
   lastName: string
   email: string
+  classIds?: number[]
   classId: number | null
   classe: { id: number; name: string } | null
-}
-
-interface Slot {
-  id: number
-  dayOfWeek: number
-  startTime: string
-  endTime: string
-  subject: string
-  room: string | null
 }
 
 interface ParentData {
@@ -40,7 +31,11 @@ interface ParentData {
 export default function ParentDashboardPage() {
   const router = useRouter()
   const [parent, setParent] = useState<ParentData | null>(null)
-  const [schedule, setSchedule] = useState<{ students: Child[]; slotsByClass: Record<number, Slot[]> } | null>(null)
+  const [schedule, setSchedule] = useState<{
+    students: Child[]
+    slotsByStudent?: Record<number, PersonalScheduleSlot[]>
+    subjectsByStudent?: Record<number, string[]>
+  } | null>(null)
   const [messages, setMessages] = useState<{
     students: Child[]
     messagesByClass: Record<number, Array<{ id: number; text: string; createdAt: string; senderLabel: string }>>
@@ -143,7 +138,7 @@ export default function ParentDashboardPage() {
     )
   }
 
-  const childrenWithClass = parent.students.filter((s) => s.classId != null)
+  const childrenWithClass = (messages?.students ?? parent.students).filter((s) => s.classId != null || s.classIds?.length)
   const displayName = [parent.parent.firstName, parent.parent.lastName].filter(Boolean).join(" ") || parent.parent.email
 
   return (
@@ -198,7 +193,7 @@ export default function ParentDashboardPage() {
                 {displayName && <span className="text-blue-600">{displayName}</span>}
               </CardTitle>
               <CardDescription className="max-w-2xl text-base text-slate-600">
-                Accédez aux notes, absences, communication et services de l&apos;établissement en un clic.
+                Accédez aux notes, absences et messages des cours de soutien en un clic.
               </CardDescription>
             </CardContent>
           </Card>
@@ -230,47 +225,7 @@ export default function ParentDashboardPage() {
                   tone="rose"
                   icon={MailWarning}
                   title="Communication"
-                  description="Échanger avec l'école (e-mail + accusé de réception)"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/orientation" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="violet"
-                  icon={Compass}
-                  title="Orientation & Concours"
-                  description="Concours, inscriptions et réunions d'information"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/transport" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="emerald"
-                  icon={Bus}
-                  title="Transport scolaire"
-                  description="Suivi du bus en temps réel"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/association" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="blue"
-                  icon={Users}
-                  title="Association des parents"
-                  description="Réunions, événements et participation"
-                />
-              </Link>
-            </StaggerItem>
-            <StaggerItem>
-              <Link href="/parent/objets-perdus" className="block h-full">
-                <PortalHorizontalServiceCard
-                  tone="amber"
-                  icon={PackageSearch}
-                  title="Objets perdus"
-                  description="Signaler ou consulter les objets trouvés"
+                  description="Échanger avec le centre (e-mail + accusé de réception)"
                 />
               </Link>
             </StaggerItem>
@@ -301,7 +256,7 @@ export default function ParentDashboardPage() {
                     </span>
                     <div>
                       <span className="font-medium text-slate-900">{s.firstName} {s.lastName}</span>
-                      <span className="text-slate-500">{s.classe ? ` · ${s.classe.name}` : " · Pas de classe"}</span>
+                      <span className="text-slate-500">{s.classe ? ` · ${s.classe.name}` : " · Pas de groupe"}</span>
                     </div>
                   </li>
                 ))}
@@ -396,7 +351,7 @@ export default function ParentDashboardPage() {
           </CardContent>
         </Card>
 
-        {childrenWithClass.length > 0 && schedule && (
+        {parent.students.length > 0 && schedule && (
           <Card className="rounded-xl border-slate-200/80 shadow-sm overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-lg flex items-center gap-2">
@@ -407,76 +362,24 @@ export default function ParentDashboardPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {Object.keys(schedule.slotsByClass).length === 0 ? (
-                <p className="text-sm text-slate-500 py-2">Aucun créneau défini pour les classes.</p>
-              ) : (
-                <div className="space-y-6">
-                  {childrenWithClass.map((child) => {
-                    const classId = child.classId!
-                    const slots = schedule.slotsByClass[classId] ?? []
-                    const classe = child.classe
-                    if (slots.length === 0) return null
-                    return (
-                      <div key={child.id} className="space-y-2">
-                        <p className="text-sm font-medium text-slate-700 flex items-center gap-2">
-                          <span className="h-6 w-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-semibold">
-                            {child.firstName.charAt(0)}{child.lastName.charAt(0)}
-                          </span>
-                          {child.firstName} {child.lastName} — {classe?.name}
-                        </p>
-                        <div className="portal-table-scroll text-sm">
-                          <table className="w-full border-collapse">
-                            <thead>
-                              <tr className="bg-slate-100/80">
-                                <th className="w-14 border-b border-r border-slate-200 p-2 text-left text-slate-600 text-xs font-medium">Heure</th>
-                                {DAYS.map((d) => (
-                                  <th key={d} className="border-b border-slate-200 p-2 text-center text-slate-600 text-xs font-medium min-w-[4rem]">{d}</th>
-                                ))}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {(() => {
-                                const axis = buildScheduleTimeAxis(slots)
-                                return axis.map((timeLabel, rowIndex) => (
-                                <tr key={timeLabel} className="border-b border-slate-100 last:border-0">
-                                  <td className="border-r border-slate-200 p-1.5 text-slate-500 w-14 text-xs">{timeLabel}</td>
-                                  {DAYS.map((_d, dayIndex) => {
-                                    const slot = slots.find(
-                                      (s) =>
-                                        s.dayOfWeek === dayIndex &&
-                                        rowIndex >= timeToRowIndex(s.startTime, axis) &&
-                                        rowIndex < timeToRowIndex(s.endTime, axis)
-                                    )
-                                    const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, axis)
-                                    if (slot && !isStart) return null
-                                    if (slot && isStart) {
-                                      const rowSpan = Math.max(
-                                        1,
-                                        timeToRowIndex(slot.endTime, axis) - timeToRowIndex(slot.startTime, axis)
-                                      )
-                                      return (
-                                        <td key={dayIndex} rowSpan={rowSpan} className="border-r border-slate-200 p-1 align-top">
-                                          <div className="rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 p-2 text-white text-xs shadow-sm">
-                                            <span className="font-semibold block">{slot.subject}</span>
-                                            {slot.room && <span className="block opacity-90 mt-0.5">{slot.room}</span>}
-                                            <span className="block opacity-90 mt-0.5">{slot.startTime}–{slot.endTime}</span>
-                                          </div>
-                                        </td>
-                                      )
-                                    }
-                                    return <td key={dayIndex} className="border-r border-slate-100 p-1 bg-slate-50/30" />
-                                  })}
-                                </tr>
-                              ))
-                              })()}
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
+              <div className="space-y-6">
+                {parent.students.map((child) => {
+                  const slots = schedule.slotsByStudent?.[child.id] ?? []
+                  const subjects = schedule.subjectsByStudent?.[child.id] ?? []
+                  const label = subjects.length > 0 ? subjects.join(" · ") : child.classe?.name ?? ""
+                  return (
+                    <div key={child.id} className="space-y-2">
+                      <p className="text-sm font-medium text-slate-700 flex items-center gap-2">
+                        <span className="h-6 w-6 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-semibold">
+                          {child.firstName.charAt(0)}{child.lastName.charAt(0)}
+                        </span>
+                        {child.firstName} {child.lastName}{label ? ` — ${label}` : ""}
+                      </p>
+                      <PersonalSchedule slots={slots} />
+                    </div>
+                  )
+                })}
+              </div>
             </CardContent>
           </Card>
         )}
@@ -498,7 +401,7 @@ export default function ParentDashboardPage() {
                 <div className="space-y-6">
                   {childrenWithClass.map((child) => {
                     const classId = child.classId!
-                    const msgs = messages.messagesByClass[classId] ?? []
+                    const msgs = [...new Map((child.classIds ?? [classId]).flatMap(id => messages.messagesByClass[id] ?? []).map(m => [m.id, m])).values()]
                     const classe = child.classe
                     if (msgs.length === 0) return null
                     return (

@@ -12,6 +12,7 @@ import {
   type PortalFeatureKey,
 } from "@/ai/portal-guides"
 import { buildStudentDownloadLinks } from "@/lib/student-download-links"
+import { scheduleSlotsForStudent } from "@/lib/subjects/groups"
 import { detectDownloadDocumentKind } from "@/lib/agent/download-links"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
@@ -31,7 +32,7 @@ function todayISO(): string {
 export function registerStudentTools(): void {
   const profile: AgentToolDefinition = {
     name: "student_get_profile",
-    description: "Profil de l’élève connecté (nom, classe, filière).",
+    description: "Profil de l’élève connecté (nom, groupe, filière).",
     allowedRoles: ["STUDENT"],
     requiredPermissions: [AGENT_PERMISSIONS.STUDENT_READ],
     riskLevel: 0,
@@ -60,7 +61,7 @@ export function registerStudentTools(): void {
         message: [
           `Profil : **${s.firstName} ${s.lastName}**`,
           `E-mail : ${s.email}`,
-          s.classe?.name ? `Classe : ${s.classe.name}` : `Année : ${s.annee}`,
+          s.classe?.name ? `Groupe : ${s.classe.name}` : `Année : ${s.annee}`,
           s.filiere ? `Filière : ${s.filiere}` : null,
         ]
           .filter(Boolean)
@@ -176,36 +177,20 @@ export function registerStudentTools(): void {
 
   const schedule: AgentToolDefinition = {
     name: "student_get_schedule",
-    description: "Emploi du temps de la classe de l’élève (aujourd’hui ou semaine).",
+    description: "Emploi du temps de l’élève, limité à ses matières inscrites.",
     allowedRoles: ["STUDENT"],
     requiredPermissions: [AGENT_PERMISSIONS.STUDENT_SCHEDULE],
     riskLevel: 1,
     inputSchema: z.object({ todayOnly: z.boolean().optional() }).strict(),
     async execute(input, context) {
       const todayOnly = Boolean((input as { todayOnly?: boolean }).todayOnly)
-      const student = await prisma.student.findUnique({
-        where: { id: context.userId },
-        select: { classId: true, classe: { select: { name: true } } },
-      })
-      if (!student?.classId) {
-        return { className: null, slots: [], message: "Aucune classe assignée — emploi du temps indisponible." }
-      }
+      const personal = await scheduleSlotsForStudent(context.userId)
       const day = jsToSchoolDay(new Date().getDay())
-      const slots = await prisma.classScheduleSlot.findMany({
-        where: {
-          classId: student.classId,
-          ...(todayOnly ? { dayOfWeek: day } : {}),
-        },
-        orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-        select: {
-          dayOfWeek: true,
-          startTime: true,
-          endTime: true,
-          subject: true,
-          room: true,
-        },
-      })
-      const className = student.classe?.name ?? null
+      const slots = personal.slots.filter((slot) => !todayOnly || slot.dayOfWeek === day)
+      const className = personal.subjects.join(" · ") || null
+      if (personal.subjects.length === 0 && slots.length === 0) {
+        return { className: null, slots: [], message: "Aucun groupe assigné — emploi du temps indisponible." }
+      }
       const lines = slots.map((s) => {
         const d = DAYS[s.dayOfWeek] ?? `J${s.dayOfWeek}`
         return `• ${d} ${s.startTime}–${s.endTime} — ${s.subject}${s.room ? ` (${s.room})` : ""}`
@@ -361,7 +346,7 @@ export function registerStudentTools(): void {
 
   const overview: AgentToolDefinition = {
     name: "student_portal_overview",
-    description: "Vue d’ensemble du portail élève BotoSchool.",
+    description: "Vue d’ensemble de l’espace élève des cours de soutien.",
     allowedRoles: ["STUDENT"],
     requiredPermissions: [AGENT_PERMISSIONS.STUDENT_READ],
     riskLevel: 0,

@@ -1,3 +1,4 @@
+import { getCurrentSchoolYear } from "@/lib/school-year"
 /**
  * Admin Students API Route
  * 
@@ -20,6 +21,7 @@ import {
   prismaErrorIndicatesPendingMigration,
 } from "@/lib/prisma-migrate-hint"
 import { parseStudentPhotoDataUrl } from "@/lib/student-photo"
+import { occupiedSeats, occupiedSeatsByClass } from "@/lib/subjects/groups"
 
 const createStudentSchema = z.object({
   firstName: z.string().min(1, "Le prénom est requis"),
@@ -41,7 +43,7 @@ const createStudentSchema = z.object({
   dateOfBirth: z.string().max(32).nullish(),
   placeOfBirth: z.string().max(200).nullish(),
   filiere: z.enum(NIVEAUX).optional(),
-  annee: z.enum(ANNEES_VALIDES as [string, ...string[]], { message: "La classe est invalide" }),
+  annee: z.enum(ANNEES_VALIDES as [string, ...string[]], { message: "L'année est invalide" }),
   classId: z.union([z.number().int().positive(), z.string().transform((s) => parseInt(s, 10))]).optional().nullable(),
   parentEmail: z.string().optional(),
   parentPassword: z.string().optional(),
@@ -92,7 +94,7 @@ export async function GET(req: NextRequest) {
     const skip = (page - 1) * pageSize
 
     // Build where clause (sans mode: 'insensitive' pour compatibilité SQLite)
-    const where: Record<string, unknown> = {}
+    const where: Record<string, unknown> = { archivedAt: get('status') === 'archived' ? { not: null } : null }
     if (query.q?.trim()) {
       const term = query.q.trim()
       where.OR = [
@@ -114,7 +116,8 @@ export async function GET(req: NextRequest) {
       where.annee = query.annee.trim()
     }
     if (query.classId != null) {
-      where.classId = query.classId
+      const schoolYear = await getCurrentSchoolYear(prisma)
+      where.AND = [{ OR: [{ classId: query.classId, subjectEnrollments: { none: {} } }, { subjectEnrollments: { some: { classId: query.classId, schoolYear, status: "ACTIVE" } } }] }]
     }
     let finalWhere: Record<string, unknown> = where
     if (query.notInClass != null) {
@@ -291,28 +294,16 @@ export async function POST(req: NextRequest) {
     }
     filiere = getNiveauForAnnee(annee) ?? filiere ?? "Primaire"
 
-    // Attribution automatique à une classe selon filière + année si classId non fourni
-    if (classId == null && filiere?.trim() && annee?.trim()) {
-      const candidates = await prisma.classe.findMany({
-        where: { filiere: filiere.trim(), annee: annee.trim() },
-        include: { _count: { select: { students: true } } },
-        orderBy: { name: 'asc' },
-      })
-      const withRoom = candidates.filter((c) => (c._count?.students ?? 0) < (c.capacity ?? 30))
-      if (withRoom.length > 0) {
-        classId = withRoom[0].id
-      }
-    }
-
     // Si classId fourni: vérifier que la classe existe et n'est pas pleine (limite capacity)
     if (classId != null) {
       const classe = await prisma.classe.findUnique({ where: { id: classId } })
       if (!classe) {
-        return errorResponse('Classe introuvable', 400, 'CLASS_NOT_FOUND')
+        return errorResponse('Groupe introuvable', 400, 'CLASS_NOT_FOUND')
       }
-      const count = await prisma.student.count({ where: { classId } })
+      if (classe.subjectId) return errorResponse("Inscrivez cet élève à une matière pour choisir son groupe.", 400)
+    const count = await occupiedSeats(classId)
       if (count >= classe.capacity) {
-        return errorResponse(`Cette classe est complète (${classe.capacity} étudiants maximum).`, 400, 'CLASS_FULL')
+        return errorResponse(`Ce groupe est complet (${classe.capacity} étudiants maximum).`, 400, 'CLASS_FULL')
       }
     }
 

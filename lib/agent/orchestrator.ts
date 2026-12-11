@@ -37,8 +37,27 @@ import {
   UNPAID_NOUN,
 } from "./multilingual-patterns"
 import { executeActionTool } from "@/ai/assistant/admin-action-tools"
+import { enrichMessageWithAttachments } from "./attachments"
 
 const FORBIDDEN_ARG_KEYS = new Set(["schoolId", "userId", "permissions", "adminId"])
+
+/** Hors périmètre Boto Center — refus court avant outils / LLM. */
+function isClearlyOffTopic(message: string): boolean {
+  const m = message.toLowerCase()
+  if (
+    /boto|centre|soutien|élève|eleve|groupe|classe|note|absence|emploi|paiement|inscription|bulletin|attestation|prof|parent|portail|matière|matiere|devoir|justificatif|tranche|trésorerie|tresorerie/.test(
+      m,
+    )
+  ) {
+    return false
+  }
+  return /(?:météo|meteo|weather|recette|cuisine|football|nba|crypto|bitcoin|chatgpt|écrire\s+(?:un\s+)?(?:po[eè]me|roman|histoire)|blague|joke|netflix|horoscope|loterie|voyage\s+touristique)/i.test(
+    m,
+  )
+}
+
+const OFF_TOPIC_REPLY =
+  "Je suis l’agent IA de Boto Center (BotoSchool) : je réponds uniquement aux questions sur le centre de cours de soutien (notes, absences, emploi du temps, inscriptions, paiements, documents). Reformulez votre demande dans ce cadre."
 
 function pageModuleFromPath(pathname: string): string | null {
   if (!pathname) return null
@@ -107,8 +126,8 @@ function heuristicIntent(message: string, role: AgentRole): IntentResult {
       intent: role === "ADMIN" ? "EXPORT" : "READ_DATA",
       conf: 0.9,
     },
-    { re: /mes classes|my classes|classes affect|show me my classes|classes?\s*dyal/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
-    { re: /liste?\s+(les\s+)?classes|listClasses|list\s+classes|show\s+classes|قائمة\s*الاقسام|اعرض\s*الاقسام/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
+    { re: /mes classes|mes groupes|my classes|classes affect|show me my classes|classes?\s*dyal|groupes?\s*dyal/i, tool: "professor_list_own_classes", intent: "READ_DATA", conf: 0.9 },
+    { re: /liste?\s+(les\s+)?(?:classes|groupes)|listClasses|list\s+classes|show\s+classes|قائمة\s*الاقسام|اعرض\s*الاقسام/i, tool: "listClasses", intent: "READ_DATA", conf: 0.85 },
   ]
 
   for (const r of rules) {
@@ -184,7 +203,6 @@ function heuristicParentIntent(message: string): IntentResult {
     { re: SCHEDULE_NOUN, tool: "parent_get_schedule", intent: "READ_DATA", conf: 0.9 },
     { re: ABSENCE_NOUN, tool: "parent_get_absences", intent: "READ_DATA", conf: 0.9 },
     { re: /\b(notes?|moyenne|relev[ée])\b/i, tool: "parent_get_grades", intent: "READ_DATA", conf: 0.9 },
-    { re: /transport|bus|trajet|navette/i, tool: "parent_get_transport", intent: "READ_DATA", conf: 0.9 },
     { re: /messages?|communication/i, tool: "parent_get_messages", intent: "READ_DATA", conf: 0.86 },
     { re: /enfants?|mes fils|mes filles|profil/i, tool: "parent_get_children", intent: "READ_DATA", conf: 0.86 },
   ]
@@ -218,7 +236,7 @@ function suggestionsForRole(role: AgentRole): string[] {
     case "ADMIN":
       return ["Afficher les impayés", "Demandes en attente", "Liste les élèves"]
     case "PROFESSOR":
-      return ["Mon emploi du temps", "Mes classes"]
+      return ["Mon emploi du temps", "Mes groupes"]
     case "STUDENT":
       return ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
     case "PARENT":
@@ -247,7 +265,7 @@ function buildConfirmationSummary(
       `• Prénom : ${args.firstName ?? "?"}`,
       `• Nom : ${args.lastName ?? "?"}`,
       `• E-mail : ${args.email ?? "?"}`,
-      args.annee ? `• Classe : ${args.annee}` : "• Classe : (non renseignée — optionnel)",
+      args.annee ? `• Année : ${args.annee}` : "• Année : (non renseignée — optionnel)",
       "",
       "Cliquez **Confirmer** pour créer le compte.",
     ].join("\n")
@@ -386,7 +404,7 @@ async function tryKeywordCommandPath(
             ? ["Notes de l’enfant", "télécharger bulletin", "Absences"]
             : context.role === "STUDENT"
             ? ["Mes notes", "télécharger bulletin", "Mon emploi du temps"]
-            : ["mes classes", "emploi du temps", "ajoute absence"],
+            : ["mes groupes", "emploi du temps", "ajoute absence"],
       }
     } catch (e) {
       const err = e instanceof Error ? e.message : `Échec : ${cmd.toolName}`
@@ -614,7 +632,11 @@ export async function runAgentChat(input: {
 
   const requestId = randomUUID()
   const pathname = input.request.pathname || "/"
-  const locale = detectLocale(input.request.message, input.request.localeHint)
+  const userMessage = await enrichMessageWithAttachments(
+    input.request.message,
+    input.request.attachments ?? [],
+  )
+  const locale = detectLocale(userMessage, input.request.localeHint)
   const school =
     input.role === "STUDENT" || input.role === "PARENT"
       ? await resolveSchoolForStudent()
@@ -650,7 +672,7 @@ export async function runAgentChat(input: {
   await appendAgentMessage({
     conversationId,
     role: "user",
-    content: input.request.message,
+    content: userMessage,
   }).catch(() => undefined)
 
   if (!agentConfig.enabled) {
@@ -664,11 +686,26 @@ export async function runAgentChat(input: {
     }
   }
 
+  if (isClearlyOffTopic(userMessage)) {
+    await appendAgentMessage({ conversationId, role: "assistant", content: OFF_TOPIC_REPLY }).catch(
+      () => undefined,
+    )
+    return {
+      requestId,
+      conversationId,
+      state: "REJECTED",
+      locale,
+      message: OFF_TOPIC_REPLY,
+      errorCode: "OFF_TOPIC",
+      suggestions: suggestionsForRole(input.role),
+    }
+  }
+
   const keywordDirect = await tryKeywordCommandPath(
     context,
     conversationId,
     requestId,
-    input.request.message,
+    userMessage,
     locale,
   )
   if (keywordDirect) return keywordDirect
@@ -677,7 +714,7 @@ export async function runAgentChat(input: {
     context,
     conversationId,
     requestId,
-    input.request.message,
+    userMessage,
     locale,
   )
   if (writeViaOpenAi) return writeViaOpenAi
@@ -700,13 +737,13 @@ export async function runAgentChat(input: {
   let heuristicToolExecution = false
 
   if (modelReady) {
-    const first = await planWithLocalModel(context, input.request.message)
+    const first = await planWithLocalModel(context, userMessage)
     usedLocalModel = first.usedLocalModel
     decision = first.decision
     if (!decision && first.parseError) {
       const repaired = await planWithLocalModel(
         context,
-        input.request.message,
+        userMessage,
         `Réparation : ${first.parseError}. Produis un JSON AgentDecisionSchema valide.`,
       )
       decision = repaired.decision
@@ -716,7 +753,7 @@ export async function runAgentChat(input: {
           context,
           conversationId,
           requestId,
-          input.request.message,
+          userMessage,
           locale,
         )
         if (openAiRetry) return openAiRetry
@@ -757,7 +794,7 @@ export async function runAgentChat(input: {
     toolName = decision.toolName
     args = stripForbiddenArgs(decision.arguments ?? {})
   } else {
-    intent = heuristicIntent(input.request.message, context.role)
+    intent = heuristicIntent(userMessage, context.role)
     toolName = intent.proposedTool
     // Sécurité : sans LLM, n’exécuter un outil que si confiance ≥ seuil et risk ≤ 1
     if (
@@ -769,7 +806,7 @@ export async function runAgentChat(input: {
 
       // Repli OpenAI admin si local down / intention non exécutable en heuristique
       if (context.role === "ADMIN") {
-        const fb = await runAdminOpenAiFallback(input.request.message, context)
+        const fb = await runAdminOpenAiFallback(userMessage, context)
         if (fb.ok) {
           await appendAgentMessage({ conversationId, role: "assistant", content: fb.answer }).catch(
             () => undefined,
@@ -792,7 +829,7 @@ export async function runAgentChat(input: {
       }
 
       const writeHint = /supprim|delete|crée|creer|enregistre|paiement|paiment|montant|approuv|refus|ajoute/i.test(
-        input.request.message,
+        userMessage,
       )
       const msg = modelReady
         ? writeHint
@@ -821,7 +858,7 @@ export async function runAgentChat(input: {
     heuristicToolExecution = true
   }
 
-  const downloadKind = detectDownloadDocumentKind(input.request.message)
+  const downloadKind = detectDownloadDocumentKind(userMessage)
   const guideTools = new Set([
     "explainAdminFeature",
     "getAdminPortalOverview",
@@ -845,7 +882,7 @@ export async function runAgentChat(input: {
     args = {
       ...args,
       documentType: downloadKind,
-      queryHint: input.request.message,
+      queryHint: userMessage,
     }
   }
   if (context.role === "STUDENT" && (toolName === "getDownloadLinks" || toolName === "professor_get_download_links")) {
@@ -861,28 +898,28 @@ export async function runAgentChat(input: {
   }
 
   if (toolName === "admin_list_students" && !args.q) {
-    const q = extractSearchQuery(input.request.message)
+    const q = extractSearchQuery(userMessage)
     if (q) args = { ...args, q }
   }
   if (toolName === "professor_get_own_class_students" && args.classId == null) {
-    const classId = extractClassId(input.request.message, context.selectedEntityId)
+    const classId = extractClassId(userMessage, context.selectedEntityId)
     if (classId) args = { ...args, classId }
   }
   if (toolName === "getDownloadLinks" || toolName === "student_get_download_links" || toolName === "parent_get_download_links") {
     args = {
       ...args,
-      queryHint: (args.queryHint as string) || input.request.message,
+      queryHint: (args.queryHint as string) || userMessage,
       documentType:
         (args.documentType as string) ||
-        detectDownloadDocumentKind(input.request.message) ||
+        detectDownloadDocumentKind(userMessage) ||
         "all",
     }
   }
   if (toolName === "generateClassSchedule") {
-    const fromMessage = extractExplicitClassIdFromQuery(input.request.message)
+    const fromMessage = extractExplicitClassIdFromQuery(userMessage)
     args = {
       ...args,
-      queryHint: (args.queryHint as string) || input.request.message,
+      queryHint: (args.queryHint as string) || userMessage,
       ...(args.classId == null && fromMessage ? { classId: fromMessage } : {}),
     }
   }

@@ -67,7 +67,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
       d.targetAllClasses !== undefined ? d.targetAllClasses : existing.targetAllClasses
     const classIds = targetAllClasses ? [] : [...new Set(d.classIds ?? [])]
     if (d.targetAllClasses === false && classIds.length === 0) {
-      return errorResponse("Sélectionnez au moins une classe.", 400)
+      return errorResponse("Sélectionnez au moins un groupe.", 400)
     }
 
     const nextStatus = d.status ?? existing.status

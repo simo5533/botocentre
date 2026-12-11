@@ -71,7 +71,7 @@ export function PortalServicesDrawer({
   serviceRole,
   logoHref,
   drawerLabel,
-  triggerLabel = "Tous les services",
+  triggerLabel = "Menu",
   sticky = true,
   className,
 }: PortalServicesDrawerProps) {

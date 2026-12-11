@@ -55,7 +55,7 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
       `L’élève ${student?.firstName} ${student?.lastName} a été créé avec succès.`,
       `Identifiant : ${student?.id}`,
       `E-mail : ${student?.email}`,
-      student?.annee ? `Classe scolaire : ${student.annee}` : null,
+      student?.annee ? `Année : ${student.annee}` : null,
       pwd ? `Mot de passe temporaire : ${pwd}` : null,
     ]
       .filter(Boolean)
@@ -96,12 +96,12 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
         c.studentCount != null && c.capacity != null ? ` (${c.studentCount}/${c.capacity})` : ""
       return `• #${c.id} ${c.name ?? "—"}${where ? ` — ${where}` : ""}${fill}`
     })
-    return `Classes (${items.length}) :\n${lines.join("\n") || "Aucune."}`
+    return `Groupes (${items.length}) :\n${lines.join("\n") || "Aucun."}`
   }
   if (toolName === "createClass") {
     if (typeof data.message === "string" && data.message) return data.message
     const c = data.classe as { id?: number; name?: string; filiere?: string; annee?: string }
-    return `Classe « ${c?.name} » créée (#${c?.id}) — ${c?.filiere ?? ""} ${c?.annee ?? ""}`.trim()
+    return `Groupe « ${c?.name} » créé (#${c?.id}) — ${c?.filiere ?? ""} ${c?.annee ?? ""}`.trim()
   }
   if (toolName === "createAbsence") {
     const who = typeof data.studentName === "string" ? data.studentName : "l’élève"
@@ -141,7 +141,7 @@ export function formatToolResultForUser(toolName: string, result: unknown, local
   }
   if (toolName === "professor_list_own_classes") {
     const classes = (data.classes as Array<{ name: string; modules: string[] }>) || []
-    return `Vos classes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucune classe."}`
+    return `Vos groupes (${data.count}) :\n${classes.map((c) => `• ${c.name} — ${c.modules.join(", ") || "modules n/d"}`).join("\n") || "Aucun groupe."}`
   }
   if (toolName === "professor_get_own_class_students") {
     const students =

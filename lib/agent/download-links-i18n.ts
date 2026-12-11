@@ -6,11 +6,11 @@ export function downloadLinksIntro(locale: AgentLocale, hasLinks: boolean): stri
     case "ar":
       return "إليك روابط PDF المباشرة (جميع الأقسام / الوثائق المعنية) :"
     case "darija":
-      return "Ha homa les liens PDF (kolchi / les classes li 3andhom) :"
+      return "Ha homa les liens PDF (kolchi / les groupes li 3andhom) :"
     case "en":
       return "Here are the direct PDF links (all relevant classes / documents):"
     default:
-      return "Voici les liens PDF directs (toutes les classes / documents concernés) :"
+      return "Voici les liens PDF directs (tous les groupes / documents concernés) :"
   }
 }
 

@@ -253,7 +253,7 @@ export default function AdminParentMessagesPage() {
                       {r.isClassWide ? (
                         <>
                           {" "}
-                          · <span className="font-medium text-slate-800">Toute la classe</span>
+                          · <span className="font-medium text-slate-800">Tout le groupe</span>
                           {r.classe ? ` (${r.classe.name})` : ""}
                         </>
                       ) : r.student ? (

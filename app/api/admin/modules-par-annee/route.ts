@@ -10,8 +10,9 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
-import { TOUTES_ANNEES, getNiveauForAnnee } from "@/lib/school-levels"
+import { TOUTES_ANNEES, getNiveauForAnnee, type Niveau } from "@/lib/school-levels"
 import { buildModuleNiveauxRecord, mergeModuleNiveauxFromProfessors } from "@/lib/professor-modules"
+import { ensureDefaultSubjectCatalog } from "@/lib/subjects/catalog"
 
 const ANNEES_VALIDES = TOUTES_ANNEES as readonly string[]
 
@@ -22,7 +23,7 @@ const moduleItemSchema = z.object({
   dureeSeanceHeures: z.number().int().min(1).max(4).default(1),
 })
 const putSchema = z.object({
-  annee: z.string().refine((v) => ANNEES_VALIDES.includes(v), { message: "Classe invalide" }),
+  annee: z.string().refine((v) => ANNEES_VALIDES.includes(v), { message: "Année invalide" }),
   modules: z.array(moduleItemSchema).default([]),
 })
 
@@ -46,6 +47,22 @@ export async function GET(_req: NextRequest) {
       department: p.department,
     }))
     const moduleNiveaux = buildModuleNiveauxRecord(profInputs)
+    await ensureDefaultSubjectCatalog()
+    const catalogSubjects = await prisma.schoolSubject.findMany({
+      where: { active: true, archivedAt: null },
+      include: { offers: { select: { annee: true } } },
+    })
+    for (const subject of catalogSubjects) {
+      const niveaux: Niveau[] = []
+      for (const offer of subject.offers) {
+        const niveau = getNiveauForAnnee(offer.annee)
+        if (niveau && !niveaux.includes(niveau)) niveaux.push(niveau)
+      }
+      if (niveaux.length === 0) continue
+      const key = Object.keys(moduleNiveaux).find((name) => name.toLowerCase() === subject.name.toLowerCase()) ?? subject.name
+      const current = moduleNiveaux[key] ?? []
+      moduleNiveaux[key] = [...current, ...niveaux.filter((niveau) => !current.includes(niveau))]
+    }
     const availableModules = Object.keys(moduleNiveaux).sort((a, b) => a.localeCompare(b, "fr"))
 
     const parAnnee: Record<string, { moduleName: string; coefficient: number; heures: number; dureeSeanceHeures: number }[]> = {}
@@ -83,7 +100,7 @@ export async function PUT(req: NextRequest) {
 
     const niveauClasse = getNiveauForAnnee(annee)
     if (!niveauClasse) {
-      return errorResponse("Classe (année) invalide pour les modules.", 400)
+      return errorResponse("Année invalide pour les modules.", 400)
     }
 
     const profInputs = await prisma.admin.findMany({
@@ -118,7 +135,7 @@ export async function PUT(req: NextRequest) {
       }
       if (!set.has(niveauClasse)) {
         return errorResponse(
-          `Le module «${m.moduleName}» n'est pas défini pour le cycle ${niveauClasse} (classe «${annee}»). Cochez ce cycle pour cette matière chez un professeur.`,
+          `Le module «${m.moduleName}» n'est pas défini pour le cycle ${niveauClasse} (année «${annee}»). Cochez ce cycle pour cette matière chez un professeur.`,
           400
         )
       }

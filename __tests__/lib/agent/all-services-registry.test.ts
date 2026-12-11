@@ -53,7 +53,6 @@ const PARENT_TOOLS = [
   "parent_get_schedule",
   "parent_get_download_links",
   "parent_get_messages",
-  "parent_get_transport",
   "parent_create_reclamation",
   "parent_explain_feature",
   "parent_portal_overview",
@@ -108,7 +107,6 @@ const PARENT_KEYWORD_CASES: KeywordCase[] = [
   { prompt: "notes de l'enfant", toolName: "parent_get_grades" },
   { prompt: "absences", toolName: "parent_get_absences" },
   { prompt: "emploi du temps", toolName: "parent_get_schedule" },
-  { prompt: "transport", toolName: "parent_get_transport" },
   { prompt: "messages", toolName: "parent_get_messages" },
   { prompt: "télécharger bulletin", toolName: "parent_get_download_links" },
 ]

@@ -3,6 +3,7 @@ import { requireParent } from "@/lib/parent-auth"
 import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
+import { scheduleSlotsForStudent } from "@/lib/subjects/groups"
 
 /** Emploi du temps des classes des enfants du parent */
 export async function GET(_req: NextRequest) {
@@ -12,7 +13,6 @@ export async function GET(_req: NextRequest) {
       where: { id: payload.parentId },
       select: {
         students: {
-          where: { classId: { not: null } },
           select: {
             id: true,
             firstName: true,
@@ -24,22 +24,24 @@ export async function GET(_req: NextRequest) {
       },
     })
     if (!parent) return errorResponse("Parent introuvable", 404)
-    const classIds = [...new Set(parent.students.map((s) => s.classId).filter((id): id is number => id != null))]
-    if (classIds.length === 0) {
-      return successResponse({ students: parent.students, slotsByClass: {} })
-    }
-    const slots = await prisma.classScheduleSlot.findMany({
-      where: { classId: { in: classIds } },
-      orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-    })
-    const slotsByClass: Record<number, typeof slots> = {}
-    for (const s of slots) {
-      if (!slotsByClass[s.classId]) slotsByClass[s.classId] = []
-      slotsByClass[s.classId].push(s)
+    const personal = await Promise.all(
+      parent.students.map(async (student) => ({
+        studentId: student.id,
+        ...(await scheduleSlotsForStudent(student.id)),
+      })),
+    )
+    const slotsByStudent: Record<number, (typeof personal)[number]["slots"]> = {}
+    const subjectsByStudent: Record<number, string[]> = {}
+    for (const row of personal) {
+      slotsByStudent[row.studentId] = row.slots
+      subjectsByStudent[row.studentId] = row.subjects
     }
     return successResponse({
       students: parent.students,
-      slotsByClass,
+      slotsByClass: {},
+      groupsByStudent: {},
+      slotsByStudent,
+      subjectsByStudent,
     })
   } catch (e) {
     logger.error("[parent/schedule] Error", { error: e })

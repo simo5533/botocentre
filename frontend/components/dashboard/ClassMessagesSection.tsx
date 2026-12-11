@@ -43,11 +43,11 @@ export function ClassMessagesSection() {
     <div className="space-y-6">
       <SectionHeader
         icon={Users}
-        title="Messages de la classe"
+        title="Messages du groupe"
         description={
           className
-            ? `Messages envoyés par l'administration à votre classe (${className}). Consultez les annonces ici.`
-            : "Les messages envoyés par l'administration à votre classe apparaîtront ici une fois que vous serez assigné à une classe."
+            ? `Messages envoyés par l'administration à votre groupe (${className}). Consultez les annonces ici.`
+            : "Les messages envoyés par l'administration à votre groupe apparaîtront ici une fois que vous serez assigné à un groupe."
         }
       />
 
@@ -55,8 +55,8 @@ export function ClassMessagesSection() {
         <Card>
           <CardContent className="p-6">
             <p className="text-sm text-slate-500">
-              Vous n&apos;êtes pas assigné à une classe. Les messages de l&apos;administration apparaîtront ici une fois
-              inscrit dans une classe.
+              Vous n&apos;êtes pas assigné à un groupe. Les messages de l&apos;administration apparaîtront ici une fois
+              inscrit dans un groupe.
             </p>
           </CardContent>
         </Card>

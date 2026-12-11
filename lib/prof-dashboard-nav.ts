@@ -7,7 +7,6 @@ import {
   Mail,
   UserX,
   CalendarDays,
-  Compass,
 } from "lucide-react"
 
 export type ProfNavSection =
@@ -27,10 +26,10 @@ export type ProfNavEntry = {
   section?: ProfNavSection
 }
 
-/** Menu professeur — services disponibles (sidebar + drawer mobile) */
+/** Menu professeur — cours de soutien (sidebar + menu mobile) */
 export const PROF_DASHBOARD_NAV: ProfNavEntry[] = [
   { label: "Tableau de bord", href: "/prof/dashboard", icon: LayoutDashboard, section: "overview" },
-  { label: "Mes classes", href: "/prof/dashboard?section=classes", icon: Users, section: "classes" },
+  { label: "Mes groupes", href: "/prof/dashboard?section=classes", icon: Users, section: "classes" },
   { label: "Notes", href: "/prof/dashboard?section=notes", icon: ClipboardList, section: "notes" },
   { label: "Rapports", href: "/prof/dashboard?section=rapports", icon: FileText, section: "rapports" },
   {
@@ -51,7 +50,6 @@ export const PROF_DASHBOARD_NAV: ProfNavEntry[] = [
     icon: CalendarDays,
     section: "schedule",
   },
-  { label: "Orientation & Concours", href: "/prof/orientation", icon: Compass },
 ]
 
 export function isProfNavEntryActive(

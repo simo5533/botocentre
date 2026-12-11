@@ -186,7 +186,7 @@ export default function AdminInscriptionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Demandes d'inscription"
-        subtitle="Consultez, ajoutez et traitez les demandes d'inscription à l'école. Vérifiez chaque dossier avant de l'accepter ou de le refuser."
+        subtitle="Consultez, ajoutez et traitez les demandes d'inscription aux cours de soutien. Vérifiez chaque dossier avant de l'accepter ou de le refuser."
         actions={
           <Button
             type="button"
@@ -293,7 +293,7 @@ export default function AdminInscriptionsPage() {
               <Info label="Email" value={selected.email} />
               <Info label="Téléphone" value={selected.phone} />
               <Info label="Niveau" value={selected.filiere} />
-              <Info label="Classe" value={selected.annee} />
+              <Info label="Année" value={selected.annee} />
               <Info label="Date naissance" value={selected.dateOfBirth} />
               <Info label="Lieu de naissance" value={selected.placeOfBirth} />
               <Info label="CIN" value={selected.cin} />
@@ -342,7 +342,7 @@ export default function AdminInscriptionsPage() {
                     />
                   </div>
                   <div>
-                    <Label>Groupe classe (optionnel)</Label>
+                    <Label>Groupe de cours (optionnel)</Label>
                     <select
                       className="mt-1 flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
                       value={classId}

@@ -16,6 +16,7 @@ import {
   prismaErrorIndicatesPendingMigration,
 } from "@/lib/prisma-migrate-hint"
 import { type PaymentMethodCode, paymentMethodValueSchema } from "@/lib/payment-methods"
+import { getCurrentSchoolYear } from "@/lib/school-year"
 
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -164,9 +165,25 @@ export async function GET(req: NextRequest) {
       }
     }
 
+    const schoolYear = await getCurrentSchoolYear(prisma)
+    const subjectFeeByStudent = new Map<number, { total: number; lines: { subjectName: string; feeAmount: string }[] }>()
+    if (ids.length > 0) {
+      const subjectRows = await prisma.studentSubjectEnrollment.findMany({
+        where: { studentId: { in: ids }, schoolYear, status: "ACTIVE" },
+        select: { studentId: true, feeAmount: true, subject: { select: { name: true } } },
+      })
+      for (const row of subjectRows) {
+        const current = subjectFeeByStudent.get(row.studentId) ?? { total: 0, lines: [] }
+        current.total += Number(row.feeAmount)
+        current.lines.push({ subjectName: row.subject.name, feeAmount: row.feeAmount.toString() })
+        subjectFeeByStudent.set(row.studentId, current)
+      }
+    }
+
     const items = students.map((s) => {
       const latest = latestByStudent.get(s.id)
       const refFee = s.classe?.referenceMonthlyFee
+      const subjectFees = subjectFeeByStudent.get(s.id)
       return {
         id: s.id,
         firstName: s.firstName,
@@ -185,6 +202,8 @@ export async function GET(req: NextRequest) {
               referenceMonthlyFee: refFee != null ? refFee.toString() : null,
             }
           : null,
+        subjectMonthlyTotal: subjectFees && subjectFees.lines.length > 0 ? subjectFees.total.toFixed(2) : null,
+        subjectEnrollments: subjectFees?.lines ?? [],
         latestPayment: latest
           ? {
               amount: latest.amount,
@@ -261,7 +280,20 @@ export async function POST(req: NextRequest) {
       return errorResponse(`Élève(s) introuvable(s) : ${unknown.join(", ")}`, 400, "STUDENT_NOT_FOUND")
     }
 
+    const managed = await prisma.studentSubjectEnrollment.count({ where: { studentId: { in: studentIds } } })
+    if (managed) return errorResponse("Pour les inscriptions matières, utilisez les échéances du centre en haut de cette page afin de calculer le solde et générer le reçu.", 400)
     const defaultMethod: PaymentMethodCode = "CASH"
+    const schoolYear = await getCurrentSchoolYear(prisma)
+    const activeEnrollments = await prisma.studentSubjectEnrollment.findMany({
+      where: { studentId: { in: studentIds }, status: "ACTIVE", schoolYear },
+      select: { id: true, studentId: true },
+    })
+    const enrollmentIdsByStudent = new Map<number, number[]>()
+    for (const row of activeEnrollments) {
+      const list = enrollmentIdsByStudent.get(row.studentId) ?? []
+      list.push(row.id)
+      enrollmentIdsByStudent.set(row.studentId, list)
+    }
 
     const created = await prisma.$transaction(
       entries.map((e) =>
@@ -283,6 +315,10 @@ export async function POST(req: NextRequest) {
                 ? e.note.trim()
                 : null,
             adminId: admin.adminId,
+            subjectEnrollmentId: (() => {
+              const only = enrollmentIdsByStudent.get(e.studentId)
+              return only && only.length === 1 ? only[0] : null
+            })(),
           },
           select: {
             id: true,

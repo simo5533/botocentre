@@ -41,7 +41,7 @@ export function ApplicationAccountForm({ onCancel, onSuccess }: ApplicationAccou
     e.preventDefault()
     setError("")
     if (!filiere || !annee) {
-      setError("Choisissez le niveau scolaire et la classe.")
+      setError("Choisissez le niveau scolaire et l'année.")
       return
     }
     if (password.trim().length < 6) {

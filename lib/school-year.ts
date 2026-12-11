@@ -19,7 +19,7 @@ export function computeCurrentSchoolYear(): string {
 }
 
 /** Retourne l'année scolaire en cours : AppConfig si définie, sinon calcul. */
-export async function getCurrentSchoolYear(prisma: PrismaClient): Promise<string> {
+export async function getCurrentSchoolYear(prisma: Pick<PrismaClient, "appConfig">): Promise<string> {
   const row = await prisma.appConfig.findUnique({
     where: { key: KEY },
   })

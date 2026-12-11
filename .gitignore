@@ -28,9 +28,16 @@ yarn-error.log*
 # local env files
 .env*.local
 .env
+.env.vercel
+.env.*
 
 # vercel
 .vercel
+
+# Local media / extract artifacts (not source)
+.pptx-extract/
+.video-frames/
+.video-vo/
 
 # typescript
 *.tsbuildinfo

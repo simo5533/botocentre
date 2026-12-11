@@ -281,7 +281,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
               </div>
 
               <div className="admin-treasury-bot-chart admin-treasury-bot-chart--wide">
-                <p className="admin-treasury-bot-chart__title">Encaissement par classe</p>
+                <p className="admin-treasury-bot-chart__title">Encaissement par groupe</p>
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
@@ -333,7 +333,7 @@ export function TreasuryAnalyticsBot({ yearMonth, search = "" }: Props) {
                           scope="col"
                           className="border-b border-r border-slate-300/80 px-2 py-2 text-left align-middle text-[10px] font-semibold leading-4 text-[#466787] sm:text-[11px]"
                         >
-                          Classe
+                          Groupe
                         </th>
                         <th
                           scope="col"

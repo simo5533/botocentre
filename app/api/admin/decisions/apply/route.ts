@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       return successResponse({
         schoolYear: sy,
         updatedStudents: 0,
-        message: "Aucune décision avec une classe cible (targetAnnee) pour cette année.",
+        message: "Aucune décision avec une année cible (targetAnnee) pour cette année.",
       })
     }
 

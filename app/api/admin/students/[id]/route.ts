@@ -1,3 +1,4 @@
+import { archiveStudent } from "@/lib/centre/archive-student"
 /**
  * Admin Student Detail API Route
  * 
@@ -12,6 +13,7 @@ import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
+import { occupiedSeats, occupiedSeatsByClass } from "@/lib/subjects/groups"
 import bcrypt from "bcryptjs"
 import { logDataAccess } from "@/lib/audit"
 import { getRequestMetadata } from "@/lib/api/request-helpers"
@@ -192,6 +194,7 @@ export async function PATCH(
         filiere: true,
         annee: true,
         classId: true,
+        archivedAt: true,
         financialStatus: true,
         isLoginBlocked: true,
         loginBlockedMessage: true,
@@ -202,6 +205,7 @@ export async function PATCH(
       return errorResponse('Étudiant non trouvé', 404, 'STUDENT_NOT_FOUND')
     }
 
+    if (existing.archivedAt && data.classId != null) return errorResponse("Ce dossier est archivé.", 409)
     // Check email uniqueness if email is being updated
     if (data.email && data.email !== existing.email) {
       const emailExists = await prisma.student.findUnique({
@@ -218,29 +222,25 @@ export async function PATCH(
     let resolvedClassId: number | null = null
     if (data.classId !== undefined) {
       resolvedClassId = data.classId === null ? null : Number(data.classId)
-    } else if (effectiveFiliere && effectiveAnnee && existing.classId == null) {
-      const candidates = await prisma.classe.findMany({
-        where: { filiere: effectiveFiliere, annee: effectiveAnnee },
-        include: { _count: { select: { students: true } } },
-        orderBy: { name: 'asc' },
-      })
-      const withRoom = candidates.filter((c) => (c._count?.students ?? 0) < (c.capacity ?? 30))
-      if (withRoom.length > 0) resolvedClassId = withRoom[0].id
     } else if (existing.classId != null) {
       resolvedClassId = existing.classId
     }
 
+    if (resolvedClassId != null) {
+      const managed = await prisma.studentSubjectEnrollment.count({ where: { studentId: id } })
+      const group = await prisma.classe.findUnique({ where: { id: resolvedClassId } })
+      if (data.classId != null && (managed || group?.subjectId)) return errorResponse("Affectez les groupes depuis les inscriptions matières du centre.", 400)
+      if (managed) resolvedClassId = null
+    }
     // Si classId fourni: vérifier que la classe existe et n'est pas pleine
     if (resolvedClassId != null) {
       const classe = await prisma.classe.findUnique({ where: { id: resolvedClassId } })
       if (!classe) {
-        return errorResponse('Classe introuvable', 400, 'CLASS_NOT_FOUND')
+        return errorResponse('Groupe introuvable', 400, 'CLASS_NOT_FOUND')
       }
-      const count = await prisma.student.count({
-        where: { classId: resolvedClassId, id: { not: id } },
-      })
+      const count = await occupiedSeats(resolvedClassId, id)
       if (count >= classe.capacity) {
-        return errorResponse(`Cette classe est complète (${classe.capacity} étudiants maximum).`, 400, 'CLASS_FULL')
+        return errorResponse(`Ce groupe est complet (${classe.capacity} étudiants maximum).`, 400, 'CLASS_FULL')
       }
     }
 
@@ -434,47 +434,13 @@ export async function DELETE(
       return errorResponse('ID invalide', 400, 'INVALID_ID')
     }
 
-    // Check if student exists
-    const existing = await prisma.student.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        email: true,
-      },
-    })
-
-    if (!existing) {
-      return errorResponse('Étudiant non trouvé', 404, 'STUDENT_NOT_FOUND')
-    }
-
-    // Log audit event before deletion (so we have the email)
-    const metadata = getRequestMetadata(req)
-    logDataAccess(
-      'ADMIN',
-      admin.adminId,
-      'STUDENT',
-      'DELETE',
-      id,
-      { email: existing.email },
-      metadata.ipAddress || undefined,
-      metadata.userAgent || undefined,
-      metadata.requestId
-    ).catch((err: unknown) => {
-      logger.error('[admin/students/[id]] Failed to log audit', { error: err })
-    })
-
-    // Delete student (cascade will handle related records)
-    await prisma.student.delete({
-      where: { id },
-    })
-
-    logger.info('[admin/students/[id]] Student deleted', { studentId: id })
-
-    return successResponse({ message: 'Étudiant supprimé avec succès' })
+    const archived = await archiveStudent(id, admin.adminId)
+    if (!archived) return errorResponse('Élève introuvable', 404)
+    return successResponse({ message: 'Dossier archivé', archivedAt: archived.archivedAt })
   } catch (error) {
     logger.error('[admin/students/[id]] DELETE Error', {
       error: error instanceof Error ? error : new Error(String(error)),
     })
-    return errorResponse('Erreur lors de la suppression de l\'étudiant', 500)
+    return errorResponse('Impossible d’archiver le dossier', 500)
   }
 }

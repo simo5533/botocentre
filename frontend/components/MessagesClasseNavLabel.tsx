@@ -5,7 +5,7 @@ type MessagesClasseNavLabelProps = {
   className?: string
 }
 
-/** Libellé menu : « Messages de la » + « classe » + badge EDT (emploi du temps). */
+/** Libellé menu : « Messages du » + « groupe » + badge EDT (emploi du temps). */
 export function MessagesClasseNavLabel({ isActive, className }: MessagesClasseNavLabelProps) {
   return (
     <span
@@ -16,9 +16,9 @@ export function MessagesClasseNavLabel({ isActive, className }: MessagesClasseNa
         }`
       }
     >
-      <span>Messages de la</span>{" "}
+      <span>Messages du</span>{" "}
       <span className="inline-flex items-center gap-1">
-        <span>classe</span>
+        <span>groupe</span>
         <span
           className="text-[9px] font-bold uppercase tracking-wide text-blue-700 bg-blue-50/90 border border-blue-200/80 rounded px-1 py-px shrink-0"
           title="Emploi du temps (EDT) : voir aussi la section Calendrier"

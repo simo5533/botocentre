@@ -10,6 +10,7 @@ import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { z } from "zod"
 import bcrypt from "bcryptjs"
+import { occupiedSeats } from "@/lib/subjects/groups"
 
 const bodySchema = z.object({
   classId: z.number().int().positive(),
@@ -32,13 +33,13 @@ export async function POST(req: NextRequest) {
       where: { id: classId },
       select: { id: true, name: true, filiere: true, annee: true, capacity: true },
     })
-    if (!classe) return errorResponse("Classe introuvable", 404)
+    if (!classe) return errorResponse("Groupe introuvable", 404)
 
-    const currentCount = await prisma.student.count({ where: { classId } })
+    const currentCount = await occupiedSeats(classId)
     const available = Math.max(0, (classe.capacity ?? 30) - currentCount)
     if (count > available) {
       return errorResponse(
-        `Cette classe a encore ${available} place(s). Réduisez le nombre ou choisissez une autre classe.`,
+        `Ce groupe a encore ${available} place(s). Réduisez le nombre ou choisissez un autre groupe.`,
         400
       )
     }

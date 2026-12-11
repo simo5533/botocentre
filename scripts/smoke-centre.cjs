@@ -1,0 +1,48 @@
+const assert = require('node:assert/strict')
+const { chromium } = require('@playwright/test')
+const { PrismaClient } = require('@prisma/client')
+const jwt = require('jsonwebtoken')
+const fs = require('node:fs')
+require('@next/env').loadEnvConfig(process.cwd(), true)
+const base = process.env.CENTRE_SMOKE_URL || 'http://localhost:3125'
+async function main() {
+  const prisma = new PrismaClient()
+  let browser
+  try {
+    const admin = await prisma.admin.findFirst({ where: { isActive: true, role: { in: ['ADMIN', 'SUPER_ADMIN'] } }, select: { id: true, email: true, role: true } })
+    assert.ok(admin, 'A local admin is needed for the read-only smoke check')
+    const bundled = chromium.executablePath(), chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+    browser = await chromium.launch({ headless: true, ...(fs.existsSync(bundled) ? {} : { executablePath: chrome }) })
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } })
+    const token = jwt.sign({ adminId: admin.id, email: admin.email, role: admin.role, userType: 'admin', type: 'access' }, process.env.JWT_SECRET, { expiresIn: '10m' })
+    await context.addCookies([{ name: 'admin-token', value: token, url: base, httpOnly: true }])
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    const response = await page.goto(`${base}/admin/payments`, { timeout: 180000 })
+    assert.equal(response.status(), 200)
+    await page.getByText('Échéances et reçus du centre', { exact: true }).waitFor({ timeout: 60000 })
+    const month = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).slice(0, 7)
+    const finance = await context.request.get(`${base}/api/admin/centre-finance?yearMonth=${month}`)
+    assert.equal(finance.status(), 200); assert.equal((await finance.json()).success, true)
+    console.log('PASS authenticated finance screen and live API')
+    await page.goto(`${base}/admin/classes`, { timeout: 180000 })
+    await page.getByText('Groupes de cours', { exact: true }).first().waitFor({ timeout: 60000 })
+    const groups = await context.request.get(`${base}/api/admin/classes`)
+    assert.equal(groups.status(), 200)
+    console.log('PASS group screen and membership API')
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`${base}/admin/payments`, { timeout: 120000 })
+    await page.getByText('Échéances et reçus du centre', { exact: true }).waitFor()
+    assert.ok(await page.locator('body').evaluate(el => el.scrollWidth <= window.innerWidth + 1), 'Finance page must fit a mobile viewport')
+    assert.deepEqual(errors, [])
+    console.log('PASS mobile viewport and no browser runtime exceptions')
+    const anonymous = await browser.newContext()
+    const receipt = await anonymous.request.get(`${base}/api/student/centre/receipts/1`)
+    assert.notEqual(receipt.status(), 200)
+    const cron = await anonymous.request.get(`${base}/api/cron/centre-billing`)
+    assert.equal(cron.status(), 401)
+    console.log('PASS unauthorized receipt and cron access rejected')
+  } finally { await browser?.close(); await prisma.$disconnect() }
+}
+main().catch(e => { console.error(e.message); process.exitCode = 1 }).finally(() => process.exit(process.exitCode ?? 0))

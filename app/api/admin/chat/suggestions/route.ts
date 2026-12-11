@@ -7,7 +7,7 @@ const SUGGESTIONS = [
   "Comment utiliser le panneau admin BotoSchool ?",
   "Comment ajouter un nouvel étudiant ?",
   "Où gérer les absences et les justifier ?",
-  "Comment créer une classe et l'emploi du temps ?",
+  "Comment créer un groupe et l'emploi du temps ?",
   "Où valider les demandes d'attestations ?",
   "Comment fonctionne le transport scolaire et le GPS bus ?",
   "Quelles rubriques sont accessibles au secrétariat ?",

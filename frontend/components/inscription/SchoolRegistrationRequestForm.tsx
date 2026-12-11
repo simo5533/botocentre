@@ -72,7 +72,7 @@ export function SchoolRegistrationRequestForm({
     e.preventDefault()
     setError("")
     if (!filiere || !annee) {
-      setError("Choisissez le niveau scolaire et la classe.")
+      setError("Choisissez le niveau scolaire et l'année.")
       return
     }
     setSending(true)

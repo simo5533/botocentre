@@ -217,7 +217,7 @@ export async function buildTreasuryAnalyticsPdf(data: TreasuryAnalytics): Promis
   }
 
   y -= 12
-  page2.drawText(safe("Performance par classe"), {
+  page2.drawText(safe("Performance par groupe"), {
     x: MARGIN,
     y,
     size: 14,

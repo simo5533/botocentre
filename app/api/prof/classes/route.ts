@@ -1,3 +1,4 @@
+import { rosterForClasses } from "@/lib/subjects/groups"
 /**
  * Classes (groupes) du professeur avec liste des étudiants
  * Retourne les classes où le professeur a au moins un créneau, avec les étudiants de chaque classe.
@@ -31,9 +32,10 @@ export async function GET(_req: NextRequest) {
       },
       orderBy: { name: "asc" },
     })
-    return successResponse(classes)
+    const roster = await rosterForClasses(classIds)
+    return successResponse(classes.map(c => ({ ...c, students: roster.filter(s => s.classId === c.id) })))
   } catch (e) {
     logger.error("[prof/classes] GET Error", { error: e })
-    return errorResponse("Erreur lors de la récupération des classes", 500)
+    return errorResponse("Erreur lors de la récupération des groupes", 500)
   }
 }

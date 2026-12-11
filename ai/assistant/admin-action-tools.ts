@@ -1,3 +1,6 @@
+import { createCentreGroup } from "@/lib/centre/groups"
+import { occupiedSeats, occupiedSeatsByClass } from "@/lib/subjects/groups"
+import { recordInvoicePayment } from "@/lib/centre/billing"
 /**
  * Outils d’action métier pour l’assistant admin OpenAI (lecture + écriture).
  * Chaque outil exécute réellement Prisma — pas de guide seul.
@@ -45,7 +48,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
         firstName: { type: "string", description: "Prénom" },
         lastName: { type: "string", description: "Nom" },
         email: { type: "string", description: "Email unique" },
-        annee: { type: "string", description: "Classe scolaire (optionnel)" },
+        annee: { type: "string", description: "Année (optionnel)" },
         password: { type: "string", description: "Mot de passe ≥6 (optionnel)" },
         phone: { type: "string", description: "Téléphone" },
         classId: { type: "number", description: "ID classe" },
@@ -67,7 +70,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
         lastName: { type: "string", description: "Nom" },
         email: { type: "string", description: "Email" },
         phone: { type: "string", description: "Téléphone" },
-        annee: { type: "string", description: "Classe scolaire" },
+        annee: { type: "string", description: "Année" },
         classId: { type: "number", description: "ID classe (0 pour retirer)" },
         password: { type: "string", description: "Nouveau mot de passe ≥6" },
         isLoginBlocked: { type: "boolean", description: "Bloquer la connexion" },
@@ -138,6 +141,8 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
     parameters: {
       type: "object",
       properties: {
+        invoiceId: { type: "number", description: "Échéance du centre" },
+        requestKey: { type: "string", description: "UUID stable pour cet encaissement" },
         studentId: { type: "number", description: "ID élève si connu" },
         email: { type: "string", description: "E-mail élève" },
         firstName: { type: "string", description: "Prénom" },
@@ -185,7 +190,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
       properties: {
         enrollmentId: { type: "number", description: "ID demande" },
         password: { type: "string", description: "Mot de passe initial ≥6" },
-        classId: { type: "number", description: "Classe optionnelle" },
+        classId: { type: "number", description: "Groupe optionnel" },
       },
       required: ["enrollmentId", "password"],
     },
@@ -204,7 +209,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "listClasses",
-    description: "Liste les classes avec effectifs.",
+    description: "Liste les groupes avec effectifs.",
     parameters: {
       type: "object",
       properties: {
@@ -216,20 +221,21 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   {
     name: "createClass",
     description:
-      "Crée une classe. Requis: filiere (Primaire|Collège|Lycée) et/ou annee (ex. « 2ème année collège »). Ne jamais forcer Primaire si un autre niveau est dit.",
+      "Crée un groupe. Requis: filiere (Primaire|Collège|Lycée) et/ou annee (ex. « 2ème année collège »). Ne jamais forcer Primaire si un autre niveau est dit.",
     parameters: {
       type: "object",
       properties: {
+        subjectId: { type: "number", description: "Matière du groupe (catalogue du centre)" },
         annee: { type: "string", description: "Année : 1ère année primaire, 2ème année collège, Tronc commun Sciences…" },
         filiere: { type: "string", description: "Primaire|Collège|Lycée" },
         capacity: { type: "number", description: "Capacité (défaut 30)" },
-        name: { type: "string", description: "Nom de classe (optionnel, sinon généré)" },
+        name: { type: "string", description: "Nom du groupe (optionnel, sinon généré)" },
       },
     },
   },
   {
     name: "updateClass",
-    description: "Modifie une classe (classId + champs).",
+    description: "Modifie un groupe (classId + champs).",
     parameters: {
       type: "object",
       properties: {
@@ -244,7 +250,7 @@ export const actionToolDefinitions: AdminToolDefinition[] = [
   },
   {
     name: "deleteClass",
-    description: "Supprime une classe (classId). Les élèves sont détachés.",
+    description: "Supprime un groupe (classId). Les élèves sont détachés.",
     parameters: {
       type: "object",
       properties: {
@@ -529,6 +535,10 @@ async function execUpdateStudent(args: Record<string, unknown>): Promise<AdminTo
   }
   if (args.classId !== undefined) {
     const cid = num(args.classId)
+    if (cid) {
+      const group = await prisma.classe.findUnique({ where: { id: cid } })
+      if (group?.subjectId || await prisma.studentSubjectEnrollment.count({ where: { studentId } })) return { success: false, error: "Affectez ce groupe depuis l’inscription matière du centre." }
+    }
     data.classId = cid && cid > 0 ? cid : null
   }
   if (args.financialStatus === "PAID" || args.financialStatus === "UNPAID") {
@@ -670,7 +680,7 @@ async function execListUnpaid(args: Record<string, unknown>): Promise<AdminToolR
   }
 }
 
-async function execRecordPayment(args: Record<string, unknown>): Promise<AdminToolResult> {
+async function execRecordPayment(args: Record<string, unknown>, adminId?: number): Promise<AdminToolResult> {
   const amount = typeof args.amount === "number" ? args.amount : Number(args.amount)
   if (!Number.isFinite(amount) || amount <= 0) {
     return { success: false, error: "Montant valide requis" }
@@ -684,6 +694,15 @@ async function execRecordPayment(args: Record<string, unknown>): Promise<AdminTo
     return { success: false, error: "yearMonth invalide (AAAA-MM)" }
   }
   const method = str(args.paymentMethod) || "CASH"
+  const managed = await prisma.studentSubjectEnrollment.count({ where: { studentId } })
+  if (managed) {
+    const invoiceId = num(args.invoiceId), requestKey = str(args.requestKey)
+    if (!invoiceId || !requestKey || !adminId) return { success: false, error: "Pour le centre, utilisez une échéance dans Trésorerie (invoiceId et référence unique de paiement requis)." }
+    const invoice = await prisma.centreInvoice.findFirst({ where: { id: invoiceId, studentId, yearMonth } })
+    if (!invoice) return { success: false, error: "Échéance incompatible avec cet élève ou ce mois." }
+    const result = await recordInvoicePayment({ invoiceId, amount, paymentMethod: method, requestKey, adminId })
+    return { success: true, data: { entry: { id: result.id, studentId, yearMonth, amount }, receiptNumber: result.receiptNumber, message: "Paiement rattaché à l'échéance, reçu disponible dans Trésorerie." } }
+  }
   const entry = await prisma.studentMonthlyPaymentEntry.create({
     data: {
       studentId,
@@ -708,6 +727,8 @@ async function execDeletePayment(args: Record<string, unknown>): Promise<AdminTo
   if (!paymentId) return { success: false, error: "paymentId requis" }
   if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
   try {
+    const payment = await prisma.studentMonthlyPaymentEntry.findUnique({ where: { id: paymentId }, include: { centreAllocations: true } })
+    if (payment?.receiptNumber || payment?.centreInvoiceId || payment?.centreAllocations.length) return { success: false, error: "Ce paiement est associé au suivi du centre et doit être conservé dans l’historique." }
     await prisma.studentMonthlyPaymentEntry.delete({ where: { id: paymentId } })
     return { success: true, data: { deleted: true, paymentId, message: `Paiement #${paymentId} supprimé.` } }
   } catch (e) {
@@ -757,14 +778,9 @@ async function execApproveEnrollment(
   }
   const filiere = getNiveauForAnnee(enrollment.annee) ?? enrollment.filiere
   let classId = num(args.classId) ?? null
-  if (classId == null && filiere && enrollment.annee) {
-    const candidates = await prisma.classe.findMany({
-      where: { filiere, annee: enrollment.annee },
-      include: { _count: { select: { students: true } } },
-      orderBy: { name: "asc" },
-    })
-    const withRoom = candidates.find((c) => (c._count.students ?? 0) < (c.capacity ?? 30))
-    if (withRoom) classId = withRoom.id
+  if (classId) {
+    const group = await prisma.classe.findUnique({ where: { id: classId } })
+    if (group?.subjectId) return { success: false, error: "Créez le compte sans groupe puis inscrivez l’élève aux matières." }
   }
   const hashedPassword = await bcrypt.hash(password, 10)
   const result = await prisma.$transaction(async (tx) => {
@@ -835,6 +851,7 @@ async function execListClasses(args: Record<string, unknown>): Promise<AdminTool
     orderBy: [{ createdAt: "desc" }, { name: "asc" }],
     include: { _count: { select: { students: true } } },
   })
+  const occupied = await occupiedSeatsByClass(classes.map(c => c.id))
   return {
     success: true,
     data: {
@@ -844,58 +861,18 @@ async function execListClasses(args: Record<string, unknown>): Promise<AdminTool
         filiere: c.filiere,
         annee: c.annee,
         capacity: c.capacity,
-        studentCount: c._count.students,
+        studentCount: occupied.get(c.id) ?? 0,
       })),
     },
   }
 }
 
 async function execCreateClass(args: Record<string, unknown>): Promise<AdminToolResult> {
-  const completed = completeClassSpec({
-    filiere: normalizeNiveau(str(args.filiere)) ?? undefined,
-    annee: resolveAnneeLabel(str(args.annee), normalizeNiveau(str(args.filiere))) ?? undefined,
-    name: str(args.name) || undefined,
-    capacity: num(args.capacity),
-  })
-  if (!completed.filiere && !completed.annee) {
-    return {
-      success: false,
-      error:
-        "Indiquez le niveau et l’année (ex. « crée classe 2ème année collège », « crée classe lycée tronc commun »).",
-    }
-  }
-  const anneeVal = completed.annee ?? null
-  if (anneeVal && !TOUTES_ANNEES.includes(anneeVal)) {
-    return { success: false, error: `Année invalide. Ex: ${TOUTES_ANNEES.slice(0, 5).join(", ")}…` }
-  }
-  const filiereTrim =
-    (anneeVal ? getNiveauForAnnee(anneeVal) : null) ?? completed.filiere ?? null
-  if (!filiereTrim || !anneeVal) {
-    return {
-      success: false,
-      error: "Niveau ou année manquant. Ex. « 2ème année collège » ou « 5ème année primaire ».",
-    }
-  }
-  const capacity = Math.min(200, Math.max(1, completed.capacity || 30))
-  const count = await prisma.classe.count({
-    where: { filiere: filiereTrim, annee: anneeVal },
-  })
-  const name = completed.name || `${anneeVal} ${count + 1}`
-  const classe = await prisma.classe.create({
-    data: {
-      name,
-      filiere: filiereTrim,
-      annee: anneeVal,
-      capacity,
-    },
-  })
-  return {
-    success: true,
-    data: {
-      classe,
-      message: `Classe « ${name} » créée (${filiereTrim} · ${anneeVal}). Dans Classes, filtrez ${filiereTrim} puis « ${anneeVal} ».`,
-    },
-  }
+  const subjectId = num(args.subjectId)
+  if (!subjectId) return { success: false, error: "Pour créer un groupe du centre, choisissez aussi sa matière (subjectId dans le catalogue)." }
+  const annee = resolveAnneeLabel(str(args.annee), normalizeNiveau(str(args.filiere))) ?? str(args.annee)
+  const classe = await createCentreGroup({ subjectId, annee, capacity: num(args.capacity), name: str(args.name) || undefined })
+  return { success: true, data: { classe, message: `Groupe ${classe.name} créé.` } }
 }
 
 async function execUpdateClass(args: Record<string, unknown>): Promise<AdminToolResult> {
@@ -913,13 +890,15 @@ async function execUpdateClass(args: Record<string, unknown>): Promise<AdminTool
     data.filiere = str(args.filiere)
   }
   if (Object.keys(data).length === 0) return { success: false, error: "Aucun champ à mettre à jour" }
+  if (args.capacity != null && await occupiedSeats(classId) > Number(data.capacity)) return { success: false, error: "La capacité serait inférieure à l’effectif actif." }
+  if (args.annee != null && await prisma.studentSubjectEnrollment.count({ where: { classId } })) return { success: false, error: "Créez un nouveau groupe pour changer l’année d’un groupe inscrit." }
   try {
     const classe = await prisma.classe.update({
       where: { id: classId },
       data,
       select: { id: true, name: true, filiere: true, annee: true, capacity: true },
     })
-    return { success: true, data: { classe, message: "Classe mise à jour." } }
+    return { success: true, data: { classe, message: "Groupe mis à jour." } }
   } catch (e) {
     return { success: false, error: e instanceof Error ? e.message : "Mise à jour impossible" }
   }
@@ -929,13 +908,14 @@ async function execDeleteClass(args: Record<string, unknown>): Promise<AdminTool
   const classId = num(args.classId)
   if (!classId) return { success: false, error: "classId requis" }
   if (args.confirm !== true) return { success: false, error: "confirm=true obligatoire pour supprimer" }
+  if (await prisma.studentSubjectEnrollment.count({ where: { classId } })) return { success: false, error: "Ce groupe possède des inscriptions, conservez son historique." }
   try {
     await prisma.$transaction([
       prisma.moduleGradeConfig.deleteMany({ where: { classId } }),
       prisma.student.updateMany({ where: { classId }, data: { classId: null } }),
       prisma.classe.delete({ where: { id: classId } }),
     ])
-    return { success: true, data: { deleted: true, classId, message: `Classe #${classId} supprimée.` } }
+    return { success: true, data: { deleted: true, classId, message: `Groupe #${classId} supprimé.` } }
   } catch (e) {
     return { success: false, error: e instanceof Error ? e.message : "Suppression impossible" }
   }
@@ -970,7 +950,7 @@ async function slotWithClasse(
     ok: true,
     slot,
     classe: {
-      name: classe?.name ?? "Classe",
+      name: classe?.name ?? "Groupe",
       filiere: classe?.filiere ?? null,
       annee: classe?.annee ?? null,
     },
@@ -1407,7 +1387,7 @@ async function execFillRandomGrades(): Promise<AdminToolResult> {
       success: true,
       data: {
         ...r,
-        message: `Notes aléatoires enregistrées : ${r.saved} notes pour ${r.students} élève(s), ${r.classes} classe(s), ${r.modules} matière(s).`,
+        message: `Notes aléatoires enregistrées : ${r.saved} notes pour ${r.students} élève(s), ${r.classes} groupe(s), ${r.modules} matière(s).`,
       },
     }
   } catch (e) {
@@ -1435,7 +1415,7 @@ export async function executeActionTool(
       case "listUnpaidStudents":
         return await execListUnpaid(args)
       case "recordPayment":
-        return await execRecordPayment(args)
+        return await execRecordPayment(args, ctx?.adminId)
       case "deletePayment":
         return await execDeletePayment(args)
       case "listPendingEnrollments":

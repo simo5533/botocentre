@@ -199,7 +199,7 @@ export function ReelScenePlatform({ scene, progress, elapsedMs }: SceneProps) {
   const roles: Array<{ label: string; micro: string; icon: typeof Building2; color: string; variant: "admin" | "parent" | "teacher" | "student"; at: number }> = [
     { label: "Administration", micro: "Tableau de bord live", icon: Building2, color: "#1D6FFF", variant: "admin", at: BEAT.plat_admin - scene.startMs },
     { label: "Parents", micro: "Notifications instantanées", icon: Users, color: "#38BDF8", variant: "parent", at: BEAT.plat_parents - scene.startMs },
-    { label: "Professeurs", micro: "Suivi de classe", icon: LayoutDashboard, color: "#60A5FA", variant: "teacher", at: BEAT.plat_prof - scene.startMs },
+    { label: "Professeurs", micro: "Suivi des groupes", icon: LayoutDashboard, color: "#60A5FA", variant: "teacher", at: BEAT.plat_prof - scene.startMs },
     { label: "Élèves", micro: "Progression claire", icon: GraduationCap, color: "#7DD3FC", variant: "student", at: BEAT.plat_eleves - scene.startMs },
   ]
 

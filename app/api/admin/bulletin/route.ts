@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
       where: { id: classId },
       select: { id: true, name: true, annee: true },
     })
-    if (!classe) return errorResponse("Classe introuvable", 404)
+    if (!classe) return errorResponse("Groupe introuvable", 404)
 
     const students = await prisma.student.findMany({
       where: { classId },

@@ -54,7 +54,7 @@ export function registerGenerateScheduleTool(): void {
   const tool: AgentToolDefinition = {
     name: "generateClassSchedule",
     description:
-      "Génère automatiquement l'emploi du temps d'une classe (remplace les créneaux existants). Retourne les liens pour voir la grille et télécharger le PDF.",
+      "Génère automatiquement l'emploi du temps d'un groupe (remplace les créneaux existants). Retourne les liens pour voir la grille et télécharger le PDF.",
     allowedRoles: ["ADMIN"],
     requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE],
     riskLevel: 1,
@@ -70,18 +70,18 @@ export function registerGenerateScheduleTool(): void {
       }
       if (classes.length === 0) {
         if (classId) {
-          return { ok: false, message: `Classe #${classId} introuvable.` }
+          return { ok: false, message: `Groupe #${classId} introuvable.` }
         }
         return {
           ok: false,
-          message: "Aucune classe trouvée. Précisez la classe ou l'année (ex. « génère emploi du temps 2ème année collège »).",
+          message: "Aucun groupe trouvé. Précisez le groupe ou l'année (ex. « génère emploi du temps 2ème année collège »).",
         }
       }
       if (classes.length > 1 && !classId) {
         const list = classes.map((c) => `• #${c.id} ${c.name}${c.annee ? ` (${c.annee})` : ""}`).join("\n")
         return {
           ok: false,
-          message: `Plusieurs classes correspondent. Précisez laquelle :\n${list}\n\nEx. « génère emploi du temps #${classes[0]!.id} » ou « génère emploi du temps 2ème collège A ».`,
+          message: `Plusieurs groupes correspondent. Précisez laquelle :\n${list}\n\nEx. « génère emploi du temps #${classes[0]!.id} » ou « génère emploi du temps 2ème collège A ».`,
           candidates: classes,
         }
       }

@@ -107,7 +107,7 @@ export const ADMIN_EMPTY_ACTIONS: EmptyAction[] = [
     icon: Calendar,
     title: "Emploi du temps",
     subtitle: "Générer ou télécharger",
-    prompt: "génère emploi du temps classe #25",
+    prompt: "génère emploi du temps groupe #25",
   },
   {
     id: "docs",

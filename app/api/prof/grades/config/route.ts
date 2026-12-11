@@ -33,11 +33,12 @@ export async function GET(req: NextRequest) {
       select: { modules: true },
     })
     const modulesList = (admin?.modules ?? "").split(",").map((m) => m.trim()).filter(Boolean)
-    if (!modulesList.includes(moduleName)) return errorResponse("Vous n'enseignez pas ce module.", 403)
+    const competence = await prisma.schoolSubjectTeacher.findFirst({ where: { professorId: payload.adminId, subject: { name: moduleName, classes: { some: { id: classId } } } } })
+    if (!modulesList.includes(moduleName) && !competence) return errorResponse("Vous n'enseignez pas ce module.", 403)
     const hasSlot = await prisma.classScheduleSlot.findFirst({
       where: { classId, professorId: payload.adminId },
     })
-    if (!hasSlot) return errorResponse("Vous n'avez pas de créneau dans cette classe.", 403)
+    if (!hasSlot) return errorResponse("Vous n'avez pas de créneau dans ce groupe.", 403)
 
     const config = await prisma.moduleGradeConfig.findUnique({
       where: {
@@ -70,11 +71,12 @@ export async function PUT(req: NextRequest) {
       select: { modules: true },
     })
     const modulesList = (admin?.modules ?? "").split(",").map((m) => m.trim()).filter(Boolean)
-    if (!modulesList.includes(moduleName)) return errorResponse("Vous n'enseignez pas ce module.", 403)
+    const competence = await prisma.schoolSubjectTeacher.findFirst({ where: { professorId: payload.adminId, subject: { name: moduleName, classes: { some: { id: classId } } } } })
+    if (!modulesList.includes(moduleName) && !competence) return errorResponse("Vous n'enseignez pas ce module.", 403)
     const hasSlot = await prisma.classScheduleSlot.findFirst({
       where: { classId, professorId: payload.adminId },
     })
-    if (!hasSlot) return errorResponse("Vous n'avez pas de créneau dans cette classe.", 403)
+    if (!hasSlot) return errorResponse("Vous n'avez pas de créneau dans ce groupe.", 403)
 
     await prisma.moduleGradeConfig.upsert({
       where: {

@@ -9,6 +9,7 @@ import { requireProfessor } from "@/lib/prof-auth"
 import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
+import { rosterForClasses, rosterStudentIds } from "@/lib/subjects/groups"
 import { z } from "zod"
 import { enqueueMassarGrade } from "@/lib/massar/queue"
 
@@ -43,14 +44,15 @@ export async function GET(req: NextRequest) {
       select: { modules: true },
     })
     const modulesList = (admin?.modules ?? "").split(",").map((m) => m.trim()).filter(Boolean)
-    if (!modulesList.includes(moduleName)) {
+    const competence = await prisma.schoolSubjectTeacher.findFirst({ where: { professorId: payload.adminId, subject: { name: moduleName, classes: { some: { id: classId } } } } })
+    if (!modulesList.includes(moduleName) && !competence) {
       return errorResponse("Vous n'enseignez pas ce module.", 403)
     }
     const hasSlot = await prisma.classScheduleSlot.findFirst({
       where: { classId, professorId: payload.adminId },
     })
     if (!hasSlot) {
-      return errorResponse("Vous n'avez pas de créneau dans cette classe.", 403)
+      return errorResponse("Vous n'avez pas de créneau dans ce groupe.", 403)
     }
 
     const config = await prisma.moduleGradeConfig.findUnique({
@@ -64,11 +66,11 @@ export async function GET(req: NextRequest) {
     })
     const numGrades = config?.numGrades ?? 1
 
-    const students = await prisma.student.findMany({
-      where: { classId },
-      select: { id: true, firstName: true, lastName: true },
-      orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-    })
+    const students = (await rosterForClasses([classId])).map((student) => ({
+      id: student.id,
+      firstName: student.firstName,
+      lastName: student.lastName,
+    }))
     const grades = await prisma.studentGrade.findMany({
       where: {
         professorId: payload.adminId,
@@ -118,25 +120,22 @@ export async function PUT(req: NextRequest) {
       select: { modules: true },
     })
     const modulesList = (admin?.modules ?? "").split(",").map((m) => m.trim()).filter(Boolean)
-    if (!modulesList.includes(moduleName)) {
+    const competence = await prisma.schoolSubjectTeacher.findFirst({ where: { professorId: payload.adminId, subject: { name: moduleName, classes: { some: { id: classId } } } } })
+    if (!modulesList.includes(moduleName) && !competence) {
       return errorResponse("Vous n'enseignez pas ce module.", 403)
     }
     const hasSlot = await prisma.classScheduleSlot.findFirst({
       where: { classId, professorId: payload.adminId },
     })
     if (!hasSlot) {
-      return errorResponse("Vous n'avez pas de créneau dans cette classe.", 403)
+      return errorResponse("Vous n'avez pas de créneau dans ce groupe.", 403)
     }
 
-    const studentIdsInClass = await prisma.student.findMany({
-      where: { classId },
-      select: { id: true },
-    })
-    const allowedIds = new Set(studentIdsInClass.map((s) => s.id))
+    const allowedIds = new Set(await rosterStudentIds(classId))
     let count = 0
     for (const row of grades) {
       if (!allowedIds.has(row.studentId)) {
-        return errorResponse(`Étudiant ${row.studentId} n'appartient pas à cette classe.`, 400)
+        return errorResponse(`Étudiant ${row.studentId} n'appartient pas à ce groupe.`, 400)
       }
       for (const g of row.grades) {
         const saved = await prisma.studentGrade.upsert({

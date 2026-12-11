@@ -409,7 +409,7 @@ export default function AdminPersonnelPage() {
                           if (slots.length === 0) {
                             return (
                               <p className="text-sm text-slate-500 py-4">
-                                Aucun créneau assigné. Les créneaux ajoutés dans l&apos;emploi du temps d&apos;une classe avec ce professeur apparaîtront ici automatiquement.
+                                Aucun créneau assigné. Les créneaux ajoutés dans l&apos;emploi du temps d&apos;un groupe avec ce professeur apparaîtront ici automatiquement.
                               </p>
                             )
                           }
@@ -683,7 +683,7 @@ export default function AdminPersonnelPage() {
                 <div className="space-y-2">
                   <Label>Matières et cycles (optionnel)</Label>
                   <p className="text-xs text-slate-500">
-                    Pour chaque matière, cochez Primaire, Collège et/ou Lycée : elle n&apos;apparaîtra que pour les classes de ce cycle (ex. matière « Collège » uniquement sous les années collège dans Modules par année).
+                    Pour chaque matière, cochez Primaire, Collège et/ou Lycée : elle n&apos;apparaîtra que pour les groupes de ce cycle (ex. matière « Collège » uniquement sous les années collège dans Matières par année).
                   </p>
                   <div className="space-y-3 rounded-md border border-slate-200 bg-slate-50/50 p-3">
                     {moduleRows.map((row, idx) => (

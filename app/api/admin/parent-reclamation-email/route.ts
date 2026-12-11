@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
       `Bonjour,`,
       ``,
       `Vous recevez une communication de l'établissement concernant votre enfant :`,
-      `${child} (classe / groupe : ${classe})`,
+      `${child} (groupe : ${classe})`,
       ``,
       `Objet : ${subject.trim()}`,
       ``,

@@ -65,8 +65,8 @@ export async function POST(req: NextRequest) {
       summaries,
       message:
         summaries.length === 0
-          ? "Aucune classe avec élèves affectés à archiver."
-          : `${summaries.length} classe(s) archivée(s) pour ${schoolYear}.`,
+          ? "Aucun groupe avec élèves affectés à archiver."
+          : `${summaries.length} groupe(s) archivé(s) pour ${schoolYear}.`,
     })
   } catch (e) {
     logger.error("[admin/archive/class-rosters] POST", { error: e })

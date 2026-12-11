@@ -46,7 +46,7 @@ export function StudentMobileNav({ className, sticky = true }: Props) {
       variant="student"
       serviceRole="student"
       logoHref="/dashboard"
-      drawerLabel="Services du portail élève"
+      drawerLabel="Menu des cours"
       sticky={sticky}
       className={className}
     />

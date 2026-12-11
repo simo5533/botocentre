@@ -170,7 +170,7 @@ export default function AdminGalleryPage() {
     <div className="space-y-6">
       <PageHeader
         title="Galerie photos"
-        subtitle="Publiez des photos de sorties, événements ou activités — visibles par les élèves et parents des classes ciblées."
+        subtitle="Publiez des photos de sorties, événements ou activités — visibles par les élèves et parents des groupes ciblés."
         actions={
           <Button onClick={() => setShowForm((v) => !v)} className="gap-2">
             <Plus className="h-4 w-4" />
@@ -221,7 +221,7 @@ export default function AdminGalleryPage() {
                   checked={form.targetAllClasses}
                   onChange={(e) => setForm((f) => ({ ...f, targetAllClasses: e.target.checked }))}
                 />
-                Toutes les classes
+                Tous les groupes
               </label>
               {!form.targetAllClasses && (
                 <div className="flex flex-wrap gap-2 max-h-40 overflow-y-auto">
@@ -403,7 +403,7 @@ export default function AdminGalleryPage() {
 
             <ul className="mt-8 grid w-full max-w-lg gap-2 text-left text-xs text-slate-500 sm:grid-cols-3 sm:gap-3">
               {[
-                "Ciblez les classes",
+                "Ciblez les groupes",
                 "Ajoutez des légendes",
                 "Publiez en un clic",
               ].map((tip) => (
@@ -443,8 +443,8 @@ export default function AdminGalleryPage() {
                 )}
                 <p className="text-xs text-slate-500">
                   {album.targetAllClasses
-                    ? "Toutes les classes"
-                    : album.classes.map((c) => c.name).join(", ") || "Aucune classe"}
+                    ? "Tous les groupes"
+                    : album.classes.map((c) => c.name).join(", ") || "Aucun groupe"}
                 </p>
                 <div className="flex flex-wrap gap-1 pt-1">
                   {album.status !== "PUBLISHED" && (

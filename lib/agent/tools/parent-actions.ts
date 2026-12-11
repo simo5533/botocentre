@@ -10,6 +10,7 @@ import {
   formatDownloadLinksForUser,
   type DownloadLinkItem,
 } from "@/lib/agent/download-links"
+import { scheduleSlotsForStudent, scheduleClassIdsForStudents } from "@/lib/subjects/groups"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
 import type { AgentToolDefinition } from "../types"
@@ -69,7 +70,7 @@ export function registerParentTools(): void {
     async execute(_input, context) {
       const rows = await childrenOfParent(context.userId)
       const lines = rows.map((s) => {
-        const cls = s.classe?.name ?? s.annee ?? "classe n/d"
+        const cls = s.classe?.name ?? s.annee ?? "groupe n/d"
         return `• **${childLabel(s)}** — ${cls}${s.filiere ? ` · ${s.filiere}` : ""}`
       })
       return {
@@ -199,7 +200,7 @@ export function registerParentTools(): void {
 
   const schedule: AgentToolDefinition = {
     name: "parent_get_schedule",
-    description: "Emploi du temps des classes des enfants (aujourd’hui ou semaine).",
+    description: "Emploi du temps des groupes des enfants (aujourd’hui ou semaine).",
     allowedRoles: ["PARENT"],
     requiredPermissions: [AGENT_PERMISSIONS.PARENT_SCHEDULE],
     riskLevel: 1,
@@ -219,19 +220,13 @@ export function registerParentTools(): void {
       const day = jsToSchoolDay(new Date().getDay())
       const blocks: string[] = []
       for (const s of kids) {
-        if (!s.classId) {
-          blocks.push(`**${childLabel(s)}** — aucune classe assignée.`)
+        const personal = await scheduleSlotsForStudent(s.id)
+        const slots = personal.slots.filter((slot) => !todayOnly || slot.dayOfWeek === day)
+        const className = personal.subjects.join(" · ") || s.classe?.name || ""
+        if (personal.subjects.length === 0 && slots.length === 0) {
+          blocks.push(`**${childLabel(s)}** — aucun groupe assigné.`)
           continue
         }
-        const slots = await prisma.classScheduleSlot.findMany({
-          where: {
-            classId: s.classId,
-            ...(todayOnly ? { dayOfWeek: day } : {}),
-          },
-          orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-          select: { dayOfWeek: true, startTime: true, endTime: true, subject: true, room: true },
-        })
-        const className = s.classe?.name ?? ""
         if (slots.length === 0) {
           blocks.push(
             `**${childLabel(s)}**${className ? ` (${className})` : ""} — ${
@@ -319,16 +314,17 @@ export function registerParentTools(): void {
 
   const messages: AgentToolDefinition = {
     name: "parent_get_messages",
-    description: "Messages de classe envoyés aux enfants du parent.",
+    description: "Messages de groupe envoyés aux enfants du parent.",
     allowedRoles: ["PARENT"],
     requiredPermissions: [AGENT_PERMISSIONS.PARENT_MESSAGES],
     riskLevel: 1,
     inputSchema: emptySchema,
     async execute(_input, context) {
       const kids = await childrenOfParent(context.userId)
-      const classIds = [...new Set(kids.map((s) => s.classId).filter((id): id is number => id != null))]
+      const memberships = await scheduleClassIdsForStudents(kids)
+      const classIds = [...new Set([...memberships.values()].flat())]
       if (classIds.length === 0) {
-        return { messages: [], message: "Aucune classe assignée — pas de messages." }
+        return { messages: [], message: "Aucun groupe assigné — pas de messages." }
       }
       const rows = await prisma.classMessage.findMany({
         where: { classId: { in: classIds } },
@@ -344,83 +340,21 @@ export function registerParentTools(): void {
           ? `${m.admin.firstName ?? ""} ${m.admin.lastName ?? ""}`.trim() || "Administration"
           : "Administration"
         const date = new Date(m.createdAt).toLocaleDateString("fr-FR")
-        return `• ${m.classe?.name ?? "Classe"} (${date}) — ${sender} : ${m.text.slice(0, 180)}`
+        return `• ${m.classe?.name ?? "Groupe"} (${date}) — ${sender} : ${m.text.slice(0, 180)}`
       })
       return {
         count: rows.length,
         message:
           rows.length === 0
-            ? "Aucun message de classe pour le moment."
-            : `Messages de classe (${rows.length}) :\n${lines.join("\n")}`,
-      }
-    },
-  }
-
-  const transport: AgentToolDefinition = {
-    name: "parent_get_transport",
-    description: "Trajets et notifications transport des enfants du parent.",
-    allowedRoles: ["PARENT"],
-    requiredPermissions: [AGENT_PERMISSIONS.PARENT_TRANSPORT],
-    riskLevel: 1,
-    inputSchema: emptySchema,
-    async execute(_input, context) {
-      const routeStudents = await prisma.routeStudent.findMany({
-        where: { parentId: context.userId },
-        include: {
-          route: { select: { name: true, startPointName: true, endPointName: true } },
-          student: { select: { firstName: true, lastName: true } },
-        },
-      })
-      const routeIds = [...new Set(routeStudents.map((rs) => rs.routeId))]
-      const activeTrips =
-        routeIds.length === 0
-          ? []
-          : await prisma.transportTrip.findMany({
-              where: { routeId: { in: routeIds }, status: { in: ["STARTED", "PAUSED"] } },
-              include: {
-                transport: { select: { name: true, plateNumber: true } },
-                route: { select: { name: true } },
-              },
-              orderBy: { startedAt: "desc" },
-            })
-      const notifications = await prisma.transportNotification.findMany({
-        where: { parentId: context.userId },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-      })
-      if (routeStudents.length === 0) {
-        return { message: "Aucun trajet de transport n’est associé à votre compte." }
-      }
-      const routeLines = routeStudents.map((rs) => {
-        const from = rs.route.startPointName ?? ""
-        const to = rs.route.endPointName ?? ""
-        const span = [from, to].filter(Boolean).join(" → ")
-        return `• ${childLabel(rs.student)} — ${rs.route.name}${span ? ` (${span})` : ""}`
-      })
-      const tripLines = activeTrips.map((t) => {
-        const bus = t.transport?.name || t.transport?.plateNumber || "bus"
-        return `• En cours : ${t.route?.name ?? "trajet"} — ${bus} (${t.status})`
-      })
-      const notifLines = notifications.slice(0, 5).map((n) => {
-        const date = new Date(n.createdAt).toLocaleString("fr-FR")
-        return `• ${date} — ${n.message}`
-      })
-      return {
-        message: [
-          "Transport scolaire :",
-          routeLines.join("\n"),
-          tripLines.length ? `\nTrajets actifs :\n${tripLines.join("\n")}` : "\nAucun trajet en cours.",
-          notifLines.length ? `\nDernières notifications :\n${notifLines.join("\n")}` : "",
-        ]
-          .filter(Boolean)
-          .join("\n"),
+            ? "Aucun message de groupe pour le moment."
+            : `Messages du groupe (${rows.length}) :\n${lines.join("\n")}`,
       }
     },
   }
 
   const reclamation: AgentToolDefinition = {
     name: "parent_create_reclamation",
-    description: "Envoie une communication / réclamation à l’école pour un enfant du parent.",
+    description: "Envoie un message au centre de cours de soutien pour un enfant du parent.",
     allowedRoles: ["PARENT"],
     requiredPermissions: [AGENT_PERMISSIONS.PARENT_WRITE],
     riskLevel: 2,
@@ -472,7 +406,7 @@ export function registerParentTools(): void {
       }
       return {
         id: complaint.id,
-        message: `Message envoyé à l’école (réf. #${complaint.id}) pour **${childLabel(student)}** — objet : ${complaint.subject}.`,
+        message: `Message envoyé au centre (réf. #${complaint.id}) pour **${childLabel(student)}** — objet : ${complaint.subject}.`,
       }
     },
   }
@@ -496,14 +430,14 @@ export function registerParentTools(): void {
       }
       return {
         message:
-          "Espace parent : tableau de bord, absences, communication, orientation, galerie, transport, association, objets perdus. Dites le nom d’une rubrique pour le chemin exact.",
+          "Espace parent des cours de soutien : tableau de bord, absences et communication. Dites le nom d’une rubrique pour le chemin exact.",
       }
     },
   }
 
   const overview: AgentToolDefinition = {
     name: "parent_portal_overview",
-    description: "Vue d’ensemble du portail parent BotoSchool.",
+    description: "Vue d’ensemble de l’espace parent des cours de soutien.",
     allowedRoles: ["PARENT"],
     requiredPermissions: [AGENT_PERMISSIONS.PARENT_READ],
     riskLevel: 0,
@@ -511,7 +445,7 @@ export function registerParentTools(): void {
     async execute() {
       return {
         message:
-          "Portail parent BotoSchool : suivez notes, bulletin PDF, absences, emploi du temps, transport et messages de classe de vos enfants, et écrivez à l’école depuis Communication.",
+          "Espace parent des cours de soutien : suivez notes, bulletin PDF, absences, emploi du temps et messages du groupe de vos enfants, et écrivez au centre depuis Communication.",
       }
     },
   }
@@ -525,7 +459,7 @@ export function registerParentTools(): void {
     inputSchema: emptySchema,
     async execute() {
       const items = PARENT_DASHBOARD_NAV.map((e) => `• ${e.label} — ${e.href}`)
-      return { message: `Rubriques du portail parent :\n${items.join("\n")}` }
+      return { message: `Rubriques de l’espace parent :\n${items.join("\n")}` }
     },
   }
 
@@ -536,7 +470,6 @@ export function registerParentTools(): void {
     schedule,
     downloads,
     messages,
-    transport,
     reclamation,
     explain,
     overview,

@@ -35,7 +35,7 @@ async function appendBulletinPdfLinks(
       label: "Bulletin PDF",
       url: "/admin/bulletin",
       available: false,
-      note: "Aucune classe — créez une classe d'abord.",
+      note: "Aucun groupe — créez un groupe d'abord.",
     })
     return
   }
@@ -59,7 +59,7 @@ async function appendSchedulePdfLinks(
       label: "Emploi du temps (PDF)",
       url: "/admin/classes",
       available: false,
-      note: "Aucune classe dans le système.",
+      note: "Aucun groupe dans le système.",
     })
     return
   }
@@ -267,7 +267,7 @@ export function registerDownloadLinkTools(): void {
   const adminTool: AgentToolDefinition = {
     name: "getDownloadLinks",
     description:
-      "Retourne les liens PDF directs de téléchargement (bulletin, EDT, attestations, fiches élève, paiements, archives) pour toutes les classes ou celles demandées.",
+      "Retourne les liens PDF directs de téléchargement (bulletin, EDT, attestations, fiches élève, paiements, archives) pour tous les groupes ou ceux demandés.",
     allowedRoles: ["ADMIN"],
     requiredPermissions: [AGENT_PERMISSIONS.ADMIN_READ],
     riskLevel: 1,

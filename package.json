@@ -1,7 +1,7 @@
 {
   "name": "student-portal-app",
   "version": "1.0.0",
-  "description": "Portail étudiant EMSI - Application web fullstack pour la gestion de la scolarité",
+  "description": "Cours de soutien — suivi pédagogique, groupes et agent IA",
   "author": "Votre Nom",
   "private": true,
   "scripts": {
@@ -39,6 +39,7 @@
     "video:assets": "node scripts/setup-video-assets.mjs",
     "seed:grades": "tsx scripts/seed-test-grades.ts",
     "rag:seed": "node scripts/seed-rag-simple.js",
+    "db:local": "powershell -ExecutionPolicy Bypass -File scripts/start-local-db.ps1",
     "db:check": "npx tsx scripts/db-check.ts",
     "admin:seed": "npx ts-node scripts/seed-admin.ts",
     "admin:verify": "npx ts-node scripts/verify-prisma-admin.ts",
@@ -53,7 +54,8 @@
     "setup": "node scripts/setup-project.js",
     "setup:auto": "powershell -ExecutionPolicy Bypass -File scripts/auto-setup.ps1",
     "setup:all": "powershell -ExecutionPolicy Bypass -File scripts/setup-all.ps1",
-    "verify": "node scripts/verify-installation.js"
+    "verify": "node scripts/verify-installation.js",
+    "test:centre": "node --env-file=.env scripts/test-centre.cjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -150,7 +152,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0",
-    "@tailwindcss/postcss": "^4.1.9",
+    "@tailwindcss/postcss": "^4.2.4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@types/bcryptjs": "^2.4.6",
@@ -172,7 +174,7 @@
     "prettier": "^3.4.2",
     "prettier-plugin-tailwindcss": "^0.6.9",
     "prisma": "^5.0.0",
-    "tailwindcss": "^4.1.9",
+    "tailwindcss": "^4.2.4",
     "ts-jest": "^29.4.5",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",

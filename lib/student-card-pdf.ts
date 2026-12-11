@@ -347,7 +347,7 @@ export async function buildStudentCardPdfBytes(data: StudentCardPdfInput): Promi
       label: "Niveau / Année",
       value: `${pdfSafeText(data.filiere || "—")} · ${pdfSafeText(data.annee || "—")}`,
     },
-    { label: "Groupe classe", value: dash(data.classeName) },
+    { label: "Groupe de cours", value: dash(data.classeName) },
     font,
     fontBold
   )

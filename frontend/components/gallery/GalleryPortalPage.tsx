@@ -235,7 +235,7 @@ export function GalleryPortalPage({
         <Card className={cardClass}>
           <CardContent className="py-12 text-center text-slate-500">
             <Images className="mx-auto mb-3 h-10 w-10 text-slate-300" />
-            Aucune photo publiée pour votre classe pour le moment.
+            Aucune photo publiée pour votre groupe pour le moment.
           </CardContent>
         </Card>
       ) : (

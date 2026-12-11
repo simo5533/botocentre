@@ -586,7 +586,7 @@ export function ReelUiMiniMock({ variant, progress = 1 }: { variant: "admin" | "
   if (variant === "teacher") {
     return (
       <div className="space-y-1 p-1">
-        <p className="text-[7px] font-bold text-white/60">Classe 3A — 28 élèves</p>
+        <p className="text-[7px] font-bold text-white/60">Groupe 3A — 28 élèves</p>
         {[["Yasmine", "16/20"], ["Karim", "14/20"], ["Salma", "18/20"]].map(([n, g]) => (
           <div key={n} className="flex justify-between text-[7px] font-semibold text-white/85"><span>{n}</span><span className="text-cyan-300">{g}</span></div>
         ))}

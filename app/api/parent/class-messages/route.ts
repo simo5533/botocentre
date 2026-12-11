@@ -1,3 +1,4 @@
+import { scheduleClassIdsForStudents } from "@/lib/subjects/groups"
 import { type NextRequest } from "next/server"
 import { requireParent } from "@/lib/parent-auth"
 import { prisma } from "@/database/db"
@@ -12,13 +13,14 @@ export async function GET(_req: NextRequest) {
       where: { id: payload.parentId },
       select: {
         students: {
-          where: { classId: { not: null } },
+
           select: { id: true, firstName: true, lastName: true, classId: true, classe: { select: { id: true, name: true } } },
         },
       },
     })
     if (!parent) return errorResponse("Parent introuvable", 404)
-    const classIds = [...new Set(parent.students.map((s) => s.classId).filter((id): id is number => id != null))]
+    const memberships = await scheduleClassIdsForStudents(parent.students)
+    const classIds = [...new Set([...memberships.values()].flat())]
     if (classIds.length === 0) {
       return successResponse({ messagesByClass: {}, students: parent.students })
     }
@@ -42,7 +44,7 @@ export async function GET(_req: NextRequest) {
       })
     }
     return successResponse({
-      students: parent.students,
+      students: parent.students.map(s => ({ ...s, classIds: memberships.get(s.id) ?? [] })),
       messagesByClass,
     })
   } catch (e) {

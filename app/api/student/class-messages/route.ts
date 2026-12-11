@@ -1,3 +1,4 @@
+import { scheduleClassIdsForStudent } from "@/lib/subjects/groups"
 /**
  * Messages de la classe (étudiant connecté) - lecture seule
  * GET: Liste des messages envoyés par l'admin à la classe de l'étudiant
@@ -17,11 +18,12 @@ export async function GET(_req: NextRequest) {
       select: { classId: true },
     })
     if (!student) return errorResponse("Étudiant non trouvé", 404)
-    if (student.classId == null) {
+    const classIds = await scheduleClassIdsForStudent(payload.studentId, student.classId)
+    if (!classIds.length) {
       return successResponse({ messages: [], className: null })
     }
     const messages = await prisma.classMessage.findMany({
-      where: { classId: student.classId },
+      where: { classId: { in: classIds } },
       orderBy: { createdAt: "desc" },
       take: 100,
       include: {
@@ -29,8 +31,8 @@ export async function GET(_req: NextRequest) {
         sender: { select: { id: true, firstName: true, lastName: true } },
       },
     })
-    const classe = await prisma.classe.findUnique({
-      where: { id: student.classId },
+    const classes = await prisma.classe.findMany({
+      where: { id: { in: classIds } },
       select: { name: true },
     })
     return successResponse({
@@ -46,7 +48,7 @@ export async function GET(_req: NextRequest) {
           senderLabel: fromAdmin ?? fromStudent ?? "Administration",
         }
       }),
-      className: classe?.name ?? null,
+      className: classes.map(c => c.name).join(" · ") || null,
     })
   } catch (error) {
     logger.error("[student/class-messages] GET Error", { error })

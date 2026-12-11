@@ -42,7 +42,7 @@ export default function AdminInscriptionApplicationPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <PageHeader
         title="Inscription dans l'application"
-        subtitle="Créez directement le compte BotoSchool d'un élève déjà admis dans l'établissement."
+        subtitle="Créez directement le compte BotoSchool d'un élève déjà inscrit aux cours de soutien."
         actions={
           <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" asChild>
             <Link href="/admin/dashboard">

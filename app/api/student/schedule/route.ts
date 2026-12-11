@@ -8,25 +8,25 @@ import { requireAuth } from "@/lib/auth"
 import { prisma } from "@/database/db"
 import { successResponse, errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
+import { scheduleSlotsForStudent } from "@/lib/subjects/groups"
 
 export async function GET(_req: NextRequest) {
   try {
     const payload = await requireAuth()
     const student = await prisma.student.findUnique({
       where: { id: payload.studentId },
-      select: { classId: true, classe: { select: { name: true } } },
+      select: { id: true },
     })
     if (!student) return errorResponse("Étudiant non trouvé", 404)
-    if (student.classId == null) {
-      return successResponse({ slots: [], className: null })
-    }
-    const slots = await prisma.classScheduleSlot.findMany({
-      where: { classId: student.classId },
-      orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-    })
+    const personal = await scheduleSlotsForStudent(payload.studentId)
+    const className =
+      personal.subjects.length > 0
+        ? personal.subjects.join(" · ")
+        : [...new Set(personal.slots.map((slot) => slot.className))].join(" · ") || null
     return successResponse({
-      slots,
-      className: student.classe?.name ?? null,
+      slots: personal.slots,
+      subjects: personal.subjects,
+      className,
     })
   } catch (error) {
     logger.error("[student/schedule] GET Error", { error })

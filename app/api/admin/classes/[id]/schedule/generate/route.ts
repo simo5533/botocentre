@@ -15,7 +15,7 @@ export async function POST(
     const payload = await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
 
     const result = await autoGenerateClassSchedule(classId, { adminId: payload.adminId })
     if (isAutoGenerateScheduleFailure(result)) {

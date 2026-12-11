@@ -1,3 +1,4 @@
+import { canAccessAdminPortal } from "@/lib/admin/auth-constants"
 /**
  * Admin Login API Route
  * 
@@ -113,8 +114,7 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       )
     }
-    const allowedRoles = ['admin', 'scolarite', 'super_admin', 'staff']
-    if (!admin.role || !allowedRoles.includes(admin.role.toLowerCase())) {
+    if (!canAccessAdminPortal(admin.role)) {
       logger.warn('[admin/login] Unauthorized role attempt', { email, role: admin.role })
       return NextResponse.json(
         { success: false, error: 'Accès refusé: rôle insuffisant', code: 'INSUFFICIENT_ROLE' },

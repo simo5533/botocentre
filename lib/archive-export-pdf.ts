@@ -119,14 +119,14 @@ function formatDateFr(iso: string): string {
 }
 
 function summarizeClassContext(json: string | null): string {
-  if (!json?.trim()) return "Aucun contexte classe (emploi du temps / modules) enregistré dans cette archive."
+  if (!json?.trim()) return "Aucun contexte de groupe (emploi du temps / modules) enregistré dans cette archive."
   try {
     const o = JSON.parse(json) as { scheduleSlots?: unknown[]; moduleGradeConfigs?: unknown[] }
     const n = Array.isArray(o.scheduleSlots) ? o.scheduleSlots.length : 0
     const m = Array.isArray(o.moduleGradeConfigs) ? o.moduleGradeConfigs.length : 0
     return `Emploi du temps : ${n} créneau(x). Configurations de contrôles par module : ${m}.`
   } catch {
-    return "Contexte classe présent mais non interprétable."
+    return "Contexte de groupe présent mais non interprétable."
   }
 }
 
@@ -187,7 +187,7 @@ function formatDecisionsText(rows: unknown[] | undefined): string {
   return rows
     .map((d) => {
       const row = d as Record<string, unknown>
-      return `* Année ${str(row.schoolYear)} : décision ${str(row.decision)}. Moyenne : ${scalarStr(row.average)}. Classe cible : ${str(row.targetAnnee) || "-"}. Choix d'orientation en attente : ${boolFr(row.pendingOrientationChoice)}.`
+      return `* Année ${str(row.schoolYear)} : décision ${str(row.decision)}. Moyenne : ${scalarStr(row.average)}. Année cible : ${str(row.targetAnnee) || "-"}. Choix d'orientation en attente : ${boolFr(row.pendingOrientationChoice)}.`
     })
     .join("\n")
 }
@@ -503,13 +503,13 @@ export async function buildClassArchivePdfBytes(params: {
   y -= 14
 
   flush([
-    { text: `Classe : ${archive.className}`, size: PDF_TYPO.coverLead, bold: true },
+    { text: `Groupe : ${archive.className}`, size: PDF_TYPO.coverLead, bold: true },
     {
       text: `Filière : ${archive.classFiliere ?? "—"} · Niveau (année) : ${archive.classAnnee ?? "—"} · Capacité : ${archive.classCapacity}`,
       size: PDF_TYPO.coverMeta,
     },
     { text: `Année scolaire archivée : ${archive.schoolYear}`, size: PDF_TYPO.coverMeta },
-    { text: `Identifiant archive : ${archive.id} · Identifiant classe (à l'époque) : ${archive.classId}`, size: PDF_TYPO.coverMeta },
+    { text: `Identifiant archive : ${archive.id} · Identifiant de groupe (à l'époque) : ${archive.classId}`, size: PDF_TYPO.coverMeta },
     { text: `Date d'archivage : ${formatDateFr(archive.archivedAt)}`, size: PDF_TYPO.coverMeta },
     { text: `Nombre d'élèves : ${snapshots.length}`, size: PDF_TYPO.coverMeta },
     { text: summarizeClassContext(archive.classContextJson), size: PDF_TYPO.coverMeta },

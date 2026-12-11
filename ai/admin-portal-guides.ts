@@ -1,5 +1,5 @@
 /**
- * Guides pas à pas du panneau admin BotoSchool — source de vérité pour l’assistant IA admin.
+ * Guides pas à pas du panneau admin — cours de soutien. Source de vérité pour l’agent IA admin.
  */
 
 export type AdminFeatureKey =
@@ -14,17 +14,11 @@ export type AdminFeatureKey =
   | "bulletin"
   | "payments"
   | "parent_messages"
-  | "association_parents"
   | "modules_par_annee"
+  | "matieres"
   | "decisions"
-  | "orientation"
   | "attestations"
-  | "massar"
   | "calendar"
-  | "canteen"
-  | "transport"
-  | "transport_live"
-  | "objets_perdus"
   | "personnel"
   | "kb"
   | "audit_logs"
@@ -49,7 +43,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     menuLabel: "Accueil admin",
     path: "/admin/dashboard",
     summary:
-      "BotoSchool admin centralise étudiants, classes, absences, bulletins, communication parents et services (transport, cantine, orientation).",
+      "L'administration des cours de soutien centralise élèves, groupes, absences, bulletins, paiements et communication. L'agent IA reste disponible.",
     steps: [
       "Connectez-vous sur /admin/login (ou /secretaire/login pour un compte secrétariat).",
       "Le menu latéral (☰ sur mobile) liste toutes les rubriques.",
@@ -79,13 +73,13 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     title: "Gestion des étudiants",
     menuLabel: "Étudiants",
     path: "/admin/students",
-    summary: "CRUD étudiants : création, modification, photo, affectation classe, export.",
+    summary: "CRUD étudiants : création, modification, photo, affectation groupe, export.",
     steps: [
       "Menu → « Étudiants ».",
-      "Filtrez par classe, niveau ou recherche nom/email.",
-      "« Nouvel étudiant » : formulaire complet (identité, classe, parents).",
+      "Filtrez par année, niveau ou recherche nom/email.",
+      "« Nouvel étudiant » : formulaire complet (identité, année, parents).",
       "Cliquez un élève pour modifier ou supprimer.",
-      "Actions groupées : génération de comptes, auto-affectation classes si disponible.",
+      "Actions groupées : génération de comptes, auto-affectation groupes si disponible.",
     ],
     tips: ["Liez l’email parent pour l’espace parent automatique."],
     related: ["classes", "inscriptions", "attestations"],
@@ -96,7 +90,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     menuLabel: "Demandes d'inscription",
     path: "/admin/inscriptions",
     summary:
-      "Consulter, ajouter et traiter les demandes d’inscription à l’école (page publique ou ajout admin). L’inscription directe dans l’application se fait depuis le Dashboard.",
+      "Consulter, ajouter et traiter les demandes d’inscription aux cours de soutien (page publique ou ajout admin). L’inscription directe dans l’application se fait depuis le Dashboard.",
     steps: [
       "Menu → « Demandes d'inscription ».",
       "Liste des demandes scolaires en attente avec détail dossier.",
@@ -108,17 +102,17 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
   },
   classes: {
     key: "classes",
-    title: "Classes et emplois du temps",
-    menuLabel: "Classes",
+    title: "Groupes et emplois du temps",
+    menuLabel: "Groupes de cours",
     path: "/admin/classes",
-    summary: "Créer classes, capacité, emploi du temps, créneaux, professeurs, messages classe.",
+    summary: "Créer des groupes, capacité, emploi du temps, créneaux, professeurs, messages de groupe.",
     steps: [
-      "Menu → « Classes ».",
-      "Créez une classe (nom, année, filière, capacité).",
-      "Ouvrez une classe → onglet Emploi du temps : ajoutez créneaux (jour, heure, matière, salle, prof).",
+      "Menu → « Groupes de cours ».",
+      "Créez un groupe (nom, année, filière, capacité).",
+      "Ouvrez un groupe → onglet Emploi du temps : ajoutez créneaux (jour, heure, matière, salle, prof).",
       "Génération automatique d’emploi du temps si l’outil est activé.",
-      "Messages classe : publiez des infos visibles par les élèves/parents.",
-      "Archivage effectif fin d’année depuis la classe ou Paramètres.",
+      "Messages de groupe : publiez des infos visibles par les élèves/parents.",
+      "Archivage effectif fin d’année depuis le groupe ou Paramètres.",
     ],
     related: ["students", "absences", "personnel"],
   },
@@ -131,8 +125,8 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     steps: [
       "Menu → « Archives effectifs ».",
       "Saisissez l’année scolaire (ex. 2024-2025) puis « Charger les archives ».",
-      "Filtrez par nom de classe.",
-      "Dépliez une classe → détail élève, export Excel ou PDF.",
+      "Filtrez par nom de groupe.",
+      "Dépliez un groupe → détail élève, export Excel ou PDF.",
     ],
     tips: ["L’archivage se lance aussi depuis Paramètres → passage d’année."],
     related: ["classes", "settings"],
@@ -142,14 +136,14 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     title: "Gestion des absences",
     menuLabel: "Gestion des absences",
     path: "/admin/absences",
-    summary: "Saisir, justifier et filtrer les absences par classe, date ou élève.",
+    summary: "Saisir, justifier et filtrer les absences par groupe, date ou élève.",
     steps: [
       "Menu → « Gestion des absences ».",
-      "Filtrez par classe, période ou statut justifié.",
-      "Saisie depuis un créneau emploi du temps (Classes) ou liste globale selon l’écran.",
+      "Filtrez par groupe, période ou statut justifié.",
+      "Saisie depuis un créneau emploi du temps (Groupes de cours) ou liste globale selon l’écran.",
       "Marquez justifié / non justifié ; les parents voient le détail dans leur espace.",
     ],
-    related: ["classes", "massar", "base_donnees"],
+    related: ["classes", "base_donnees"],
   },
   base_donnees: {
     key: "base_donnees",
@@ -171,7 +165,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     title: "Bulletins et notes",
     menuLabel: "Bulletin",
     path: "/admin/bulletin",
-    summary: "Consultation et validation des notes par classe pour publication aux élèves/parents.",
+    summary: "Consultation et validation des notes par groupe pour publication aux élèves/parents.",
     steps: [
       "Menu → « Bulletin ».",
       "Filtrez niveau, année et section, puis consultez les notes.",
@@ -205,20 +199,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
       "Consultez les messages parents (objet, enfant concerné).",
       "Répondez par email ou workflow interne selon configuration.",
     ],
-    related: ["association_parents", "students"],
-  },
-  association_parents: {
-    key: "association_parents",
-    title: "Association des parents",
-    menuLabel: "Association Parents",
-    path: "/admin/association-parents",
-    summary: "Membres, réunions, événements de l’association.",
-    steps: [
-      "Menu → « Association Parents ».",
-      "Gérez membres, réunions et événements.",
-      "Les parents voient et s’inscrivent depuis /parent/association.",
-    ],
-    related: ["parent_messages"],
+    related: ["students"],
   },
   modules_par_annee: {
     key: "modules_par_annee",
@@ -232,6 +213,20 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     ],
     related: ["classes", "bulletin"],
   },
+  matieres: {
+    key: "matieres",
+    title: "Catalogue des matières",
+    menuLabel: "Catalogue des matières",
+    path: "/admin/matieres",
+    summary: "Matières proposées selon l'année et la filière, tarifs, groupes et inscriptions séparées.",
+    steps: [
+      "Menu → « Catalogue des matières ».",
+      "Ajoutez ou archivez une matière, cochez les années concernées et saisissez le tarif de la période.",
+      "Affectez les professeurs compétents et les groupes.",
+      "Inscrivez un élève à une matière : les autres matières ne sont pas ajoutées.",
+    ],
+    related: ["classes", "payments", "modules_par_annee"],
+  },
   decisions: {
     key: "decisions",
     title: "Décisions de passage / orientation interne",
@@ -244,20 +239,6 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
       "Validez puis appliquez ; les élèves voient leur choix/statut.",
     ],
     related: ["bulletin", "students"],
-  },
-  orientation: {
-    key: "orientation",
-    title: "Orientation & Concours",
-    menuLabel: "Orientation & Concours",
-    path: "/admin/orientation",
-    summary: "Publier concours, réunions, répondre aux questions élèves.",
-    steps: [
-      "Menu → « Orientation & Concours ».",
-      "Créez une annonce (titre, catégorie, dates, pièces jointes).",
-      "Gérez réunions d’information et questions ouvertes.",
-      "Visible côté élève /parent /prof selon visibilité choisie.",
-    ],
-    related: ["calendar"],
   },
   attestations: {
     key: "attestations",
@@ -273,97 +254,29 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     ],
     related: ["students", "dashboard"],
   },
-  massar: {
-    key: "massar",
-    title: "Synchronisation MASSAR",
-    menuLabel: "MASSAR",
-    path: "/admin/massar",
-    summary: "Config API MASSAR et file d’attente sync notes/absences.",
-    steps: [
-      "Menu → « MASSAR ».",
-      "Activez la synchro et renseignez URL API / code établissement.",
-      "Consultez la file : en attente, synchronisés, échecs.",
-      "Corrigez les élèves sans code Massar depuis Étudiants.",
-    ],
-    related: ["absences", "bulletin"],
-  },
   calendar: {
     key: "calendar",
     title: "Calendrier scolaire",
     menuLabel: "Calendrier",
     path: "/admin/calendar",
-    summary: "Événements, vacances, examens visibles sur le portail.",
+    summary: "Séances, évaluations et événements des cours de soutien.",
     steps: [
       "Menu → « Calendrier ».",
       "Ajoutez ou modifiez événements (titre, dates, type).",
       "Les élèves voient le calendrier dans leur section dédiée.",
     ],
-    related: ["orientation"],
-  },
-  canteen: {
-    key: "canteen",
-    title: "Cantine",
-    menuLabel: "Cantine",
-    path: "/admin/canteen",
-    summary: "Menus, tarifs, réservations cantine.",
-    steps: [
-      "Menu → « Cantine ».",
-      "Publiez menus et tarifs.",
-      "Consultez réservations et exports si disponibles.",
-    ],
-    related: ["students"],
-  },
-  transport: {
-    key: "transport",
-    title: "Transport scolaire",
-    menuLabel: "Transport",
-    path: "/admin/transport",
-    summary: "Lignes, bus, groupes, validation demandes élèves.",
-    steps: [
-      "Menu → « Transport ».",
-      "Créez lignes et assignez bus/chauffeurs (Personnel → rôle Chauffeur).",
-      "Validez les demandes transport des élèves (adresse, groupe).",
-      "Le chauffeur démarre un trajet depuis /driver/transport (GPS bus).",
-    ],
-    related: ["transport_live", "personnel"],
-  },
-  transport_live: {
-    key: "transport_live",
-    title: "Transport en direct",
-    menuLabel: "Transport live",
-    path: "/admin/transport-live",
-    summary: "Suivi temps réel des trajets bus actifs.",
-    steps: [
-      "Menu → « Transport live ».",
-      "Voir trajets en cours, position dernière connue.",
-      "Parents/élèves voient la carte si une ligne leur est assignée.",
-    ],
-    related: ["transport"],
-  },
-  objets_perdus: {
-    key: "objets_perdus",
-    title: "Objets perdus",
-    menuLabel: "Objets perdus",
-    path: "/admin/objets-perdus",
-    summary: "Signalements parents/élèves et objets trouvés à l’école.",
-    steps: [
-      "Menu → « Objets perdus ».",
-      "Filtrez par type (perdu/trouvé) et statut.",
-      "Enregistrez un objet trouvé avec photo.",
-      "Marquez restitué ou archivé quand résolu.",
-    ],
-    related: ["students"],
+    related: ["classes"],
   },
   personnel: {
     key: "personnel",
     title: "Personnel (admin uniquement)",
     menuLabel: "Personnel",
     path: "/admin/personnel",
-    summary: "Comptes professeurs, secrétaires, chauffeurs, admins.",
+    summary: "Comptes professeurs, secrétariat et administration.",
     steps: [
       "Menu → « Personnel » (super admin).",
-      "Créez un compte : Prof → /prof/login, Secrétaire → /secretaire/login, Chauffeur → /driver/login.",
-      "Assignez modules/classes au professeur via emploi du temps.",
+      "Créez un compte : professeur → /prof/login, secrétariat → /secretaire/login.",
+      "Assignez modules et groupes au professeur via emploi du temps.",
     ],
     tips: ["Réservé aux rôles admin complets, pas au secrétariat."],
     related: ["settings", "classes"],
@@ -395,7 +308,7 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
   },
   settings: {
     key: "settings",
-    title: "Paramètres établissement",
+    title: "Paramètres du centre",
     menuLabel: "Paramètres",
     path: "/admin/settings",
     summary: "Année scolaire, archivage, réseaux sociaux, profil admin.",
@@ -416,46 +329,41 @@ export const ADMIN_FEATURE_GUIDES: Record<AdminFeatureKey, AdminFeatureGuide> = 
     steps: [
       "Allez sur /admin/dashboard.",
       "Cliquez « Guide admin » sur la carte Assistant IA.",
-      "Posez une question : « Comment créer une classe ? », « Où valider une attestation ? ».",
+      "Posez une question : « Comment créer un groupe ? », « Où valider une attestation ? ».",
       "L’IA répond avec étapes numérotées et liens de menu.",
     ],
     tips: [
-      "Exemples : « Liste des rubriques admin », « Comment fonctionne le transport ? », « Différence secrétariat et admin ».",
+      "Exemples : « Liste des rubriques admin », « Comment créer un groupe ? », « Différence secrétariat et admin ».",
     ],
     related: ["dashboard", "overview"],
   },
 }
 
 export const ADMIN_PORTAL_SITE_REFERENCE_FR = `
-PANNEAU ADMIN BotoSchool — menu latéral actuel :
-- Dashboard IA : /admin/dashboard (KPI + assistant guide)
+ADMINISTRATION — cours de soutien BotoSchool :
+- Agent IA : /admin/agent
+- Dashboard : /admin/dashboard
 - Élèves : /admin/students
-- Demandes d'inscription : /admin/inscriptions (admission école uniquement)
-- Inscription dans l'application : /admin/inscription-application (création directe de compte depuis le Dashboard)
-- Classes : /admin/classes
+- Inscriptions aux cours : /admin/inscriptions
+- Groupes de cours : /admin/classes
 - Archives effectifs : /admin/archives
 - Gestion des absences : /admin/absences
-- Base de données : /admin/base-donnees (extraction bulletin PDF → Excel)
+- Base de données : /admin/base-donnees
 - Bulletin : /admin/bulletin
-- Trésorerie : /admin/payments
+- Paiements : /admin/payments
 - Communication & rapports : /admin/parent-messages
-- Association Parents : /admin/association-parents
-- Modules par année : /admin/modules-par-annee
+- Matières : /admin/modules-par-annee
+- Catalogue des matières : /admin/matieres
 - Décisions : /admin/decisions
-- Orientation & Concours : /admin/orientation
 - Attestations : /admin/attestations
-- MASSAR : /admin/massar
 - Calendrier : /admin/calendar
-- Cantine : /admin/canteen
-- Transport : /admin/transport
-- Transport live : /admin/transport-live
-- Objets perdus : /admin/objets-perdus
 - Personnel : /admin/personnel (admin complet)
 - Knowledge Base : /admin/kb
 - Audit Logs : /admin/audit-logs (admin complet)
 - Paramètres : /admin/settings (admin complet)
-- Mobile : menu ☰ en haut à gauche
-- Secrétariat (SCOLARITE) : même menu sauf Personnel, Paramètres, Audit logs
+- Mobile : bouton Menu
+- Secrétariat : même menu sauf Personnel, Paramètres, Audit logs
+- Retiré du menu : cantine, transport, objets perdus, galerie, orientation, association parents, MASSAR, garde déjeuner
 `.trim()
 
 export const ADMIN_ASSISTANT_ALIGNMENT_RULES_FR = `
@@ -465,7 +373,7 @@ export const ADMIN_ASSISTANT_ALIGNMENT_RULES_FR = `
   2. Réponds en **étapes numérotées** : Menu → action → résultat.
   3. Indique le **libellé exact du menu** et le chemin /admin/...
   4. Termine par une **prochaine action concrète**.
-- **getAdminPortalOverview** : première visite ou « comment marche BotoSchool admin ».
+- **getAdminPortalOverview** : première visite ou « comment marche l'administration des cours de soutien ».
 - **listAdminSections** : lister toutes les rubriques.
 - **getAdminStatsSummary** : chiffres du dashboard si demandé.
 - Ne invente pas de boutons absents du guide.
@@ -478,25 +386,18 @@ export function resolveAdminFeatureKey(query: string): AdminFeatureKey | null {
     { keys: ["tableau de bord", "dashboard", "kpi", "accueil admin"], feature: "dashboard" },
     { keys: ["étudiant", "eleve", "élève", "inscrit", "créer un élève"], feature: "students" },
     { keys: ["inscription", "demande d'inscription"], feature: "inscriptions" },
-    { keys: ["classe", "emploi du temps", "créneau", "creneau", "planning"], feature: "classes" },
+    { keys: ["classe", "groupe", "emploi du temps", "créneau", "creneau", "planning"], feature: "classes" },
     { keys: ["archive", "effectif archiv"], feature: "archives" },
     { keys: ["absence", "justifier"], feature: "absences" },
     { keys: ["base de données", "base donnees", "pdf excel", "pdf.co", "ocr bulletin", "extraire excel"], feature: "base_donnees" },
     { keys: ["bulletin", "note", "moyenne"], feature: "bulletin" },
     { keys: ["paiement", "scolarité", "scolarite", "tresorerie", "trésorerie"], feature: "payments" },
     { keys: ["message parent", "communication", "rapport parent"], feature: "parent_messages" },
-    { keys: ["association"], feature: "association_parents" },
     { keys: ["module", "matière", "matiere"], feature: "modules_par_annee" },
     { keys: ["décision", "decision", "passage"], feature: "decisions" },
-    { keys: ["orientation", "concours", "réunion"], feature: "orientation" },
     { keys: ["attestation", "certificat"], feature: "attestations" },
-    { keys: ["massar"], feature: "massar" },
     { keys: ["calendrier", "événement", "evenement"], feature: "calendar" },
-    { keys: ["cantine", "menu", "repas"], feature: "canteen" },
-    { keys: ["transport live", "temps réel", "gps", "bus en direct"], feature: "transport_live" },
-    { keys: ["transport", "chauffeur", "ligne", "navette"], feature: "transport" },
-    { keys: ["objet", "perdu", "trouvé"], feature: "objets_perdus" },
-    { keys: ["personnel", "professeur", "prof", "secrétaire", "secretaire", "chauffeur", "compte"], feature: "personnel" },
+    { keys: ["personnel", "professeur", "prof", "secrétaire", "secretaire", "compte"], feature: "personnel" },
     { keys: ["knowledge", "kb", "rag", "document"], feature: "kb" },
     { keys: ["audit", "journal", "log"], feature: "audit_logs" },
     { keys: ["paramètre", "parametre", "année scolaire", "archivage"], feature: "settings" },

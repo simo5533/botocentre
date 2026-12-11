@@ -4,11 +4,11 @@
 
 import { type NextRequest } from "next/server"
 import { requireAuth } from "@/lib/auth"
-import { prisma } from "@/database/db"
+import { scheduleSlotsForStudent } from "@/lib/subjects/groups"
 import { errorResponse } from "@/lib/api-response"
 import { logger } from "@/lib/logger"
 import { pdfUint8ToBody } from "@/lib/pdf-response"
-import { generateClassSchedulePdf } from "@/lib/schedule-pdf-server"
+import { buildPersonalSchedulePdf } from "@/lib/schedule-pdf-server"
 
 export async function GET(_req: NextRequest) {
   try {
@@ -16,15 +16,10 @@ export async function GET(_req: NextRequest) {
     const studentId = payload.studentId
     if (!studentId) return errorResponse("Authentification requise", 401)
 
-    const student = await prisma.student.findUnique({
-      where: { id: studentId },
-      select: { classId: true },
-    })
-    if (!student?.classId) {
-      return errorResponse("Aucune classe assignée", 404)
-    }
-
-    const { pdfBytes, filename } = await generateClassSchedulePdf(student.classId)
+    const { slots } = await scheduleSlotsForStudent(studentId)
+    if (!slots.length) return errorResponse("Aucune séance programmée", 404)
+    const pdfBytes = await buildPersonalSchedulePdf(slots)
+    const filename = "mon-emploi-du-temps.pdf"
     return new Response(pdfUint8ToBody(pdfBytes), {
       status: 200,
       headers: {

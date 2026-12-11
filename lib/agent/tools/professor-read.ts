@@ -3,6 +3,7 @@ import { prisma } from "@/database/db"
 import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
 import type { AgentToolDefinition } from "../types"
+import { rosterForClasses } from "@/lib/subjects/groups"
 
 const emptySchema = z.object({})
 
@@ -47,7 +48,7 @@ export function registerProfessorReadTools(): void {
 
   const classes: AgentToolDefinition = {
     name: "professor_list_own_classes",
-    description: "Classes auxquelles le professeur est affecté (via créneaux).",
+    description: "Groupes auxquels le professeur est affecté (via créneaux).",
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_CLASSES],
     riskLevel: 1,
@@ -91,7 +92,7 @@ export function registerProfessorReadTools(): void {
 
   const students: AgentToolDefinition = {
     name: "professor_get_own_class_students",
-    description: "Élèves d’une classe enseignée par le professeur (vérifie l’affectation).",
+    description: "Élèves d’un groupe enseigné par le professeur (vérifie l’affectation).",
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_CLASSES],
     riskLevel: 1,
@@ -109,16 +110,12 @@ export function registerProfessorReadTools(): void {
       if (classIds.length === 0) {
         throw new Error(
           classId
-            ? "Classe non autorisée : vous n’êtes pas affecté à cette classe."
-            : "Vous n’êtes affecté à aucune classe.",
+            ? "Groupe non autorisé : vous n’êtes pas affecté à ce groupe."
+            : "Vous n’êtes affecté à aucun groupe.",
         )
       }
       const nameByClass = new Map(taught.map((s) => [s.classId, s.classe.name]))
-      const rows = await prisma.student.findMany({
-        where: { classId: { in: classIds } },
-        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
-        select: { id: true, firstName: true, lastName: true, email: true, classId: true },
-      })
+      const rows = await rosterForClasses(classIds)
       return {
         classId: classId ?? null,
         count: rows.length,
@@ -126,7 +123,7 @@ export function registerProfessorReadTools(): void {
           id: s.id,
           name: `${s.firstName} ${s.lastName}`.trim(),
           email: s.email,
-          className: s.classId ? nameByClass.get(s.classId) ?? null : null,
+          className: nameByClass.get(s.classId) ?? null,
         })),
       }
     },
@@ -134,7 +131,7 @@ export function registerProfessorReadTools(): void {
 
   const absences: AgentToolDefinition = {
     name: "professor_list_own_class_absences",
-    description: "Absences récentes des classes du professeur.",
+    description: "Absences récentes des groupes du professeur.",
     allowedRoles: ["PROFESSOR"],
     requiredPermissions: [AGENT_PERMISSIONS.PROF_ABSENCES_READ],
     riskLevel: 1,

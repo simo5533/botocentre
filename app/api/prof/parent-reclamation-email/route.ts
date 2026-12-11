@@ -82,7 +82,7 @@ export async function POST(req: NextRequest) {
     const inClass = student.classId != null && allowedClassIds.has(student.classId)
     if (!inClass) {
       return errorResponse(
-        "Vous ne pouvez contacter que les parents d'élèves de vos classes.",
+        "Vous ne pouvez contacter que les parents d'élèves de vos groupes.",
         403,
         "NOT_YOUR_STUDENT"
       )
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
       `Bonjour,`,
       ``,
       `Vous recevez un message de l'établissement (enseignant) concernant votre enfant :`,
-      `${child} (classe / groupe : ${classe})`,
+      `${child} (groupe : ${classe})`,
       ``,
       `Objet : ${subject.trim()}`,
       ``,

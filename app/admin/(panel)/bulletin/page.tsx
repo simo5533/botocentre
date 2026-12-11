@@ -245,7 +245,7 @@ export default function AdminBulletinPage() {
     <div className="space-y-6">
       <PageHeader
         title="Bulletin"
-        subtitle="Consultez les notes par classe et validez-les pour les rendre visibles aux élèves et parents."
+        subtitle="Consultez les notes par groupe et validez-les pour les rendre visibles aux élèves et parents."
       />
       <details className="rounded-2xl border border-slate-200 bg-white/80 p-4 text-sm text-slate-700 shadow-sm">
           <summary className="cursor-pointer font-medium">Comment ça marche (semestre 1, semestre 2, bulletin)</summary>
@@ -318,7 +318,7 @@ export default function AdminBulletinPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="bull-filtre-annee">Année (classe)</Label>
+              <Label htmlFor="bull-filtre-annee">Année</Label>
               <Select
                 value={bulletinAnnee ?? FILTER_NONE}
                 disabled={!bulletinNiveau}
@@ -346,7 +346,7 @@ export default function AdminBulletinPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="bull-filtre-section">Section (classe)</Label>
+              <Label htmlFor="bull-filtre-section">Groupe</Label>
               <Select
                 value={classId || FILTER_NONE}
                 disabled={!bulletinNiveau || !bulletinAnnee}
@@ -397,7 +397,7 @@ export default function AdminBulletinPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <GraduationCap className="w-5 h-5" />
-            Notes par classe
+            Notes par groupe
           </CardTitle>
           <CardDescription>
             La période affichée (Semestre 1, Semestre 2 ou Fin d&apos;année) vient des <strong>Paramètres</strong>. Utilisez le formulaire <strong>Filtres</strong> ci-dessus pour choisir la section, puis consultez ou validez le bulletin ici.
@@ -417,24 +417,24 @@ export default function AdminBulletinPage() {
             </p>
           ) : !bulletinNiveau || !bulletinAnnee ? (
             <p className="text-slate-500 py-6 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-4">
-              Aucune donnée affichée : choisissez d&apos;abord un <strong>niveau</strong> et une <strong>année</strong>, puis une <strong>section</strong>. Le bulletin n&apos;est chargé qu&apos;après le choix de la section.
+              Aucune donnée affichée : choisissez d&apos;abord un <strong>niveau</strong> et une <strong>année</strong>, puis un <strong>groupe</strong>. Le bulletin n&apos;est chargé qu&apos;après le choix du groupe.
             </p>
           ) : !classId ? (
             filteredBulletinClasses.length === 0 ? (
               <p className="text-slate-500 py-6 rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-4">
-                Aucune section pour ce niveau et cette année.{" "}
+                Aucun groupe pour ce niveau et cette année.{" "}
                 <Link href="/admin/classes" className="font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900">
-                  Créez ou mettez à jour une classe
+                  Créez ou mettez à jour un groupe
                 </Link>{" "}
-                (Admin → Classes) avec la bonne année scolaire, puis revenez ici.
+                (Admin → Groupes de cours) avec la bonne année scolaire, puis revenez ici.
               </p>
             ) : (
-              <p className="text-slate-500 py-6">Choisissez une section (classe) pour afficher le bulletin.</p>
+              <p className="text-slate-500 py-6">Choisissez un groupe pour afficher le bulletin.</p>
             )
           ) : students.length === 0 ? (
-            <p className="text-slate-500 py-6">Aucun élève dans cette classe.</p>
+            <p className="text-slate-500 py-6">Aucun élève dans ce groupe.</p>
           ) : !anyGrades ? (
-            <p className="text-slate-500 py-6">Aucune note saisie pour cette classe. Les professeurs doivent d&apos;abord saisir les notes (dashboard professeur).</p>
+            <p className="text-slate-500 py-6">Aucune note saisie pour ce groupe. Les professeurs doivent d&apos;abord saisir les notes (dashboard professeur).</p>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2 mb-4">

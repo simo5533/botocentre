@@ -66,7 +66,7 @@ async function sendViaGmail(params: {
       service: "gmail",
       auth: { user, pass },
     })
-    const fromName = process.env.GMAIL_FROM_NAME?.trim() || "Portail scolaire"
+    const fromName = process.env.GMAIL_FROM_NAME?.trim() || "Cours de soutien"
     await transporter.sendMail({
       from: `"${fromName}" <${user}>`,
       to,

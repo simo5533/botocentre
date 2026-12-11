@@ -32,9 +32,34 @@ import {
   AgentPromptBook,
   ADMIN_EMPTY_ACTIONS,
 } from "@/frontend/components/agent-ui"
+import type { AgentComposerAttachment } from "@/frontend/components/agent-ui/AgentComposer"
 import type { EmptyAction } from "@/frontend/components/agent-ui/AgentSidebar"
 import type { AICompanionPortal, AICompanionVariant } from "@/frontend/components/agent-ui/types"
 import { Users, Calendar, CreditCard, FileText } from "lucide-react"
+
+const MAX_AGENT_ATTACHMENTS = 3
+const MAX_AGENT_FILE_BYTES = 4 * 1024 * 1024
+const ALLOWED_AGENT_MIME = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/gif",
+  "image/webp",
+  "text/plain",
+  "text/csv",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+])
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result ?? ""))
+    reader.onerror = () => reject(new Error("Lecture fichier impossible"))
+    reader.readAsDataURL(file)
+  })
+}
 
 export type { AICompanionPortal, AICompanionVariant }
 
@@ -49,6 +74,7 @@ interface ChatMessage {
   id: string
   role: "user" | "assistant" | "system"
   content: string
+  attachments?: AgentComposerAttachment[]
   timeline?: AgentTimelineStep[]
   pendingActionId?: string | null
   confirmationSummary?: string | null
@@ -68,7 +94,7 @@ function moduleLabel(pathname: string, pageModule: string | null | undefined): s
       "inscription-application": "Inscription application",
       absences: "Absences",
       calendrier: "Calendrier",
-      classes: "Classes",
+      classes: "Groupes",
       emploi: "Emploi du temps",
       notes: "Notes",
       messages: "Messages",
@@ -88,7 +114,7 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
     return ["Mes notes", "télécharger bulletin", "Mon emploi du temps", "Mes absences"]
   }
   if (portal === "prof") {
-    return ["Mon emploi du temps", "ajoute absence", "mes classes", "mes élèves"]
+    return ["Mon emploi du temps", "ajoute absence", "mes groupes", "mes élèves"]
   }
   if (pathname.includes("tresorerie") || pathname.includes("payments")) {
     return ["Afficher les impayés", "Enregistrer un paiement", "liste élèves"]
@@ -103,12 +129,12 @@ function defaultSuggestions(portal: AICompanionPortal, pathname: string): string
     return ["liste absences", "ajoute absence", "Absences aujourd'hui"]
   }
   if (pathname.includes("/admin/agent")) {
-    return ["liste élèves", "impayés", "génère emploi du temps #25", "liste classes"]
+    return ["liste élèves", "impayés", "génère emploi du temps #25", "liste groupes"]
   }
   if (pathname.includes("dashboard")) {
     return ["stats", "impayés", "liste absences", "Demandes en attente"]
   }
-  return ["impayés", "liste élèves", "liste classes", "télécharger bulletin"]
+  return ["impayés", "liste élèves", "liste groupes", "télécharger bulletin"]
 }
 
 function portalAuthHeaders(portal: AICompanionPortal): Record<string, string> {
@@ -123,13 +149,13 @@ function portalAuthHeaders(portal: AICompanionPortal): Record<string, string> {
 
 const WELCOME_SHORT: Record<AICompanionPortal, string> = {
   admin:
-    "Bonjour 👋\nJe suis l'Agent IA BotoSchool.\n\nJe peux gérer vos élèves, absences, paiements, inscriptions et documents.\n\nQue souhaitez-vous faire ?",
+    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nJe réponds uniquement aux questions du centre : élèves, absences, paiements, inscriptions et documents. Vous pouvez aussi m'envoyer une photo ou un fichier.\n\nQue souhaitez-vous faire ?",
   prof:
-    "Bonjour 👋\nJe suis l'Agent IA professeur.\n\nEmploi du temps, absences, notes et listes d'élèves.\n\nQue souhaitez-vous faire ?",
+    "Bonjour 👋\nJe suis l'Agent IA professeur de Boto Center.\n\nEmploi du temps, absences, notes et listes d'élèves. Photos et documents acceptés.\n\nQue souhaitez-vous faire ?",
   student:
-    "Bonjour 👋\nJe suis l'Agent IA BotoSchool.\n\nNotes, bulletins, emploi du temps et attestations.\n\nQue souhaitez-vous faire ?",
+    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nNotes, bulletins, emploi du temps et attestations. Vous pouvez m'envoyer une photo ou un document.\n\nQue souhaitez-vous faire ?",
   parent:
-    "Bonjour 👋\nJe suis l'Agent IA BotoSchool.\n\nNotes, absences, transport et documents de vos enfants.\n\nQue souhaitez-vous faire ?",
+    "Bonjour 👋\nJe suis l'Agent IA de Boto Center.\n\nNotes, absences, emploi du temps et documents de vos enfants. Photos et fichiers acceptés.\n\nQue souhaitez-vous faire ?",
 }
 
 export function AICompanion({
@@ -148,6 +174,7 @@ export function AICompanion({
   const [open, setOpen] = useState(isPageVariant)
   const [bookOpen, setBookOpen] = useState(false)
   const [input, setInput] = useState("")
+  const [attachments, setAttachments] = useState<AgentComposerAttachment[]>([])
   const [busy, setBusy] = useState(false)
   const [conversationId, setConversationId] = useState<string | undefined>()
   const [pendingBadge, setPendingBadge] = useState(false)
@@ -293,17 +320,23 @@ export function AICompanion({
   }, [open, portal])
 
   const sendAgentMessage = useCallback(
-    async (raw: string) => {
+    async (raw: string, files: AgentComposerAttachment[] = []) => {
       const text = raw.trim()
-      if (!text) return
+      if (!text && files.length === 0) return
       stopAssistantAudio()
       await unlockMobileAudio()
       setHasUserInteracted(true)
       setVoiceError(null)
-      const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", content: text }
+      const userMsg: ChatMessage = {
+        id: `u-${Date.now()}`,
+        role: "user",
+        content: text || (files.length > 0 ? "Fichier(s) envoyé(s)" : ""),
+        attachments: files.length > 0 ? files : undefined,
+      }
       setMessages((m) => [...m, userMsg])
       setBusy(true)
       setInput("")
+      setAttachments([])
 
       try {
         const res = await fetch("/api/agent/chat", {
@@ -318,6 +351,12 @@ export function AICompanion({
             selectedEntityType: pageContext?.selectedEntityType ?? null,
             selectedEntityId: pageContext?.selectedEntityId ?? null,
             portal,
+            attachments: files.map(({ name, mimeType, size, dataUrl }) => ({
+              name,
+              mimeType,
+              size,
+              dataUrl,
+            })),
           }),
         })
         const json = await res.json()
@@ -370,14 +409,46 @@ export function AICompanion({
     [conversationId, pathname, pageModule, pageContext, portal, voiceEnabled, speakAnswer],
   )
 
+  const handleAttachFiles = useCallback(async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return
+    const incoming = Array.from(fileList)
+    const next: AgentComposerAttachment[] = []
+    for (const file of incoming) {
+      if (!ALLOWED_AGENT_MIME.has(file.type)) {
+        setVoiceError(`Type non autorisé : ${file.name}. PDF, images, Word ou texte uniquement.`)
+        continue
+      }
+      if (file.size > MAX_AGENT_FILE_BYTES) {
+        setVoiceError(`${file.name} dépasse 4 Mo.`)
+        continue
+      }
+      try {
+        const dataUrl = await readFileAsDataUrl(file)
+        next.push({
+          id: `${Date.now()}-${file.name}-${Math.random().toString(36).slice(2, 7)}`,
+          name: file.name,
+          mimeType: file.type || "application/octet-stream",
+          size: file.size,
+          dataUrl,
+        })
+      } catch {
+        setVoiceError(`Impossible de lire ${file.name}`)
+      }
+    }
+    if (next.length === 0) return
+    setVoiceError(null)
+    setAttachments((prev) => [...prev, ...next].slice(0, MAX_AGENT_ATTACHMENTS))
+  }, [])
+
   const sendMessage = useCallback(
-    async (raw: string) => {
+    async (raw: string, files?: AgentComposerAttachment[]) => {
+      const pendingFiles = files ?? attachments
       const text = raw.trim()
-      if (!text || busy) return
+      if ((!text && pendingFiles.length === 0) || busy) return
       setBookOpen(false)
-      await sendAgentMessage(text)
+      await sendAgentMessage(text, pendingFiles)
     },
-    [busy, sendAgentMessage],
+    [busy, sendAgentMessage, attachments],
   )
 
   const confirmAction = async (pendingActionId: string) => {
@@ -575,9 +646,12 @@ export function AICompanion({
         busy={busy}
         isListening={isListening}
         speechRecognitionSupported={speechSupported.recognition}
+        attachments={attachments}
         onInputChange={setInput}
-        onSubmit={() => void sendMessage(input)}
+        onSubmit={() => void sendMessage(input, attachments)}
         onVoice={() => void handleVoiceInput()}
+        onAttachFiles={(files) => void handleAttachFiles(files)}
+        onRemoveAttachment={(id) => setAttachments((prev) => prev.filter((f) => f.id !== id))}
         inputRef={inputRef}
       />
     </AgentShell>

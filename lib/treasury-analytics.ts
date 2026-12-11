@@ -89,7 +89,7 @@ function buildInsights(data: Omit<TreasuryAnalytics, "insights">): string[] {
     .sort((a, b) => a.collectionRatePct - b.collectionRatePct)[0]
   if (weakClass && weakClass.collectionRatePct < 100) {
     lines.push(
-      `Classe à suivre : ${weakClass.name} — ${weakClass.collectionRatePct.toFixed(0)}% d'encaissement (${weakClass.unpaidCount} non payé(s)).`,
+      `Groupe à suivre : ${weakClass.name} — ${weakClass.collectionRatePct.toFixed(0)}% d'encaissement (${weakClass.unpaidCount} non payé(s)).`,
     )
   }
 
@@ -178,7 +178,7 @@ export async function fetchTreasuryAnalytics(
     { studentCount: number; paidCount: number; monthAmount: number }
   >()
   for (const s of recap.students) {
-    const name = s.classe?.name?.trim() || "Sans classe"
+    const name = s.classe?.name?.trim() || "Sans groupe"
     const cur = classMap.get(name) ?? { studentCount: 0, paidCount: 0, monthAmount: 0 }
     cur.studentCount += 1
     if (s.monthPayment?.amount) {

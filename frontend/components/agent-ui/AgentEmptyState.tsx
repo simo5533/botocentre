@@ -23,7 +23,7 @@ export function AgentEmptyState({ actions, onAction, disabled }: AgentEmptyState
       </div>
       <h2 className="mt-5 text-lg font-semibold text-[var(--agent-text)]">Que souhaitez-vous faire ?</h2>
       <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--agent-muted)]">
-        Je peux exécuter vos tâches administratives, rechercher des informations et générer vos documents.
+        Je réponds uniquement aux questions sur Boto Center. Vous pouvez aussi m’envoyer une photo, un PDF ou un document.
       </p>
       <div className="mt-6 grid w-full max-w-md grid-cols-2 gap-2 sm:gap-3">
         {actions.slice(0, 4).map(({ id, icon: Icon, title, subtitle, prompt }) => (

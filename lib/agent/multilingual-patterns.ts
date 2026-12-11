@@ -19,7 +19,7 @@ export const STUDENT_NOUN =
   /(?:élève|eleve|étudiants?|etudiants?|student|students|pupils?|learner|تلميذ|تلاميذ|تلمidh|tilmid|طالب|طلاب)/i
 
 export const CLASS_NOUN =
-  /(?:classes?|classroom|grade|قسم|أقسام|اقسام|فصل|فصول|shiha|shi7a)/i
+  /(?:classes?|groupes?|classroom|grade|قسم|أقسام|اقسام|فصل|فصول|shiha|shi7a)/i
 
 export const PAY_NOUN =
   /(?:montant|paiement|paiment|paye|payé|payment|pay|impay|\b(?:dh|mad|dhs|dirhams?)\b|دفع|مبلغ|درهم)/i

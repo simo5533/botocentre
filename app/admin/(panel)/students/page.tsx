@@ -13,7 +13,7 @@ import { motion } from 'framer-motion'
 import {
   Plus,
   Edit,
-  Trash2,
+  Archive,
   X,
   Users,
   Loader2,
@@ -130,6 +130,7 @@ export default function AdminStudentsPage() {
   const [students, setStudents] = useState<Student[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [search, setSearch] = useState('')
+  const [dossierStatus, setDossierStatus] = useState("active")
   const [filiereFilter, setFiliereFilter] = useState('all')
   const [anneeFilter, setAnneeFilter] = useState('all')
   const [page, setPage] = useState(1)
@@ -147,6 +148,18 @@ export default function AdminStudentsPage() {
   const [autoAssignLoading, setAutoAssignLoading] = useState(false)
   const [autoAssignMessage, setAutoAssignMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null)
   const [detailStudent, setDetailStudent] = useState<Student | null>(null)
+  const [detailSchedule, setDetailSchedule] = useState<{
+    subjects: string[]
+    slots: Array<{
+      id: number
+      dayOfWeek: number
+      startTime: string
+      endTime: string
+      subject: string
+      room: string | null
+      className: string
+    }>
+  } | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState<string | null>(null)
   const [pdfDownloadingId, setPdfDownloadingId] = useState<number | null>(null)
@@ -181,7 +194,7 @@ export default function AdminStudentsPage() {
     const pageToUse = pageOverride ?? page
     const params = new URLSearchParams({
       page: pageToUse.toString(),
-      pageSize: '20',
+      pageSize: '20', status: dossierStatus,
       ...(search && { q: search }),
       ...(filiereFilter && filiereFilter !== 'all' && { filiere: filiereFilter }),
       ...(anneeFilter && anneeFilter !== 'all' && { annee: anneeFilter }),
@@ -236,10 +249,10 @@ export default function AdminStudentsPage() {
         }
       })
     return () => { cancelled = true }
-  }, [page, search, filiereFilter, anneeFilter, classFilter])
+  }, [page, search, filiereFilter, anneeFilter, classFilter, dossierStatus])
 
   const handleDelete = async (id: number) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet élève ?')) {
+    if (!confirm('Archiver ce dossier et terminer ses inscriptions ? Les paiements et les présences resteront consultables.')) {
       return
     }
 
@@ -250,6 +263,8 @@ export default function AdminStudentsPage() {
 
     if (res.ok) {
       fetchStudents()
+    } else {
+      alert("Impossible d’archiver le dossier.")
     }
   }
 
@@ -276,6 +291,7 @@ export default function AdminStudentsPage() {
 
   const openStudentDetail = async (id: number) => {
     setDetailStudent(null)
+    setDetailSchedule(null)
     setDetailError(null)
     setDetailLoading(true)
     try {
@@ -293,6 +309,12 @@ export default function AdminStudentsPage() {
       }
       if (data.success && data.data?.student) {
         setDetailStudent(data.data.student)
+        const scheduleRes = await fetch(`/api/admin/students/${id}/schedule`, { credentials: 'include' })
+        const scheduleData = await scheduleRes.json().catch(() => null)
+        setDetailSchedule({
+          subjects: Array.isArray(scheduleData?.data?.subjects) ? scheduleData.data.subjects : [],
+          slots: Array.isArray(scheduleData?.data?.slots) ? scheduleData.data.slots : [],
+        })
       } else {
         setDetailError('Données invalides.')
       }
@@ -305,6 +327,7 @@ export default function AdminStudentsPage() {
 
   const closeStudentDetail = () => {
     setDetailStudent(null)
+    setDetailSchedule(null)
     setDetailError(null)
     setDetailLoading(false)
   }
@@ -348,7 +371,7 @@ export default function AdminStudentsPage() {
         subtitle="Gérez les comptes élèves et leurs informations"
         actionCards={[
           {
-            title: "Remplir les classes (élèves inscrits)",
+            title: "Remplir les groupes (élèves inscrits)",
             description: "Importer et affecter automatiquement",
             icon: UserPlus,
             loading: autoAssignLoading,
@@ -433,19 +456,19 @@ export default function AdminStudentsPage() {
               <p className="mt-2 text-sm leading-5 text-slate-600">
                 Crée des comptes élèves avec email{" "}
                 <code className="rounded bg-slate-100 px-1 text-xs">etudiant.xxx@test.local</code> et mot de passe{" "}
-                <code className="rounded bg-slate-100 px-1 text-xs">password123</code>, assignés à la classe choisie.
+                <code className="rounded bg-slate-100 px-1 text-xs">password123</code>, assignés au groupe choisi.
               </p>
 
               <div className="mt-4 space-y-3">
                 <div>
-                  <Label htmlFor="generate-class">Classe</Label>
+                  <Label htmlFor="generate-class">Groupe</Label>
                   <select
                     id="generate-class"
                     value={generateClassId}
                     onChange={(e) => setGenerateClassId(e.target.value)}
                     className="mt-1 flex h-11 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm"
                   >
-                    <option value="">Choisir une classe</option>
+                    <option value="">Choisir un groupe</option>
                     {classesSchoolCycle
                       .filter((c) => (c.studentCount ?? 0) < (c.capacity ?? 30))
                       .map((c) => (
@@ -477,7 +500,7 @@ export default function AdminStudentsPage() {
                       return (
                         maxNew < 100 && (
                           <p className="mt-1 text-xs text-slate-500">
-                            Places restantes dans cette classe : {maxNew}
+                            Places restantes dans ce groupe : {maxNew}
                           </p>
                         )
                       )
@@ -568,6 +591,10 @@ export default function AdminStudentsPage() {
       >
         <AdminSearchInput value={search} onChange={(v) => { setSearch(v); setPage(1) }} />
         <AdminFilterField label="Niveau">
+          <Select value={dossierStatus} onValueChange={v => { setDossierStatus(v); setPage(1) }}>
+            <SelectTrigger aria-label="Statut du dossier"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="active">Dossiers actifs</SelectItem><SelectItem value="archived">Dossiers archivés</SelectItem></SelectContent>
+          </Select>
           <Select value={filiereFilter || 'all'} onValueChange={(v) => {
             setFiliereFilter(v)
             setAnneeFilter('all')
@@ -587,7 +614,7 @@ export default function AdminStudentsPage() {
             </SelectContent>
           </Select>
         </AdminFilterField>
-        <AdminFilterField label="Classe">
+        <AdminFilterField label="Année">
           <Select value={anneeFilter || 'all'} onValueChange={(v) => {
             setAnneeFilter(v)
             setPage(1)
@@ -595,11 +622,11 @@ export default function AdminStudentsPage() {
             <SelectTrigger className="admin-filter-select">
               <div className="flex items-center gap-2">
                 <Layers className="h-4 w-4 text-blue-600" />
-                <SelectValue placeholder={filiereFilter && filiereFilter !== 'all' ? 'Classe (du niveau)' : 'Classe'} />
+                <SelectValue placeholder={filiereFilter && filiereFilter !== 'all' ? 'Année (du niveau)' : 'Année'} />
               </div>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes les classes</SelectItem>
+              <SelectItem value="all">Toutes les années</SelectItem>
               {(filiereFilter && filiereFilter !== 'all' ? ANNEE_PAR_NIVEAU[filiereFilter as Niveau] : TOUTES_ANNEES).map((a) => (
                 <SelectItem key={a} value={a}>{a}</SelectItem>
               ))}
@@ -881,9 +908,9 @@ export default function AdminStudentsPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              onClick={() => handleDelete(student.id)}
+                              aria-label="Archiver le dossier" title="Archiver le dossier" disabled={dossierStatus === "archived"} onClick={() => handleDelete(student.id)}
                             >
-                              <Trash2 className="w-4 h-4 text-red-600" />
+                              <Archive className="w-4 h-4 text-red-600" />
                             </Button>
                           </div>
                         </td>
@@ -932,7 +959,7 @@ export default function AdminStudentsPage() {
           role="presentation"
         >
           <div
-            className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative"
+            className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 relative"
             onClick={(e) => e.stopPropagation()}
           >
             <Button
@@ -1040,8 +1067,14 @@ export default function AdminStudentsPage() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Groupe classe</p>
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Groupe de cours</p>
                     <p className="text-slate-800">{detailStudent.classe?.name ?? '—'}</p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Matières inscrites</p>
+                    <p className="text-slate-800">
+                      {detailSchedule?.subjects.length ? detailSchedule.subjects.join(' · ') : '—'}
+                    </p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Paiement</p>
@@ -1070,6 +1103,32 @@ export default function AdminStudentsPage() {
                     <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Inscrit le</p>
                     <p className="text-slate-800">{formatDateFr(detailStudent.createdAt)}</p>
                   </div>
+                </div>
+                <div className="border-t border-slate-200 pt-3">
+                  <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-2">Emploi du temps</p>
+                  {detailSchedule == null ? (
+                    <p className="text-sm text-slate-500">Chargement de l&apos;emploi du temps…</p>
+                  ) : detailSchedule.slots.length === 0 ? (
+                    <p className="text-sm text-slate-500">
+                      {detailSchedule.subjects.length > 0
+                        ? "Aucun créneau publié pour ces matières."
+                        : "Inscrivez l'élève à une matière pour afficher son emploi du temps."}
+                    </p>
+                  ) : (
+                    <ul className="space-y-1.5">
+                      {detailSchedule.slots.map((slot) => (
+                        <li key={slot.id} className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2">
+                          <span className="font-medium text-slate-900">{slot.subject}</span>
+                          <span className="text-slate-600">
+                            {["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"][slot.dayOfWeek] ?? "Jour"}{" "}
+                            {slot.startTime}–{slot.endTime}
+                            {slot.room ? ` · ${slot.room}` : ""}
+                            {slot.className ? ` · ${slot.className}` : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
                 {detailStudent.loginBlockedMessage?.trim() && (
                   <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 text-xs">
@@ -1687,7 +1746,7 @@ function StudentDialog({
               </select>
             </div>
             <div>
-              <Label>Classe (année / option du lycée)</Label>
+              <Label>Année</Label>
               <select
                 value={formData.annee || '_placeholder'}
                 onChange={(e) =>
@@ -1697,7 +1756,7 @@ function StudentDialog({
                 disabled={!formData.filiere}
                 className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 disabled:opacity-60"
               >
-                <option value="_placeholder">{formData.filiere ? 'Choisir une classe' : 'Choisir un niveau d\'abord'}</option>
+                <option value="_placeholder">{formData.filiere ? 'Choisir une année' : 'Choisir un niveau d\'abord'}</option>
                 {(formData.filiere ? ANNEE_PAR_NIVEAU[formData.filiere as Niveau] : []).map((a) => (
                   <option key={a} value={a}>{a}</option>
                 ))}
@@ -1709,9 +1768,9 @@ function StudentDialog({
           </p>
 
           <div>
-            <Label>Groupe de classe (optionnel)</Label>
+            <Label>Groupe de cours (optionnel)</Label>
             <p className="text-xs text-slate-500 mb-1.5">
-              Affectation à un groupe existant (page Classes). Seuls les groupes rattachés à un cycle officiel apparaissent.
+              Affectation à un groupe existant (page Groupes de cours). Seuls les groupes rattachés à un cycle officiel apparaissent.
             </p>
             <select
               value={formData.classId || '_none'}
@@ -1720,7 +1779,7 @@ function StudentDialog({
               }
               className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20"
             >
-              <option value="_none">Aucun groupe (niveau + classe seuls, sans regroupement)</option>
+              <option value="_none">Aucun groupe (niveau + année seuls, sans regroupement)</option>
               {classesForGroupSelect.map((c) => (
                 <option key={c.id} value={String(c.id)}>
                   {formatClasseOptionLabel(c)}
@@ -1732,7 +1791,7 @@ function StudentDialog({
           {!student && (
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/50 space-y-2">
               <p className="text-sm font-medium text-slate-700">Compte parent (optionnel)</p>
-              <p className="text-xs text-slate-500">Créez un accès parent pour consulter l&apos;emploi du temps et les messages de la classe.</p>
+              <p className="text-xs text-slate-500">Créez un accès parent pour consulter l&apos;emploi du temps et les messages du groupe.</p>
               <div>
                 <Label htmlFor="parentEmail">Email du parent (login)</Label>
                 <Input

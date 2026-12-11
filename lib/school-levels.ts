@@ -87,7 +87,7 @@ export const ANNEES_VALIDES = TOUTES_ANNEES as readonly string[]
 
 /** Pour compatibilité : libellé "Niveau" au lieu de "Filière" dans l'UI */
 export const LABEL_NIVEAU = "Niveau"
-export const LABEL_ANNEE = "Classe"
+export const LABEL_ANNEE = "Année"
 
 // ---------------------------------------------------------------------------
 // Passage / Redoublement : classe(s) suivante(s) et paliers à choix

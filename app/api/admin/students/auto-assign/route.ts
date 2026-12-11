@@ -15,7 +15,7 @@ export async function POST(_req: NextRequest) {
     await requireAdmin()
 
     const unassigned = await prisma.student.findMany({
-      where: { classId: null },
+      where: { classId: null, subjectEnrollments: { none: {} } },
       select: { id: true, filiere: true, annee: true },
       orderBy: { createdAt: "asc" },
     })
@@ -23,11 +23,12 @@ export async function POST(_req: NextRequest) {
     if (unassigned.length === 0) {
       return successResponse({
         assigned: 0,
-        message: "Aucun étudiant sans classe. Tous les étudiants inscrits sont déjà assignés.",
+        message: "Aucun élève sans groupe. Tous les élèves inscrits sont déjà assignés.",
       })
     }
 
     const classes = await prisma.classe.findMany({
+      where: { subjectId: null },
       select: { id: true, filiere: true, annee: true, capacity: true },
       orderBy: { name: "asc" },
     })
@@ -70,8 +71,8 @@ export async function POST(_req: NextRequest) {
       totalUnassigned: unassigned.length,
       message:
         assigned === 0
-          ? "Aucune place disponible dans les classes correspondantes (filière + année) pour les étudiants sans classe."
-          : `${assigned} étudiant(s) assigné(s) à une classe. ${unassigned.length - assigned} restent sans classe (pas de place ou filière/année non renseignés).`,
+          ? "Aucune place disponible dans les groupes correspondants (filière + année) pour les étudiants sans groupe."
+          : `${assigned} étudiant(s) assigné(s) à un groupe. ${unassigned.length - assigned} restent sans groupe (pas de place ou filière/année non renseignés).`,
     })
   } catch (e) {
     logger.error("[admin/students/auto-assign] POST Error", { error: e })

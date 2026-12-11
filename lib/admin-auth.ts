@@ -8,7 +8,7 @@ import { cookies } from 'next/headers'
 import { verifyAdminToken } from './admin/token'
 import { prisma } from '@/database/db'
 import { logger } from './logger'
-import { ADMIN_AUTH_COOKIE } from './admin/auth-constants'
+import { ADMIN_AUTH_COOKIE, canAccessAdminPortal } from './admin/auth-constants'
 import { PRISMA_ADMIN_SETUP_MESSAGE } from '@/lib/admin-prisma-setup-message'
 import { interpretAdminLoginPrismaError } from '@/lib/prisma-admin-login-errors'
 
@@ -58,6 +58,8 @@ export async function requireAdmin(): Promise<AdminPayload> {
     if (!admin || !admin.isActive) {
       throw new Error('Administrateur non trouvé ou désactivé')
     }
+
+    if (!canAccessAdminPortal(admin.role)) throw new Error('Accès administrateur refusé')
 
     return {
       adminId: admin.id,

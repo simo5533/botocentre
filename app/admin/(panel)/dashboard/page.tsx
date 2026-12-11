@@ -150,7 +150,7 @@ export default function AdminDashboardPage() {
             <div className="min-w-0">
               <p className="text-base font-semibold text-[#102A43]">Inscription dans l&apos;application</p>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Créez directement le compte BotoSchool d&apos;un élève déjà admis dans l&apos;établissement.
+                Créez directement le compte BotoSchool d&apos;un élève déjà inscrit aux cours de soutien.
               </p>
             </div>
           </div>

@@ -84,6 +84,8 @@ export const listUnpaidStudentsSchema = z
 
 export const recordPaymentSchema = z
   .object({
+    invoiceId: z.coerce.number().int().positive().optional(),
+    requestKey: z.string().uuid().optional(),
     studentId: z.coerce.number().int().positive().optional(),
     email: z.string().trim().email().max(160).optional(),
     firstName: z.string().trim().min(1).max(80).optional(),
@@ -129,6 +131,7 @@ export const listClassesSchema = z
 
 export const createClassSchema = z
   .object({
+    subjectId: z.coerce.number().int().positive().optional(),
     annee: z.string().trim().max(80).optional(),
     filiere: z.enum(["Primaire", "Collège", "Lycée"]).optional(),
     capacity: z.coerce.number().int().min(1).max(200).optional(),
@@ -280,6 +283,15 @@ export const listPersonnelSchema = z
   .object({
     role: z.enum(["SUPER_ADMIN", "SCOLARITE", "PROFESSEUR", "DRIVER"]).optional(),
     take,
+  })
+  .strict()
+
+export const enrollStudentSubjectSchema = z
+  .object({
+    studentId: z.coerce.number().int().positive(),
+    subjectId: z.coerce.number().int().positive(),
+    classId: z.coerce.number().int().positive().optional(),
+    schoolYear: z.string().trim().regex(/^\d{4}-\d{4}$/).optional(),
   })
   .strict()
 

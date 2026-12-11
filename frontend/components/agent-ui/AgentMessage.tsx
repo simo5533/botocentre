@@ -1,6 +1,6 @@
 "use client"
 
-import { Volume2 } from "lucide-react"
+import { FileText, Volume2 } from "lucide-react"
 import { AgentIALogo } from "@/frontend/components/ai-companion/AgentIALogo"
 import { ChatTextContent } from "@/frontend/components/chat-core/ChatTextContent"
 import type { AgentTimelineStep } from "@/lib/agent/types"
@@ -16,10 +16,17 @@ import {
   isSuccessActionMessage,
 } from "./parse-message-content"
 
+export type AgentMessageAttachment = {
+  name: string
+  mimeType: string
+  dataUrl?: string
+}
+
 export type AgentMessageData = {
   id: string
   role: "user" | "assistant" | "system"
   content: string
+  attachments?: AgentMessageAttachment[]
   timeline?: AgentTimelineStep[]
   pendingActionId?: string | null
   confirmationSummary?: string | null
@@ -75,13 +82,43 @@ export function AgentMessage({
                 ),
           )}
         >
-          <ChatTextContent
-            text={message.content}
-            className="text-sm"
-            linkClassName={
-              isUser ? "text-white/95 underline hover:text-white" : "text-[var(--agent-primary)] hover:underline"
-            }
-          />
+          {message.attachments && message.attachments.length > 0 && (
+            <div className={cn("mb-2 flex flex-wrap gap-2", message.content.trim() && "mb-2")}>
+              {message.attachments.map((file, idx) => {
+                const isImage = file.mimeType.startsWith("image/") && file.dataUrl
+                return isImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={`${file.name}-${idx}`}
+                    src={file.dataUrl}
+                    alt={file.name}
+                    className="max-h-36 max-w-[200px] rounded-md object-cover ring-1 ring-white/30"
+                  />
+                ) : (
+                  <span
+                    key={`${file.name}-${idx}`}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px]",
+                      isUser ? "bg-white/15 text-white" : "bg-[var(--agent-surface-elevated)] text-[var(--agent-text)]",
+                    )}
+                  >
+                    <FileText className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span className="truncate max-w-[140px]">{file.name}</span>
+                  </span>
+                )
+              })}
+            </div>
+          )}
+
+          {message.content.trim() ? (
+            <ChatTextContent
+              text={message.content}
+              className="text-sm"
+              linkClassName={
+                isUser ? "text-white/95 underline hover:text-white" : "text-[var(--agent-primary)] hover:underline"
+              }
+            />
+          ) : null}
 
           {schedule && <AgentScheduleCard schedule={schedule} />}
 

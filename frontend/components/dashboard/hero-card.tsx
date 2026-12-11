@@ -29,7 +29,7 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
               </div>
               <div>
                 <p className="text-sm font-semibold text-white">Tableau de bord</p>
-                <p className="text-xs text-blue-100/90">Portail élève</p>
+                <p className="text-xs text-blue-100/90">Cours de soutien</p>
               </div>
             </div>
 
@@ -38,9 +38,8 @@ export function HeroCard({ onStartChat }: HeroCardProps) {
             </CardTitle>
 
             <CardDescription className="mb-6 max-w-2xl text-sm text-blue-100/95 sm:text-base">
-              Vous êtes inscrit en <strong className="text-white">{student?.filiere}</strong> (
-              {student?.annee}). Utilisez cet assistant pour accéder à vos documents, générer des
-              attestations et obtenir du support administratif.
+              Vous suivez <strong className="text-white">{student?.filiere}</strong> (
+              {student?.annee}). L&apos;agent IA vous aide pour vos notes, documents, attestations et le suivi de vos cours.
             </CardDescription>
 
             <button

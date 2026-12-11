@@ -9,8 +9,8 @@ export default function StudentInscriptionsPage() {
   return (
     <ProtectedRoute>
       <PortalSubpage
-        title="Inscriptions"
-        subtitle="Consultez et gérez vos inscriptions scolaires."
+        title="Matières et paiements"
+        subtitle="Consultez vos groupes, vos échéances et téléchargez vos reçus."
         backHref="/dashboard"
         backLabel="Retour au tableau de bord"
         leading={

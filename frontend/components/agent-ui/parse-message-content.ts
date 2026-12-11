@@ -37,7 +37,7 @@ export function parseScheduleGeneration(text: string): ParsedScheduleResult | nu
   const viewHref = links.find((l) => l.href.includes("classId="))?.href
   const pdfHref = links.find((l) => l.kind === "pdf")?.href
   return {
-    className: classMatch?.[1]?.trim() ?? "Classe",
+    className: classMatch?.[1]?.trim() ?? "Groupe",
     annee: anneeMatch?.[1]?.trim(),
     createdCount: createdMatch ? Number(createdMatch[1]) : undefined,
     viewHref,

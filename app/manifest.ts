@@ -4,10 +4,10 @@ import type { MetadataRoute } from "next"
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "BotoSchool",
+    name: "BotoSchool — Cours de soutien",
     short_name: "BoTo",
     description:
-      "Portail scolaire : scolarité, communication et services de l'établissement.",
+      "Cours de soutien : groupes, suivi pédagogique, communication et agent IA.",
     start_url: "/",
     scope: "/",
     display: "standalone",

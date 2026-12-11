@@ -10,6 +10,7 @@ import { AGENT_PERMISSIONS } from "../permission-engine"
 import { registerTool } from "../tool-registry"
 import type { AgentContext, AgentToolDefinition, ToolVerification } from "../types"
 import * as schemas from "./admin-tool-schemas"
+import { enrollStudentInSubject } from "@/lib/subjects/enrollment"
 
 type ToolFlagKey = keyof typeof agentConfig.toolFlags
 
@@ -254,8 +255,42 @@ export function registerAdminActionTools(): void {
     }),
 
     def({
+      name: "enrollStudentSubject",
+      description:
+        "Inscrit un élève à une seule matière pour la période scolaire, sans inscrire les autres matières. Requis : studentId, subjectId. classId optionnel (groupe de cette matière).",
+      requiredPermissions: [AGENT_PERMISSIONS.ADMIN_ENROLLMENT_WRITE],
+      riskLevel: 3,
+      inputSchema: schemas.enrollStudentSubjectSchema,
+      execute: async (input) => {
+        if (input.studentId == null || input.subjectId == null) {
+          throw new Error("studentId et subjectId sont requis.")
+        }
+        return enrollStudentInSubject({
+          studentId: input.studentId,
+          subjectId: input.subjectId,
+          classId: input.classId,
+          schoolYear: input.schoolYear,
+        })
+      },
+      verify: async (input) => {
+        const row = await prisma.studentSubjectEnrollment.findFirst({
+          where: {
+            studentId: input.studentId,
+            subjectId: input.subjectId,
+            status: "ACTIVE",
+            ...(input.schoolYear ? { schoolYear: input.schoolYear } : {}),
+          },
+          select: { id: true },
+        })
+        return row
+          ? { ok: true }
+          : { ok: false, message: "Vérification échouée : inscription matière absente." }
+      },
+    }),
+
+    def({
       name: "listClasses",
-      description: "Liste les classes avec effectifs.",
+      description: "Liste les groupes avec effectifs.",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_READ],
       riskLevel: 1,
       inputSchema: schemas.listClassesSchema,
@@ -264,7 +299,7 @@ export function registerAdminActionTools(): void {
 
     def({
       name: "createClass",
-      description: "Crée une classe (filiere / annee / capacity).",
+      description: "Crée un groupe (filiere / annee / capacity).",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE],
       riskLevel: 2,
       toolFlag: "createClass",
@@ -272,15 +307,15 @@ export function registerAdminActionTools(): void {
       execute: (input, ctx) => runAction("createClass", input as unknown as Record<string, unknown>, ctx),
       verify: async (_input, output) => {
         const id = (output as { classe?: { id?: number } })?.classe?.id
-        if (!id) return { ok: false, message: "Classe non vérifiable." }
+        if (!id) return { ok: false, message: "Groupe non vérifiable." }
         const row = await prisma.classe.findUnique({ where: { id }, select: { id: true } })
-        return row ? { ok: true } : { ok: false, message: "Vérification échouée : classe absente." }
+        return row ? { ok: true } : { ok: false, message: "Vérification échouée : groupe absent." }
       },
     }),
 
     def({
       name: "updateClass",
-      description: "Modifie une classe (classId + champs).",
+      description: "Modifie un groupe (classId + champs).",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE],
       riskLevel: 2,
       toolFlag: "updateClass",
@@ -288,13 +323,13 @@ export function registerAdminActionTools(): void {
       execute: (input, ctx) => runAction("updateClass", input as unknown as Record<string, unknown>, ctx),
       verify: async (input) => {
         const row = await prisma.classe.findUnique({ where: { id: input.classId }, select: { id: true } })
-        return row ? { ok: true } : { ok: false, message: "Vérification échouée : classe introuvable." }
+        return row ? { ok: true } : { ok: false, message: "Vérification échouée : groupe introuvable." }
       },
     }),
 
     def({
       name: "deleteClass",
-      description: "Supprime une classe (confirmation serveur obligatoire).",
+      description: "Supprime un groupe (confirmation serveur obligatoire).",
       requiredPermissions: [AGENT_PERMISSIONS.ADMIN_CLASSES_WRITE],
       riskLevel: 4,
       toolFlag: "deleteClass",
@@ -308,7 +343,7 @@ export function registerAdminActionTools(): void {
       verify: async (input) => {
         const row = await prisma.classe.findUnique({ where: { id: input.classId }, select: { id: true } })
         return row
-          ? { ok: false, message: "Vérification échouée : la classe existe encore." }
+          ? { ok: false, message: "Vérification échouée : le groupe existe encore." }
           : { ok: true }
       },
     }),
@@ -625,6 +660,7 @@ export const ADMIN_AGENT_TOOL_NAMES = [
   "listPendingEnrollments",
   "approveEnrollment",
   "rejectEnrollment",
+  "enrollStudentSubject",
   "listClasses",
   "createClass",
   "updateClass",

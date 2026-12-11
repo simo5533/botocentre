@@ -631,7 +631,7 @@ export async function generateClassBulletinPDF(
     const doc = await PDFDocument.create()
     const page = doc.addPage([595.28, 841.89])
     const helvetica = await doc.embedFont(StandardFonts.HelveticaBold)
-    page.drawText(`Bulletin de la classe ${className}`, { x: 50, y: 400, size: 18, font: helvetica, color: rgb(0.2, 0.2, 0.2) })
+    page.drawText(`Bulletin du groupe ${className}`, { x: 50, y: 400, size: 18, font: helvetica, color: rgb(0.2, 0.2, 0.2) })
     page.drawText('Aucun étudiant.', { x: 50, y: 370, size: 12, font: await doc.embedFont(StandardFonts.Helvetica), color: rgb(0.4, 0.4, 0.4) })
     return doc.save()
   }

@@ -6,7 +6,7 @@ import { Sidebar } from "@/frontend/components/sidebar"
 import { ProtectedRoute } from "@/frontend/components/ProtectedRoute"
 import { Navbar } from "@/frontend/components/navbar"
 import { PortalConnectedFooter } from "@/frontend/components/portal/PortalConnectedFooter"
-import { HeroCard, StatsRow, AttestationPanel, OrientationCard } from "@/frontend/components/dashboard"
+import { HeroCard, StatsRow, AttestationPanel } from "@/frontend/components/dashboard"
 import { StudentAIAssistantCard } from "@/frontend/components/dashboard-v2/StudentAIAssistantCard"
 import { motion, AnimatePresence } from "framer-motion"
 import dynamic from "next/dynamic"
@@ -53,11 +53,6 @@ const GradesSectionLazy = dynamic(
   () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.GradesSection })),
   { ssr: false }
 )
-const CanteenSectionLazy = dynamic(
-  () => import("@/frontend/components/dashboard").then((mod) => ({ default: mod.CanteenSection })),
-  { ssr: false }
-)
-
 export default function DashboardPage() {
   return (
     <Suspense fallback={null}>
@@ -90,7 +85,6 @@ function DashboardPageInner() {
       "support",
       "absences",
       "notes",
-      "canteen",
     ]
     if (section && allowed.includes(section as DashboardSection)) {
       setActiveSection(section as DashboardSection)
@@ -169,7 +163,6 @@ function DashboardPageInner() {
 
                     {/* Right: Summary Panel (4 columns) */}
                     <div className="lg:col-span-4 space-y-6">
-                      <OrientationCard />
                       <AttestationPanel />
                     </div>
                   </motion.div>
@@ -271,17 +264,6 @@ function DashboardPageInner() {
                   </motion.div>
                 )}
 
-                {activeSection === "canteen" && (
-                  <motion.div
-                    key="canteen"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <CanteenSectionLazy />
-                  </motion.div>
-                )}
               </AnimatePresence>
             </div>
           </main>

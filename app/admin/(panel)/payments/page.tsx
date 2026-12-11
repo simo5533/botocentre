@@ -18,6 +18,7 @@ import {
 } from "@/lib/payment-methods"
 import { PAYMENT_MOTIF_SUGGESTIONS } from "@/lib/payment-motifs"
 import { PageHeader } from "@/frontend/components/admin-ui"
+import { CentreFinancePanel } from "@/frontend/components/admin/CentreFinancePanel"
 import { TreasuryAnalyticsBot } from "@/frontend/components/admin/TreasuryAnalyticsBot"
 
 type MonthRow = {
@@ -32,6 +33,8 @@ type MonthRow = {
   transportFee: string | null
   transportFeePaid: boolean
   classe: { id: number; name: string; referenceMonthlyFee: string | null } | null
+  subjectMonthlyTotal?: string | null
+  subjectEnrollments?: { subjectName: string; feeAmount: string }[]
   latestPayment: {
     amount: string
     createdAt: string | null
@@ -205,7 +208,7 @@ export default function AdminPaymentsPage() {
         const methodOptions = paymentMethodSelectOptions()
         const defaultMethod = methodOptions[0]?.value ?? "CASH"
         for (const r of items) {
-          const ref = r.classe?.referenceMonthlyFee
+          const ref = r.subjectMonthlyTotal || r.classe?.referenceMonthlyFee
           const hasLatest = Boolean(r.latestPayment.amount)
           if (hasLatest) {
             draft[r.id] = String(r.latestPayment.amount).replace(",", ".")
@@ -445,10 +448,11 @@ export default function AdminPaymentsPage() {
 
   return (
     <div className="admin-treasury-page space-y-5 sm:space-y-6">
+      <CentreFinancePanel />
       <PageHeader
         className="admin-treasury-page__header"
         title="Trésorerie"
-        subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif de référence de la classe."
+        subtitle="Saisissez les montants mensuels (MAD) par élève, une remise ou un motif si besoin. Les montants vides sont préremplis avec le tarif des matières, ou le tarif de référence du groupe."
       />
 
       <section aria-label="Filtres trésorerie" className="admin-treasury-toolbar">
@@ -685,7 +689,7 @@ export default function AdminPaymentsPage() {
               <thead>
                 <tr>
                   <th className="admin-table-sticky w-[9.5rem] max-w-[9.5rem]">Élève</th>
-                  <th className="min-w-[130px]">Classe</th>
+                  <th className="min-w-[130px]">Groupe</th>
                   <th className="w-[112px] text-right">Mois ({yearMonth})</th>
                   <th className="w-[80px] text-right">Remise</th>
                   <th className="w-[88px]">Mode</th>
@@ -830,7 +834,7 @@ export default function AdminPaymentsPage() {
               <div className="space-y-3">
                 <div className="hidden grid-cols-12 gap-2 px-2 text-xs font-medium uppercase tracking-wide text-slate-500 sm:grid">
                   <span className="col-span-6">Élève</span>
-                  <span className="col-span-3 text-center">Classe</span>
+                  <span className="col-span-3 text-center">Groupe</span>
                   <span className="col-span-2 text-center">Montant</span>
                   <span className="col-span-1" />
                 </div>
@@ -874,7 +878,15 @@ export default function AdminPaymentsPage() {
                         <>
                           <div className="text-xs text-slate-500">
                             {r.filiere} · {r.annee}
-                            {r.classe?.referenceMonthlyFee ? ` · Réf. classe : ${formatDh(r.classe.referenceMonthlyFee)}` : ""}
+                            {r.subjectMonthlyTotal
+                              ? ` · Matières : ${formatDh(r.subjectMonthlyTotal)}${
+                                  r.subjectEnrollments?.length
+                                    ? ` (${r.subjectEnrollments.map((line) => `${line.subjectName} ${formatDh(line.feeAmount)}`).join(", ")})`
+                                    : ""
+                                }`
+                              : r.classe?.referenceMonthlyFee
+                                ? ` · Réf. groupe : ${formatDh(r.classe.referenceMonthlyFee)}`
+                                : ""}
                           </div>
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1.5">

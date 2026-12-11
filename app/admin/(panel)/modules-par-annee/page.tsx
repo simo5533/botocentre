@@ -196,8 +196,8 @@ export default function AdminModulesParAnneePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Modules par classe"
-        subtitle="Définissez les matières, coefficients et séances pour chaque classe. Seules les matières enseignées par un professeur du même cycle apparaissent."
+        title="Matières par année"
+        subtitle="Définissez les matières, coefficients et séances pour chaque année. Seules les matières enseignées par un professeur du même cycle apparaissent."
       />
 
       {saveError && (

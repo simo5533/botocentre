@@ -331,7 +331,7 @@ function parseGridFormat(wb: XLSX.WorkBook): { courses: CourseRow[]; profHints: 
   const className = extractClassNameFromGrid(matrix)
   if (!className) {
     throw new Error(
-      `Classe introuvable dans la feuille « ${sheetName} ». Ajoutez une cellule du type « Classe : 6e A ».`
+      `Groupe introuvable dans la feuille « ${sheetName} ». Ajoutez une cellule du type « Classe : 6e A ».`
     )
   }
 
@@ -864,6 +864,8 @@ export async function importEdtFromExcelBuffer(
   if (!dryRun) {
     for (const [classId, slots] of slotsByClass) {
       if (classId < 0 || slots.length === 0) continue
+      const existingCentre = await prisma.classe.findUnique({ where: { id: classId }, select: { subjectId: true } })
+      if (existingCentre?.subjectId) throw new Error("Ce groupe appartient au centre : utilisez la gestion de planning du groupe pour préserver les contrôles de conflits.")
       await prisma.classScheduleSlot.deleteMany({ where: { classId } })
       await prisma.classScheduleSlot.createMany({ data: slots })
       created += slots.length

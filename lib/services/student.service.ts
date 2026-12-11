@@ -1,3 +1,5 @@
+import { archiveStudent } from "@/lib/centre/archive-student"
+import { requireAdmin } from "@/lib/admin-auth"
 /**
  * Student Service
  * 
@@ -165,9 +167,8 @@ export async function updateStudent(id: number, data: Partial<Student>): Promise
  * Invalidates student cache and list cache
  */
 export async function deleteStudent(id: number): Promise<void> {
-  await prisma.student.delete({
-    where: { id },
-  })
+  const admin = await requireAdmin()
+  await archiveStudent(id, admin.adminId)
 
   // Invalidate caches
   await Promise.all([

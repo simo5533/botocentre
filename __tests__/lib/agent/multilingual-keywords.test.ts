@@ -52,7 +52,6 @@ describe("multilingual agent keywords", () => {
     expect(parseParentKeywordCommand("télécharger bulletin")?.toolName).toBe("parent_get_download_links")
     expect(parseParentKeywordCommand("absences")?.toolName).toBe("parent_get_absences")
     expect(parseParentKeywordCommand("emploi du temps")?.toolName).toBe("parent_get_schedule")
-    expect(parseParentKeywordCommand("transport")?.toolName).toBe("parent_get_transport")
     expect(parseParentKeywordCommand("réclamation")?.missing).toEqual(["subject", "message"])
   })
 

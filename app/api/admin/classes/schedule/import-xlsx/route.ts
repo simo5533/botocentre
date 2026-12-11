@@ -28,10 +28,10 @@ function formatImportMessage(result: Awaited<ReturnType<typeof importEdtFromExce
     .join(', ')
   return [
     result.format ? `Format ${result.format}.` : '',
-    `${result.created} créneau(x) importé(s) pour ${result.classes.length} classe(s)${classHint ? ` : ${classHint}` : ''}.`,
+    `${result.created} créneau(x) importé(s) pour ${result.classes.length} groupe(s)${classHint ? ` : ${classHint}` : ''}.`,
     `${result.modulesUpserted} module(s) mis à jour.`,
     `${result.professorsCreated} professeur(s) créé(s), ${result.professorsMatched} lien(s) prof sur les créneaux.`,
-    result.classesCreated > 0 ? `${result.classesCreated} classe(s) créée(s).` : '',
+    result.classesCreated > 0 ? `${result.classesCreated} groupe(s) créé(s).` : '',
     result.roomsCreated > 0 ? `${result.roomsCreated} salle(s) créée(s).` : '',
   ]
     .filter(Boolean)

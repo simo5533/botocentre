@@ -32,9 +32,9 @@ export const PORTAL_HERO_BOOK_BG_SRC = "/images/botoschool-hero-book-bg.png"
 export const PORTAL_MOBILE_TAGLINE = ""
 
 export const PORTAL_HEADER_INTRO = {
-  titleDesktop: "Le portail intelligent de gestion scolaire",
+  titleDesktop: "Cours de soutien intelligents",
   subtitleDesktop:
-    "Administration, suivi pédagogique et IA au service de votre établissement",
-  titleMobile: "Portail scolaire intelligent",
-  titleMobileXs: "Portail intelligent",
+    "Groupes, suivi pédagogique et agent IA pour accompagner chaque élève",
+  titleMobile: "Cours de soutien",
+  titleMobileXs: "Cours de soutien",
 } as const

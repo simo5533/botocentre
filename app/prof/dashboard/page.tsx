@@ -525,14 +525,14 @@ function ProfDashboardContent() {
       return
     }
     if (reportClassId === "") {
-      setReportFeedback({ ok: false, text: "Choisissez une classe." })
+      setReportFeedback({ ok: false, text: "Choisissez un groupe." })
       return
     }
     const cid = Number(reportClassId)
     if (!reportWholeClass) {
       const sid = reportStudentId === "" ? NaN : Number(reportStudentId)
       if (!Number.isFinite(sid) || sid < 1) {
-        setReportFeedback({ ok: false, text: "Choisissez un élève, ou cochez « toute la classe »." })
+        setReportFeedback({ ok: false, text: "Choisissez un élève, ou cochez « tout le groupe »." })
         return
       }
     }
@@ -657,7 +657,7 @@ function ProfDashboardContent() {
                 Bienvenue, <span className="text-blue-600">{displayName}</span>
               </CardTitle>
               <CardDescription className="mt-2 max-w-2xl text-base">
-                Gérez vos classes, notes, absences et emploi du temps.
+                Gérez vos groupes, notes, absences et emploi du temps.
               </CardDescription>
             </div>
             <DropdownMenu open={notifOpen} onOpenChange={(open) => { setNotifOpen(open); if (open) fetchNotifications() }}>
@@ -714,12 +714,12 @@ function ProfDashboardContent() {
         <section id="prof-section-classes" className="scroll-mt-24">
           <h2 className="text-lg font-semibold text-slate-900 mb-3 flex items-center gap-2">
             <Users className="w-5 h-5 text-amber-600" />
-            Mes classes (groupes)
+            Mes groupes
           </h2>
           {classes.length === 0 ? (
             <Card className="rounded-xl border-slate-200/80">
               <CardContent className="py-6 text-center text-slate-500">
-                Aucune classe assignée. Les créneaux ajoutés dans l&apos;emploi du temps (page Classes, admin) avec vous comme professeur apparaîtront ici.
+                Aucun groupe assigné. Les créneaux ajoutés dans l&apos;emploi du temps (page Groupes de cours, admin) avec vous comme professeur apparaîtront ici.
               </CardContent>
             </Card>
           ) : (
@@ -735,7 +735,7 @@ function ProfDashboardContent() {
                   <CardContent>
                     <p className="text-sm text-slate-600 mb-2">Élèves ({c.students.length})</p>
                     {c.students.length === 0 ? (
-                      <p className="text-sm text-slate-500">Aucun élève dans cette classe.</p>
+                      <p className="text-sm text-slate-500">Aucun élève dans ce groupe.</p>
                     ) : (
                       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
                         {c.students.map((s) => (
@@ -761,13 +761,13 @@ function ProfDashboardContent() {
             <CardContent className="pt-4 space-y-4">
               <div className="flex flex-wrap gap-4 items-end">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Classe</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">Groupe</label>
                   <select
                     value={gradesClassId}
                     onChange={(e) => setGradesClassId(e.target.value === "" ? "" : Number(e.target.value))}
                     className="h-9 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm min-w-[140px]"
                   >
-                    <option value="">Choisir une classe</option>
+                    <option value="">Choisir un groupe</option>
                     {classes.map((c) => (
                       <option key={c.id} value={c.id}>{c.name}</option>
                     ))}
@@ -883,7 +883,7 @@ function ProfDashboardContent() {
                 </>
               )}
               {!gradesLoading && gradesClassId && gradesModule && gradesConfigSet && gradesRows.length === 0 && profModules.length > 0 && (
-                <p className="text-sm text-slate-500">Aucun élève dans cette classe ou vous n&apos;avez pas de créneau dans cette classe.</p>
+                <p className="text-sm text-slate-500">Aucun élève dans ce groupe ou vous n&apos;avez pas de créneau dans ce groupe.</p>
               )}
               {!gradesLoading && gradesClassId && gradesModule && gradesRows.length === 0 && !gradesConfigSet && profModules.length > 0 && (
                 <p className="text-sm text-slate-500">Définissez le nombre de notes ci-dessus puis enregistrez pour afficher la grille.</p>
@@ -901,8 +901,8 @@ function ProfDashboardContent() {
             <CardHeader>
               <CardTitle className="text-base">Envoi à l&apos;administration et aux parents</CardTitle>
               <p className="text-sm text-slate-600 font-normal">
-                Uniquement pour vos classes (créneaux où vous êtes assigné). Vous pouvez cibler un élève ou envoyer le
-                même compte rendu à tous les parents d&apos;une classe. E-mails : Gmail (SMTP) en priorité, sinon Resend.
+                Uniquement pour vos groupes (créneaux où vous êtes assigné). Vous pouvez cibler un élève ou envoyer le
+                même compte rendu à tous les parents d&apos;un groupe. E-mails : Gmail (SMTP) en priorité, sinon Resend.
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -928,13 +928,13 @@ function ProfDashboardContent() {
                   }}
                 />
                 <label htmlFor="report-whole-class" className="text-sm text-slate-700 cursor-pointer leading-snug">
-                  Envoyer à <strong>toute la classe</strong> (tous les parents avec un compte parent lié à un élève de
+                  Envoyer à <strong>tout le groupe</strong> (tous les parents avec un compte parent lié à un élève de
                   ce groupe)
                 </label>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label>Classe</Label>
+                  <Label>Groupe</Label>
                   <select
                     className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
                     value={reportClassId === "" ? "" : String(reportClassId)}
@@ -963,7 +963,7 @@ function ProfDashboardContent() {
                     }}
                     disabled={reportClassId === "" || reportWholeClass}
                   >
-                    <option value="">{reportWholeClass ? "— Toute la classe —" : "— Choisir —"}</option>
+                    <option value="">{reportWholeClass ? "— Tout le groupe —" : "— Choisir —"}</option>
                     {!reportWholeClass &&
                       (classes.find((c) => c.id === reportClassId)?.students ?? []).map((s) => (
                         <option key={s.id} value={String(s.id)}>
@@ -1028,7 +1028,7 @@ function ProfDashboardContent() {
               )}
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <Label>Classe</Label>
+                  <Label>Groupe</Label>
                   <select
                     className="mt-1 flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 text-sm"
                     value={pmClassId === "" ? "" : String(pmClassId)}
@@ -1171,7 +1171,7 @@ function ProfDashboardContent() {
             <CardContent className="p-0">
               {schedule.length === 0 ? (
                 <div className="py-8 text-center text-slate-500 text-sm">
-                  Aucun créneau. Les séances où vous êtes assigné (page Classes, admin) s&apos;affichent ici.
+                  Aucun créneau. Les séances où vous êtes assigné (page Groupes de cours, admin) s&apos;affichent ici.
                 </div>
               ) : (
                 <div className="portal-table-scroll">
@@ -1266,7 +1266,7 @@ function ProfDashboardContent() {
               (() => {
                 const students = classes.find((c) => c.id === absenceSlot.classe.id)?.students ?? []
                 if (students.length === 0) {
-                  return <p className="text-sm text-slate-500 py-2">Aucun élève dans cette classe.</p>
+                  return <p className="text-sm text-slate-500 py-2">Aucun élève dans ce groupe.</p>
                 }
                 return (
                   <ul className="space-y-1.5 max-h-60 overflow-y-auto">
@@ -1343,7 +1343,7 @@ function ProfDashboardContent() {
               (() => {
                 const students = classes.find((c) => c.id === latenessSlot.classe.id)?.students ?? []
                 if (students.length === 0) {
-                  return <p className="text-sm text-slate-500 py-2">Aucun élève dans cette classe.</p>
+                  return <p className="text-sm text-slate-500 py-2">Aucun élève dans ce groupe.</p>
                 }
                 return (
                   <ul className="space-y-3 max-h-72 overflow-y-auto">

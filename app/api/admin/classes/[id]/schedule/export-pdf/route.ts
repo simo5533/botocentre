@@ -17,7 +17,7 @@ export async function GET(
     await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
 
     const { pdfBytes, filename } = await generateClassSchedulePdf(classId)
     return new Response(pdfUint8ToBody(pdfBytes), {

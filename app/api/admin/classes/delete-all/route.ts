@@ -20,9 +20,10 @@ export async function POST(req: NextRequest) {
       return errorResponse(`Confirmation invalide. Envoyez { "confirm": "${CONFIRM_PHRASE}" }.`, 400)
     }
 
+    if (await prisma.studentSubjectEnrollment.count({ where: { classId: { not: null } } })) return errorResponse("Des groupes possèdent des inscriptions matières. La suppression globale est bloquée pour préserver le suivi du centre.", 409)
     const count = await prisma.classe.count()
     if (count === 0) {
-      return successResponse({ deleted: 0, message: "Aucune classe à supprimer." })
+      return successResponse({ deleted: 0, message: "Aucun groupe à supprimer." })
     }
 
     const deleted = await prisma.$transaction(async (tx) => {
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
 
     return successResponse({
       deleted,
-      message: `${deleted} classe(s) supprimée(s). Les étudiants ne sont plus affectés à un groupe.`,
+      message: `${deleted} groupe(s) supprimé(s). Les étudiants ne sont plus affectés à un groupe.`,
     })
   } catch (e) {
     logger.error("[admin/classes/delete-all] Error", { error: e })

@@ -117,7 +117,7 @@ export default function AdminSettingsPage() {
     }
     if (
       !window.confirm(
-        'ATTENTION : cette action efface élèves, parents, professeurs, classes, salles, emplois du temps, notes et paiements. Les comptes ADMIN sont conservés. Continuer ?',
+        'ATTENTION : cette action efface élèves, parents, professeurs, groupes, salles, emplois du temps, notes et paiements. Les comptes ADMIN sont conservés. Continuer ?',
       )
     ) {
       return
@@ -307,7 +307,7 @@ export default function AdminSettingsPage() {
         setConfigError(data?.error || 'Erreur lors de la mise à jour')
         return
       }
-      setConfigSuccess('Pays par défaut enregistré. Les villes de transport suivent cette localisation.')
+      setConfigSuccess('Pays par défaut enregistré.')
     } catch {
       setConfigError('Erreur réseau.')
     } finally {
@@ -337,7 +337,7 @@ export default function AdminSettingsPage() {
       }
       if (data.data?.storedSchoolYear != null) setCurrentSchoolYear(data.data.storedSchoolYear)
       else setCurrentSchoolYear('')
-      setSchoolYearSuccess('Année scolaire enregistrée. Transport et bulletins utiliseront cette année.')
+      setSchoolYearSuccess('Année scolaire enregistrée. La période scolaire du centre a été mise à jour.')
     } catch {
       setSchoolYearError('Erreur réseau.')
     } finally {
@@ -401,7 +401,7 @@ export default function AdminSettingsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Paramètres"
-        subtitle="Gérez votre profil, l'année scolaire et les préférences de l'établissement."
+        subtitle="Gérez votre profil, l'année scolaire et les préférences du centre."
       />
 
       <Card className="admin-data-card">
@@ -568,11 +568,11 @@ export default function AdminSettingsPage() {
                   <p className="font-medium">Valider la fin d&apos;année</p>
                   <p className="text-slate-600 mt-1">
                     Après enregistrement de la période « Fin d&apos;année », ce bouton calcule le passage
-                    (moyenne annuelle S1+S2 ≥ 10) ou le redoublement, affecte les classes, enregistre la décision, puis
+                    (moyenne annuelle S1+S2 ≥ 10) ou le redoublement, affecte les groupes, enregistre la décision, puis
                     <strong> passe automatiquement l&apos;année scolaire à la suivante</strong> (ex. 2024-2025 → 2025-2026)
                     sans saisir la nouvelle année, remet la période en Semestre 1 et efface les notes pour repartir sur une
                     année neuve. Les comptes élèves, parents et la vue professeur affichent la nouvelle{' '}
-                    <span className="whitespace-nowrap">classe / année</span>.
+                    <span className="whitespace-nowrap">année</span>.
                   </p>
                 </div>
               </div>
@@ -638,9 +638,9 @@ export default function AdminSettingsPage() {
           </CardTitle>
           <CardDescription className="space-y-2">
             <span className="block">
-              Choisissez une classe puis enregistrez une copie complète des informations des élèves (profil, parent,
+              Choisissez un groupe puis enregistrez une copie complète des informations des élèves (profil, parent,
               notes, absences, transport, cantine, attestations, etc.) pour l&apos;année indiquée. Les mots de passe ne
-              sont pas conservés. Une nouvelle archive pour la même année et la même classe remplace la précédente.
+              sont pas conservés. Une nouvelle archive pour la même année et le même groupe remplace la précédente.
             </span>
             <span className="block text-slate-700">
               Pour consulter les archives enregistrées : menu{' '}
@@ -660,18 +660,18 @@ export default function AdminSettingsPage() {
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Classe</Label>
+              <Label>Groupe</Label>
               <Select
                 value={archiveClassId || undefined}
                 onValueChange={(v) => setArchiveClassId(v)}
               >
                 <SelectTrigger className="max-w-md">
-                  <SelectValue placeholder="Choisir une classe" />
+                  <SelectValue placeholder="Choisir un groupe" />
                 </SelectTrigger>
                 <SelectContent>
                   {archiveClasses.length === 0 ? (
                     <SelectItem value="_none" disabled>
-                      Aucune classe
+                      Aucun groupe
                     </SelectItem>
                   ) : (
                     archiveClasses.map((c) => (
@@ -706,7 +706,7 @@ export default function AdminSettingsPage() {
               setArchiveSuccess('')
               const id = parseInt(archiveClassId, 10)
               if (Number.isNaN(id) || id < 1) {
-                setArchiveError('Choisissez une classe valide.')
+                setArchiveError('Choisissez un groupe valide.')
                 return
               }
               const sy = archiveSchoolYear.trim()
@@ -740,7 +740,7 @@ export default function AdminSettingsPage() {
             }}
           >
             <Archive className="w-4 h-4 mr-2" />
-            {archiveLoading ? 'Enregistrement…' : 'Enregistrer toutes les infos de la classe'}
+            {archiveLoading ? 'Enregistrement…' : 'Enregistrer toutes les infos du groupe'}
           </Button>
         </CardContent>
       </Card>
@@ -917,7 +917,7 @@ export default function AdminSettingsPage() {
             Localisation
           </CardTitle>
           <CardDescription>
-            Pays utilisé pour le transport et le regroupement par secteur (élèves)
+            Pays par défaut du centre
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -944,9 +944,7 @@ export default function AdminSettingsPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-slate-500">
-                Les élèves verront les villes de ce pays dans le formulaire transport.
-              </p>
+
             </div>
             <Button type="submit" disabled={configSaving} className="bg-blue-600 hover:bg-blue-700">
               <Save className="w-4 h-4 mr-2" />
@@ -986,7 +984,7 @@ export default function AdminSettingsPage() {
               Zone dangereuse — tout supprimer
             </CardTitle>
             <CardDescription>
-              Efface élèves, parents, professeurs, classes, salles, EDT, notes, absences, paiements, etc.
+              Efface élèves, parents, professeurs, groupes, salles, EDT, notes, absences, paiements, etc.
               Conserve les comptes ADMIN / SUPER_ADMIN / SCOLARITE / STAFF.
             </CardDescription>
           </CardHeader>

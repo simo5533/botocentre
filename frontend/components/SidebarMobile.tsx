@@ -25,7 +25,7 @@ const menuItems: Array<{
   { label: "Documents", icon: FolderOpen, section: "documents" },
   { label: "Inscriptions", icon: PenTool, section: "inscriptions" },
   { label: "Calendrier", icon: Calendar, section: "calendar" },
-  { label: "Messages de la classe", icon: Users, section: "class" },
+  { label: "Messages du groupe", icon: Users, section: "class" },
   { label: "Support", icon: MessageCircle, section: "support" },
 ]
 
@@ -77,7 +77,7 @@ export function SidebarMobile({ activeSection, onChangeSection }: SidebarMobileP
                   <PortalBrandLogo className="h-10 w-auto max-w-[180px] shrink-0" />
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-bold text-white">BotoSchool</h2>
-                    <p className="text-xs text-slate-400">Portail scolaire</p>
+                    <p className="text-xs text-slate-400">Cours de soutien</p>
                   </div>
                 </div>
                 <Button

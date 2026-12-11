@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
 
     const niveau = getNiveauForAnnee(data.annee)
     if (niveau !== data.filiere) {
-      return errorResponse('La classe choisie ne correspond pas au niveau scolaire.', 400)
+      return errorResponse("L'année choisie ne correspond pas au niveau scolaire.", 400)
     }
 
     if (document) {

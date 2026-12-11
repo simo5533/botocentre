@@ -156,7 +156,7 @@ export async function POST(req: NextRequest) {
 
     return successResponse({
       message:
-        'Données scolaires supprimées (élèves, parents, professeurs, classes, salles, EDT, notes, paiements…). Comptes ADMIN conservés.' +
+        'Données supprimées (élèves, parents, professeurs, groupes, salles, EDT, notes, paiements…). Comptes ADMIN conservés.' +
         (skipped.length ? ` (${skipped.length} table(s) absente(s) ignoree(s))` : ''),
       before,
       after,

@@ -9,7 +9,7 @@ export default function ParentGalleryPage() {
       detailApiPath={(id) => `/api/parent/gallery/${id}`}
       backHref="/parent/dashboard"
       title="Galerie photos"
-      subtitle="Photos de sorties et événements publiées pour les classes de vos enfants."
+      subtitle="Photos de sorties et événements publiées pour les groupes de vos enfants."
     />
   )
 }

@@ -7,6 +7,7 @@ import { successResponse, errorResponse } from '@/lib/api-response'
 import { logger } from '@/lib/logger'
 import { ENROLLMENT_STATUS } from '@/lib/enrollment/constants'
 import { getNiveauForAnnee } from '@/lib/school-levels'
+import { occupiedSeats, occupiedSeatsByClass } from '@/lib/subjects/groups'
 
 const rejectSchema = z.object({
   action: z.literal('reject'),
@@ -72,19 +73,19 @@ export async function PATCH(
       if (classId == null && filiere && enrollment.annee) {
         const candidates = await prisma.classe.findMany({
           where: { filiere, annee: enrollment.annee },
-          include: { _count: { select: { students: true } } },
           orderBy: { name: 'asc' },
         })
-        const withRoom = candidates.find((c) => (c._count?.students ?? 0) < (c.capacity ?? 30))
+        const occupied = await occupiedSeatsByClass(candidates.map((c) => c.id))
+        const withRoom = candidates.find((c) => (occupied.get(c.id) ?? 0) < (c.capacity ?? 30))
         if (withRoom) classId = withRoom.id
       }
 
       if (classId != null) {
         const classe = await prisma.classe.findUnique({ where: { id: classId } })
-        if (!classe) return errorResponse('Classe introuvable', 400)
-        const count = await prisma.student.count({ where: { classId } })
+        if (!classe) return errorResponse('Groupe introuvable', 400)
+        const count = await occupiedSeats(classId)
         if (count >= classe.capacity) {
-          return errorResponse('Cette classe est complète.', 400)
+          return errorResponse('Ce groupe est complet.', 400)
         }
       }
 

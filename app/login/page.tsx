@@ -195,12 +195,11 @@ export default function LoginPage() {
           <CardContent className="space-y-5">
             <div className="rounded-[var(--bs-radius-card)] border border-[var(--bs-border)] bg-[var(--bs-primary-soft)] px-4 py-3 text-left sm:px-5">
               <p className="text-sm leading-relaxed text-[var(--bs-text-secondary)]">
-                BotoSchool centralise la scolarité, la communication, l’emploi du temps automatisé et l’ensemble des
-                services de votre établissement sur une plateforme unique, fluide et sécurisée.
+                BotoSchool organise les cours de soutien : groupes, suivi pédagogique, emploi du temps et agent IA
+                sur une plateforme unique, fluide et sécurisée.
               </p>
               <p className="mt-2 text-sm leading-relaxed text-[var(--bs-text-secondary)]">
-                Connectez-vous pour piloter les élèves, les classes, les attestations et les absences en toute
-                simplicité.
+                Connectez-vous pour suivre les élèves, les cours, les notes et les absences en toute simplicité.
               </p>
             </div>
 
@@ -254,7 +253,7 @@ export default function LoginPage() {
                   inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="vous@ecole.ma"
+                  placeholder="vous@exemple.com"
                   disabled={isLoading}
                   aria-invalid={Boolean(error)}
                 />
@@ -297,7 +296,7 @@ export default function LoginPage() {
                 <div className="pt-1 text-center">
                   <p className="mb-2 text-sm text-[var(--bs-text-secondary)]">Pas encore de compte ?</p>
                   <Button type="button" variant="outline" size="lg" className="w-full" asChild>
-                    <Link href="/inscription">Ajouter inscription dans l&apos;app</Link>
+                    <Link href="/inscription">S&apos;inscrire à un cours</Link>
                   </Button>
                 </div>
               )}
@@ -305,7 +304,7 @@ export default function LoginPage() {
 
             {/* Footer info */}
             <p className="pt-2 text-center text-xs text-[var(--bs-text-muted)]">
-              Portail sécurisé — BotoSchool
+              Espace sécurisé — Cours de soutien
             </p>
           </CardContent>
         </Card>

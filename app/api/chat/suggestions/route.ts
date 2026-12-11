@@ -9,8 +9,8 @@ const SUGGESTIONS = [
   "Où trouver mes notes sur le site ?",
   "Comment demander une attestation étape par étape ?",
   "Où voir mes absences ?",
-  "Comment marche Orientation & Concours ?",
-  "Où est le transport scolaire / le bus ?",
+  "Où voir les séances de mes groupes ?",
+  "Où télécharger mon reçu de paiement ?",
   "Comment utiliser l'assistant sur le tableau de bord ?",
   "Quelles sont les sections du menu élève ?",
   "Comment justifier une absence ?",
@@ -20,7 +20,7 @@ const SUGGESTIONS = [
 async function getSuggestionsHandler(req: NextRequest) {
   logRequest(req, "/api/chat/suggestions")
 
-  const cacheKey = "chat:suggestions:v2"
+  const cacheKey = "chat:suggestions:centre:v3"
   const cached = await getCached<{ suggestions: string[] }>(cacheKey)
 
   if (cached) {

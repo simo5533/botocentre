@@ -25,9 +25,9 @@ export async function GET(
     await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
     const classe = await prisma.classe.findUnique({ where: { id: classId } })
-    if (!classe) return errorResponse("Classe introuvable", 404)
+    if (!classe) return errorResponse("Groupe introuvable", 404)
     const messages = await prisma.classMessage.findMany({
       where: { classId },
       orderBy: { createdAt: "desc" },
@@ -60,9 +60,9 @@ export async function POST(
     const admin = await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
     const classe = await prisma.classe.findUnique({ where: { id: classId } })
-    if (!classe) return errorResponse("Classe introuvable", 404)
+    if (!classe) return errorResponse("Groupe introuvable", 404)
     const body = await req.json()
     const parsed = createSchema.safeParse(body)
     if (!parsed.success) {
@@ -89,7 +89,7 @@ export async function POST(
       const textPreview = message.text.length > 60 ? message.text.slice(0, 60) + "…" : message.text
       await notifyStudents(studentIds, {
         type: "message",
-        title: "Nouveau message pour votre classe",
+        title: "Nouveau message pour votre groupe",
         message: textPreview,
         linkUrl: "/dashboard?section=documents",
         entityType: "ClassMessage",
@@ -97,15 +97,15 @@ export async function POST(
       }).catch((err) => logger.error("[admin/classes/messages] notifyStudents", { error: err }))
       await notifyParentsOfStudents(studentIds, {
         type: "message",
-        title: "Message envoyé à la classe de votre enfant",
-        message: `Un nouveau message a été envoyé à la classe ${classe.name}.`,
+        title: "Message envoyé au groupe de votre enfant",
+        message: `Un nouveau message a été envoyé au groupe ${classe.name}.`,
       }).catch((err) => logger.error("[admin/classes/messages] notifyParents", { error: err }))
     }
 
     await notifyAllAdmins({
       type: "message",
-      title: "Message envoyé à une classe",
-      message: `Un message a été envoyé à la classe ${classe.name}.`,
+      title: "Message envoyé à un groupe",
+      message: `Un message a été envoyé au groupe ${classe.name}.`,
       linkUrl: "/admin/classes",
       entityType: "ClassMessage",
       entityId: message.id,

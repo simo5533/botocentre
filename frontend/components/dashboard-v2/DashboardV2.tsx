@@ -16,7 +16,7 @@ import { WidgetsPanel } from './WidgetsPanel'
 import { quickActions } from '@/lib/dashboard/mockData'
 import { useKpis, useActivities } from '@/lib/dashboard/hooks'
 import { StudentAIAssistantCard } from './StudentAIAssistantCard'
-import { AttestationsSection, AbsencesSection, GradesSection, CanteenSection } from '@/components/dashboard'
+import { AttestationsSection, AbsencesSection, GradesSection } from '@/components/dashboard'
 
 export const DashboardV2 = memo(function DashboardV2() {
   const router = useRouter()
@@ -43,8 +43,6 @@ export const DashboardV2 = memo(function DashboardV2() {
         return <AbsencesSection />
       case 'notes':
         return <GradesSection />
-      case 'canteen':
-        return <CanteenSection />
       case 'chat':
         return (
           <div className="max-w-4xl mx-auto">
@@ -102,9 +100,7 @@ export const DashboardV2 = memo(function DashboardV2() {
             ? 'Mes absences'
             :         section === 'notes'
               ? 'Mes notes'
-              : section === 'canteen'
-                ? 'Cantine'
-                : section === 'chat'
+              : section === 'chat'
                 ? 'Assistant IA'
                 : 'Tableau de bord'
       }

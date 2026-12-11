@@ -24,7 +24,7 @@ export function ParentMobileNav({ className, sticky = true }: Props) {
       variant="parent"
       serviceRole="parent"
       logoHref="/parent/dashboard"
-      drawerLabel="Services de l'espace parent"
+      drawerLabel="Menu de l'espace parent"
       sticky={sticky}
       className={className}
     />

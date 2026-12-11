@@ -40,7 +40,7 @@ export function buildArchiveExcelBuffer(archive: ArchiveHeader, snapshots: Snaps
     ["Archive — effectif classe"],
     [],
     ["Année scolaire", archive.schoolYear],
-    ["Nom de la classe", archive.className],
+    ["Nom du groupe", archive.className],
     ["Filière (archive)", archive.classFiliere ?? ""],
     ["Année / niveau (archive)", archive.classAnnee ?? ""],
     ["Capacité", String(archive.classCapacity)],

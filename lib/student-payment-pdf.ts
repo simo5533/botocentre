@@ -184,7 +184,7 @@ export async function buildStudentPaymentPdfBytes(data: StudentPaymentPdfInput):
     `Email : ${dash(data.email)}`,
     `Immatriculation : ${dash(data.registrationNumber)}`,
     `Niveau / Année : ${pdfSafeText(data.filiere)} · ${pdfSafeText(data.annee)}`,
-    `Groupe classe : ${dash(data.classeName)}`,
+    `Groupe de cours : ${dash(data.classeName)}`,
     `Tarif mensuel de référence : ${
       data.referenceMonthlyFee ? formatDh(parseAmount(data.referenceMonthlyFee)) : "—"
     }`,

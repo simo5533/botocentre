@@ -45,13 +45,13 @@ test.describe("Déroulement complet du site", () => {
     await page.goto("/admin/classes")
     await page.waitForLoadState("networkidle")
     await expect(
-      page.locator("text=Classes").or(page.locator("text=Emploi")).first()
+      page.locator("text=Groupes de cours").or(page.locator("text=Emploi")).first()
     ).toBeVisible({ timeout: 8000 })
 
     await page.goto("/admin/bulletin")
     await page.waitForLoadState("networkidle")
     await expect(
-      page.locator("text=Bulletin").or(page.locator("text=Notes par classe")).first()
+      page.locator("text=Bulletin").or(page.locator("text=Notes par groupe")).first()
     ).toBeVisible({ timeout: 8000 })
 
     await page.goto("/admin/settings")

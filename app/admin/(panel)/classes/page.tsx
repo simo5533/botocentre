@@ -47,6 +47,7 @@ interface Classe {
   annee: string | null
   capacity: number
   studentCount: number
+  subjectId?: number | null
   referenceMonthlyFee?: string | null
 }
 
@@ -84,6 +85,9 @@ export default function AdminClassesPage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [createFiliere, setCreateFiliere] = useState("")
   const [createAnnee, setCreateAnnee] = useState<string>("")
+  const [createSubjectId, setCreateSubjectId] = useState("")
+  const [centreSubjects, setCentreSubjects] = useState<{ id: number; name: string; active: boolean; teacherIds: number[] }[]>([])
+  useEffect(() => { fetch("/api/admin/subjects", { credentials: "include" }).then(r => r.json()).then(d => { if (d.success) setCentreSubjects(d.data.subjects) }).catch(() => {}) }, [])
   const [createCapacity, setCreateCapacity] = useState(30)
   const [isCreating, setIsCreating] = useState(false)
   const [createError, setCreateError] = useState("")
@@ -364,6 +368,9 @@ export default function AdminClassesPage() {
 
   // Professeurs qui enseignent le module sélectionné pour le cycle de la classe
   const professorsForModule = useMemo(() => {
+    const group = classes.find(c => c.id === scheduleForm.classId)
+    const dedicated = centreSubjects.find(s => s.id === group?.subjectId)
+    if (dedicated) return professors.filter(p => dedicated.teacherIds.includes(p.id))
     const subj = scheduleForm.subject.trim()
     if (!subj || !scheduleModulesList.includes(subj)) return professors
     return professors.filter((p) =>
@@ -377,7 +384,7 @@ export default function AdminClassesPage() {
         selectedClass?.annee ?? null
       )
     )
-  }, [professors, scheduleForm.subject, scheduleModulesList, selectedClass?.annee])
+  }, [professors, scheduleForm.subject, scheduleForm.classId, scheduleModulesList, selectedClass?.annee, classes, centreSubjects])
 
   useEffect(() => {
     if (scheduleOpen && scheduleForm.dayOfWeek !== undefined) {
@@ -447,7 +454,7 @@ export default function AdminClassesPage() {
     }
     setAddError("")
     setLoadingDetail(true)
-    const studentsUrl = `/api/admin/students?notInClass=${selectedClass.id}&pageSize=100${selectedClass.filiere ? `&filiere=${encodeURIComponent(selectedClass.filiere)}` : ""}`
+    const studentsUrl = `/api/admin/classes/${selectedClass.id}/members`
     Promise.all([
       fetch(`/api/admin/classes/${selectedClass.id}`, { credentials: "include" }).then((r) => r.json()),
       fetch(studentsUrl, { credentials: "include" }).then((r) => r.json()),
@@ -476,13 +483,20 @@ export default function AdminClassesPage() {
       .finally(() => setLoadingDetail(false))
   }, [selectedClass])
 
+  useEffect(() => {
+    const group = classes.find(c => c.id === scheduleForm.classId)
+    const subject = centreSubjects.find(s => s.id === group?.subjectId)
+    if (subject) setScheduleForm(prev => prev.subject === subject.name ? prev : { ...prev, subject: subject.name })
+  }, [scheduleForm.classId, classes, centreSubjects])
+
   const handleCreateClass = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!createFiliere.trim()) return
     setIsCreating(true)
     setCreateError("")
     try {
-      const body: { filiere: string; annee?: string; capacity: number } = {
+      const body: { filiere: string; annee?: string; capacity: number; subjectId: number } = {
+        subjectId: Number(createSubjectId),
         filiere: createFiliere.trim(),
         capacity: createCapacity,
       }
@@ -513,7 +527,7 @@ export default function AdminClassesPage() {
     const current = classStudents.length
     const space = selectedClass.capacity - current
     if (space <= 0) {
-      setAddError("Classe pleine (capacité max atteinte).")
+      setAddError("Groupe complet (capacité max atteinte).")
       return
     }
     const toAdd = Array.from(selectedIds).slice(0, space)
@@ -521,11 +535,11 @@ export default function AdminClassesPage() {
     setAddError("")
     try {
       for (const id of toAdd) {
-        const res = await fetch(`/api/admin/students/${id}`, {
-          method: "PATCH",
+        const res = await fetch(`/api/admin/classes/${selectedClass.id}/members`, {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ classId: selectedClass.id }),
+          body: JSON.stringify({ studentId: id }),
         })
         const data = await res.json().catch(() => ({}))
         if (!res.ok) {
@@ -534,7 +548,7 @@ export default function AdminClassesPage() {
         }
       }
       setSelectedIds(new Set())
-      const studentsUrl = `/api/admin/students?notInClass=${selectedClass.id}&pageSize=100${selectedClass.filiere ? `&filiere=${encodeURIComponent(selectedClass.filiere)}` : ""}`
+      const studentsUrl = `/api/admin/classes/${selectedClass.id}/members`
       const [classRes, studentsRes] = await Promise.all([
         fetch(`/api/admin/classes/${selectedClass.id}`, { credentials: "include" }),
         fetch(studentsUrl, { credentials: "include" }),
@@ -552,11 +566,11 @@ export default function AdminClassesPage() {
 
   const handleRemoveStudent = async (studentId: number) => {
     if (!selectedClass) return
-    const res = await fetch(`/api/admin/students/${studentId}`, {
-      method: "PATCH",
+    const res = await fetch(`/api/admin/classes/${selectedClass.id}/members`, {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ classId: null }),
+      body: JSON.stringify({ studentId, remove: true }),
     })
     if (res.ok) {
       setClassStudents((prev) => prev.filter((s) => s.id !== studentId))
@@ -629,7 +643,7 @@ export default function AdminClassesPage() {
     e.preventDefault()
     const classId = scheduleForm.classId
     if (!classId || !scheduleForm.subject.trim()) {
-      setScheduleError(classId ? "Matière requise." : "Choisissez une classe.")
+      setScheduleError(classId ? "Matière requise." : "Choisissez un groupe.")
       return
     }
     if (scheduleForm.endTime <= scheduleForm.startTime) {
@@ -757,11 +771,11 @@ export default function AdminClassesPage() {
     <>
     <div className="space-y-6">
       <PageHeader
-        title="Classes"
-        subtitle="Créez des classes en choisissant un niveau et une classe, puis ajoutez des élèves (max par classe)."
+        title="Groupes de cours"
+        subtitle="Créez des groupes de cours de soutien en choisissant un niveau et une année, puis ajoutez des élèves (max par groupe)."
         actionCards={[
           {
-            title: "Créer une classe",
+            title: "Créer un groupe",
             description: "Nouveau groupe pédagogique",
             icon: Plus,
             variant: "primary",
@@ -774,7 +788,7 @@ export default function AdminClassesPage() {
             },
           },
           {
-            title: "Supprimer toutes les classes",
+            title: "Supprimer tous les groupes",
             description: "Action irréversible — confirmation requise",
             icon: Trash2,
             disabled: isLoading,
@@ -792,13 +806,13 @@ export default function AdminClassesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-800">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              Supprimer toutes les classes
+              Supprimer tous les groupes
             </DialogTitle>
             <DialogDescription className="text-left space-y-2 pt-2">
               <span className="block text-slate-700">
-                Cette action supprime <strong>toutes les classes</strong> de l&apos;établissement (pas seulement celles
+                Cette action supprime <strong>tous les groupes</strong> de cours de soutien (pas seulement ceux
                 visibles avec le filtre). Les élèves sont <strong>désaffectés</strong> des groupes ; les emplois du
-                temps et messages de classe associés sont supprimés.
+                temps et messages de groupe associés sont supprimés.
               </span>
               <span className="block font-mono text-sm bg-slate-100 px-2 py-1 rounded border border-slate-200">
                 {DELETE_ALL_CONFIRM}
@@ -876,15 +890,15 @@ export default function AdminClassesPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-red-800">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              Supprimer cette classe ?
+              Supprimer ce groupe ?
             </DialogTitle>
             <DialogDescription className="text-left pt-2">
               {deleteOneClass ? (
                 <>
-                  La classe <strong>{deleteOneClass.name}</strong> sera supprimée définitivement. Les{" "}
+                  Le groupe <strong>{deleteOneClass.name}</strong> sera supprimé définitivement. Les{" "}
                   <strong>{deleteOneClass.studentCount}</strong> élève(s) seront{" "}
-                  <strong>désaffectés</strong> du groupe (ils restent dans l&apos;établissement). L&apos;emploi du temps
-                  et les messages de cette classe seront supprimés.
+                  <strong>désaffectés</strong> du groupe (ils restent inscrits). L&apos;emploi du temps
+                  et les messages de ce groupe seront supprimés.
                 </>
               ) : null}
             </DialogDescription>
@@ -949,7 +963,7 @@ export default function AdminClassesPage() {
             Importer l&apos;emploi du temps (Excel)
           </CardTitle>
           <CardDescription>
-            1) Importez un EDT Excel, ou 2) chargez le jeu de test « classe 15 élèves »
+            1) Importez un EDT Excel, ou 2) chargez le jeu de test « groupe 15 élèves »
             (profs, élèves, parents, salles, modules, créneaux, notes, paiements).
           </CardDescription>
         </CardHeader>
@@ -1094,7 +1108,7 @@ export default function AdminClassesPage() {
                 })
                 const data = await res.json()
                 if (data.success) {
-                  setEdtImportMessage(data.data?.message ?? "Données de test (classe 15) importées.")
+                  setEdtImportMessage(data.data?.message ?? "Données de test (groupe 15) importées.")
                   await fetchClasses()
                   await fetchRooms()
                   const cid = data.data?.classId as number | undefined
@@ -1190,10 +1204,10 @@ export default function AdminClassesPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <GraduationCap className="w-5 h-5" />
-            Liste des classes
+            Liste des groupes
           </CardTitle>
           <CardDescription>
-            Choisissez un <strong>niveau</strong> pour voir les classes (y compris celles sans année). Affinez avec l&apos;<strong>année</strong> si besoin. Cliquez sur une classe pour gérer les élèves et l&apos;emploi du temps.
+            Choisissez un niveau pour voir les groupes, y compris ceux sans année. Affinez avec l&apos;année si besoin. Cliquez sur un groupe pour gérer les élèves et l&apos;emploi du temps.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1228,7 +1242,7 @@ export default function AdminClassesPage() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="classes-filtre-annee">Année (classe)</Label>
+                <Label htmlFor="classes-filtre-annee">Année</Label>
                 <Select
                   value={filterAnnee ?? FILTER_NONE}
                   disabled={!filterNiveau}
@@ -1269,7 +1283,7 @@ export default function AdminClassesPage() {
           </div>
           {!filterNiveau ? (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-4 py-8 text-center text-sm text-slate-600">
-              Sélectionnez un <strong>niveau</strong> (Primaire, Collège ou Lycée) pour afficher les classes.
+              Sélectionnez un <strong>niveau</strong> (Primaire, Collège ou Lycée) pour afficher les groupes.
             </div>
           ) : null}
           {isLoading ? (
@@ -1277,8 +1291,8 @@ export default function AdminClassesPage() {
           ) : !filterNiveau ? null : classes.length === 0 ? (
             <div className="text-center py-8 text-slate-500">
               {filterAnnee
-                ? `Aucune classe pour ${filterNiveau} · ${filterAnnee}. Créez une classe avec ces critères.`
-                : `Aucune classe pour ${filterNiveau}.`}
+                ? `Aucun groupe pour ${filterNiveau} · ${filterAnnee}. Créez un groupe avec ces critères.`
+                : `Aucun groupe pour ${filterNiveau}.`}
             </div>
           ) : (
             <div className="space-y-2">
@@ -1309,8 +1323,8 @@ export default function AdminClassesPage() {
                       variant="outline"
                       size="icon"
                       className="h-9 w-9 border-red-200 text-red-700 hover:bg-red-50"
-                      title="Supprimer cette classe"
-                      aria-label={`Supprimer la classe ${c.name}`}
+                      title="Supprimer ce groupe"
+                      aria-label={`Supprimer le groupe ${c.name}`}
                       onClick={() => {
                         setDeleteOneError("")
                         setDeleteOneClass(c)
@@ -1331,10 +1345,10 @@ export default function AdminClassesPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="w-5 h-5" />
-            Salles de l&apos;école
+            Salles
           </CardTitle>
           <CardDescription>
-            Liste des salles utilisables dans l&apos;emploi du temps. Indiquez le nombre de places par salle : la génération automatique choisit une salle adaptée à l&apos;effectif de la classe.
+            Liste des salles utilisables dans l&apos;emploi du temps. Indiquez le nombre de places par salle : la génération automatique choisit une salle adaptée à l&apos;effectif du groupe.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -1378,9 +1392,9 @@ export default function AdminClassesPage() {
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <CardTitle>Classe « {selectedClass.name} »</CardTitle>
+                <CardTitle>Groupe « {selectedClass.name} »</CardTitle>
                 <CardDescription>
-                  Élèves dans cette classe. Vous pouvez en retirer ou en ajouter (max {selectedClass.capacity}).
+                  Élèves dans ce groupe. Vous pouvez en retirer ou en ajouter (max {selectedClass.capacity}).
                 </CardDescription>
               </div>
               <Button
@@ -1394,12 +1408,12 @@ export default function AdminClassesPage() {
                 }}
               >
                 <Trash2 className="w-4 h-4 mr-2" />
-                Supprimer cette classe
+                Supprimer ce groupe
               </Button>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Label htmlFor="class-annee" className="text-sm font-medium text-slate-600">
-                Classe (niveau scolaire) :
+                Année :
               </Label>
               <select
                 id="class-annee"
@@ -1473,7 +1487,7 @@ export default function AdminClassesPage() {
               {loadingDetail ? (
                 <p className="text-sm text-slate-500">Chargement…</p>
               ) : classStudents.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucun élève dans cette classe.</p>
+                <p className="text-sm text-slate-500">Aucun élève dans ce groupe.</p>
               ) : (
                 <ul className="space-y-2">
                   {classStudents.map((s) => (
@@ -1508,7 +1522,7 @@ export default function AdminClassesPage() {
                 {addError && <p className="text-sm text-red-600 mb-2">{addError}</p>}
                 {availableStudents.length === 0 ? (
                   <p className="text-sm text-slate-500">
-                    Tous les élèves sont déjà dans une classe ou aucun élève.
+                    Aucun élève inscrit à cette matière en attente de groupe. Inscrivez les élèves depuis le catalogue des matières.
                   </p>
                 ) : (
                   <>
@@ -1544,7 +1558,7 @@ export default function AdminClassesPage() {
                 Emploi du temps
               </h3>
               {scheduleSlots.length === 0 ? (
-                <p className="text-sm text-slate-500 mb-2">Aucun créneau. Ajoutez des cours pour cette classe.</p>
+                <p className="text-sm text-slate-500 mb-2">Aucun créneau. Ajoutez des cours pour ce groupe.</p>
               ) : (
                 <>
                   <DesktopOnlyTableNotice label="Cet emploi du temps" />
@@ -1751,10 +1765,10 @@ export default function AdminClassesPage() {
             <div>
               <h3 className="text-sm font-medium text-slate-700 mb-2 flex items-center gap-2">
                 <MessageSquare className="w-4 h-4" />
-                Envoyer un message à la classe
+                Envoyer un message au groupe
               </h3>
               <p className="text-xs text-slate-500 mb-2">
-                Les élèves de cette classe verront le message dans « Messages de la classe » sur leur tableau de bord.
+                Les élèves de ce groupe verront le message dans « Messages du groupe » sur leur tableau de bord.
               </p>
               <form
                 onSubmit={async (e) => {
@@ -1785,7 +1799,7 @@ export default function AdminClassesPage() {
                 {messageError && <p className="text-sm text-red-600">{messageError}</p>}
                 <textarea
                   className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm min-h-[80px] resize-y"
-                  placeholder="Votre message aux élèves de la classe..."
+                  placeholder="Votre message aux élèves du groupe..."
                   value={messageText}
                   onChange={(e) => setMessageText(e.target.value)}
                   maxLength={2000}
@@ -1794,7 +1808,7 @@ export default function AdminClassesPage() {
                 <div className="flex items-center gap-2">
                   <Button type="submit" disabled={!messageText.trim() || messageSending} size="sm">
                     <Send className="w-4 h-4 mr-1" />
-                    {messageSending ? "Envoi…" : "Envoyer à la classe"}
+                    {messageSending ? "Envoi…" : "Envoyer au groupe"}
                   </Button>
                   <span className="text-xs text-slate-400">{messageText.length}/2000</span>
                 </div>
@@ -1850,7 +1864,7 @@ export default function AdminClassesPage() {
         <form ref={scheduleFormRef} onSubmit={handleSubmitSchedule} className="space-y-4 pt-2">
           {scheduleError && <p className="text-sm text-red-600">{scheduleError}</p>}
           <div>
-            <Label>Classe</Label>
+            <Label>Groupe</Label>
             <select
               required
               value={scheduleForm.classId != null ? String(scheduleForm.classId) : ""}
@@ -1862,7 +1876,7 @@ export default function AdminClassesPage() {
               }
               className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
             >
-              <option value="">Choisir une classe</option>
+              <option value="">Choisir un groupe</option>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name} ({c.studentCount}/{c.capacity})
@@ -1900,7 +1914,7 @@ export default function AdminClassesPage() {
                 }}
                 className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500"
               >
-                {FORM_TIME_OPTIONS.filter((t) => t !== "16:00" && t !== "19:30").map((t) => (
+                {FORM_TIME_OPTIONS.map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>
@@ -1924,6 +1938,7 @@ export default function AdminClassesPage() {
           </div>
           <div>
             <Label>Module / Matière</Label>
+            {classes.find(c => c.id === scheduleForm.classId)?.subjectId ? <Input readOnly value={scheduleForm.subject} aria-label="Matière du groupe" /> : <>
             <p className="text-xs text-slate-500 mb-1.5">
               Modules issus des professeurs. Choisissez un module ou saisissez librement (Autre).
             </p>
@@ -1952,10 +1967,11 @@ export default function AdminClassesPage() {
                 placeholder="Ex. Mathématiques, Physique"
                 required
               />
-            )}
+            )}</>}
+
           </div>
           <div>
-            <Label>Professeur (optionnel)</Label>
+            <Label>Professeur</Label>
             <select
               value={scheduleForm.professorId != null ? String(scheduleForm.professorId) : ""}
               onChange={(e) =>
@@ -1978,7 +1994,7 @@ export default function AdminClassesPage() {
           <div ref={roomSelectRef}>
             <Label>Salle</Label>
             <p className="text-xs text-slate-500 mb-1.5">
-              Effectif de la classe pour ce créneau : {scheduleHeadcount} élève(s). Les salles trop petites sont grisées.
+              Effectif du groupe pour ce créneau : {scheduleHeadcount} élève(s). Les salles trop petites sont grisées.
             </p>
             <select
               value={
@@ -2048,9 +2064,9 @@ export default function AdminClassesPage() {
       >
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Créer une classe</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Créer un groupe</h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              Choisissez le niveau (Primaire, Collège, Lycée) puis la classe. Le nom sera généré automatiquement (ex. 2ème année collège 1, 2…).
+              Choisissez la matière et l’année pédagogique. Chaque groupe possède ses élèves et ses horaires pour la période scolaire courante.
             </p>
           </div>
           <Button type="button" variant="ghost" size="icon" className="shrink-0" onClick={() => setCreateOpen(false)} aria-label="Fermer">
@@ -2058,6 +2074,7 @@ export default function AdminClassesPage() {
           </Button>
         </div>
         <form onSubmit={handleCreateClass} className="space-y-4 pt-2">
+          <div><Label>Matière</Label><select required className="h-10 w-full rounded-md border px-3" value={createSubjectId} onChange={e => setCreateSubjectId(e.target.value)}><option value="">Choisir une matière</option>{centreSubjects.filter(s => s.active).map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
           {createError && <p className="text-sm text-red-600">{createError}</p>}
           <div>
               <Label>Niveau</Label>
@@ -2074,14 +2091,14 @@ export default function AdminClassesPage() {
             </select>
           </div>
           <div>
-              <Label>Classe (optionnel)</Label>
+              <Label>Année pédagogique</Label>
             <select
               value={createAnnee || ""}
               onChange={(e) => setCreateAnnee(e.target.value)}
               disabled={!createFiliere}
               className="flex h-9 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-2 focus-visible:ring-blue-500/20 focus-visible:border-blue-500 disabled:opacity-60"
             >
-              <option value="">{createFiliere ? "Aucune / optionnel" : "Choisir un niveau d'abord"}</option>
+              <option value="">{createFiliere ? "Choisir une année" : "Choisir un niveau d'abord"}</option>
               {(createFiliere ? ANNEE_PAR_NIVEAU[createFiliere as Niveau] : []).map((a) => (
                 <option key={a} value={a}>{a}</option>
               ))}
@@ -2103,7 +2120,7 @@ export default function AdminClassesPage() {
           </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Annuler</Button>
-            <Button type="submit" disabled={!createFiliere.trim() || isCreating}>
+            <Button type="submit" disabled={!createFiliere.trim() || !createAnnee || !createSubjectId || isCreating}>
               {isCreating ? "Création…" : "Créer"}
             </Button>
           </div>
@@ -2207,7 +2224,7 @@ export default function AdminClassesPage() {
               <div className="space-y-1.5 max-h-64 overflow-y-auto border rounded-lg p-2">
                 <p className="text-xs font-medium text-slate-600 mb-2">Liste des élèves – cliquer pour marquer absent / présent</p>
                 {classStudents.length === 0 ? (
-                  <p className="text-sm text-slate-500">Aucun élève dans cette classe.</p>
+                  <p className="text-sm text-slate-500">Aucun élève dans ce groupe.</p>
                 ) : (
                   classStudents.map((s) => {
                     const isAbsent = absentStudentIds.includes(s.id)

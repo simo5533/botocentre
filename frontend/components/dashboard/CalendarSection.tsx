@@ -1,13 +1,14 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Calendar as CalendarIcon, BookOpen, FileEdit, Umbrella, GraduationCap, Lightbulb, CalendarClock, Bus } from "lucide-react"
+import { Calendar as CalendarIcon, BookOpen, FileEdit, Umbrella, GraduationCap, Lightbulb, CalendarClock, Bus, Download } from "lucide-react"
 import { ExcursionCard } from "@/frontend/components/calendar/ExcursionCard"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { SectionHeader } from "@/components/ui/section-header"
-import { buildScheduleTimeAxis, timeToRowIndex } from "@/lib/schedule-config"
+import { PersonalSchedule } from "@/frontend/components/calendar/PersonalSchedule"
+import type { PersonalScheduleSlot } from "@/lib/subjects/groups"
 
 interface ApiEvent {
   id: number
@@ -24,17 +25,6 @@ interface ApiEvent {
   sortOrder: number
 }
 
-interface ScheduleSlot {
-  id: number
-  dayOfWeek: number
-  startTime: string
-  endTime: string
-  subject: string
-  room: string | null
-}
-
-const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"] as const
-
 const typeToIcon: Record<string, typeof BookOpen> = {
   event: BookOpen,
   exam: FileEdit,
@@ -48,8 +38,9 @@ export function CalendarSection() {
   const [selectedEvent, setSelectedEvent] = useState<number | null>(null)
   const [events, setEvents] = useState<ApiEvent[]>([])
   const [loading, setLoading] = useState(true)
-  const [scheduleSlots, setScheduleSlots] = useState<ScheduleSlot[]>([])
+  const [scheduleSlots, setScheduleSlots] = useState<PersonalScheduleSlot[]>([])
   const [className, setClassName] = useState<string | null>(null)
+  const [scheduleError, setScheduleError] = useState(false)
   const [loadingSchedule, setLoadingSchedule] = useState(true)
 
   useEffect(() => {
@@ -66,19 +57,17 @@ export function CalendarSection() {
     fetch("/api/student/schedule", { credentials: "include" })
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.data) {
-          setScheduleSlots(Array.isArray(data.data.slots) ? data.data.slots : [])
-          setClassName(data.data.className ?? null)
-        }
+        if (!data.success || !Array.isArray(data.data?.slots)) throw new Error()
+        setScheduleSlots(data.data.slots)
+        setClassName(data.data.className ?? null)
       })
-      .catch(() => setScheduleSlots([]))
+      .catch(() => setScheduleError(true))
       .finally(() => setLoadingSchedule(false))
   }, [])
 
   const semesterEvents = events.filter((e) => e.type === "semester")
   const excursionEvents = events.filter((e) => e.type === "excursion")
   const importantDates = events.filter((e) => e.type !== "semester" && e.type !== "excursion")
-  const scheduleTimeAxis = useMemo(() => buildScheduleTimeAxis(scheduleSlots), [scheduleSlots])
 
   const getCategoryBadge = (category: string) => {
     switch (category) {
@@ -148,7 +137,6 @@ export function CalendarSection() {
         </Card>
       )}
 
-      {/* Emploi du temps (classe de l'élève) */}
       <Card>
         <CardContent className="p-6">
           <h3 className="text-lg font-semibold text-slate-900 mb-2 flex items-center gap-2">
@@ -160,73 +148,24 @@ export function CalendarSection() {
           </h3>
           {loadingSchedule ? (
             <div className="text-center py-6 text-slate-500 text-sm">Chargement...</div>
-          ) : !className ? (
-            <p className="text-sm text-slate-500 py-4">
-              Vous n&apos;êtes pas assigné à une classe. L&apos;emploi du temps apparaîtra ici une fois assigné.
-            </p>
+          ) : scheduleError ? (
+            <p role="alert" className="py-4 text-sm text-red-700">Impossible de charger votre emploi du temps.</p>
           ) : scheduleSlots.length === 0 ? (
-            <p className="text-sm text-slate-500 py-4">Aucun créneau défini pour votre classe.</p>
+            <p className="py-4 text-sm text-slate-500">
+              {className ? "Aucune séance programmée pour vos matières." : "Aucune séance à afficher pour le moment."}
+            </p>
           ) : (
-            <div className="portal-table-scroll mt-2">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr className="bg-slate-100">
-                    <th className="w-16 border-b border-r border-slate-200 p-2 text-left font-medium text-slate-600">
-                      Heure
-                    </th>
-                    {DAYS.map((d) => (
-                      <th key={d} className="border-b border-slate-200 p-2 text-center font-medium text-slate-600">
-                        {d}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {scheduleTimeAxis.map((timeLabel, rowIndex) => (
-                    <tr key={timeLabel} className="border-b border-slate-100 last:border-b-0">
-                      <td className="border-r border-slate-200 p-1.5 text-slate-500 font-medium w-16">
-                        {timeLabel}
-                      </td>
-                      {DAYS.map((_dayLabel, dayIndex) => {
-                        const slot = scheduleSlots.find(
-                          (s) =>
-                            s.dayOfWeek === dayIndex &&
-                            rowIndex >= timeToRowIndex(s.startTime, scheduleTimeAxis) &&
-                            rowIndex < timeToRowIndex(s.endTime, scheduleTimeAxis)
-                        )
-                        const isStart = slot && rowIndex === timeToRowIndex(slot.startTime, scheduleTimeAxis)
-                        if (slot && !isStart) return null
-                        if (slot && isStart) {
-                          const rowSpan = Math.max(
-                            1,
-                            timeToRowIndex(slot.endTime, scheduleTimeAxis) -
-                              timeToRowIndex(slot.startTime, scheduleTimeAxis)
-                          )
-                          return (
-                            <td
-                              key={dayIndex}
-                              rowSpan={rowSpan}
-                              className="border-r border-slate-200 p-0 align-top last:border-r-0"
-                            >
-                              <div className="flex h-full min-h-[2.5rem] flex-col rounded bg-blue-500/90 p-2 text-white shadow-sm">
-                                <span className="font-semibold">{slot.subject}</span>
-                                {slot.room && <span className="text-xs opacity-95">{slot.room}</span>}
-                                <span className="text-xs opacity-90">
-                                  {slot.startTime} – {slot.endTime}
-                                </span>
-                              </div>
-                            </td>
-                          )
-                        }
-                        return (
-                          <td key={dayIndex} className="border-r border-slate-100 p-1.5 last:border-r-0" />
-                        )
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <PersonalSchedule slots={scheduleSlots} />
+              <a
+                href="/api/student/schedule/export-pdf"
+                download
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-blue-700 hover:underline"
+              >
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Télécharger mon emploi du temps
+              </a>
+            </>
           )}
         </CardContent>
       </Card>

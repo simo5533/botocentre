@@ -10,13 +10,13 @@ export function extractExplicitClassIdFromQuery(queryHint: string): number | und
   const text = queryHint.trim()
   if (!text) return undefined
 
-  const classeMatch = text.match(/\bclasse\s*#?\s*(\d+)/i)
+  const classeMatch = text.match(/\b(?:classe|groupe)\s*#?\s*(\d+)/i)
   if (classeMatch?.[1]) return Number(classeMatch[1])
 
   const hashMatches = [...text.matchAll(/#(\d+)/g)]
   if (hashMatches.length === 1) return Number(hashMatches[0]![1])
   if (hashMatches.length > 1) {
-    const afterClasse = text.match(/\bclasse\s*#(\d+)/i)
+    const afterClasse = text.match(/\b(?:classe|groupe)\s*#(\d+)/i)
     if (afterClasse?.[1]) return Number(afterClasse[1])
     return Number(hashMatches[hashMatches.length - 1]![1])
   }
@@ -27,7 +27,7 @@ export function extractExplicitClassIdFromQuery(queryHint: string): number | und
   const idMatch = text.match(/\bid\s*:?\s*(\d+)/i)
   if (idMatch?.[1]) return Number(idMatch[1])
 
-  const loneId = text.match(/^\s*(?:classe\s*)?(\d{1,6})\s*$/i)
+  const loneId = text.match(/^\s*(?:(?:classe|groupe)\s*)?(\d{1,6})\s*$/i)
   if (loneId?.[1]) return Number(loneId[1])
 
   return undefined
@@ -68,7 +68,7 @@ export function pickUniqueClassFromCandidates(
 
 function hasClassFilter(spec: ClassSpec, queryHint: string): boolean {
   if (spec.annee || spec.filiere || spec.name) return true
-  return /\bclasse\s*#?\s*\d+/i.test(queryHint) || extractExplicitClassIdFromQuery(queryHint) != null
+  return /\b(?:classe|groupe)\s*#?\s*\d+/i.test(queryHint) || extractExplicitClassIdFromQuery(queryHint) != null
 }
 
 /** Toutes les classes (bulletin / EDT pour chaque classe). */

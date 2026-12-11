@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
     logger.info('[admin/data/import-test-classe-15] OK', result)
 
     const message = [
-      `Classe « ${result.className} » (id ${result.classId}).`,
+      `Groupe « ${result.className} » (id ${result.classId}).`,
       `${result.studentsCreated} élève(s) créé(s), ${result.professorsCreated} prof(s), ${result.parentsCreated} parent(s).`,
       `${result.roomsCreated} salle(s), ${result.modulesUpserted} module(s), ${result.slotsCreated} créneau(x).`,
       `${result.gradesCreated} note(s), ${result.paymentsCreated} paiement(s).`,

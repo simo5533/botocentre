@@ -1,3 +1,4 @@
+import { rosterStudentIds } from "@/lib/subjects/groups"
 /**
  * Gestion des absences pour un créneau donné
  * GET: Liste des studentIds absents pour ce créneau à la date donnée (?date=YYYY-MM-DD)
@@ -77,6 +78,7 @@ export async function POST(
 
     const { date, studentId, absent } = parsed.data
 
+    if (absent && !(await rosterStudentIds(classId)).includes(studentId)) return errorResponse("Cet élève n’est pas inscrit dans ce groupe.", 400)
     if (absent) {
       const absence = await prisma.classAbsence.upsert({
         where: {

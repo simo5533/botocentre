@@ -266,8 +266,9 @@ describe("entity dates / paiement", () => {
 })
 
 describe("registry catalog", () => {
-  it("expose 35 outils canoniques", () => {
-    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(35)
+  it("expose 36 outils canoniques", () => {
+    expect(ADMIN_AGENT_TOOL_NAMES).toHaveLength(36)
+    expect(ADMIN_AGENT_TOOL_NAMES).toContain("enrollStudentSubject")
     expect(ADMIN_AGENT_TOOL_NAMES).toContain("createAbsence")
     expect(ADMIN_AGENT_TOOL_NAMES).toContain("generateClassSchedule")
   })

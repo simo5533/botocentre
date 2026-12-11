@@ -1,3 +1,5 @@
+import { generateCentreSchedule } from "@/lib/centre/scheduling"
+import { CentreRuleError } from "@/lib/centre/billing"
 /**
  * Génération automatique de l'emploi du temps (partagée API + Agent IA).
  */
@@ -94,8 +96,18 @@ export async function autoGenerateClassSchedule(
     where: { id: classId },
     include: { _count: { select: { students: true } } },
   })
-  if (!classe) return { ok: false, error: "Classe introuvable", status: 404 }
+  if (!classe) return { ok: false, error: "Groupe introuvable", status: 404 }
 
+  if (classe.subjectId) {
+    try {
+      await generateCentreSchedule(classId)
+      const slots = await prisma.classScheduleSlot.findMany({ where: { classId }, include: { professor: true }, orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }] })
+      return { ok: true, slots: slots.map(s => ({ ...s, professorDisplayName: s.professor ? [s.professor.firstName, s.professor.lastName].filter(Boolean).join(" ") || s.professor.email : "Non assigné" })), annee: classe.annee, classId, className: classe.name, created: slots.length }
+    } catch (error) {
+      if (error instanceof CentreRuleError) return { ok: false, error: error.message, status: 400 }
+      throw error
+    }
+  }
   const classHeadcount = classHeadcountForRoom(classe._count.students, classe.capacity)
 
   if (!isAnneeValide(classe.annee)) {
@@ -306,7 +318,7 @@ export async function autoGenerateClassSchedule(
     await notifyAllAdmins({
       type: "emploi",
       title: "Emploi du temps généré",
-      message: `Classe ${classe.name} : ${created.length} créneau(x) créé(s).`,
+      message: `Groupe ${classe.name} : ${created.length} créneau(x) créé(s).`,
       linkUrl: `/admin/classes?classId=${classId}`,
       entityType: "Classe",
       entityId: classId,
@@ -321,7 +333,7 @@ export async function autoGenerateClassSchedule(
       await notifyStudents(studentIds, {
         type: "emploi",
         title: "Emploi du temps mis à jour",
-        message: `L'emploi du temps de votre classe (${classe.name}) a été mis à jour.`,
+        message: `L'emploi du temps de votre groupe (${classe.name}) a été mis à jour.`,
         linkUrl: "/dashboard",
         entityType: "Classe",
         entityId: classId,

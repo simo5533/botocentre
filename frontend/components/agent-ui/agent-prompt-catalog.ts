@@ -25,13 +25,13 @@ const ADMIN_PROMPTS: AgentPromptGroup[] = [
     ],
   },
   {
-    title: "Classes / EDT",
+    title: "Groupes / emploi du temps",
     items: [
-      { template: "liste classes", needsFill: false },
-      { template: "crée classe (année) (niveau)", example: "crée classe 2ème année collège", needsFill: true },
-      { template: "crée classe (année) primaire", example: "crée classe 5ème primaire", needsFill: true },
-      { template: "supprime classe #(numéro)", example: "supprime classe #25", needsFill: true },
-      { template: "génère emploi du temps classe #(numéro)", example: "génère emploi du temps classe #25", needsFill: true },
+      { template: "liste groupes", needsFill: false },
+      { template: "crée groupe (année) (niveau)", example: "crée groupe 2ème année collège", needsFill: true },
+      { template: "crée groupe (année) primaire", example: "crée groupe 5ème primaire", needsFill: true },
+      { template: "supprime groupe #(numéro)", example: "supprime groupe #25", needsFill: true },
+      { template: "génère emploi du temps groupe #(numéro)", example: "génère emploi du temps groupe #25", needsFill: true },
       { template: "génère emploi du temps (année) (niveau)", example: "génère emploi du temps 2ème année collège", needsFill: true },
     ],
   },
@@ -78,8 +78,7 @@ const ADMIN_PROMPTS: AgentPromptGroup[] = [
       { template: "liste personnel", needsFill: false },
       { template: "liste attestations", needsFill: false },
       { template: "stats", needsFill: false },
-      { template: "massar", needsFill: false },
-      { template: "comment aller à (page)", example: "comment aller à la trésorerie", needsFill: true },
+      { template: "comment aller à (page)", example: "comment aller aux paiements", needsFill: true },
       { template: "où trouver (fonction)", example: "où trouver les absences", needsFill: true },
     ],
   },
@@ -87,9 +86,9 @@ const ADMIN_PROMPTS: AgentPromptGroup[] = [
 
 const PROF_PROMPTS: AgentPromptGroup[] = [
   {
-    title: "Mes classes",
+    title: "Mes groupes",
     items: [
-      { template: "mes classes", needsFill: false },
+      { template: "mes groupes", needsFill: false },
       { template: "mes élèves", needsFill: false },
       { template: "emploi du temps", needsFill: false },
       { template: "absences", needsFill: false },
@@ -145,13 +144,12 @@ const PARENT_PROMPTS: AgentPromptGroup[] = [
       { template: "notes de l'enfant", needsFill: false },
       { template: "absences", needsFill: false },
       { template: "emploi du temps", needsFill: false },
-      { template: "transport", needsFill: false },
       { template: "messages", needsFill: false },
       { template: "télécharger bulletin", needsFill: false },
     ],
   },
   {
-    title: "Message à l’école",
+    title: "Message au centre",
     items: [
       {
         template: "objet : (sujet) — message : (texte)",

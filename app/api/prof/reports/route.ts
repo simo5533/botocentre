@@ -25,14 +25,14 @@ const bodySchema = z
       if (d.classId == null) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "Indiquez la classe pour un envoi à toute la classe.",
+          message: "Indiquez le groupe pour un envoi à tout le groupe.",
           path: ["classId"],
         })
       }
     } else if (d.studentId == null) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Indiquez l'élève, ou cochez l'envoi à toute la classe.",
+        message: "Indiquez l'élève, ou cochez l'envoi à tout le groupe.",
         path: ["studentId"],
       })
     }
@@ -74,7 +74,7 @@ export async function POST(req: NextRequest) {
 
     if (wholeClass && classId != null) {
       if (!allowedClassIds.has(classId)) {
-        return errorResponse("Classe invalide ou non enseignée par vous.", 403, "NOT_YOUR_CLASS")
+        return errorResponse("Groupe invalide ou non enseigné par vous.", 403, "NOT_YOUR_CLASS")
       }
 
       const classe = await prisma.classe.findUnique({
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
         },
       })
       if (!classe) {
-        return errorResponse("Classe introuvable", 404, "CLASS_NOT_FOUND")
+        return errorResponse("Groupe introuvable", 404, "CLASS_NOT_FOUND")
       }
 
       const parentMap = new Map<number, { id: number; email: string }>()
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
       const textBlock = [
         `Compte rendu pour TOUTE LA CLASSE (professeur ${profName})`,
         ``,
-        `Classe : ${classLabel}`,
+        `Groupe : ${classLabel}`,
         `Objet : ${summary}`,
         ``,
         bodyText,
@@ -125,20 +125,20 @@ export async function POST(req: NextRequest) {
       if (adminEmails.length > 0) {
         schoolMail = await sendEmail({
           to: adminEmails,
-          subject: `[Portail] Rapport prof — classe ${classLabel}`,
+          subject: `[Portail] Rapport prof — groupe ${classLabel}`,
           text: textBlock,
         })
       }
 
-      let parentsMail: Awaited<ReturnType<typeof sendEmail>> = { ok: false, error: "Aucun parent lié dans cette classe" }
+      let parentsMail: Awaited<ReturnType<typeof sendEmail>> = { ok: false, error: "Aucun parent lié dans ce groupe" }
       if (parentEmails.length > 0) {
         parentsMail = await sendEmail({
           to: parentEmails,
-          subject: `[Portail] Compte rendu — classe ${classLabel}`,
+          subject: `[Portail] Compte rendu — groupe ${classLabel}`,
           text: [
             `Bonjour,`,
             ``,
-            `Vous trouverez ci-dessous un compte rendu concernant la classe ${classLabel}, transmis par ${profName}.`,
+            `Vous trouverez ci-dessous un compte rendu concernant le groupe ${classLabel}, transmis par ${profName}.`,
             ``,
             `— ${summary} —`,
             ``,
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
             data: {
               parentId: p.id,
               type: "rapport_prof",
-              title: `Compte rendu (classe) : ${summary}`,
+              title: `Compte rendu (groupe) : ${summary}`,
               message: bodyText.length > 500 ? `${bodyText.slice(0, 497)}…` : bodyText,
               absenceId: null,
             },
@@ -165,7 +165,7 @@ export async function POST(req: NextRequest) {
 
       await notifyAllAdmins({
         type: "rapport_prof",
-        title: `Rapport prof — classe ${classLabel}`,
+        title: `Rapport prof — groupe ${classLabel}`,
         message: summary,
         linkUrl: "/admin/parent-messages",
         entityType: "ProfessorStudentReport",
@@ -208,7 +208,7 @@ export async function POST(req: NextRequest) {
     const inClass = student.classId != null && allowedClassIds.has(student.classId)
     if (!inClass) {
       return errorResponse(
-        "Vous ne pouvez envoyer un rapport que pour un élève d'une de vos classes.",
+        "Vous ne pouvez envoyer un rapport que pour un élève d'un de vos groupes.",
         403,
         "NOT_YOUR_STUDENT"
       )
@@ -216,7 +216,7 @@ export async function POST(req: NextRequest) {
 
     if (classId != null && classId !== student.classId) {
       if (!allowedClassIds.has(classId)) {
-        return errorResponse("Classe invalide.", 400, "INVALID_CLASS")
+        return errorResponse("Groupe invalide.", 400, "INVALID_CLASS")
       }
     }
     if (classId == null) {

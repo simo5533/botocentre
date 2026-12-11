@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     const targetAllClasses = d.targetAllClasses ?? true
     const classIds = targetAllClasses ? [] : [...new Set(d.classIds ?? [])]
     if (!targetAllClasses && classIds.length === 0) {
-      return errorResponse("Sélectionnez au moins une classe ou cochez « toutes les classes ».", 400)
+      return errorResponse("Sélectionnez au moins un groupe ou cochez « tous les groupes ».", 400)
     }
 
     const status = d.status ?? "DRAFT"

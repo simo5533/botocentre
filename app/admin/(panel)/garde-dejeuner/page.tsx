@@ -532,13 +532,13 @@ export default function AdminGardeDejeunerPage() {
             </button>
           ))}
         </div>
-        <AdminFilterField label="Classe">
+        <AdminFilterField label="Groupe">
           <select
             className="admin-filter-input w-full min-h-[44px]"
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
           >
-            <option value="">Toutes les classes</option>
+            <option value="">Tous les groupes</option>
             {classes.map((c) => (
               <option key={c.id} value={String(c.id)}>
                 {c.name}

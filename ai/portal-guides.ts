@@ -1,5 +1,5 @@
 /**
- * Guides pas à pas du portail élève BotoSchool — source de vérité pour l’assistant IA.
+ * Guides pas à pas de l’espace élève — cours de soutien. Source de vérité pour l’agent IA.
  * Mettre à jour quand le menu ou les parcours changent.
  */
 
@@ -12,10 +12,6 @@ export type PortalFeatureKey =
   | "inscriptions"
   | "calendar"
   | "class_messages"
-  | "orientation"
-  | "canteen"
-  | "transport"
-  | "objets_perdus"
   | "support"
   | "assistant"
   | "settings"
@@ -44,7 +40,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
       "Connectez-vous sur la page Connexion avec votre email et mot de passe étudiant.",
       "Vous arrivez sur le tableau de bord (menu « Tableau de bord » ou URL /dashboard).",
       "Consultez les cartes KPI et « Actions rapides » pour aller vers attestations, notes, absences, etc.",
-      "Le widget ou la section Assistant en bas de page permet de poser des questions à l'IA scolarité.",
+      "Le widget ou la section Assistant en bas de page permet de poser des questions à l'agent IA.",
       "Sur mobile : ouvrez le menu ☰ en haut à gauche pour changer de section.",
     ],
     tips: [
@@ -57,7 +53,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Attestations",
     menuLabel: "Attestations",
     path: "/dashboard?section=attestations",
-    summary: "Demander et télécharger des attestations (scolarité, etc.).",
+    summary: "Demander et télécharger des attestations de suivi.",
     steps: [
       "Menu de gauche (ou ☰ sur mobile) → « Attestations ».",
       "Cliquez sur le bouton pour créer une nouvelle demande si disponible.",
@@ -73,12 +69,12 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Absences",
     menuLabel: "Absences",
     path: "/dashboard?section=absences",
-    summary: "Voir vos absences par cours, dates et statut justifié / non justifié.",
+    summary: "Voir vos absences aux cours de soutien, dates et statut justifié / non justifié.",
     steps: [
       "Menu → « Absences ».",
       "La liste affiche date, matière, créneau et si l'absence est justifiée.",
       "Pour une justification : suivez la procédure de l'établissement (souvent document + dépôt auprès de la vie scolaire).",
-      "En cas d'erreur sur une absence, contactez la scolarité via « Support » ou l'école.",
+      "En cas d'erreur sur une absence, contactez le centre via « Support ».",
     ],
     related: ["calendar", "class_messages"],
   },
@@ -101,7 +97,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Documents",
     menuLabel: "Documents",
     path: "/dashboard?section=documents",
-    summary: "Accéder aux documents mis à disposition par l'école.",
+    summary: "Accéder aux documents des cours de soutien.",
     steps: [
       "Menu → « Documents ».",
       "Parcourez la liste ou les dossiers proposés.",
@@ -114,7 +110,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Inscriptions",
     menuLabel: "Inscriptions",
     path: "/dashboard?section=inscriptions",
-    summary: "Suivi des démarches d'inscription ou réinscription sur le portail.",
+    summary: "Suivi de l'inscription aux cours de soutien.",
     steps: [
       "Menu → « Inscriptions ».",
       "Suivez l'état de votre dossier si une demande est en cours.",
@@ -127,7 +123,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Calendrier",
     menuLabel: "Calendrier",
     path: "/dashboard?section=calendar",
-    summary: "Calendrier scolaire : examens, vacances, événements.",
+    summary: "Calendrier des cours : séances, évaluations et événements.",
     steps: [
       "Menu → « Calendrier ».",
       "Naviguez par mois pour voir les dates importantes.",
@@ -136,62 +132,13 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
   },
   class_messages: {
     key: "class_messages",
-    title: "Messages de la classe",
-    menuLabel: "Messages de la classe",
+    title: "Messages du groupe",
+    menuLabel: "Messages du groupe",
     path: "/dashboard?section=class",
-    summary: "Messages publiés pour votre classe (enseignants, administration).",
+    summary: "Messages publiés pour votre groupe de cours (enseignants, administration).",
     steps: [
-      "Menu → « Messages de la classe ».",
+      "Menu → « Messages du groupe ».",
       "Lisez les annonces récentes ; l'ordre est généralement du plus récent au plus ancien.",
-    ],
-    related: ["orientation", "support"],
-  },
-  orientation: {
-    key: "orientation",
-    title: "Orientation & Concours",
-    menuLabel: "Orientation & Concours",
-    path: "/dashboard/orientation",
-    summary: "Annonces concours, inscriptions, réunions ; signaler « Je n'ai pas compris ».",
-    steps: [
-      "Menu → « Orientation & Concours » (ou lien direct /dashboard/orientation).",
-      "Filtrez par catégorie si proposé.",
-      "Ouvrez une annonce pour le détail, pièces jointes et lien externe.",
-      "« Mes demandes » : suivi de vos questions et réunions.",
-      "Bouton « Je n'ai pas compris » : demande d'aide sur une annonce précise.",
-    ],
-    related: ["class_messages", "support"],
-  },
-  canteen: {
-    key: "canteen",
-    title: "Cantine",
-    menuLabel: "Cantine",
-    path: "/dashboard?section=canteen",
-    summary: "Menus de la cantine scolaire.",
-    steps: ["Menu → « Cantine ».", "Consultez le menu de la semaine affiché."],
-    related: ["overview"],
-  },
-  transport: {
-    key: "transport",
-    title: "Transport scolaire",
-    menuLabel: "Transport",
-    path: "/dashboard/transport",
-    summary: "Suivi du bus scolaire en temps réel (si votre établissement l'active).",
-    steps: [
-      "Menu → « Transport » (page /dashboard/transport).",
-      "Si un trajet est en cours, la carte affiche la position du bus.",
-      "Votre position personnelle n'est jamais collectée.",
-    ],
-    related: ["overview"],
-  },
-  objets_perdus: {
-    key: "objets_perdus",
-    title: "Objets perdus",
-    menuLabel: "Objets perdus",
-    path: "/dashboard/objets-perdus",
-    summary: "Signaler ou consulter les objets perdus / trouvés.",
-    steps: [
-      "Menu → « Objets perdus ».",
-      "Consultez la liste ou créez un signalement selon les options affichées.",
     ],
     related: ["support"],
   },
@@ -200,7 +147,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Support",
     menuLabel: "Support",
     path: "/dashboard?section=support",
-    summary: "Contacter le service scolarité ou obtenir de l'aide administrative.",
+    summary: "Contacter le centre de cours de soutien ou obtenir de l'aide.",
     steps: [
       "Menu → « Support ».",
       "Décrivez votre demande (problème technique, document, note, etc.).",
@@ -210,7 +157,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
   },
   assistant: {
     key: "assistant",
-    title: "Assistant IA scolarité",
+    title: "Agent IA",
     menuLabel: "Assistant (chat)",
     path: "/dashboard",
     summary:
@@ -222,7 +169,7 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
       "Micro : dictée vocale si votre navigateur le permet.",
     ],
     tips: [
-      "Exemples : « Comment télécharger mon attestation ? », « Où voir mes absences ? », « Comment marche Orientation ? »",
+      "Exemples : « Comment télécharger mon attestation ? », « Où voir mes absences ? », « Où sont mes notes ? »",
     ],
     related: ["overview", "support"],
   },
@@ -243,12 +190,12 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
     title: "Connexion",
     menuLabel: "Connexion",
     path: "/login",
-    summary: "Se connecter au portail élève.",
+    summary: "Se connecter à l'espace cours de soutien.",
     steps: [
       "Allez sur /login.",
-      "Cochez « Étudiant » (ou le type de compte approprié).",
-      "Entrez email et mot de passe fournis par l'établissement.",
-      "En cas d'oubli de mot de passe : contactez la scolarité (pas de réinitialisation automatique sauf si l'école l'a activée).",
+      "Cochez « Élève » (ou le type de compte approprié).",
+      "Entrez email et mot de passe fournis par le centre.",
+      "En cas d'oubli de mot de passe : contactez le centre.",
     ],
     related: ["overview"],
   },
@@ -256,35 +203,32 @@ export const PORTAL_FEATURE_GUIDES: Record<PortalFeatureKey, PortalFeatureGuide>
 
 /** Texte injecté dans le prompt système (résumé navigation). */
 export const STUDENT_PORTAL_SITE_REFERENCE_FR = `
-PORTAIL ÉLÈVE BotoSchool — navigation actuelle :
-- Tableau de bord : /dashboard (accueil, KPI, assistant chat)
+ESPACE ÉLÈVE — cours de soutien BotoSchool :
+- Tableau de bord : /dashboard (accueil, suivi, agent IA)
 - Mes notes : menu « Mes notes » ou /dashboard?section=notes
 - Absences : menu « Absences » ou /dashboard?section=absences
 - Calendrier : /dashboard?section=calendar
-- Orientation & Concours : /dashboard/orientation (+ détail, « Mes demandes »)
 - Attestations : /dashboard?section=attestations
 - Documents : /dashboard?section=documents
-- Inscriptions : /dashboard?section=inscriptions
-- Messages de la classe : /dashboard?section=class
-- Cantine : /dashboard?section=canteen
-- Transport : /dashboard/transport (carte bus temps réel)
-- Objets perdus : /dashboard/objets-perdus
+- Inscription aux cours : /dashboard/inscriptions
+- Messages du groupe : /dashboard?section=class
 - Support : /dashboard?section=support
 - Paramètres : /settings/appearance
-- Connexion : /login (type de compte Étudiant)
-- Mobile : menu ☰ en haut à gauche pour la navigation
+- Connexion : /login (type de compte Élève)
+- Mobile : bouton Menu pour la navigation
+- Absent du produit : cantine, transport, objets perdus, galerie, orientation, association, MASSAR
 `.trim()
 
 export const ASSISTANT_SITE_ALIGNMENT_RULES_FR = `
 🌐 EXPLIQUER COMMENT LE SITE FONCTIONNE (PRIORITÉ ÉLÈVE)
 - Quand l'élève demande « comment faire », « où cliquer », « comment ça marche », « c'est où » :
-  1. Appelle l'outil **explainPortalFeature** avec la bonne rubrique (attestations, notes, orientation, etc.).
+  1. Appelle l'outil **explainPortalFeature** avec la bonne rubrique (attestations, notes, absences, etc.).
   2. Réponds avec des **étapes numérotées** : Menu → action → résultat attendu.
   3. Indique le **nom exact du menu** et l'URL si utile (/dashboard/...).
   4. Termine par « Prochaine étape » : une action concrète à faire maintenant.
 - Ne invente pas de boutons : utilise les libellés du guide ou « section X du menu ».
 - Pour les données personnelles (notes, absences, attestations en cours), utilise les outils **getStudentAbsencesSummary**, **getStudentGradesSummary**, **getAttestationStatus** quand pertinent.
-- **getPortalOverview** : pour « comment utiliser BotoSchool » ou première visite.
+- **getPortalOverview** : pour « comment utiliser les cours de soutien » ou première visite.
 - Ton : pédagogue, comme un collègue qui montre l'écran ; phrases courtes ; emojis discrets (📍 ✅ 💡).
 - RAG / FAQ : complète avec les extraits documentaires si fournis ; le guide portail prime pour la navigation UI.
 `.trim()
@@ -298,12 +242,8 @@ export function resolvePortalFeatureKey(query: string): PortalFeatureKey | null 
     { keys: ["document"], feature: "documents" },
     { keys: ["inscription", "réinscription", "reinscription"], feature: "inscriptions" },
     { keys: ["calendrier", "planning", "examen", "vacance"], feature: "calendar" },
-    { keys: ["message", "classe", "prof"], feature: "class_messages" },
-    { keys: ["orientation", "concours", "réunion", "reunion"], feature: "orientation" },
-    { keys: ["cantine", "menu", "repas"], feature: "canteen" },
-    { keys: ["transport", "bus", "chauffeur"], feature: "transport" },
-    { keys: ["objet", "perdu", "trouvé"], feature: "objets_perdus" },
-    { keys: ["support", "scolarité", "contacter", "aide admin"], feature: "support" },
+    { keys: ["message", "groupe", "classe", "prof"], feature: "class_messages" },
+    { keys: ["support", "contacter", "aide"], feature: "support" },
     { keys: ["assistant", "chat", "bot", "ia"], feature: "assistant" },
     { keys: ["paramètre", "apparence", "thème", "theme"], feature: "settings" },
     { keys: ["connexion", "login", "mot de passe", "connecter"], feature: "login" },
@@ -342,14 +282,14 @@ export function formatGuideForAssistant(guide: PortalFeatureGuide): string {
 
 export function getPortalOverviewText(): string {
   return [
-    "# BotoSchool — Comment fonctionne le portail élève",
+    "# BotoSchool — Cours de soutien, espace élève",
     "",
-    "1. **Connexion** : /login avec compte Étudiant.",
-    "2. **Tableau de bord** : point central ; menu latéral (ou ☰ mobile).",
-    "3. **Services** : notes, absences, attestations, orientation, transport, cantine, etc. — chaque entrée du menu ouvre une section.",
-    "4. **Assistant IA** : sur le tableau de bord ; posez vos questions sur les procédures et la navigation.",
+    "1. **Connexion** : /login avec compte Élève.",
+    "2. **Tableau de bord** : point central ; menu latéral (ou Menu sur mobile).",
+    "3. **Suivi** : notes, absences, attestations, documents, calendrier et messages du groupe.",
+    "4. **Agent IA** : sur le tableau de bord ; posez vos questions sur les cours et la navigation.",
     "5. **Notifications** : cloche en haut si activée — bulletins, messages, absences.",
     "",
-    "Demandez-moi « Comment faire pour [attestation / notes / orientation] ? » pour un guide détaillé.",
+    "Demandez-moi « Comment faire pour [attestation / notes / absences] ? » pour un guide détaillé.",
   ].join("\n")
 }

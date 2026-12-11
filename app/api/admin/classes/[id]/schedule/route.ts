@@ -1,3 +1,5 @@
+import { createCentreSlot } from "@/lib/centre/scheduling"
+import { CentreRuleError } from "@/lib/centre/billing"
 /**
  * Emploi du temps d'une classe
  * GET: Liste des créneaux
@@ -34,10 +36,10 @@ export async function GET(
     await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
 
     const exists = await prisma.classe.findUnique({ where: { id: classId } })
-    if (!exists) return errorResponse("Classe introuvable", 404)
+    if (!exists) return errorResponse("Groupe introuvable", 404)
 
     const slots = await prisma.classScheduleSlot.findMany({
       where: { classId },
@@ -69,15 +71,15 @@ export async function POST(
     await requireAdmin()
     const { id: idParam } = await params
     const classId = parseInt(idParam, 10)
-    if (isNaN(classId)) return errorResponse("ID classe invalide", 400)
+    if (isNaN(classId)) return errorResponse("Identifiant de groupe invalide", 400)
 
     const exists = await prisma.classe.findUnique({
       where: { id: classId },
       include: { _count: { select: { students: true } } },
     })
-    if (!exists) return errorResponse("Classe introuvable", 404)
+    if (!exists) return errorResponse("Groupe introuvable", 404)
 
-    const headcount = classHeadcountForRoom(exists._count.students, exists.capacity)
+
 
     const body = await req.json()
     const parsed = createSlotSchema.safeParse(body)
@@ -91,67 +93,13 @@ export async function POST(
     const roomTrim = parsed.data.room?.trim()
     const professorId = parsed.data.professorId ?? null
 
-    if (roomTrim) {
-      const roomRows = await prisma.room.findMany({
-        select: { name: true, zone: true, capacity: true },
-      })
-      const scheduleRooms: ScheduleRoom[] = roomRows.map((r) => ({
-        name: r.name,
-        zone: r.zone,
-        capacity: r.capacity,
-      }))
-      const matchedRoom = findRoomByDisplayName(scheduleRooms, roomTrim)
-      if (matchedRoom && !isRoomLargeEnoughForHeadcount(matchedRoom, headcount)) {
-        return errorResponse(
-          `La salle « ${roomTrim} » (${matchedRoom.capacity} places) est trop petite pour cette classe (${headcount} élève(s)).`,
-          400
-        )
-      }
-
-      const existing = await prisma.classScheduleSlot.findMany({
-        where: {
-          dayOfWeek: parsed.data.dayOfWeek,
-          room: { not: null },
-        },
-        select: { room: true, startTime: true, endTime: true, classId: true },
-      })
-      const roomNorm = roomTrim.toLowerCase()
-      const conflict = existing.some(
-        (s) =>
-          s.room &&
-          s.room.toLowerCase() === roomNorm &&
-          s.startTime < endTime &&
-          s.endTime > startTime
-      )
-      if (conflict) {
-        return errorResponse(
-          "Cette salle est déjà utilisée à ce créneau par une autre classe.",
-          400
-        )
-      }
-    }
-
-    const slot = await prisma.classScheduleSlot.create({
-      data: {
-        classId,
-        dayOfWeek: parsed.data.dayOfWeek,
-        startTime,
-        endTime,
-        subject: parsed.data.subject.trim(),
-        room: roomTrim || null,
-        professorId,
-      },
-      include: {
-        professor: {
-          select: { id: true, firstName: true, lastName: true, email: true },
-        },
-      },
-    })
+    const slot = await createCentreSlot({ classId, dayOfWeek: parsed.data.dayOfWeek, startTime, endTime, subject: parsed.data.subject.trim(), room: roomTrim || null, professorId })
     const professorDisplayName = slot.professor
       ? [slot.professor.firstName, slot.professor.lastName].filter(Boolean).join(" ").trim() || slot.professor.email || "Professeur"
       : "Non assigné"
     return successResponse({ ...slot, professorDisplayName }, 201)
   } catch (error) {
+    if (error instanceof CentreRuleError) return errorResponse(error.message, 400)
     logger.error("[admin/classes/[id]/schedule] POST Error", { error })
     return errorResponse("Erreur lors de l'ajout du créneau", 500)
   }

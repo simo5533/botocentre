@@ -108,6 +108,13 @@ export interface PendingAgentAction {
   idempotencyKey: string
 }
 
+export interface AgentChatAttachment {
+  name: string
+  mimeType: string
+  size: number
+  dataUrl: string
+}
+
 export interface AgentChatRequest {
   message: string
   conversationId?: string
@@ -117,6 +124,7 @@ export interface AgentChatRequest {
   selectedEntityId?: string | null
   localeHint?: AgentLocale
   appOrigin?: string | null
+  attachments?: AgentChatAttachment[]
 }
 
 export interface AgentTimelineStep {

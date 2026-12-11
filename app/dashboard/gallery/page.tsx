@@ -11,7 +11,7 @@ export default function StudentGalleryPage() {
         detailApiPath={(id) => `/api/student/gallery/${id}`}
         backHref="/dashboard"
         title="Galerie photos"
-        subtitle="Photos de sorties et événements publiées pour votre classe."
+        subtitle="Photos de sorties et événements publiées pour votre groupe."
       />
     </ProtectedRoute>
   )

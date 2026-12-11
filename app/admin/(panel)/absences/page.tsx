@@ -181,7 +181,7 @@ export default function AdminAbsencesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Gestion des absences"
-        subtitle="Consultez les absences par classe et indiquez si elles sont justifiées ou non."
+        subtitle="Consultez les absences par groupe et indiquez si elles sont justifiées ou non."
       />
 
       {absenceRules.length > 0 && studentsByRule.length > 0 && (
@@ -244,7 +244,7 @@ export default function AdminAbsencesPage() {
             </SelectContent>
           </Select>
         </AdminFilterField>
-        <AdminFilterField label="Année (classe)">
+        <AdminFilterField label="Année">
           <Select
             value={anneeFilter ?? FILTER_NONE}
             disabled={!filterNiveau}

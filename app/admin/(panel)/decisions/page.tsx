@@ -73,7 +73,7 @@ export default function AdminDecisionsPage() {
   const handleApplyToStudents = async () => {
     const year = (listSchoolYear || configSchoolYear || "").trim()
     if (!year) return
-    if (!confirm(`Appliquer les décisions à la fiche élève (année: ${year}) ? Cela va changer la classe/année (annee) des élèves.`)) return
+    if (!confirm(`Appliquer les décisions à la fiche élève (année: ${year}) ? Cela va changer l'année des élèves.`)) return
     setApplying(true)
     setMessage(null)
     try {
@@ -240,7 +240,7 @@ export default function AdminDecisionsPage() {
                       <th>Année actuelle</th>
                       <th>Décision</th>
                       <th>Moyenne</th>
-                      <th>Orientation (classe cible)</th>
+                      <th>Orientation (année cible)</th>
                     </tr>
                   </thead>
                   <tbody>

@@ -26,7 +26,7 @@ export function ProfMobileNav({ className, sticky = true }: Props) {
       variant="teacher"
       serviceRole="prof"
       logoHref="/prof/dashboard"
-      drawerLabel="Services de l'espace professeur"
+      drawerLabel="Menu de l'espace professeur"
       sticky={sticky}
       className={className}
     />

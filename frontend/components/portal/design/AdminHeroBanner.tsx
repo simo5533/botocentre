@@ -27,10 +27,10 @@ export function AdminHeroBanner({
         </p>
         <h1 className="admin-hero-title bs-sheen-text">Tableau de bord IA</h1>
         <p className="admin-hero-subtitle">
-          Pilotez votre établissement avec une vision claire et intelligente.
+          Pilotez vos cours de soutien avec une vision claire et intelligente.
         </p>
         <p className="admin-hero-desc">
-          Suivez vos indicateurs clés, analysez les demandes et pilotez votre école avec une vision
+          Suivez vos indicateurs clés, analysez les demandes et pilotez le centre avec une vision
           claire.
         </p>
         {showAnalyzeButton && onAnalyze && (
